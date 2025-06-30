@@ -15,14 +15,7 @@ export default tseslint.config(
   pluginReact.configs.flat["jsx-runtime"],
   {
     files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
-    ignores: [
-      "node_modules/**/*",
-      "public/**/*",
-      "build/**/*",
-      "dist/**/*",
-      "frontend/shared/src/gen/**/*",
-      "backend/**/*",
-    ],
+    ignores: ["node_modules/**/*", "public/**/*", "build/**/*", "dist/**/*"],
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -65,12 +58,6 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-require-imports": "off",
       "@typescript-eslint/prefer-ts-expect-error": "off",
-    },
-  },
-  {
-    files: ["backend/**/*.{ts,tsx,js,jsx,mjs,cjs}"],
-    env: {
-      node: "true",
     },
   }
 );

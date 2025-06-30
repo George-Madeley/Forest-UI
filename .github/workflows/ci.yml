@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [release, develop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # to push the release commit and tag, and create the GitHub release
+  issues: write # to comment on released issues
+  pull-requests: write # to comment on released pull requests
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          # semantic-release reads the tags and every commit since the last release.
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 23
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Get version
+        run: |
+          npx ts-node ./scripts/get-version.ts
+          for key in version major minor patch commitHash; do
+            name=$(echo "$key" | sed -E 's/([A-Z])/_\1/g' | tr '[:lower:]' '[:upper:]')
+            echo "$name=$(node -p "require('./version.json').$key")" >> "$GITHUB_ENV"
+          done
+
+      - name: Release
+        if: github.event_name != 'pull_request'
+        run: npm run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

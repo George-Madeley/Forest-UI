@@ -1,5 +1,9 @@
 {
   "author": "George Madeley",
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based producsts",
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -8,7 +12,15 @@
     "@commitlint/types": "^19.8.1",
     "@eslint/compat": "^1.3.1",
     "@eslint/js": "^9.30.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/release-notes-generator": "^14.0.3",
+    "@types/node": "^24.0.7",
+    "@types/react": "^19.1.8",
     "@typescript-eslint/parser": "^8.35.0",
+    "@vitejs/plugin-react": "^4.6.0",
+    "conventional-changelog-conventionalcommits": "^9.0.0",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.1.5",
     "eslint-config-react-app": "^7.0.1",
@@ -22,7 +34,10 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.1.2",
     "prettier": "^3.6.2",
-    "typescript-eslint": "^8.35.0"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.35.0",
+    "vite": "^7.0.0"
   },
   "license": "ISC",
   "lint-staged": {
@@ -40,6 +55,8 @@
     "url": "https://github.com/George-Madeley/Forest-UI.git"
   },
   "scripts": {
+    "build": "vite build",
+    "release": "semantic-release",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",
