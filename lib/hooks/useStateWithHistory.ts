@@ -73,7 +73,7 @@ type UseStateWithHistoryReturn<T> = [
  */
 export default function useStateWithHistory<T extends Serializable>(
   defaultValue: T,
-  capacity: number = 10
+  capacity = 10
 ): UseStateWithHistoryReturn<T> {
   /**
    * Value state
