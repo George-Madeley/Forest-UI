@@ -21,3 +21,8 @@ type ExplicitExclude<T, K extends T> = Exclude<T, K>;
  * if the type is not in the union
  */
 type ExplicitExtract<T, K extends T> = Extract<T, K>;
+
+/**
+ * Entry type of the `Object.entries()` function
+ */
+type Entry<T extends object> = [keyof T, T[keyof T]];
