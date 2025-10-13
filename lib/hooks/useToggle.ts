@@ -6,16 +6,13 @@ import { useState } from "react";
  * @param initialValue - the initial value of the state
  * @returns the value and the toggle function.
  */
-export function useToggle(initialValue: boolean) {
+export default function useToggle(initialValue: boolean) {
   const [value, setValue] = useState<boolean>(initialValue);
 
   /**
-   * Toggle the boolean state from `true` to `false` and vice versa. If `value`
-   * is given, sets the state to the given boolean value.
-   *
-   * @param value - (optional) Value to set the state
+   * Toggle the boolean state from `true` to `false` and vice versa.
    */
-  function toggleValue(value?: boolean) {
+  function toggleValue() {
     setValue((prev) => (value === undefined ? !prev : value));
   }
 

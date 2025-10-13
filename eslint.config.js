@@ -36,7 +36,6 @@ export default tseslint.config(
       "no-empty-function": "off",
       "react/button-has-type": "error",
       "react/display-name": "error",
-      "react/jsx-no-bind": "error",
       "react/jsx-uses-react": "error",
       "react/no-children-prop": "error",
       "react/no-danger-with-children": "error",

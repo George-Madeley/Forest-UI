@@ -1,0 +1,152 @@
+import { ChangeEvent, forwardRef, useState } from "react";
+import zxcvbn, { ZXCVBNScore } from "zxcvbn";
+
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import {
+  FormHelperText,
+  Grid,
+  IconButton,
+  InputAdornment,
+  TextField,
+  TextFieldProps,
+  Theme,
+} from "@mui/material";
+
+import useToggle from "../hooks/useToggle";
+
+/**
+ * Password field props
+ */
+type PasswordFieldProps = TextFieldProps & {
+  /**
+   * Show the password strength marks. Useful for new passwords. Strength rating
+   * provided by `zxcvbn`
+   */
+  showStrength?: boolean;
+};
+
+/**
+ * Password field component which provides visibility toggle and password
+ * strength rating
+ */
+export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
+  function PasswordFieldRef(props, ref) {
+    const { showStrength, helperText, ...textFieldProps } = props;
+
+    /**
+     * toggle the password visibility
+     */
+    const [showPassword, toggleShowPassword] = useToggle(false);
+
+    /**
+     * password strength
+     */
+    const [passwordStrength, setPasswordStrength] = useState<ZXCVBNScore>(0);
+
+    /**
+     * Handle password changes
+     * @param event - The onChange event from the text field.
+     */
+    const handleChange = (
+      event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
+      setPasswordStrength(zxcvbn(event.target.value).score);
+      if (props.onChange) {
+        props.onChange(event);
+      }
+    };
+
+    /**
+     * Get the associated color for the given value
+     * @param theme - The MUI theme to get the color from
+     * @param value - The zxcvbn score
+     */
+    const getColor = (theme: Theme, value: ZXCVBNScore) => {
+      switch (value) {
+        case 1:
+          return theme.palette.error.main;
+          break;
+        case 2:
+          return "orange";
+          break;
+        case 3:
+          return theme.palette.warning.main;
+          break;
+        case 4:
+          return theme.palette.success.main;
+          break;
+        default:
+          return theme.palette.text.disabled;
+          break;
+      }
+    };
+
+    /**
+     * Helper text ID
+     */
+    const helperTextId =
+      helperText && props.id ? `${props.id}-helper-text` : undefined;
+
+    return (
+      <TextField
+        ref={ref}
+        {...textFieldProps}
+        helperText={
+          <>
+            {showStrength && (
+              <Grid columns={4} container sx={{ width: "100%" }}>
+                {([1, 2, 3, 4] as ZXCVBNScore[]).map(
+                  (value: ZXCVBNScore, index: number) => (
+                    <Grid
+                      key={index}
+                      size="grow"
+                      sx={{
+                        ml: "2px",
+                        mr: "2px",
+                        borderRadius: "1000000px",
+                        height: "6px",
+                        backgroundColor: (theme) =>
+                          passwordStrength === 0 || passwordStrength >= value
+                            ? getColor(theme, passwordStrength)
+                            : theme.palette.text.disabled,
+                      }}
+                    />
+                  )
+                )}
+              </Grid>
+            )}
+            {helperText && (
+              <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
+            )}
+          </>
+        }
+        onChange={handleChange}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                <IconButton edge="end" onClick={toggleShowPassword}>
+                  {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                </IconButton>
+              </InputAdornment>
+            ),
+          },
+        }}
+        sx={{
+          "&>.MuiFormHelperText-root": {
+            width: "100%",
+            m: 0,
+          },
+          "& *:-webkit-autofill": {
+            WebkitBoxShadow: (theme) =>
+              `0 0 0 1000px ${theme.palette.primary.dark} inset !important`,
+            color: "white !important",
+          },
+          pb: showStrength ? "8px" : "unset",
+        }}
+        type={showPassword ? "text" : "password"}
+      />
+    );
+  }
+);
