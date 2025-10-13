@@ -52,7 +52,7 @@ interface CoordinateFieldProps {
  * Renders a field to enter in coordinates in either decimal, Degrees Decimal
  * Minutes, or Degrees Minutes Seconds format.
  */
-export function CoordinateField(props: CoordinateFieldProps) {
+export default function CoordinateField(props: CoordinateFieldProps) {
   const { format, split, direction, value, ...childProps } = props;
 
   /**

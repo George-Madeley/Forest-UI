@@ -41,7 +41,7 @@ interface PhoneFieldProps
 /**
  * Phone number field component
  */
-export function PhoneField(props: PhoneFieldProps) {
+export default function PhoneField(props: PhoneFieldProps) {
   const { value, onChange, ...textFieldProps } = props;
 
   const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } =

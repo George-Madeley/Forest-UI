@@ -1,5 +1,5 @@
 import { Serializable } from "../types";
-import { useStorage } from "./useStorage";
+import useStorage from "./useStorage";
 
 /**
  * Allows a component to sync state with storage and persist after refresh.
@@ -12,7 +12,7 @@ import { useStorage } from "./useStorage";
  * @param initialState - The initial state value
  * @returns The value, setter, and remover to the remove the key from storage
  */
-export function useLocalStorage<T extends Serializable>(
+export default function useLocalStorage<T extends Serializable>(
   key: string,
   initialState: T | (() => T)
 ) {

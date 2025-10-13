@@ -46,7 +46,7 @@ interface InfoLabelProps {
  *
  * Relies on the Noti system to fire the notification
  */
-export function InfoWithLabel(props: PropsWithChildren<InfoLabelProps>) {
+export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
   const theme = useTheme();
   const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 

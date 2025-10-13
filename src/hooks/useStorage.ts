@@ -19,7 +19,7 @@ import { Serializable } from "../types";
  * @param storageObject - The storage object to save the data to.
  * @returns The value, setter, and remover to the remove the key from storage
  */
-export function useStorage<T extends Serializable>(
+export default function useStorage<T extends Serializable>(
   key: string,
   initialState: T | (() => T),
   storageObject: Storage | undefined

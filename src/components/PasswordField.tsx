@@ -30,7 +30,7 @@ type PasswordFieldProps = TextFieldProps & {
  * Password field component which provides visibility toggle and password
  * strength rating
  */
-export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
+const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordFieldRef(props, ref) {
     const { showStrength, helperText, ...textFieldProps } = props;
 
@@ -150,3 +150,5 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     );
   }
 );
+
+export default PasswordField;

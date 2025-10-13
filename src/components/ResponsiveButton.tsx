@@ -36,7 +36,7 @@ type ResponsiveButtonProps = Pick<
  * component. When the app is smaller than the defined breakpoint, the icon
  * button will be rendered, else the button will be rendered.
  */
-export function ResponsiveButton(props: ResponsiveButtonProps) {
+export default function ResponsiveButton(props: ResponsiveButtonProps) {
   const theme = useTheme();
   const isLarge = useMediaQuery(theme.breakpoints.up(props.breakpoint));
 

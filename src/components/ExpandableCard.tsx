@@ -35,7 +35,7 @@ interface ExpandableCardProps
 /**
  * Expandable Card component
  */
-export function ExpandableCard(props: ExpandableCardProps) {
+export default function ExpandableCard(props: ExpandableCardProps) {
   /**
    * Toggles the expanded state
    */

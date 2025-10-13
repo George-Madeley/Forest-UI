@@ -55,7 +55,7 @@ export default function useArray<S>(
     setArray((a) => [...a, element]);
   }, []);
 
-  const filter = useCallback((callback: Parameters<Array<S>["filter"]>[0]) => {
+  const filter = useCallback((callback: Parameters<S[]["filter"]>[0]) => {
     setArray((a) => a.filter(callback));
   }, []);
 
