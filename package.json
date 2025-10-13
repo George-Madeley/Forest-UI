@@ -8,6 +8,7 @@
     "notistack": "^3.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "react-international-phone": "^4.6.0",
     "zxcvbn": "^4.4.2"
   },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based producsts",
