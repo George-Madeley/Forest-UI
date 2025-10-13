@@ -15,7 +15,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@forest/ui": ["./packages/src"]
+      "@forest/ui": ["./packages/forest-ui/src"]
     },
     "strict": true,
     // aligning with Node18 recommendation: https://www.npmjs.com/package/@tsconfig/node18
@@ -23,6 +23,5 @@
     // Otherwise we get react-native typings which conflict with dom.lib.
     "types": ["node", "react"]
   },
-  "exclude": ["**/.*/", "**/build", "**/node_modules", "docs/export"],
-  "include": ["src/**/*"]
+  "exclude": ["**/.*/", "**/build", "**/node_modules", "docs/export"]
 }

@@ -1,0 +1,41 @@
+{
+  "author": "George Madeley",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "notistack": "^3.0.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-international-phone": "^4.6.0",
+    "zxcvbn": "^4.4.2"
+  },
+  "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
+  "devDependencies": {
+    "@types/zxcvbn": "^4.4.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*/index.ts"
+  },
+  "keywords": [
+    "react",
+    "react-component",
+    "forest",
+    "forest-ui"
+  ],
+  "license": "ISC",
+  "name": "forest-ui",
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "scripts": {
+    "typescript": "tsc -p tsconfig.json"
+  },
+  "version": "1.0.0"
+}

@@ -1,16 +1,5 @@
 {
   "author": "George Madeley",
-  "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^7.3.4",
-    "@mui/material": "^7.3.4",
-    "notistack": "^3.0.2",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-international-phone": "^4.6.0",
-    "zxcvbn": "^4.4.2"
-  },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based producsts",
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -25,7 +14,6 @@
     "@semantic-release/release-notes-generator": "^14.0.3",
     "@types/node": "^24.0.7",
     "@types/react": "^19.1.8",
-    "@types/zxcvbn": "^4.4.5",
     "@typescript-eslint/parser": "^8.35.0",
     "@vitejs/plugin-react": "^4.6.0",
     "conventional-changelog-conventionalcommits": "^9.0.0",
@@ -41,6 +29,7 @@
     "eslint-plugin-tsdoc": "^0.4.0",
     "husky": "^9.1.7",
     "jsdom": "^26.1.0",
+    "lerna": "^9.0.0",
     "lint-staged": "^16.1.2",
     "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
@@ -69,5 +58,6 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "dependencies": {}
 }
