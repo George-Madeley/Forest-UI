@@ -1,0 +1,62 @@
+import {
+  Button,
+  ButtonProps as MuiButtonProps,
+  IconButton,
+  IconButtonProps as MuiIconButtonProps,
+  Tooltip,
+  useMediaQuery,
+  useTheme,
+  Breakpoint,
+} from "@mui/material";
+
+/**
+ * Responsive Button Props
+ */
+type ResponsiveButtonProps = Pick<
+  MuiButtonProps,
+  Extract<keyof MuiButtonProps, keyof MuiIconButtonProps>
+> & {
+  /**
+   * The text to use for the button. Will also be used for the tooltip text on
+   * the icon button
+   */
+  title: string;
+  /**
+   * The icon to render as the button `startIcon` and as the Icon Buttons icon
+   */
+  icon: MuiButtonProps["startIcon"];
+  /**
+   * The breakpoint to switch between the Icon Button and the button
+   */
+  breakpoint: Breakpoint;
+};
+
+/**
+ * A button that combines MUI Button and Icon Button into one responsive
+ * component. When the app is smaller than the defined breakpoint, the icon
+ * button will be rendered, else the button will be rendered.
+ */
+export function ResponsiveButton(props: ResponsiveButtonProps) {
+  const theme = useTheme();
+  const isLarge = useMediaQuery(theme.breakpoints.up(props.breakpoint));
+
+  if (isLarge) {
+    return (
+      <Button {...props} startIcon={props.icon} variant="contained">
+        {props.title}
+        {props.children}
+      </Button>
+    );
+  } else {
+    return (
+      <Tooltip placement="top-start" title={props.title}>
+        <span>
+          <IconButton {...props}>
+            {props.icon}
+            {props.children}
+          </IconButton>
+        </span>
+      </Tooltip>
+    );
+  }
+}
