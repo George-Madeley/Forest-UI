@@ -4,7 +4,14 @@ import { SvgIconTypeMap } from "@mui/material/SvgIcon";
 /**
  * Type union of all the serializable types
  */
-export type Serializable = string | object | number | boolean | bigint;
+export type Serializable =
+  | string
+  | object
+  | number
+  | boolean
+  | bigint
+  | null
+  | undefined;
 
 /**
  * Type of the MUI Icon
