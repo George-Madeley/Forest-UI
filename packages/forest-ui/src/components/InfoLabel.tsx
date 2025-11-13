@@ -38,6 +38,11 @@ interface InfoLabelProps {
    * Id for the container
    */
   id?: string;
+  /**
+   * Adds a left margin to the label. The margin is multiplied by the given
+   * number
+   */
+  nested?: number;
 }
 
 /**
@@ -52,6 +57,8 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
 
   const size: NonNullable<InfoLabelProps["size"]> =
     props.size ?? (isSmall ? "small" : "medium");
+
+  const nested = props.nested ?? 0;
 
   return (
     <Grid
@@ -71,24 +78,28 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
             justifyContent="space-between"
             size={12}
           >
-            <Grid size="grow">
+            <Grid size="grow" sx={{ ml: 1 * nested }}>
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
                 {props.label}
               </Typography>
             </Grid>
-            <Grid size="auto">
+            <Grid size="auto" sx={{}}>
               <InfoButton message={props.info} />
             </Grid>
           </Grid>
-          <Grid size={12}>{props.children}</Grid>
+          <Grid size={12} sx={{ ml: 1 * nested }}>
+            {props.children}
+          </Grid>
         </>
       )}
       {size === "small" && !props.label && (
         <>
-          <Grid size="grow">{props.children}</Grid>
-          <Grid size="auto">
+          <Grid size="grow" sx={{ ml: 1 * nested }}>
+            {props.children}
+          </Grid>
+          <Grid size="auto" sx={{}}>
             <InfoButton message={props.info} />
           </Grid>
         </>
@@ -96,7 +107,7 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
       {size === "medium" && (
         <>
           {props.label && (
-            <Grid size={{ xs: 9, md: 3 }}>
+            <Grid size={{ xs: 9, md: 3 }} sx={{ pl: 1 * nested }}>
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
@@ -104,8 +115,10 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
               </Typography>
             </Grid>
           )}
-          <Grid size="grow">{props.children}</Grid>
-          <Grid size="auto">
+          <Grid size="grow" sx={{ pl: props.label ? 0 : 1 * nested }}>
+            {props.children}
+          </Grid>
+          <Grid size="auto" sx={{}}>
             <InfoButton message={props.info} options={props.options} />
           </Grid>
         </>
@@ -113,7 +126,7 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
       {size === "auto" && (
         <>
           {props.label && (
-            <Grid size="grow">
+            <Grid size="grow" sx={{ pl: 1 * nested }}>
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
@@ -121,8 +134,10 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
               </Typography>
             </Grid>
           )}
-          <Grid size="grow">{props.children}</Grid>
-          <Grid size="auto">
+          <Grid size="grow" sx={{ pl: props.label ? 0 : 1 * nested }}>
+            {props.children}
+          </Grid>
+          <Grid size="auto" sx={{}}>
             <InfoButton message={props.info} options={props.options} />
           </Grid>
         </>
@@ -130,3 +145,4 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
     </Grid>
   );
 }
+
