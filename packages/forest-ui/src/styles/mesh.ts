@@ -1,5 +1,5 @@
 import { IconProps, Theme } from "@mui/material";
-import { SxProps } from "@mui/material/styles";
+import { rgbToHex, SxProps } from "@mui/material/styles";
 
 /**
  * Supported colors for the background mesh
@@ -19,7 +19,7 @@ export type MeshColor = ExplicitExclude<
 export default function getMesh(
   theme: Theme,
   seed: number,
-  color: MeshColor
+  color: MeshColor = "primary"
 ): SxProps {
   let s1: string | undefined;
   let s2: string | undefined;
@@ -27,29 +27,25 @@ export default function getMesh(
 
   switch (color) {
     case "disabled":
-      {
-        if (theme.palette.mode === "light") {
-          s1 = theme.palette.text.disabled;
-          s2 = theme.palette.text.disabled;
-          s3 = theme.palette.text.disabled;
-        } else {
-          s1 = theme.palette.text.disabled;
-          s2 = theme.palette.text.disabled;
-          s3 = theme.palette.text.disabled;
-        }
+      if (theme.palette.mode === "light") {
+        s1 = theme.palette.text.disabled;
+        s2 = theme.palette.text.disabled;
+        s3 = theme.palette.text.disabled;
+      } else {
+        s1 = theme.palette.text.disabled;
+        s2 = theme.palette.text.disabled;
+        s3 = theme.palette.text.disabled;
       }
       break;
     default:
-      {
-        if (theme.palette.mode === "light") {
-          s1 = theme.palette[color ?? "primary"].main;
-          s2 = theme.palette[color ?? "primary"].main;
-          s3 = theme.palette[color ?? "primary"].dark;
-        } else {
-          s1 = theme.palette[color ?? "primary"].dark;
-          s2 = theme.palette[color ?? "primary"].dark;
-          s3 = theme.palette[color ?? "primary"].main;
-        }
+      if (theme.palette.mode === "light") {
+        s1 = theme.palette[color ?? "primary"].light;
+        s2 = theme.palette[color ?? "primary"].main;
+        s3 = theme.palette[color ?? "primary"].light;
+      } else {
+        s1 = theme.palette[color ?? "primary"].dark;
+        s2 = theme.palette[color ?? "primary"].dark;
+        s3 = theme.palette[color ?? "primary"].main;
       }
       break;
   }
@@ -61,22 +57,30 @@ export default function getMesh(
   const i2 = Math.floor((seed * 3 - Math.floor(seed * 3)) * s.length);
   const i3 = Math.floor((seed * 4 - Math.floor(seed * 4)) * s.length);
   const i4 = Math.floor((seed * 5 - Math.floor(seed * 5)) * s.length);
+  const i5 = Math.floor((seed * 6 - Math.floor(seed * 6)) * s.length);
+  const i6 = Math.floor((seed * 7 - Math.floor(seed * 7)) * s.length);
 
-  const c1 = s[i0];
-  const c2 = s[i1];
-  const c3 = s[i2];
-  const c4 = s[i3];
-  const c5 = s[i4];
+  const c1 = rgbToHex(s[i0]);
+  const c2 = rgbToHex(s[i1]);
+  const c3 = rgbToHex(s[i2]);
+  const c4 = rgbToHex(s[i3]);
+  const c5 = rgbToHex(s[i4]);
+  const c6 = rgbToHex(s[i5]);
+  const c7 = rgbToHex(s[i6]);
 
   return {
     backgroundSize: "100% 100%",
     backgroundPosition: "0px 0px, 0px 0px, 0px 0px, 0px 0px, 0px 0px",
+    backgroundColor: theme.palette.primary.light,
     backgroundImage: `
-      radial-gradient(49% 81% at 45% 47%, ${c1}45 0%, ${c1}00 100%),
-      radial-gradient(113% 91% at 17% -2%, ${c2}FF 1%, ${c2}00 99%),
-      radial-gradient(142% 91% at 83% 7%, ${c3}FF 1%, ${c3}00 99%),
-      radial-gradient(142% 91% at -6% 74%, ${c4}FF 1%, ${c4}00 99%),
-      radial-gradient(142% 91% at 111% 84%, ${c4}FF 0%, ${c5}FF 100%)
+      radial-gradient(at 40% 20%, ${c1} 0px, transparent 50%),
+      radial-gradient(at 80% 0%, ${c2} 0px, transparent 50%),
+      radial-gradient(at 0% 50%, ${c3} 0px, transparent 50%),
+      radial-gradient(at 80% 50%, ${c4} 0px, transparent 50%),
+      radial-gradient(at 0% 100%, ${c5} 0px, transparent 50%),
+      radial-gradient(at 80% 100%, ${c6} 0px, transparent 50%),
+      radial-gradient(at 0% 0%, ${c7} 0px, transparent 50%);
     `,
   };
 }
+
