@@ -25,6 +25,10 @@ interface UseNotiReturn {
    * Clears all notifications
    */
   clearNoti: () => void;
+  /**
+   * List of all committed notifications
+   */
+  committedNoti: Noti[];
 }
 
 export default function useNoti(): UseNotiReturn {
@@ -44,7 +48,7 @@ export default function useNoti(): UseNotiReturn {
     );
   }
 
-  const { staged, setStaged, setCommitted } = context;
+  const { staged, setStaged, setCommitted, committed } = context;
 
   /**
    * Formats the notification prior to being displayed
@@ -76,13 +80,10 @@ export default function useNoti(): UseNotiReturn {
    * @param id - The ID of the notification to commit
    */
   const commit = useCallback(
-    (id: Noti["id"]) => {
-      const notification = staged.find(
-        (notification) => notification.id === id
-      );
-      if (notification) {
-        setCommitted((prev) => [...prev, notification]);
-        unstage(id);
+    (noti: Noti) => {
+      if (noti) {
+        setCommitted((prev) => [...prev, noti]);
+        unstage(noti.id);
       }
     },
     [setCommitted, staged, unstage]
@@ -108,7 +109,7 @@ export default function useNoti(): UseNotiReturn {
       });
       if (notification.options) {
         if (notification.options.stage) {
-          commit(notification.id);
+          commit(notification);
         } else {
           unstage(notification.id);
         }
@@ -198,7 +199,9 @@ export default function useNoti(): UseNotiReturn {
       addErrorNoti: addError,
       clearNoti: clear,
       removeNoti: remove,
+      committedNoti: committed,
     }),
-    [add, addError, clear, remove]
+    [add, addError, clear, remove, committed]
   );
 }
+
