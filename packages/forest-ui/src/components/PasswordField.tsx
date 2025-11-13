@@ -77,7 +77,7 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           return theme.palette.success.main;
           break;
         default:
-          return theme.palette.text.disabled;
+          return theme.palette.grey[500];
           break;
       }
     };
@@ -109,7 +109,7 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
                         backgroundColor: (theme) =>
                           passwordStrength === 0 || passwordStrength >= value
                             ? getColor(theme, passwordStrength)
-                            : theme.palette.text.disabled,
+                            : theme.palette.grey[600],
                       }}
                     />
                   )
@@ -152,3 +152,4 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
 );
 
 export default PasswordField;
+
