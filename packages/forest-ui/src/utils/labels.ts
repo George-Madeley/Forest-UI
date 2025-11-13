@@ -5,7 +5,7 @@ interface Overwrites {
   /**
    * The string to search for
    */
-  search: string;
+  search: string | RegExp;
   /**
    * The string to replace the `search` string with
    */
@@ -34,7 +34,7 @@ interface ConvertToLabelOptions {
   /**
    * strings(s) to remove from `value`
    */
-  remove?: string[];
+  remove?: (string | RegExp)[];
   /**
    * list of search strings and their replacements
    */
@@ -111,8 +111,7 @@ export default function createFormatLabel(
 
     [...defaultOverwrites, ...overwrites].forEach(
       ({ search, replacement }: Overwrites) => {
-        const regex = new RegExp(`\\b${search.toTitleCase()}\\b`, "gi");
-        label = label.replace(regex, replacement);
+        label = label.replace(search, replacement);
       }
     );
 
@@ -180,3 +179,4 @@ export default function createFormatLabel(
     getEnumLabelsByGroup,
   } as const;
 }
+
