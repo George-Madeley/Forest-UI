@@ -19,13 +19,7 @@ import {
   MethodRequestOut,
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
-import {
-  createContext,
-  PropsWithChildren,
-  useContext,
-  useId,
-  useRef,
-} from "react";
+import { createContext, PropsWithChildren, useContext, useRef } from "react";
 
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
 
@@ -72,7 +66,7 @@ export interface GrpcContext<Service extends ServiceDefinition>
 export interface UseGrpcOptions<Request = void, Response = unknown>
   extends ExplicitOmit<
       UseMutationOptions<Response, Error, Request, unknown>,
-      "mutationKey" | "mutationFn"
+      "mutationFn"
     >,
     GrpcProviderOptions {}
 
@@ -158,8 +152,6 @@ export default function createGrpc<
     methodName: Method,
     options?: UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>
   ) {
-    const id = useId();
-
     const context = useContext(grpcContext);
 
     if (context === undefined) {
@@ -183,7 +175,8 @@ export default function createGrpc<
     }
 
     return useMutation({
-      mutationKey: [`${String(methodName)}-${id}`, methodName, id],
+      ...useMutationOptions,
+      mutationKey: [methodName, ...(useMutationOptions.mutationKey ?? [])],
       mutationFn: async (
         value: [Request] | [Request, UseGrpcMetadata]
       ): Promise<Response> => {
@@ -222,7 +215,6 @@ export default function createGrpc<
           );
         }
       },
-      ...useMutationOptions,
     });
   }
 
