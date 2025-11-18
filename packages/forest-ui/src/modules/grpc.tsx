@@ -1,3 +1,5 @@
+import "../overrides";
+
 import { Metadata } from "nice-grpc-common";
 import {
   Client,
@@ -150,7 +152,7 @@ export default function createGrpc<
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
-    options?: UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>
+    options?: Partial<UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>>
   ) {
     const context = useContext(grpcContext);
 
@@ -166,11 +168,11 @@ export default function createGrpc<
       apiUrl,
       metadata: defaultMetadata,
       ...useMutationOptions
-    } = { ...options, ...context };
+    } = Object.merge(context, options ?? {});
 
     if (!useProxy && apiUrl === undefined) {
       throw new Error(
-        "You cannot set `useServer` to true if `grpcApi` is undefined"
+        "You cannot set `useProxy` to false if `grpcApi` is undefined"
       );
     }
 

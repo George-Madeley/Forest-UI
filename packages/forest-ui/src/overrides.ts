@@ -13,7 +13,7 @@ declare global {
     explicitValues<T extends object>(obj: T): T[keyof T][];
     explicitKeys<T extends object>(obj: T): (keyof T)[];
 
-    merge<O extends object>(a: O, b: O): O;
+    merge<A extends object, B extends object>(a: A, b: B): Partial<Omit<A, keyof B> & B>
   }
 
   interface String {
@@ -72,15 +72,14 @@ Object.explicitKeys = function <T extends object>(obj: T): (keyof T)[] {
  *
  * @returns the combined object
  */
-Object.merge = function <O extends object>(a: O, b: O): O {
-  const newObject: O = Object.explicitEntries(a).reduce(
-    (acc: O, curr: Entry<O>) =>
-      curr[1] === undefined
-        ? { ...acc, [curr[0]]: b[curr[0]] }
-        : { ...acc, [curr[0]]: curr[1] },
-    {} as O
-  );
-  return newObject;
+Object.merge = function <A extends object, B extends object>(a: A, b: B): Partial<A & B> {
+  const aNoUndefined = Object.fromEntries(Object.explicitEntries(a).filter(([_, aValue]) => aValue !== undefined) as [keyof A, A[keyof A]][]) as A;
+  const bNoUndefined = Object.fromEntries(Object.explicitEntries(b).filter(([_, bValue]) => bValue !== undefined) as [keyof B, B[keyof B]][]) as B;
+  const res: Partial<A & B> = {
+    ...aNoUndefined,
+    ...bNoUndefined
+  }
+  return res;
 };
 
 // Empty export to allow these functions to accessed globally
