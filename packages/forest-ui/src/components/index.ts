@@ -10,6 +10,18 @@ export * from "./InfoButton";
 export { default as InfoLabel } from "./InfoLabel";
 export * from "./InfoLabel";
 
+export { default as InfoLabelAlert } from "./InfoLabelAlert";
+export * from "./InfoLabelAlert";
+
+export { default as InfoLabelNoti } from "./InfoLabelNoti";
+export * from "./InfoLabelNoti";
+
+export { default as InfoLabelStructure } from "./InfoLabelStructure";
+export * from "./InfoLabelStructure";
+
+export { default as InfoLabelTooltip } from "./InfoLabelTooltip";
+export * from "./InfoLabelTooltip";
+
 export { default as NotiAlert } from "./NotiAlert";
 export * from "./NotiAlert";
 
@@ -24,3 +36,4 @@ export * from "./PlateButton";
 
 export { default as ResponsiveButton } from "./ResponsiveButton";
 export * from "./ResponsiveButton";
+
