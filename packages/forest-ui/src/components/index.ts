@@ -37,3 +37,6 @@ export * from "./PlateButton";
 export { default as ResponsiveButton } from "./ResponsiveButton";
 export * from "./ResponsiveButton";
 
+export { default as ToggleForm } from "./ToggleForm";
+export * from "./ToggleForm";
+
