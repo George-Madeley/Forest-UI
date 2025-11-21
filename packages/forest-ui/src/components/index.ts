@@ -22,6 +22,9 @@ export * from "./InfoLabelStructure";
 export { default as InfoLabelTooltip } from "./InfoLabelTooltip";
 export * from "./InfoLabelTooltip";
 
+export { default as Link } from "./Link";
+export * from "./Link";
+
 export { default as NotiAlert } from "./NotiAlert";
 export * from "./NotiAlert";
 
