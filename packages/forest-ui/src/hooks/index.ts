@@ -10,6 +10,9 @@ export * from "./useEventListener";
 export { default as useLocalStorage } from "./useLocalStorage";
 export * from "./useLocalStorage";
 
+export { default as useDownload } from "./useDownload";
+export * from "./useDownload";
+
 export { default as useNoti } from "./useNoti";
 export * from "./useNoti";
 
@@ -42,3 +45,4 @@ export * from "./useUpdateEffect";
 
 export { default as useWindowSize } from "./useWindowSize";
 export * from "./useWindowSize";
+
