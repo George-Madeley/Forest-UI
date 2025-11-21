@@ -1,5 +1,4 @@
-/* eslint-disable tsdoc/syntax */
-import { Serializable } from "~/types";
+import { Serializable } from "../types";
 
 export interface EncodeOptions {
   /**

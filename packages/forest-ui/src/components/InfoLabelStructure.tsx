@@ -1,14 +1,12 @@
 import { ProviderContext } from "notistack";
 import React, { PropsWithChildren } from "react";
 
-import {
-  AlertProps,
-  Grid,
-  TooltipProps,
-  Typography,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { AlertProps } from "@mui/material/Alert";
+import Grid from "@mui/material/Grid";
+import { useTheme } from "@mui/material/styles";
+import { TooltipProps } from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 /**
  * Info Label Props
@@ -180,4 +178,3 @@ export default function InfoLabelStructure(
     </Grid>
   );
 }
-

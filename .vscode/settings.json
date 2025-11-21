@@ -1,3 +1,4 @@
 {
-  "cSpell.words": ["Noti"]
+  "cSpell.words": ["Noti"],
+  "typescript.preferences.autoImportSpecifierExcludeRegexes": ["^@mui/[^/]+$"]
 }

@@ -2,7 +2,10 @@ import { PropsWithChildren, useCallback, useState } from "react";
 
 import CancelIcon from "@mui/icons-material/Cancel";
 import InfoIcon from "@mui/icons-material/Info";
-import { Alert, Collapse, IconButton, Stack } from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Collapse from "@mui/material/Collapse";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
 
 import InfoLabelStructure, { InfoLabelProps } from "./InfoLabelStructure";
 
@@ -63,4 +66,3 @@ export default function InfoLabelAlert(
     </Stack>
   );
 }
-

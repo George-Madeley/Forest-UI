@@ -21,7 +21,7 @@ import {
   MethodRequestOut,
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
-import { createContext, PropsWithChildren, useContext, useRef } from "react";
+import { createContext, PropsWithChildren, useContext, useState } from "react";
 
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
 
@@ -122,14 +122,15 @@ export default function createGrpc<
   function GrpcProvider(props: PropsWithChildren<GrpcProviderOptions>) {
     const { children, proxyUrl, ...grpcProviderOptions } = props;
 
-    const grpcClientRef = useRef<Client<Service>>(
+    // eslint-disable-next-line react/hook-use-state
+    const [grpcClient] = useState<Client<Service>>(
       createClient(service, createChannel(proxyUrl ?? ""))
     );
 
     return (
       <grpcContext.Provider
         value={{
-          client: grpcClientRef.current,
+          client: grpcClient,
           ...grpcProviderOptions,
         }}
       >
@@ -152,7 +153,9 @@ export default function createGrpc<
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
-    options?: Partial<UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>>
+    options?: Partial<
+      UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>
+    >
   ) {
     const context = useContext(grpcContext);
 
@@ -225,4 +228,3 @@ export default function createGrpc<
     useGrpc,
   } as const;
 }
-

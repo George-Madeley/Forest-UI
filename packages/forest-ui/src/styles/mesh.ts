@@ -1,5 +1,5 @@
-import { IconProps, Theme } from "@mui/material";
-import { rgbToHex, SxProps } from "@mui/material/styles";
+import { IconProps } from "@mui/material/Icon";
+import { rgbToHex, SxProps, Theme } from "@mui/material/styles";
 
 /**
  * Supported colors for the background mesh
@@ -83,4 +83,3 @@ export default function getMesh(
     `,
   };
 }
-

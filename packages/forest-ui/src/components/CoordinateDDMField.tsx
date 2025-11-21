@@ -1,8 +1,9 @@
 import { ChangeEvent, useCallback, useState } from "react";
 
-import { InputAdornment, Stack, TextField } from "@mui/material";
-
 import { Cardinal, DDM, DdmUnits, serializeDDM } from "../utils/coordinates";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import InputAdornment from "@mui/material/InputAdornment";
 
 /**
  * Coordinate DDM Field Props

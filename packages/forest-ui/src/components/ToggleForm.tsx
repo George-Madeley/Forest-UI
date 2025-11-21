@@ -1,6 +1,7 @@
 import { PropsWithChildren, ReactNode } from "react";
 
-import { Collapse, Stack, StackProps } from "@mui/material";
+import Collapse from "@mui/material/Collapse";
+import Stack, { StackProps } from "@mui/material/Stack";
 
 /**
  * Toggle Form props
@@ -34,4 +35,3 @@ export default function ToggleForm(props: PropsWithChildren<ToggleFormProps>) {
     </Stack>
   );
 }
-

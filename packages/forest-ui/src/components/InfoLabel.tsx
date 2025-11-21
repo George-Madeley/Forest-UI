@@ -1,4 +1,4 @@
-import React, { PropsWithChildren } from "react";
+import { PropsWithChildren } from "react";
 
 import InfoLabelAlert from "./InfoLabelAlert";
 import InfoLabelNoti from "./InfoLabelNoti";
@@ -23,4 +23,3 @@ export default function InfoLabel(props: PropsWithChildren<InfoLabelProps>) {
       return <InfoLabelTooltip {...props} />;
   }
 }
-

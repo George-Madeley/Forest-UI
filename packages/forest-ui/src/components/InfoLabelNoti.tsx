@@ -1,8 +1,7 @@
-/* eslint-disable tsdoc/syntax */
 import { PropsWithChildren, useCallback } from "react";
 
 import InfoIcon from "@mui/icons-material/Info";
-import { IconButton } from "@mui/material";
+import IconButton from "@mui/material/IconButton";
 
 import useNoti from "../hooks/useNoti";
 import InfoLabelStructure, { InfoLabelProps } from "./InfoLabelStructure";
@@ -38,4 +37,3 @@ export default function InfoLabelNoti(
     />
   );
 }
-

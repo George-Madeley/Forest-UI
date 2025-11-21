@@ -1,7 +1,9 @@
 import { CustomContentProps, SnackbarContent, useSnackbar } from "notistack";
 import { forwardRef, useCallback } from "react";
 
-import { Alert, Button, Stack } from "@mui/material";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 
 /**
  * Notification alert component. A custom replacement for Notistack snackbar

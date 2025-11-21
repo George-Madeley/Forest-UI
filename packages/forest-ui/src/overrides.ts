@@ -13,7 +13,10 @@ declare global {
     explicitValues<T extends object>(obj: T): T[keyof T][];
     explicitKeys<T extends object>(obj: T): (keyof T)[];
 
-    merge<A extends object, B extends object>(a: A, b: B): Partial<Omit<A, keyof B> & B>
+    merge<A extends object, B extends object>(
+      a: A,
+      b: B
+    ): Partial<Omit<A, keyof B> & B>;
   }
 
   interface String {
@@ -72,13 +75,26 @@ Object.explicitKeys = function <T extends object>(obj: T): (keyof T)[] {
  *
  * @returns the combined object
  */
-Object.merge = function <A extends object, B extends object>(a: A, b: B): Partial<A & B> {
-  const aNoUndefined = Object.fromEntries(Object.explicitEntries(a).filter(([_, aValue]) => aValue !== undefined) as [keyof A, A[keyof A]][]) as A;
-  const bNoUndefined = Object.fromEntries(Object.explicitEntries(b).filter(([_, bValue]) => bValue !== undefined) as [keyof B, B[keyof B]][]) as B;
+Object.merge = function <A extends object, B extends object>(
+  a: A,
+  b: B
+): Partial<A & B> {
+  const aNoUndefined = Object.fromEntries(
+    Object.explicitEntries(a).filter(([, aValue]) => aValue !== undefined) as [
+      keyof A,
+      A[keyof A],
+    ][]
+  ) as A;
+  const bNoUndefined = Object.fromEntries(
+    Object.explicitEntries(b).filter(([, bValue]) => bValue !== undefined) as [
+      keyof B,
+      B[keyof B],
+    ][]
+  ) as B;
   const res: Partial<A & B> = {
     ...aNoUndefined,
-    ...bNoUndefined
-  }
+    ...bNoUndefined,
+  };
   return res;
 };
 

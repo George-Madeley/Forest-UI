@@ -1,20 +1,15 @@
-import {
-  Button,
-  ButtonProps as MuiButtonProps,
-  IconButton,
-  IconButtonProps as MuiIconButtonProps,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-  Breakpoint,
-} from "@mui/material";
+import Button, { ButtonProps } from "@mui/material/Button";
+import IconButton, { IconButtonProps } from "@mui/material/IconButton";
+import { Breakpoint, useTheme } from "@mui/material/styles";
+import Tooltip from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 /**
  * Responsive Button Props
  */
 type ResponsiveButtonProps = Pick<
-  MuiButtonProps,
-  Extract<keyof MuiButtonProps, keyof MuiIconButtonProps>
+  ButtonProps,
+  Extract<keyof ButtonProps, keyof IconButtonProps>
 > & {
   /**
    * The text to use for the button. Will also be used for the tooltip text on
@@ -24,7 +19,7 @@ type ResponsiveButtonProps = Pick<
   /**
    * The icon to render as the button `startIcon` and as the Icon Buttons icon
    */
-  icon: MuiButtonProps["startIcon"];
+  icon: ButtonProps["startIcon"];
   /**
    * The breakpoint to switch between the Icon Button and the button
    */

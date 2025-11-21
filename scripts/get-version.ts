@@ -73,10 +73,7 @@ function getShortCommitHash(): string {
  * @param {object} versionInfo The object containing version, major, minor, patch, commitHash.
  * @param {string} filename The filename to write to.
  */
-function writeVersionJson(
-  versionInfo: VersionInfo,
-  filename = "version.json"
-) {
+function writeVersionJson(versionInfo: VersionInfo, filename = "version.json") {
   try {
     writeFileSync(filename, JSON.stringify(versionInfo, null, 2), {
       encoding: "utf-8",

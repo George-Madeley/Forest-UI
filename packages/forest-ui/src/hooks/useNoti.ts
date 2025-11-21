@@ -48,7 +48,7 @@ export default function useNoti(): UseNotiReturn {
     );
   }
 
-  const { staged, setStaged, setCommitted, committed } = context;
+  const { setStaged, setCommitted, committed } = context;
 
   /**
    * Formats the notification prior to being displayed
@@ -86,7 +86,7 @@ export default function useNoti(): UseNotiReturn {
         unstage(noti.id);
       }
     },
-    [setCommitted, staged, unstage]
+    [setCommitted, unstage]
   );
 
   /**
@@ -204,4 +204,3 @@ export default function useNoti(): UseNotiReturn {
     [add, addError, clear, remove, committed]
   );
 }
-

@@ -1,14 +1,11 @@
 import { ReactNode } from "react";
 
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionProps,
-  AccordionSummary,
-  Container,
-  Grid,
-} from "@mui/material";
+import Accordion, { AccordionProps } from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import Container from "@mui/material/Container";
+import Grid from "@mui/material/Grid";
 
 import useToggle from "../hooks/useToggle";
 

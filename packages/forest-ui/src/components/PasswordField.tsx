@@ -3,15 +3,12 @@ import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import {
-  FormHelperText,
-  Grid,
-  IconButton,
-  InputAdornment,
-  TextField,
-  TextFieldProps,
-  Theme,
-} from "@mui/material";
+import FormHelperText from "@mui/material/FormHelperText";
+import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import { Theme } from "@mui/material/styles";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
 
 import useToggle from "../hooks/useToggle";
 
@@ -152,4 +149,3 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
 );
 
 export default PasswordField;
-

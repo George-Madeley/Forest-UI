@@ -46,4 +46,3 @@ export default function DownloadProvider(props: PropsWithChildren) {
     </downloadContext.Provider>
   );
 }
-

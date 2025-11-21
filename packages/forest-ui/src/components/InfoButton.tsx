@@ -2,7 +2,7 @@ import { ProviderContext } from "notistack";
 import { ReactNode, useCallback } from "react";
 
 import InfoIcon from "@mui/icons-material/Info";
-import { IconButton } from "@mui/material";
+import IconButton from "@mui/material/IconButton";
 
 import useNoti from "../hooks/useNoti";
 

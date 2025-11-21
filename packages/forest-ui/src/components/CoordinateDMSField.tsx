@@ -1,6 +1,8 @@
 import { ChangeEvent, useState } from "react";
 
-import { InputAdornment, Stack, TextField } from "@mui/material";
+import InputAdornment from "@mui/material/InputAdornment";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 
 import { Cardinal, DMS, DmsUnits, serializeDMS } from "../utils/coordinates";
 

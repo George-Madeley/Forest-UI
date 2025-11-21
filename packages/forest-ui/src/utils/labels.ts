@@ -179,4 +179,3 @@ export default function createFormatLabel(
     getEnumLabelsByGroup,
   } as const;
 }
-

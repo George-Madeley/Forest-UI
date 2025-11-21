@@ -45,4 +45,3 @@ export * from "./useUpdateEffect";
 
 export { default as useWindowSize } from "./useWindowSize";
 export * from "./useWindowSize";
-

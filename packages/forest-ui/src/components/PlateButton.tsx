@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-import {
-  Card,
-  CardActionArea,
+import Card from "@mui/material/Card";
+import CardActionArea, {
   CardActionAreaProps,
-  CardContent,
-  useTheme,
-} from "@mui/material";
+} from "@mui/material/CardActionArea";
+import CardContent from "@mui/material/CardContent";
+import { useTheme } from "@mui/material/styles";
 
 import getMesh, { MeshColor } from "../styles/mesh";
 import { Icon } from "../types";
@@ -73,6 +72,7 @@ export default function PlateButton(props: PlateButtonProps) {
   const style = useMemo(() => {
     return getMesh(
       theme,
+      // eslint-disable-next-line react-hooks/purity
       seed ?? Math.random(),
       props.disabled ? "disabled" : color
     );

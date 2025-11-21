@@ -1,4 +1,8 @@
-import "react-international-phone/style.css";
+/**
+ * To render this component correctly, you will need to import or link to the
+ * following css file:
+ * import "react-international-phone/style.css";
+ */
 
 import {
   CountryIso2,
@@ -8,15 +12,11 @@ import {
   usePhoneInput,
 } from "react-international-phone";
 
-import {
-  InputAdornment,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  TextField,
-  TextFieldProps,
-  Typography,
-} from "@mui/material";
+import InputAdornment from "@mui/material/InputAdornment";
+import MenuItem from "@mui/material/MenuItem";
+import Select, { SelectChangeEvent } from "@mui/material/Select";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 
 /**
  * Phone field props

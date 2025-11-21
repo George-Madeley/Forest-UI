@@ -1,6 +1,6 @@
 import { ChangeEvent, useCallback } from "react";
 
-import { TextField } from "@mui/material";
+import TextField from "@mui/material/TextField";
 
 interface CoordinateDecimalFieldProps {
   /**
