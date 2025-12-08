@@ -70,6 +70,19 @@ export interface NotiContext {
    * Set the committed notification state
    */
   setCommitted: Dispatch<SetStateAction<Noti[]>>;
+  /**
+   * Noti drawer open state
+   */
+  drawerOpen: boolean;
+  /**
+   * Toggle the Noti drawer open state. Note, if the `disableNotiDrawer` props
+   * of the `NotiProvider` is set, this will not toggle the in-built Noti
+   * drawer.
+   */
+  toggleDrawerOpen: {
+    (value: boolean): void;
+    (): void;
+  };
 }
 
 /**

@@ -29,6 +29,19 @@ interface UseNotiReturn {
    * List of all committed notifications
    */
   committedNoti: Noti[];
+  /**
+   * Noti drawer open state
+   */
+  drawerOpen: boolean;
+  /**
+   * Toggle the Noti drawer open state. Note, if the `disableNotiDrawer` props
+   * of the `NotiProvider` is set, this will not toggle the in-built Noti
+   * drawer.
+   */
+  toggleDrawerOpen: {
+    (value: boolean): void;
+    (): void;
+  };
 }
 
 export default function useNoti(): UseNotiReturn {
@@ -48,7 +61,8 @@ export default function useNoti(): UseNotiReturn {
     );
   }
 
-  const { setStaged, setCommitted, committed } = context;
+  const { setStaged, setCommitted, committed, drawerOpen, toggleDrawerOpen } =
+    context;
 
   /**
    * Formats the notification prior to being displayed
@@ -200,6 +214,8 @@ export default function useNoti(): UseNotiReturn {
       clearNoti: clear,
       removeNoti: remove,
       committedNoti: committed,
+      drawerOpen,
+      toggleDrawerOpen,
     }),
     [add, addError, clear, remove, committed]
   );

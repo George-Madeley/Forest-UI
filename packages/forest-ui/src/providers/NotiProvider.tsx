@@ -2,8 +2,11 @@ import { SnackbarProvider, SnackbarProviderProps } from "notistack";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import NotiAlert from "../components/NotiAlert";
+import NotiDrawer from "../components/NotiDrawer";
 import notiContext, { Noti } from "../contexts/notiContext";
 import useEventListener from "../hooks/useEventListener";
+import useToggle from "../hooks/useToggle";
+import { drawerClasses } from "@mui/material/Drawer";
 
 /**
  * Props for the notification provider
@@ -14,6 +17,10 @@ interface NotiProviderProps extends SnackbarProviderProps {
    * notifications do not appear over the top nav bar.
    */
   navbarHeight?: number;
+  /**
+   * If true, the in-built notification drawer will be disabled and never open
+   */
+  disableNotiDrawer?: boolean;
 }
 
 /**
@@ -37,6 +44,11 @@ export default function NotiProvider(props: NotiProviderProps) {
    * the user then automatically close after a specified duration of time
    */
   const [staged, setStaged] = useState<Noti[]>([]);
+
+  /**
+   * The open state for the notification drawer
+   */
+  const [drawerOpen, toggleDrawerOpen] = useToggle(false);
 
   /**
    * List of all committed notifications. These are notifications that have
@@ -97,6 +109,8 @@ export default function NotiProvider(props: NotiProviderProps) {
         committed,
         setStaged,
         setCommitted,
+        drawerOpen,
+        toggleDrawerOpen,
       }}
     >
       <SnackbarProvider
@@ -110,6 +124,27 @@ export default function NotiProvider(props: NotiProviderProps) {
         ref={snackbarRef}
       >
         {props.children}
+        {!props.disableNotiDrawer && (
+          <NotiDrawer
+            open={drawerOpen}
+            anchor="right"
+            ModalProps={{
+              keepMounted: false,
+            }}
+            sx={{
+              // App bar is 1300, notistack is 1400, use 1500 to position on top
+              // of both
+              zIndex: 1500,
+              [`& .${drawerClasses.paper}`]: {
+                minWidth: { xs: "100%", sm: "400px" },
+                backgroundImage: "none",
+                borderLeftWidth: "1px",
+                borderStyle: "solid",
+                borderColor: "divider",
+              },
+            }}
+          />
+        )}
       </SnackbarProvider>
     </notiContext.Provider>
   );
