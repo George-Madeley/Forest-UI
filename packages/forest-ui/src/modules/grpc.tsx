@@ -2,10 +2,12 @@ import "../overrides";
 
 import { Metadata } from "nice-grpc-common";
 import {
+  AnyMethodDefinition,
   Client,
   CompatServiceDefinition,
   createChannel,
   createClient,
+  DefaultCallOptions,
   NormalizedServiceDefinition,
   ServiceDefinition,
 } from "nice-grpc-web";
@@ -18,43 +20,82 @@ import {
   isTsProtoServiceDefinition,
 } from "nice-grpc-web/lib/service-definitions/ts-proto";
 import {
+  MethodRequestIn,
   MethodRequestOut,
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
 import { createContext, PropsWithChildren, useContext, useState } from "react";
 
-import { useMutation, UseMutationOptions } from "@tanstack/react-query";
+import {
+  QueryKey,
+  useMutation,
+  UseMutationOptions,
+  useQuery,
+  UseQueryOptions,
+} from "@tanstack/react-query";
+import { Frame, TransportParams } from "nice-grpc-web/lib/client/Transport";
 
-import { decodeProtoMessage, encodeProtoMessageJson } from "../utils/base64";
+/**
+ * Checks if a given interface is empty (i.e., no attributes or methods)
+ */
+type IsEmpty<T> = [keyof T] extends [never] ? true : false;
+
+/**
+ * Returns a union of keys of all the RPC methods in the service which do not
+ * require an argument to be called. i.e., argument type is Empty
+ */
+type EmptyServiceMethods<
+  Service extends NormalizedServiceDefinition<CompatServiceDefinition>,
+> = {
+  [Method in keyof Service]: Service[Method] extends AnyMethodDefinition
+    ? IsEmpty<ReturnType<Service[Method]["requestDeserialize"]>> extends true
+      ? Method
+      : never
+    : never;
+}[keyof Service];
 
 /**
  * Options that can be applied globally via the `GrpcProvider` or individually
  * via the `useGrpc()` hook
  */
-export interface GrpcProviderOptions {
+export interface GrpcProviderOptions<
+  Service extends CompatServiceDefinition,
+  GrpcMetadata extends Record<string, string | undefined>,
+> {
   /**
-   * Whether to use the gRPC Web Proxy
+   * The URL of the endpoint to make the gRPC request to
    */
-  useProxy?: boolean;
+  url: string;
   /**
-   * If using proxy, the URL of the proxy endpoint to make the gRPC request to
+   * To send data to a REST backend/proxy instead of gRPC
    */
-  proxyUrl?: string;
-  /**
-   * If not using proxy, the URL of the API endpoint to make the HTTP request to
-   */
-  apiUrl?: string;
+  useRest?: boolean;
   /**
    * Metadata to pass to the request
    */
-  metadata?: Record<string, string | undefined>;
+  metadata?: GrpcMetadata;
+  /**
+   * The transport to use for the channel. If not specified, the default
+   * transport based on fetch will be used. Other supported transports include
+   * WebsocketTransport (works only with grpcwebproxy) and NodeHttpTransport
+   * (works only in NodeJS).
+   * @param params - Transportation data
+   * @returns Returned data
+   */
+  transport?: (params: TransportParams) => AsyncIterable<Frame>;
+  /**
+   * Default call options per method, or `'*'` for all methods.
+   */
+  defaultCallOptions?: DefaultCallOptions<NormalizedServiceDefinition<Service>>;
 }
 
 /**
  * The gRPC Context
  */
-export interface GrpcContext<Service extends ServiceDefinition>
-  extends GrpcProviderOptions {
+export interface GrpcContext<
+  Service extends ServiceDefinition,
+  GrpcMetadata extends Record<string, string | undefined>,
+> extends GrpcProviderOptions<Service, GrpcMetadata> {
   /**
    * The gRPC Web Client instance
    */
@@ -65,12 +106,50 @@ export interface GrpcContext<Service extends ServiceDefinition>
  * Options for the `useGrpc()` hook. Extends the `UseMutationOptions` allowing
  * you to use the same options as the `useMutation` hook.
  */
-export interface UseGrpcOptions<Request = void, Response = unknown>
-  extends ExplicitOmit<
+export interface UseGrpcOptions<
+  Service extends CompatServiceDefinition,
+  GrpcMetadata extends Record<string, string | undefined>,
+  Request = void,
+  Response = unknown,
+> extends ExplicitOmit<
       UseMutationOptions<Response, Error, Request, unknown>,
       "mutationFn"
     >,
-    GrpcProviderOptions {}
+    ExplicitOmit<
+      GrpcProviderOptions<Service, GrpcMetadata>,
+      "defaultCallOptions" | "transport"
+    > {}
+
+/**
+ * Options for the `useGrpcQuery()` hook. Extends the `UseQueryOptions` allowing
+ * you to use the same options as the `useQuery` hook.
+ */
+export interface UseGrpcQueryOptions<
+  Service extends CompatServiceDefinition,
+  GrpcMetadata extends Record<string, string | undefined>,
+  Response = unknown,
+> extends ExplicitOmit<
+      UseQueryOptions<unknown, Error, Response, QueryKey>,
+      "queryFn"
+    >,
+    ExplicitOmit<
+      GrpcProviderOptions<Service, GrpcMetadata>,
+      "defaultCallOptions" | "transport"
+    > {
+  /**
+   * Is called when either the gRPC or REST request succeeds. Used to
+   * perform some additional computation with the response message.
+   * @param response - The response message from the gRPC/REST request.
+   */
+  onSuccess: (response: Response) => void;
+  /**
+   * Is called when either the gRPC or REST request fails with an error. Used to
+   * perform some additional computation with the caught error. The caught error
+   * is still thrown _after_ this function is executed.
+   * @param error - The error thrown by the fetch-request process.
+   */
+  onError: (error: unknown) => void;
+}
 
 /**
  * Creates a type-safe gRPC context and hook instance for your given gRPC
@@ -82,7 +161,7 @@ export default function createGrpc<
   UseGrpcMetadata extends {
     [Key in keyof UseGrpcMetadata]: string | undefined;
   },
-  CompatService extends CompatServiceDefinition,
+  CompatService extends CompatServiceDefinition = CompatServiceDefinition,
 >(compatService: CompatService) {
   // The provided service may be implement the TsProto service interface, the
   // gRPC Web service interface, the Nice gRPC service interface. This section
@@ -108,9 +187,9 @@ export default function createGrpc<
   /**
    * gRPC context to provide
    */
-  const grpcContext = createContext<GrpcContext<Service> | undefined>(
-    undefined
-  );
+  const grpcContext = createContext<
+    GrpcContext<Service, UseGrpcMetadata> | undefined
+  >(undefined);
 
   /**
    * gRPC Context provider. This create an instance of the gRPC web client and
@@ -119,24 +198,42 @@ export default function createGrpc<
    * @param props - global default options for the `useGrpc` hook
    * @returns The context provider component
    */
-  function GrpcProvider(props: PropsWithChildren<GrpcProviderOptions>) {
-    const { children, proxyUrl, ...grpcProviderOptions } = props;
-
+  function GrpcProvider(
+    props: PropsWithChildren<GrpcProviderOptions<Service, UseGrpcMetadata>>
+  ) {
     // eslint-disable-next-line react/hook-use-state
     const [grpcClient] = useState<Client<Service>>(
-      createClient(service, createChannel(proxyUrl ?? ""))
+      createClient(
+        service,
+        createChannel(props.url ?? "", props.transport),
+        props.defaultCallOptions
+      )
     );
 
     return (
       <grpcContext.Provider
         value={{
           client: grpcClient,
-          ...grpcProviderOptions,
+          ...props,
         }}
       >
-        {children}
+        {props.children}
       </grpcContext.Provider>
     );
+  }
+
+  /**
+   * Provides access to the gRPC client stored in the provider.
+   * @returns THe client instance held by the `GrpcProvider`
+   */
+  function useGrpcClient(): Client<Service> {
+    const context = useContext(grpcContext);
+    if (context === undefined) {
+      throw new Error(
+        "`useGrpcClient()` can only be used in child components of the `<GrpcProvider>` component"
+      );
+    }
+    return context.client;
   }
 
   /**
@@ -154,7 +251,12 @@ export default function createGrpc<
   >(
     methodName: Method,
     options?: Partial<
-      UseGrpcOptions<[Request] | [Request, UseGrpcMetadata], Response>
+      UseGrpcOptions<
+        Service,
+        UseGrpcMetadata,
+        [Request] | [Request, UseGrpcMetadata],
+        Response
+      >
     >
   ) {
     const context = useContext(grpcContext);
@@ -167,17 +269,11 @@ export default function createGrpc<
 
     const client = context.client;
     const {
-      useProxy,
-      apiUrl,
+      useRest,
+      url = context.url,
       metadata: defaultMetadata,
       ...useMutationOptions
     } = Object.merge(context, options ?? {});
-
-    if (!useProxy && apiUrl === undefined) {
-      throw new Error(
-        "You cannot set `useProxy` to false if `grpcApi` is undefined"
-      );
-    }
 
     return useMutation({
       ...useMutationOptions,
@@ -193,8 +289,8 @@ export default function createGrpc<
           [request] = value;
         }
 
-        if (useProxy) {
-          const key = methodName as keyof Client<Service>;
+        const key = methodName as keyof Client<Service>;
+        if (!useRest) {
           const method = client[key];
           const metadata = new Metadata({
             ...defaultMetadata,
@@ -202,22 +298,99 @@ export default function createGrpc<
           } as Record<string, string>);
           const response = await method(request, { metadata });
           return response as Response;
-        } else if (apiUrl) {
-          const response = await fetch(apiUrl, {
+        } else {
+          const response = await fetch(url, {
             method: "POST",
             headers: {
               ...defaultMetadata,
               ...grpcMetadata,
-              "Content-Type": "application/json",
+              "Content-Type": "application/octet-stream",
             },
-            body: encodeProtoMessageJson(request),
+            body: service[key]["requestSerialize"](
+              request
+            ) as Uint8Array<ArrayBuffer>,
           });
-          const parsed = await response.json();
-          return decodeProtoMessage<Response>(parsed);
-        } else {
-          throw new Error(
-            "You must either use the gRPC Web Proxy or provide an API URL if you wish to make gRPC requests"
-          );
+          const parsed = await response.arrayBuffer();
+          return service[key]["responseDeserialize"](new Uint8Array(parsed));
+        }
+      },
+    });
+  }
+
+  /**
+   * gRPC Query hook to make gRPC on component mount.
+   *
+   * @note Only allows requests to RPCs where the request type is Empty
+   * @param methodName - The name of the RPC to create the query for
+   * @param options - Options to pass to the query
+   * @returns An instance of the `useQuery` hook designed to call the
+   * specified RPC method via the gRPC Web Proxy or via a pre-defined HTTP REST
+   * endpoint
+   */
+  function useGrpcQuery<
+    Method extends EmptyServiceMethods<Service>,
+    Response extends MethodResponseOut<Service[Method]>,
+  >(
+    methodName: Method,
+    options?: Partial<UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>>
+  ) {
+    const context = useContext(grpcContext);
+
+    if (context === undefined) {
+      throw new Error(
+        "`useGrpcQuery()` can only be used in child components of the `<GrpcProvider>` component"
+      );
+    }
+
+    const client = context.client;
+    const {
+      useRest,
+      url = context.url,
+      metadata: defaultMetadata,
+      onSuccess,
+      onError,
+      ...useQueryOptions
+    } = Object.merge(context, options ?? {});
+
+    return useQuery({
+      ...useQueryOptions,
+      queryKey: [methodName, ...(useQueryOptions.queryKey ?? [])],
+      queryFn: async (): Promise<Response> => {
+        try {
+          const key = methodName as keyof Client<Service>;
+          let response: Response;
+          if (!useRest) {
+            const method = client[key];
+            const metadata = new Metadata({
+              ...defaultMetadata,
+            } as Record<string, string>);
+            response = (await method(
+              {} as MethodRequestIn<
+                NormalizedServiceDefinition<Service>[keyof NormalizedServiceDefinition<Service>]
+              >,
+              { metadata }
+            )) as Response;
+          } else {
+            const res = await fetch(url, {
+              method: "POST",
+              headers: {
+                ...defaultMetadata,
+                "Content-Type": "application/octet-stream",
+              },
+              body: service[key]["requestSerialize"](
+                {}
+              ) as Uint8Array<ArrayBuffer>,
+            });
+            const parsed = await res.arrayBuffer();
+            response = service[key]["responseDeserialize"](
+              new Uint8Array(parsed)
+            );
+          }
+          if (onSuccess) onSuccess(response);
+          return response;
+        } catch (err) {
+          if (onError) onError(err);
+          throw err;
         }
       },
     });
@@ -225,6 +398,8 @@ export default function createGrpc<
 
   return {
     GrpcProvider,
+    useGrpcClient,
     useGrpc,
+    useGrpcQuery,
   } as const;
 }

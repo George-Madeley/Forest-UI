@@ -1,3 +1,5 @@
+"use client";
+
 import { ChangeEvent, forwardRef, useState } from "react";
 import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
@@ -10,8 +12,6 @@ import InputAdornment from "@mui/material/InputAdornment";
 import { Theme } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 
-import useToggle from "../hooks/useToggle";
-
 /**
  * Password field props
  */
@@ -21,6 +21,11 @@ type PasswordFieldProps = TextFieldProps & {
    * provided by `zxcvbn`
    */
   showStrength?: boolean;
+  /**
+   * THe initial visibility of the password. If true, the password is rendered
+   * as text
+   */
+  initialVisibility?: boolean;
 };
 
 /**
@@ -29,17 +34,22 @@ type PasswordFieldProps = TextFieldProps & {
  */
 const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordFieldRef(props, ref) {
-    const { showStrength, helperText, ...textFieldProps } = props;
+    const { showStrength, helperText, initialVisibility, ...textFieldProps } =
+      props;
 
     /**
      * toggle the password visibility
      */
-    const [showPassword, toggleShowPassword] = useToggle(false);
+    const [showPassword, setShowPassword] = useState<boolean>(
+      initialVisibility ?? false
+    );
 
     /**
      * password strength
      */
-    const [passwordStrength, setPasswordStrength] = useState<ZXCVBNScore>(0);
+    const [passwordStrength, setPasswordStrength] = useState<ZXCVBNScore>(
+      zxcvbn(String(textFieldProps.value ?? "")).score
+    );
 
     /**
      * Handle password changes
@@ -123,7 +133,10 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton edge="end" onClick={toggleShowPassword}>
+                <IconButton
+                  edge="end"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
                   {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
                 </IconButton>
               </InputAdornment>
@@ -141,6 +154,14 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             color: "white !important",
           },
           pb: showStrength ? "8px" : "unset",
+          // This prevents Microsoft Edge from adding their own password
+          // visibility toggle
+          "& *::-ms-reveal": {
+            display: "none !important",
+          },
+          "& *::-ms-clear": {
+            display: "none !important",
+          },
         }}
         type={showPassword ? "text" : "password"}
       />

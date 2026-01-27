@@ -1,0 +1,248 @@
+"use client";
+
+import Grid, { GridProps } from "@mui/material/Grid";
+import { useTheme, useThemeProps } from "@mui/material/styles";
+import { SvgIconOwnProps } from "@mui/material/SvgIcon";
+import Typography from "@mui/material/Typography";
+import { Theme } from "@mui/system/createTheme";
+import styled from "@mui/system/styled";
+import useMediaQuery from "@mui/system/useMediaQuery";
+import { forwardRef, ReactNode } from "react";
+import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
+
+/**
+ * Icon Status Row Props
+ */
+export interface IconStatusProps {
+  /**
+   * Status heading. If a sting, number, or boolean is used, `IconStatus` wraps
+   * the heading an formats the text accordingly.
+   */
+  heading: ReactNode;
+  /**
+   * Icon color
+   */
+  color: ExplicitExtract<
+    SvgIconOwnProps["color"],
+    "success" | "warning" | "error" | "disabled"
+  >;
+  /**
+   * Caption to render
+   */
+  caption?: string | string[];
+  /**
+   * Icon to render.
+   * @requires the `color` prop to be undefined for the given `color` prop to be
+   * applied to the icon.
+   */
+  icon: ReactNode;
+  /**
+   * The size of the icon container.
+   * @default "auto"
+   */
+  iconSize?: GridProps["size"];
+  /**
+   * Dictates the position of the icon.
+   * @default "start"
+   * It should be noted that `"center"` is only applied whe the size is
+   * `"medium"`. When the size is `"small"` and `iconPosition` is `"center"`,
+   * `iconPosition` will go back to its default
+   */
+  iconPosition?: "start" | "center" | "end";
+  /**
+   * If true, the heading, caption, and Icon, will be rendered in a disabled
+   * style
+   */
+  disabled?: boolean;
+  /**
+   * If true, the heading will no longer be wrapped and instead use an ellipses
+   * when the context overflows
+   * @requires `heading` to be set to either a string, number, or boolean`
+   */
+  disableWrap?: boolean;
+  /**
+   * The size of the container:
+   * - small: means the heading the heading and caption are in a column
+   * - medium: means the heading the heading and caption are in a row
+   * - undefined: determined by the size of the view port
+   */
+  size?: "small" | "medium";
+}
+
+interface IconStatusOwnerState extends IconStatusProps {
+  isMedium: boolean;
+}
+
+/**
+ * Get the icon color
+ * @param theme - The MUI theme to get the color from
+ * @param ownerState - The owner state.
+ * @returns The color to style the icon
+ */
+function getIconColor(theme: Theme, ownerState: IconStatusOwnerState) {
+  if (ownerState.disabled) return theme.palette.action.disabled;
+  switch (ownerState.color) {
+    case "error":
+    case "success":
+    case "warning":
+      return theme.palette[ownerState.color].main;
+    default:
+      return theme.palette.action.disabled;
+  }
+}
+
+/**
+ * Icon Status root component
+ */
+const IconStatusRoot = styled(Grid, {
+  name: iconStatusName,
+  slot: "root",
+})<{ ownerState: IconStatusOwnerState }>(({ ownerState }) => ({
+  alignItems: ownerState.isMedium ? "center" : "start",
+  flexDirection: ownerState.iconPosition === "end" ? "row-reverse" : "row",
+  overflow: "hidden",
+  width: "100%",
+}));
+
+/**
+ * Icon Status icon container component
+ */
+const IconStatusIcon = styled(Grid, {
+  name: iconStatusName,
+  slot: "icon",
+})<{ ownerState: IconStatusOwnerState }>(({ ownerState, theme }) => ({
+  alignItems: ownerState.isMedium ? "center" : "start",
+  justifyContent: "center",
+  ["& > *"]: {
+    color: getIconColor(theme, ownerState),
+  },
+}));
+
+/**
+ * Icon Status content container component
+ */
+const IconStatusContent = styled(Grid, {
+  name: iconStatusName,
+  slot: "content",
+})<{ ownerState: IconStatusOwnerState }>(({ ownerState }) => ({
+  alignItems: ownerState.isMedium ? "center" : "start",
+  flexDirection: ownerState.isMedium ? "row" : "column",
+}));
+
+/**
+ * Icon Status heading container component
+ */
+const IconStatusHeading = styled(Grid, {
+  name: iconStatusName,
+  slot: "heading",
+})<{ ownerState: IconStatusOwnerState }>(() => ({}));
+
+/**
+ * Icon Status caption component
+ */
+const IconStatusCaption = styled(Grid, {
+  name: iconStatusName,
+  slot: "caption",
+})<{ ownerState: IconStatusOwnerState }>(() => ({}));
+
+/**
+ * Renders a status element with an accommodating icon and caption
+ */
+const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
+  function IconStatus(inProps, ref) {
+    const props = useThemeProps({ props: inProps, name: "ForestIconStatus" });
+
+    const theme = useTheme();
+    const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
+
+    const caption = props.caption
+      ? Array.isArray(props.caption)
+        ? props.caption
+        : [props.caption]
+      : [];
+
+    const size: NonNullable<IconStatusProps["size"]> =
+      props.size ?? (isXSmall ? "small" : "medium");
+    const isMedium = size === "medium";
+
+    const ownerState = { ...props, isMedium };
+
+    const iconContainer = (
+      <IconStatusIcon
+        container
+        ownerState={ownerState}
+        size={props.iconSize ?? "auto"}
+      >
+        {props.icon}
+      </IconStatusIcon>
+    );
+
+    return (
+      <IconStatusRoot
+        className={[
+          props.disabled ? iconStatusClasses.disabled : "",
+          isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
+        ].join(" ")}
+        container
+        ownerState={ownerState}
+        ref={ref}
+        spacing={1}
+      >
+        {(props.iconPosition !== "center" || !isMedium) && iconContainer}
+        <IconStatusContent
+          columns={12}
+          container
+          ownerState={ownerState}
+          size="grow"
+        >
+          <IconStatusHeading
+            ownerState={ownerState}
+            size={{ xs: isMedium ? 6 : 12, sm: 6, lg: 4 }}
+          >
+            {typeof props.heading === "string" ||
+            typeof props.heading === "number" ||
+            typeof props.heading === "boolean" ? (
+              <Typography
+                {...(props.disableWrap
+                  ? {
+                      noWrap: true,
+                      textOverflow: "ellipsis",
+                    }
+                  : {
+                      noWrap: false,
+                    })}
+                color={props.disabled ? "textDisabled" : "textPrimary"}
+                sx={{
+                  minWidth: "fit-content",
+                }}
+              >
+                {props.heading}
+              </Typography>
+            ) : (
+              props.heading
+            )}
+          </IconStatusHeading>
+          {props.iconPosition === "center" && isMedium && iconContainer}
+          <IconStatusCaption
+            ownerState={ownerState}
+            size={isMedium ? "grow" : 12}
+          >
+            {caption.map((line, index) => (
+              <Typography
+                color={props.disabled ? "textDisabled" : "textSecondary"}
+                fontSize="0.875rem"
+                fontWeight="light"
+                key={index}
+                sx={{ userSelect: "all" }}
+              >
+                {line}
+              </Typography>
+            ))}
+          </IconStatusCaption>
+        </IconStatusContent>
+      </IconStatusRoot>
+    );
+  }
+);
+
+export default IconStatus;

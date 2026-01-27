@@ -1,9 +1,12 @@
+"use client";
+
 import { CustomContentProps, SnackbarContent, useSnackbar } from "notistack";
 import { forwardRef, useCallback } from "react";
 
 import Alert from "@mui/material/Alert";
-import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
+import IconButton from "@mui/material/IconButton";
+import CloseIcon from "@mui/icons-material/Close";
 
 /**
  * Notification alert component. A custom replacement for Notistack snackbar
@@ -28,12 +31,12 @@ const NotiAlert = forwardRef<HTMLDivElement, CustomContentProps>(
               {typeof props.action === "function"
                 ? props.action(props.id)
                 : props.action}
-              <Button color="inherit" onClick={handleDismiss} size="small">
-                Close
-              </Button>
+              <IconButton color="inherit" onClick={handleDismiss} size="small">
+                <CloseIcon />
+              </IconButton>
             </Stack>
           }
-          severity={props.variant === "default" ? "success" : props.variant}
+          severity={props.variant === "default" ? "info" : props.variant}
           sx={{ width: "100%" }}
         >
           {props.message}

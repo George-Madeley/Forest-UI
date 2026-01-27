@@ -5,6 +5,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
+    "@mui/system": "^7.3.7",
     "@tanstack/react-query": "^5.90.6",
     "@toolpad/core": "^0.16.0",
     "nice-grpc-common": "^2.0.2",
@@ -18,7 +19,8 @@
   },
   "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
   "devDependencies": {
-    "@types/zxcvbn": "^4.4.5"
+    "@types/zxcvbn": "^4.4.5",
+    "tsup": "^8.5.1"
   },
   "engines": {
     "node": ">=14.0.0"
@@ -40,7 +42,9 @@
     "directory": "build"
   },
   "scripts": {
-    "typescript": "tsc -p tsconfig.json"
+    "typescript": "tsc -p tsconfig.json",
+    "gen:bundle": "tsup"
   },
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "type": "module"
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import { Serializable } from "../types";
 import useStorage from "./useStorage";
 

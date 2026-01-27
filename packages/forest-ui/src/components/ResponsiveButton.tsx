@@ -1,21 +1,18 @@
+"use client";
+
 import Button, { ButtonProps } from "@mui/material/Button";
 import IconButton, { IconButtonProps } from "@mui/material/IconButton";
 import { Breakpoint, useTheme } from "@mui/material/styles";
-import Tooltip from "@mui/material/Tooltip";
+import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 /**
  * Responsive Button Props
  */
 type ResponsiveButtonProps = Pick<
-  ButtonProps,
-  Extract<keyof ButtonProps, keyof IconButtonProps>
+  Omit<ButtonProps, "children">,
+  Extract<keyof Omit<ButtonProps, "children">, keyof IconButtonProps>
 > & {
-  /**
-   * The text to use for the button. Will also be used for the tooltip text on
-   * the icon button
-   */
-  title: string;
   /**
    * The icon to render as the button `startIcon` and as the Icon Buttons icon
    */
@@ -24,6 +21,14 @@ type ResponsiveButtonProps = Pick<
    * The breakpoint to switch between the Icon Button and the button
    */
   breakpoint: Breakpoint;
+  /**
+   * The child for the Button and the title for the tooltip for the IconButton
+   */
+  children: string;
+  /**
+   * Props to pass to the the Tooltip component
+   */
+  tooltipProps?: Omit<TooltipProps, "title" | "children">;
 };
 
 /**
@@ -32,24 +37,22 @@ type ResponsiveButtonProps = Pick<
  * button will be rendered, else the button will be rendered.
  */
 export default function ResponsiveButton(props: ResponsiveButtonProps) {
+  const { icon, breakpoint, children, tooltipProps, ...buttonProps } = props;
+
   const theme = useTheme();
-  const isLarge = useMediaQuery(theme.breakpoints.up(props.breakpoint));
+  const isLarge = useMediaQuery(theme.breakpoints.up(breakpoint));
 
   if (isLarge) {
     return (
-      <Button {...props} startIcon={props.icon} variant="contained">
-        {props.title}
-        {props.children}
+      <Button {...buttonProps} startIcon={icon}>
+        {children}
       </Button>
     );
   } else {
     return (
-      <Tooltip placement="top-start" title={props.title}>
+      <Tooltip {...tooltipProps} title={children}>
         <span>
-          <IconButton {...props}>
-            {props.icon}
-            {props.children}
-          </IconButton>
+          <IconButton {...buttonProps}>{icon}</IconButton>
         </span>
       </Tooltip>
     );

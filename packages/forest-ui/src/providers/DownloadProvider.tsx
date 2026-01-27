@@ -1,3 +1,5 @@
+"use client";
+
 import { PropsWithChildren, useCallback, useRef } from "react";
 import { Link } from "react-router";
 

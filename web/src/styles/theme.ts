@@ -1,0 +1,94 @@
+"use client";
+
+import { ColorSystemOptions, createTheme } from "@mui/material/styles";
+
+const lightTheme: ColorSystemOptions = {
+  palette: {
+    primary: {
+      main: "#27732c",
+    },
+    secondary: {
+      main: "#8fbfa9",
+    },
+    background: {
+      default: "#eef6f1",
+      paper: "#f5faf7",
+    },
+  },
+};
+
+const darkTheme: ColorSystemOptions = {
+  palette: {
+    primary: {
+      main: "#8fbfa9",
+    },
+    secondary: {
+      main: "#8fbfa9",
+    },
+  },
+};
+
+const initialTheme = createTheme({
+  cssVariables: {
+    colorSchemeSelector: "data-toolpad-color-scheme",
+  },
+  colorSchemes: {
+    dark: darkTheme,
+    light: lightTheme,
+  },
+  palette: lightTheme.palette,
+});
+
+const theme = createTheme(initialTheme, {
+  components: {
+    MuiAlert: {
+      defaultProps: {
+        variant: "outlined",
+      },
+    },
+    MuiAccordion: {
+      defaultProps: {
+        sx: {
+          ["&::before"]: {
+            display: "none",
+          },
+        },
+      },
+    },
+    MuiTypography: {
+      styleOverrides: {
+        root: {
+          variants: [
+            {
+              props: { variant: "body1" },
+              style: {
+                color: initialTheme.vars?.palette.text.secondary,
+              },
+            },
+            {
+              props: { variant: "body2" },
+              style: {
+                color: initialTheme.vars?.palette.text.secondary,
+              },
+            },
+          ],
+        },
+      },
+    },
+    MuiAlertTitle: {
+      defaultProps: {
+        color: "inherit",
+        sx: {
+          fontWeight: 700,
+        },
+      },
+    },
+    MuiCode: {
+      defaultProps: {
+        variant: "outlined",
+      },
+    },
+  },
+});
+
+export default theme;

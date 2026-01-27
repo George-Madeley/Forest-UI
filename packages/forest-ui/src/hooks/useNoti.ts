@@ -1,34 +1,44 @@
+"use client";
+
 import { useSnackbar } from "notistack";
 import { ReactNode, useCallback, useContext, useMemo } from "react";
 
-import notiContext, { Noti } from "../contexts/notiContext";
+import notiContext, { Noti, NotiContentOptions } from "../contexts/notiContext";
 
 interface UseNotiReturn {
   /**
    * Add a notification of an error object. The function will infer the message,
    * error code, and stack to then add an error notification
    * @param error - The caught error to display as a notification
+   * @returns the noti unique identifier
    */
-  addErrorNoti: (error: unknown) => void;
+  addErrorNoti: (error: unknown) => Noti["key"];
   /**
    * Adds a notification with the given message an options
    * @param message - The message to render
    * @param options - Options associated with the notification
+   * @returns the noti unique identifier
    */
-  addNoti: (message: Noti["message"], options?: Noti["options"]) => void;
+  addNoti: (
+    message: Noti["message"],
+    options?: Partial<NotiContentOptions>
+  ) => Noti["key"];
   /**
-   * Remove the notification with the given ID
-   * @param id - THe ID of the notification to remove
+   * Closes the Noti with the given key
+   * @param key - THe key of the noti to close. If no key is provided, all
+   * staged notis will be closed.
    */
-  removeNoti: (id: Noti["id"]) => void;
+  closeNoti: (key?: Noti["key"]) => void;
   /**
-   * Clears all notifications
+   * Remove the notification with the given key
+   * @param key - The key of the notification to remove. If no key is provided,
+   * all committed notis will be removed
    */
-  clearNoti: () => void;
+  removeNoti: (key?: Noti["key"]) => void;
   /**
    * List of all committed notifications
    */
-  committedNoti: Noti[];
+  committedNoti: readonly Noti[];
   /**
    * Noti drawer open state
    */
@@ -48,7 +58,7 @@ export default function useNoti(): UseNotiReturn {
   /**
    * Used to display the added notification
    */
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
 
   /**
    * Notification context
@@ -69,21 +79,21 @@ export default function useNoti(): UseNotiReturn {
    */
   const formatNotification = useCallback((notification: Noti) => {
     let content = "";
-    if (notification.options.code) {
-      content += `[Code: ${notification.options.code}] - `;
+    if (notification.code) {
+      content += `[Code: ${notification.code}] - `;
     }
     content += `${notification.message}`;
     return content;
   }, []);
 
   /**
-   * Unstage the notification with the given ID
-   * @param id - The ID of the notification to unstage
+   * Unstage the notification with the given key
+   * @param key - The key of the notification to unstage
    */
   const unstage = useCallback(
-    (id: Noti["id"]) => {
+    (key: Noti["key"]) => {
       setStaged((prev) =>
-        prev.filter((notification) => notification.id !== id)
+        prev.filter((notification) => notification.key !== key)
       );
     },
     [setStaged]
@@ -97,7 +107,7 @@ export default function useNoti(): UseNotiReturn {
     (noti: Noti) => {
       if (noti) {
         setCommitted((prev) => [...prev, noti]);
-        unstage(noti.id);
+        unstage(noti.key);
       }
     },
     [setCommitted, unstage]
@@ -118,18 +128,14 @@ export default function useNoti(): UseNotiReturn {
       } else {
         body = notification.message;
       }
-      enqueueSnackbar(body, {
-        ...notification.options,
-      });
-      if (notification.options) {
-        if (notification.options.stage) {
-          commit(notification);
-        } else {
-          unstage(notification.id);
-        }
-        if (notification.options.onLeave) {
-          notification.options.onLeave();
-        }
+      enqueueSnackbar(body, notification);
+      if (notification.commit) {
+        commit(notification);
+      } else {
+        unstage(notification.key);
+      }
+      if (notification.onLeave) {
+        notification.onLeave();
       }
     },
     [commit, enqueueSnackbar, formatNotification, unstage]
@@ -141,15 +147,21 @@ export default function useNoti(): UseNotiReturn {
    * @param options - Options associated with the notification
    */
   const add = useCallback(
-    (message: Noti["message"], options?: Noti["options"]) => {
-      const notification = {
-        id: Date.now() + Math.random(),
+    (
+      message: Noti["message"],
+      options?: Partial<NotiContentOptions>
+    ): Noti["key"] => {
+      const identifier = Date.now() + Math.random();
+      const notification: Noti = {
         date: Date.now(),
         message,
-        options: options ?? {},
+        key: identifier,
+        variant: "info",
+        ...options,
       };
       setStaged((prev) => [notification, ...prev]);
       display(notification);
+      return identifier;
     },
     [display, setStaged]
   );
@@ -160,12 +172,15 @@ export default function useNoti(): UseNotiReturn {
    * @param error - The caught error to display as a notification
    */
   const addError = useCallback(
-    (err: unknown) => {
+    (err: unknown): Noti["key"] => {
+      const identifier = Date.now() + Math.random();
       let notification: Noti = {
-        id: Date.now() + Math.random(),
         date: Date.now(),
         message: "Unknown error",
-        options: { variant: "error", stage: true, code: "-1" },
+        variant: "error",
+        commit: true,
+        code: "-1",
+        key: identifier,
       };
 
       if (typeof err === "object" && err !== null) {
@@ -175,48 +190,59 @@ export default function useNoti(): UseNotiReturn {
           message = err.message as typeof message;
         }
         notification = {
-          id: Date.now() + Math.random(),
           date: Date.now(),
           message,
-          options: { variant: "error", stage: true, code },
+          variant: "error",
+          commit: true,
+          code,
+          key: identifier,
         };
       }
       setStaged((prev) => [notification, ...prev]);
       display(notification);
+      return identifier;
     },
     [display, setStaged]
   );
 
   /**
-   * Remove the notification with the given ID
-   * @param id - THe ID of the notification to remove
+   * Closes the Noti with the given key
+   * @param key - THe key of the noti to close. If no key is provided, all
+   * staged notis will be closed.
    */
-  const remove = useCallback(
-    (id: Noti["id"]) => {
-      setCommitted((prev) =>
-        prev.filter((notification) => notification.id !== id)
-      );
-    },
-    [setCommitted]
+  const close = useCallback(
+    (key?: Noti["key"]) => closeSnackbar(key),
+    [closeSnackbar]
   );
 
   /**
-   * Clears all notifications
+   * Remove the notification with the given key
+   * @param key - The key of the notification to remove. If no key is provided,
+   * all committed notis will be removed
    */
-  const clear = useCallback(() => {
-    setCommitted([]);
-  }, [setCommitted]);
+  const remove = useCallback(
+    (key?: Noti["key"]) => {
+      if (key) {
+        setCommitted((prev) =>
+          prev.filter((notification) => notification.key !== key)
+        );
+      } else {
+        setCommitted([]);
+      }
+    },
+    [setCommitted]
+  );
 
   return useMemo(
     (): UseNotiReturn => ({
       addNoti: add,
       addErrorNoti: addError,
-      clearNoti: clear,
+      closeNoti: close,
       removeNoti: remove,
       committedNoti: committed,
       drawerOpen,
       toggleDrawerOpen,
     }),
-    [add, addError, clear, remove, committed]
+    [add, addError, close, remove, committed, drawerOpen, toggleDrawerOpen]
   );
 }

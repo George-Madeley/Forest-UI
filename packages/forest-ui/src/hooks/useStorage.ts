@@ -1,3 +1,5 @@
+"use client";
+
 import {
   useCallback,
   useState,
@@ -28,16 +30,12 @@ export default function useStorage<T extends Serializable>(
    * Handles loading the state from storage
    */
   const [value, setValue] = useState<T>(() => {
-    try {
-      if (typeof window !== "undefined" && storageObject !== undefined) {
-        const jsonValue = storageObject.getItem(key);
-        if (jsonValue !== null) {
-          const value = JSON.parse(jsonValue);
-          if (value) return value;
-        }
+    if (typeof window !== "undefined" && storageObject !== undefined) {
+      const jsonValue = storageObject.getItem(key);
+      if (jsonValue !== null) {
+        const value = JSON.parse(jsonValue);
+        if (value) return value;
       }
-    } catch {
-      console.error(`Failed to load ${key} value from storage`);
     }
 
     if (typeof initialState === "function") {

@@ -1,3 +1,5 @@
+"use client";
+
 import { PropsWithChildren, useCallback, useState } from "react";
 
 import CancelIcon from "@mui/icons-material/Cancel";

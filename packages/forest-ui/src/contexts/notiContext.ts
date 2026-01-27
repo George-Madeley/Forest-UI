@@ -1,15 +1,20 @@
-import { ProviderContext, SnackbarProvider } from "notistack";
+import {
+  OptionsObject,
+  ProviderContext,
+  SnackbarKey,
+  SnackbarProvider,
+} from "notistack";
 import { createContext, Dispatch, RefObject, SetStateAction } from "react";
 
 /**
  * Options associated with the notification system
  */
-type NotiContentOptions = {
+export type NotiContentOptions = {
   /**
-   * Whether to stage the notification in the staging area. Use if you want to
+   * Whether to commit the notification in the committed area. Use if you want to
    * move notifications to a notification drawer after they have displayed
    */
-  stage?: boolean;
+  commit?: boolean;
   /**
    * The code number related to the notification. Used for error notifications
    */
@@ -22,16 +27,21 @@ type NotiContentOptions = {
    * Callback to call when the user clicks the notification
    */
   onClick?: () => void;
-} & Parameters<ProviderContext["enqueueSnackbar"]>[1];
+  /**
+   * Unique identifier to reference a snackbar.
+   * @default string random unique string
+   */
+  key: SnackbarKey;
+  /**
+   * The variant of the notification to show
+   */
+  variant?: Exclude<OptionsObject["variant"], "default">;
+} & OptionsObject;
 
 /**
  * Notification Content
  */
-export interface Noti {
-  /**
-   * Notification ID
-   */
-  id: number | string;
+export type Noti = {
   /**
    * Notification message
    */
@@ -40,11 +50,7 @@ export interface Noti {
    * Datetime the notification was fired
    */
   date: number;
-  /**
-   * Notification options
-   */
-  options: Partial<NotiContentOptions>;
-}
+} & NotiContentOptions;
 
 /**
  * Notification Context

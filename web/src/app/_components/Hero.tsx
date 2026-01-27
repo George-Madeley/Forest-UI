@@ -1,0 +1,173 @@
+"use client";
+
+import { motion } from "motion/react";
+import Image from "next/image";
+import { ReactNode } from "react";
+import Wave from "~/components/Wave";
+
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import Link from "@mui/material/Link";
+import Stack, { StackProps } from "@mui/material/Stack";
+import { useTheme } from "@mui/material/styles";
+import Typography from "@mui/material/Typography";
+
+interface TechLabel {
+  label: string;
+  alt: string;
+  src: string;
+  href: string;
+}
+
+interface HeroProps extends StackProps {
+  chip: ReactNode;
+  headLine: string;
+  captionLine: string;
+  button?: ReactNode;
+  techLabels: TechLabel[];
+}
+
+export default function Hero({
+  chip,
+  headLine,
+  captionLine,
+  button,
+  techLabels,
+  ...stackProps
+}: HeroProps) {
+  const theme = useTheme();
+  return (
+    <Stack alignItems="center" gap={2} {...stackProps}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        whileInView={{ opacity: 1, scale: [0.6, 1.15, 0.95, 1] }}
+        animate={{
+          boxShadow: [
+            `0 0 0px rgba(${theme.vars?.palette.primary.darkChannel} / 0)`,
+            `0 0 20px rgba(${theme.vars?.palette.primary.mainChannel} / 0.8)`,
+            `0 0 0px rgba(${theme.vars?.palette.primary.darkChannel} / 0)`,
+          ],
+          borderRadius: "74px",
+        }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.8, ease: "linear" }}
+      >
+        <Chip
+          variant="outlined"
+          label={chip}
+          slotProps={{
+            label: {
+              sx: {
+                p: 0.5,
+                pl: 1.5,
+              },
+            },
+          }}
+          sx={{ height: "unset", borderRadius: "1000px" }}
+        />
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2, ease: "linear" }}
+      >
+        <Typography variant="h1" align="center" sx={{ maxWidth: 800 }}>
+          {headLine}
+        </Typography>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{
+          duration: 1,
+          delay: 0.2,
+          ease: [0.215, 0.61, 0.355, 1],
+        }}
+      >
+        <Box sx={{ pt: 0.5, pb: 0.75 }}>
+          <Wave />
+        </Box>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{
+          duration: 1,
+          delay: 0.3,
+          ease: [0.215, 0.61, 0.355, 1],
+        }}
+      >
+        <Typography
+          variant="h6"
+          align="center"
+          sx={{ color: "text.secondary", maxWidth: 650 }}
+        >
+          {captionLine}
+        </Typography>
+      </motion.div>
+      <Stack
+        direction="row"
+        sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center" }}
+      >
+        {techLabels.map((item, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, scale: 0.6 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{
+              duration: 0.9,
+              delay: index * 0.08,
+              ease: "linear",
+            }}
+          >
+            <Link
+              href={item.href}
+              sx={{
+                textDecoration: "none",
+                color: "unset",
+              }}
+            >
+              <Chip
+                label={item.label}
+                variant="filled"
+                onClick={() => {
+                  // Done to render an onHover animation
+                  console.log(`Navigating to ${item.href}`);
+                }}
+                icon={
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    width={16}
+                    height={16}
+                    style={{
+                      marginRight: 1,
+                    }}
+                  />
+                }
+                slotProps={{
+                  label: {
+                    sx: { py: 0.75, px: 1, typography: "caption2" },
+                  },
+                }}
+                sx={{ height: 32, px: 1 }}
+              />
+            </Link>
+          </motion.div>
+        ))}
+      </Stack>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+        whileHover={{ scale: 1.06 }}
+      >
+        {button}
+      </motion.div>
+    </Stack>
+  );
+}

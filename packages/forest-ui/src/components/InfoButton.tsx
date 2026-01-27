@@ -1,10 +1,12 @@
-import { ProviderContext } from "notistack";
+"use client";
+
 import { ReactNode, useCallback } from "react";
 
 import InfoIcon from "@mui/icons-material/Info";
 import IconButton from "@mui/material/IconButton";
 
 import useNoti from "../hooks/useNoti";
+import { NotiContentOptions } from "../contexts/notiContext";
 
 /**
  * Info Button props
@@ -13,11 +15,11 @@ interface InfoButtonProps {
   /**
    * The message to display
    */
-  message?: ReactNode;
+  info?: ReactNode;
   /**
    * Options for the notification
    */
-  options?: Parameters<ProviderContext["enqueueSnackbar"]>[1];
+  options?: NotiContentOptions;
 }
 
 /**
@@ -34,13 +36,13 @@ export default function InfoButton(props: InfoButtonProps) {
    * Add info notification when clicking notification button
    */
   const handleClick = useCallback(() => {
-    addNoti(props.message ?? "", { ...props.options, variant: "info" });
-  }, [addNoti, props.message, props.options]);
+    addNoti(props.info ?? "", { ...props.options, variant: "info" });
+  }, [addNoti, props.info, props.options]);
 
   return (
     <IconButton
       onClick={handleClick}
-      sx={props.message ? {} : { visibility: "hidden" }}
+      sx={props.info ? {} : { visibility: "hidden" }}
       tabIndex={-1}
     >
       <InfoIcon color="info" />

@@ -17,7 +17,7 @@ import pluginJs from "@eslint/js";
  *   - explicitly disables the React/TS rules from the shared ruleset so they don't apply to server files
  */
 export default defineConfig([
-  globalIgnores(["**/node_modules/*", "**/public/*", "**/build/*"]),
+  globalIgnores(["**/node_modules/*", "**/public/*", "**/build/*", "**/gen/*"]),
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
     plugins: { js: pluginJs },

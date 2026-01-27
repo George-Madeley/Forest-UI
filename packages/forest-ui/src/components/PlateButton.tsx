@@ -1,107 +1,87 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import getMesh from "../styles/getMesh";
 
-import Card from "@mui/material/Card";
-import CardActionArea, {
-  CardActionAreaProps,
-} from "@mui/material/CardActionArea";
-import CardContent from "@mui/material/CardContent";
-import { useTheme } from "@mui/material/styles";
-
-import getMesh, { MeshColor } from "../styles/mesh";
-import { Icon } from "../types";
+import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import { svgIconClasses } from "@mui/material/SvgIcon";
 
 /**
  * Plate button props
  */
-interface PlateButtonProps extends CardActionAreaProps {
-  /**
-   * Icon for the plate button
-   */
-  Icon: Icon;
+interface PlateButtonProps extends Omit<ButtonProps, "color"> {
   /**
    * Seed for the background mesh. If undefined, the mesh will be random every
    * re-render. If set, the background mesh will be constant every re-render
    */
   seed?: number;
-  /**
-   * Color for the mesh. Defaults to "primary"
-   */
-  color?: MeshColor;
+  color: Exclude<ButtonProps["color"], "inherit">;
 }
 
-/**
- * Plate button component
- */
 export default function PlateButton(props: PlateButtonProps) {
-  const { Icon, seed, color, ...cardActionAreaProps } = props;
-
-  const iconSize = 250;
-  const cardHeight = 200;
-
-  const theme = useTheme();
-
-  const iconRef = useRef<SVGSVGElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  /**
-   * Ensures the Icon remains to scale with the plate button as the plate button
-   * changes size
-   */
-  const handleIconResize = useCallback(() => {
-    if (iconRef.current && cardRef.current) {
-      const factor = cardRef.current.clientHeight / cardHeight;
-      iconRef.current.style.fontSize = `${iconSize * factor}px`;
-    }
-  }, []);
-
-  /**
-   * This subscribes the function responsible for scaling the icon size wit the
-   * resize observer
-   */
-  useEffect(() => {
-    if (iconRef.current && cardRef.current) {
-      iconRef.current.style.fontSize = `${iconSize}px`;
-      const resizeObserver = new ResizeObserver(handleIconResize);
-      resizeObserver.observe(cardRef.current);
-    }
-  }, [handleIconResize]);
-
-  /**
-   * Gets and memories the mesh styling
-   */
-  const style = useMemo(() => {
-    return getMesh(
-      theme,
-      // eslint-disable-next-line react-hooks/purity
-      seed ?? Math.random(),
-      props.disabled ? "disabled" : color
-    );
-  }, [color, props.disabled, seed, theme]);
+  // eslint-disable-next-line react-hooks/purity
+  const { seed = Math.random(), ...buttonProps } = props;
 
   return (
-    <Card
-      ref={cardRef}
+    <Button
+      {...buttonProps}
+      loadingIndicator={<CircularProgress color="inherit" size={50} />}
       sx={{
-        borderRadius: 1,
+        position: "relative",
         aspectRatio: 3 / 2,
+        overflow: "hidden",
+        maxWidth: "100%",
+        ...getMesh(
+          (theme) => theme.palette[props.color ?? "primary"].light,
+          [
+            (theme) => theme.palette[props.color ?? "primary"].main,
+            (theme) => theme.palette[props.color ?? "primary"].dark,
+          ],
+          seed
+        ),
+        color: (theme) => theme.palette[props.color ?? "primary"].contrastText,
+        justifyContent: "start",
+        fontSize: { xs: "140%", sm: "160%", md: "180%" },
+        [`&.${buttonClasses.disabled}`]: {
+          ...getMesh(
+            (theme) => theme.palette.text.disabled,
+            [(theme) => theme.palette.text.disabled],
+            seed
+          ),
+        },
+        [`&:hover`]: {
+          ...getMesh(
+            (theme) => theme.palette[props.color ?? "primary"].main,
+            [
+              (theme) => theme.palette[props.color ?? "primary"].main,
+              (theme) => theme.palette[props.color ?? "primary"].dark,
+            ],
+            seed
+          ),
+          color: (theme) =>
+            theme.palette[props.color ?? "primary"].contrastText,
+        },
+        [`& .${buttonClasses.icon}`]: {
+          position: "absolute",
+          bottom: "-50%",
+          right: "-10%",
+          opacity: 0.2,
+          color: (theme) =>
+            theme.palette[props.color ?? "primary"].contrastText,
+          width: "90%",
+          [`& .${svgIconClasses.root}, .svg-inline--fa`]: {
+            width: "100%",
+            aspectRatio: 1,
+            height: "unset",
+          },
+        },
+        [`&.${buttonClasses.disabled}`]: {
+          background: "unset",
+          [`& .${buttonClasses.icon}`]: {
+            opacity: 0.1,
+          },
+        },
+        ...buttonProps.sx,
       }}
-    >
-      <CardActionArea
-        {...cardActionAreaProps}
-        sx={{ pt: "16px", position: "relative", height: "100%", ...style }}
-      >
-        <CardContent>{props.children}</CardContent>
-        <Icon
-          ref={iconRef}
-          sx={{
-            position: "absolute",
-            top: 20,
-            left: "20%",
-            opacity: 0.2,
-            color: "#fff",
-          }}
-        />
-      </CardActionArea>
-    </Card>
+      variant="contained"
+    />
   );
 }

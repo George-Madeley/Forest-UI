@@ -1,3 +1,5 @@
+"use client";
+
 import { useContext } from "react";
 import downloadContext from "../contexts/downloadContext";
 
@@ -16,4 +18,3 @@ export default function useDownload() {
 
   return context.handleDownload;
 }
-

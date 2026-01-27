@@ -1,3 +1,5 @@
+"use client";
+
 import { RefObject, useEffect, useState } from "react";
 
 /**
@@ -12,7 +14,7 @@ import { RefObject, useEffect, useState } from "react";
  * @param ref - refers to the element you want to track its size
  * @returns an object containing the element's size. Initially undefined
  */
-export default function useSize<T extends Element>(ref: RefObject<T>) {
+export default function useSize<T extends Element>(ref: RefObject<T | null>) {
   /**
    * State to store the referenced elements size
    */
@@ -22,7 +24,7 @@ export default function useSize<T extends Element>(ref: RefObject<T>) {
    * Observes changes to the elements size and sets the state on resize
    */
   useEffect(() => {
-    if (ref.current == null) return;
+    if (ref.current === null) return;
     const observer = new ResizeObserver(([entry]) =>
       setSize(entry.contentRect)
     );

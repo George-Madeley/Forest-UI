@@ -1,3 +1,6 @@
+"use client";
+
+import { TextFieldProps } from "@mui/material/TextField";
 import {
   CoordinateFormat,
   DDM,
@@ -9,15 +12,17 @@ import {
 import { CoordinateDDMField } from "./CoordinateDDMField";
 import { CoordinateDecimalField } from "./CoordinateDecimalField";
 import { CoordinateDmsField } from "./CoordinateDMSField";
+import { StackProps } from "@mui/material/Stack";
 
 /**
  * Coordinate Field Props
  */
-interface CoordinateFieldProps {
+interface CoordinateFieldProps
+  extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
    * The coordinate format to use
    */
-  format: CoordinateFormat;
+  format?: CoordinateFormat;
   /**
    * Direction (i.e., latitude or longitude)
    */
@@ -32,18 +37,14 @@ interface CoordinateFieldProps {
    */
   onChange: (value: number) => void;
   /**
-   * Whether the field is disabled
-   */
-  disabled?: boolean;
-  /**
-   * Field label
-   */
-  label?: string;
-  /**
    * Split the field into three separate fields. One for Degrees, one for
    * minutes, and the other for seconds
    */
   split?: boolean;
+  /**
+   * The gap between the TextFields and HelperText when `split` is true
+   */
+  gap?: StackProps["gap"];
 }
 
 /**
@@ -53,27 +54,35 @@ interface CoordinateFieldProps {
  * Minutes, or Degrees Minutes Seconds format.
  */
 export default function CoordinateField(props: CoordinateFieldProps) {
-  const { format, split, direction, value, ...childProps } = props;
+  const {
+    format = "decimal",
+    direction,
+    value,
+    onChange,
+    split,
+    gap,
+    ...textFieldProps
+  } = props;
 
   /**
    * Handle changes to the DMS field
    * @param value - The entered DMS value
    */
-  const handleDmsChange = (value: DMS) => props.onChange(toDecimal(value));
+  const handleDmsChange = (value: DMS) => onChange(toDecimal(value));
 
   /**
    * Handle changes to the DDM field
    * @param value - The entered DDM value
    */
-  const handleDdmChange = (value: DDM) => props.onChange(toDecimal(value));
+  const handleDdmChange = (value: DDM) => onChange(toDecimal(value));
 
   // Renders the corresponding input based on the provided coordinate format
   switch (format) {
     case "decimal":
       return (
         <CoordinateDecimalField
-          {...childProps}
-          onChange={props.onChange}
+          {...textFieldProps}
+          onChange={onChange}
           value={value}
         />
       );
@@ -81,8 +90,9 @@ export default function CoordinateField(props: CoordinateFieldProps) {
     case "DDM":
       return (
         <CoordinateDDMField
-          {...childProps}
-          direction={props.direction}
+          {...textFieldProps}
+          direction={direction}
+          gap={gap}
           onChange={handleDdmChange}
           split={split}
           value={toDDM(value, direction)}
@@ -92,8 +102,9 @@ export default function CoordinateField(props: CoordinateFieldProps) {
     case "DMS":
       return (
         <CoordinateDmsField
-          {...childProps}
+          {...textFieldProps}
           direction={props.direction}
+          gap={gap}
           onChange={handleDmsChange}
           split={split}
           value={toDMS(value, direction)}

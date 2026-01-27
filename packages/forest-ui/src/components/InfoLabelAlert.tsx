@@ -1,3 +1,5 @@
+"use client";
+
 import { PropsWithChildren, useCallback, useState } from "react";
 
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -28,18 +30,16 @@ export default function InfoLabelAlert(
   const handleClick = useCallback(() => setOpen((prev) => !prev), []);
 
   return (
-    <Stack>
-      {position === "above" && (
-        <Collapse in={open} sx={{ ml: 1 * nested }}>
-          <Alert
-            {...alertProps}
-            severity="info"
-            sx={{ width: "100%", mb: 2, ...alertProps.sx }}
-          >
-            {props.info}
-          </Alert>
-        </Collapse>
-      )}
+    <Stack direction={position === "above" ? "column" : "column-reverse"}>
+      <Collapse in={open} sx={{ ml: 1 * nested }}>
+        <Alert
+          {...alertProps}
+          severity="info"
+          sx={{ width: "100%", ...alertProps.sx }}
+        >
+          {props.info}
+        </Alert>
+      </Collapse>
       <InfoLabelStructure
         {...props}
         infoButton={
@@ -52,17 +52,6 @@ export default function InfoLabelAlert(
           </IconButton>
         }
       />
-      {position === "below" && (
-        <Collapse in={open} sx={{ ml: 1 * nested }}>
-          <Alert
-            {...alertProps}
-            severity="info"
-            sx={{ width: "100%", mt: 2, ...alertProps.sx }}
-          >
-            {props.info}
-          </Alert>
-        </Collapse>
-      )}
     </Stack>
   );
 }

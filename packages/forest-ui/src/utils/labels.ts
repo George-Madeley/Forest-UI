@@ -1,3 +1,5 @@
+import "../overrides";
+
 /**
  * Overwrite interface
  */
@@ -9,10 +11,15 @@ interface Overwrites {
   /**
    * The string to replace the `search` string with
    */
-  replacement: string;
+  replacement: string | ((substring: string) => string);
 }
 
-export interface EnumDetails<T extends Record<string, number | string>> {
+export type EnumType<V extends number | string = number | string> = Record<
+  string,
+  V
+>;
+
+export interface EnumDetails<T extends EnumType = EnumType> {
   label: string;
   value: T[keyof T];
   key: keyof T;
@@ -22,7 +29,7 @@ export interface EnumDetails<T extends Record<string, number | string>> {
  * Enum Label type. Can be index by and enums key or value. Returns the enums
  * key, value, and formatted label.
  */
-type EnumLabel<T extends Record<string, number | string>> = Record<
+export type EnumLabel<T extends EnumType = EnumType> = Record<
   T[keyof T],
   EnumDetails<T>
 >;
@@ -51,7 +58,7 @@ interface ConvertToLabelOptions {
 
 /**
  * Creates the functions to format strings.
- * @param defaultOverwrites - Define any formatting overwrites. This is useful
+ * @param overwrites - Define any formatting overwrites. This is useful
  * from acronyms that need to be capitalized.
  * @param units - Define a list of units to watch for. If any passed in string
  * is suffixed with a unit define in this record, it will be extracted and
@@ -64,8 +71,10 @@ interface ConvertToLabelOptions {
  *    filtered by a specified grouping defined by `group` and `map`
  */
 export default function createFormatLabel(
-  defaultOverwrites: Overwrites[],
-  units: Record<string, string>
+  defaultOptions: {
+    overwrites?: Overwrites[];
+    units?: Record<string, string>;
+  } = {}
 ) {
   /**
    * Converts the given string `value` to a label into title-case.
@@ -98,7 +107,7 @@ export default function createFormatLabel(
     const split = label.split(" ");
     let unit = split[split.length - 1];
     const additionalUnits = options.additionalUnits ?? {};
-    const combinedUnits = { ...units, ...additionalUnits };
+    const combinedUnits = { ...defaultOptions.units, ...additionalUnits };
     if (Object.keys(combinedUnits).includes(unit.toLowerCase())) {
       split.pop();
       label = split.join(" ");
@@ -109,9 +118,11 @@ export default function createFormatLabel(
 
     label = label.toTitleCase();
 
-    [...defaultOverwrites, ...overwrites].forEach(
+    [...(defaultOptions.overwrites ?? []), ...overwrites].forEach(
       ({ search, replacement }: Overwrites) => {
-        label = label.replace(search, replacement);
+        if (typeof replacement === "function")
+          label = label.replace(search, replacement);
+        else label = label.replace(search, replacement);
       }
     );
 
@@ -124,7 +135,7 @@ export default function createFormatLabel(
    *
    * @param object - The object to get the labels from
    */
-  const getEnumLabel = <T extends Record<string, number | string>>(
+  const getEnumLabel = <T extends EnumType>(
     object: T,
     options?: ConvertToLabelOptions
   ): EnumLabel<T> =>
@@ -153,10 +164,7 @@ export default function createFormatLabel(
    * @param options - Label conversion options
    * @returns The enum details of the given enum filtered by the specified group
    */
-  const getEnumLabelsByGroup = <
-    G extends Record<string, number | string>,
-    T extends Record<string, number | string>,
-  >(
+  const getEnumLabelsByGroup = <G extends EnumType, T extends EnumType>(
     object: T,
     group: G[keyof G],
     map: Map<T[keyof T], G[keyof G]>,

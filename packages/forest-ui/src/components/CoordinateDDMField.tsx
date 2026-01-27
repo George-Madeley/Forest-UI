@@ -1,14 +1,19 @@
-import { ChangeEvent, useCallback, useState } from "react";
+"use client";
+
+import { ChangeEvent, useCallback, useEffect, useState } from "react";
+
+import InputAdornment from "@mui/material/InputAdornment";
+import Stack, { StackProps } from "@mui/material/Stack";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
 
 import { Cardinal, DDM, DdmUnits, serializeDDM } from "../utils/coordinates";
-import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
-import InputAdornment from "@mui/material/InputAdornment";
+import FormHelperText from "@mui/material/FormHelperText";
 
 /**
  * Coordinate DDM Field Props
  */
-interface CoordinateDDMFieldProps {
+interface CoordinateDDMFieldProps
+  extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
    * Direction (i.e., latitude or longitude)
    */
@@ -23,24 +28,29 @@ interface CoordinateDDMFieldProps {
    */
   onChange: (value: DDM) => void;
   /**
-   * Whether the field is disabled
-   */
-  disabled?: boolean;
-  /**
-   * Field label
-   */
-  label?: string;
-  /**
    * Split the field into two separate fields. One for Degrees and the other for
    * decimal minutes
    */
   split?: boolean;
+  /**
+   * The gap between the TextFields and HelperText when `split` is true
+   */
+  gap?: StackProps["gap"];
 }
 
 /**
  * Coordinate DDM field component
  */
 export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
+  const { direction, value, onChange, split, gap, ...textFieldProps } = props;
+
+  /**
+   * Internal raw input string - the source of truth for what user is typing
+   */
+  const [inputValue, setInputValue] = useState<string>(() =>
+    serializeDDM(value)
+  );
+
   /**
    * Control the entered unit. Used if split is disabled
    */
@@ -52,30 +62,8 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
   const [hasError, setHasError] = useState<boolean>(false);
 
   /**
-   * Serialize the provide value into the DDM format
-   */
-  const serializedValue = serializeDDM(props.value);
-
-  /**
-   * Handle value changes. Used if `props.split` is enabled
-   */
-  const handleValueChange = useCallback(
-    (key: keyof ExplicitOmit<DDM, "cardinal">) =>
-      (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const value: number = Number.isNaN(Number(event.target.value))
-          ? 0
-          : Number(event.target.value);
-        props.onChange({
-          ...props.value,
-          [key]: value,
-        });
-      },
-    [props]
-  );
-
-  /**
    * Update the auto-predict unit based on what has come before. Only used if
-   * `props.split` is disabled
+   * `split` is disabled
    */
   const updateUnit = useCallback((value: string) => {
     if (value.includes("'")) {
@@ -89,91 +77,171 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
   }, []);
 
   /**
-   * Handles field changes if `props.split` is disabled
+   * Sync internal state when external value changes
+   * (but only if it's different from what we'd parse from current input)
+   */
+  useEffect(() => {
+    if (!split) {
+      const pattern =
+        direction === "lat"
+          ? new RegExp(/^((?:\d*\.)?\d+)°((?:\d*\.)?\d+)'([ns])$/gim)
+          : new RegExp(/^((?:\d*\.)?\d+)°((?:\d*\.)?\d+)'([ew])$/gim);
+
+      const match = pattern.exec(inputValue);
+
+      // Check if current input matches the external value
+      const currentParsedMatches =
+        match &&
+        parseFloat(match[1]) === value.degrees &&
+        parseFloat(match[2]) === value.minutes &&
+        match[3].toUpperCase() === value.cardinal;
+
+      // Only update if external value differs from what we have
+      if (!currentParsedMatches) {
+        const newInputValue = serializeDDM(value);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setInputValue(newInputValue);
+        setHasError(false);
+        updateUnit(newInputValue);
+      }
+    }
+  }, [value, direction, split, inputValue, updateUnit]);
+
+  /**
+   * Handle value changes. Used if `split` is enabled
+   */
+  const handleValueChange = useCallback(
+    (key: keyof ExplicitOmit<DDM, "cardinal">) =>
+      (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const newValue: number = Number.isNaN(Number(event.target.value))
+          ? 0
+          : Number(event.target.value);
+        onChange({
+          ...value,
+          [key]: newValue,
+        });
+      },
+    [onChange, value]
+  );
+
+  /**
+   * Handles field changes if `split` is disabled
    * @param unit - The DDM unit i.e., "'" or "°"
    */
   const handleChange =
     (unit: DdmUnits | "") =>
     (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      // As "°" is difficult to enter on computers (not mobile phones), allow
-      // the user to enter a "*" instead. This is be replaced with "°"
-      const value = updateUnit(
-        event.target.value.replace("*", "°").replace(" ", unit)
-      );
+      // As "°" is difficult to enter, allow "*" as substitute
+      let rawValue = event.target.value.replace("*", "°");
+
+      // Auto-insert unit if user types space
+      if (rawValue.endsWith(" ") && unit) {
+        rawValue = rawValue.slice(0, -1) + unit;
+      }
+
+      setInputValue(rawValue);
+      updateUnit(rawValue);
 
       // Regex based on direction
       const pattern =
-        props.direction === "lat"
+        direction === "lat"
           ? new RegExp(/^((?:\d*\.)?\d+)°((?:\d*\.)?\d+)'([ns])$/gim)
           : new RegExp(/^((?:\d*\.)?\d+)°((?:\d*\.)?\d+)'([ew])$/gim);
 
-      const match = pattern.exec(value);
+      const match = pattern.exec(rawValue);
       if (match) {
         setHasError(false);
         const degrees = parseFloat(match[1]);
         const minutes = parseFloat(match[2]);
         const cardinal = match[3].toUpperCase() as Cardinal;
-        props.onChange({
+
+        // Validate ranges
+        const maxDegrees = direction === "lat" ? 90 : 180;
+        if (degrees > maxDegrees || minutes >= 60) {
+          setHasError(true);
+          return;
+        }
+
+        onChange({
           cardinal,
           degrees,
           minutes,
         });
+      } else if (rawValue === "") {
+        // Handle empty input - reset to default or keep error state
+        setHasError(false);
       } else {
-        // If the entered value does not match the RegEx, set the error flag
-        setHasError(true);
+        // Invalid format but still in progress
+        setHasError(rawValue.includes("'") && rawValue.includes("°"));
       }
     };
 
-  return props.split ? (
-    <Stack
-      direction={{ xs: "column", md: "row" }}
-      gap={1}
-      sx={{ display: "flex" }}
-    >
-      <TextField
-        disabled={props.disabled}
-        onChange={handleValueChange("degrees")}
-        slotProps={{
-          input: {
-            endAdornment: <InputAdornment position="end">&deg;</InputAdornment>,
-          },
-        }}
-        sx={{ flex: 1 }}
-        value={props.value.degrees}
-      />
-      <TextField
-        disabled={props.disabled}
-        onChange={handleValueChange("minutes")}
-        slotProps={{
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">&prime;</InputAdornment>
-            ),
-          },
-        }}
-        sx={{ flex: 1 }}
-        value={props.value.minutes}
-      />
+  return split ? (
+    <Stack gap={gap}>
+      <Stack direction={{ xs: "column", md: "row" }} gap={gap}>
+        <TextField
+          {...textFieldProps}
+          label="Degrees"
+          onChange={handleValueChange("degrees")}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">&deg;</InputAdornment>
+              ),
+            },
+          }}
+          sx={{ flex: 1, ...textFieldProps.sx }}
+          value={value.degrees}
+        />
+        <TextField
+          {...textFieldProps}
+          label="Decimal Minutes"
+          onChange={handleValueChange("minutes")}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">&prime;</InputAdornment>
+              ),
+            },
+          }}
+          sx={{ flex: 1, ...textFieldProps.sx }}
+          value={value.minutes}
+        />
+      </Stack>
+      {hasError ? (
+        <FormHelperText error={hasError}>
+          &gt;degrees&let;*&gt;minutes&lt;&apos;
+          {direction === "lat" ? "N/S" : "E/W"}
+        </FormHelperText>
+      ) : (
+        props.helperText && (
+          <FormHelperText error={props.error}>
+            {props.helperText}
+          </FormHelperText>
+        )
+      )}
     </Stack>
   ) : (
     <TextField
-      disabled={props.disabled}
-      error={hasError}
-      fullWidth
+      {...textFieldProps}
+      error={hasError || textFieldProps.error}
       helperText={
-        hasError &&
-        `<degrees>*<minutes>'${props.direction === "lat" ? "N/S" : "E/W"}`
+        (hasError &&
+          `<degrees>*<minutes>'${direction === "lat" ? "N/S" : "E/W"}`) ||
+        textFieldProps.helperText
       }
-      label={props.label}
       onChange={handleChange(unit)}
       slotProps={{
+        ...textFieldProps.slotProps,
         htmlInput: {
+          ...textFieldProps.slotProps?.htmlInput,
           sx: {
             paddingLeft: "14px",
             zIndex: 1,
           },
         },
         input: {
+          ...textFieldProps.slotProps?.input,
           startAdornment: (
             <TextField
               disabled
@@ -186,13 +254,17 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
                   border: "none",
                 },
               }}
-              value={serializedValue + unit}
+              value={inputValue + unit}
             />
           ),
         },
       }}
-      sx={{ position: "relative", "&>.MuiInputBase-root": { pl: 0 } }}
-      value={serializedValue}
+      sx={{
+        position: "relative",
+        "&>.MuiInputBase-root": { pl: 0 },
+        ...textFieldProps.sx,
+      }}
+      value={inputValue}
     />
   );
 }

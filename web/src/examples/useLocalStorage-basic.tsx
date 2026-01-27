@@ -1,0 +1,39 @@
+import useLocalStorage from "@forest-ui/hooks/useLocalStorage";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
+import Demo from "./Demo";
+
+export default function App() {
+  const [original, setOriginal, removeOriginal] = useLocalStorage<string>(
+    "example",
+    "hello"
+  );
+  const [copy] = useLocalStorage<string>("example", "hello");
+
+  return (
+    <Demo>
+      <Stack
+        gap={1}
+        justifyContent="center"
+        alignItems="center"
+        sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
+      >
+        <Typography>Original: {original}</Typography>
+        <Typography>Copy: {copy}</Typography>
+        <Button
+          fullWidth
+          onClick={() =>
+            setOriginal((prev) => (prev === "hello" ? "goodbye" : "hello"))
+          }
+        >
+          Toggle Original
+        </Button>
+        <Button fullWidth onClick={() => removeOriginal()}>
+          Remove Original
+        </Button>
+      </Stack>
+    </Demo>
+  );
+}

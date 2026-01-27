@@ -1,6 +1,9 @@
 export { default as useArray } from "./useArray";
 export * from "./useArray";
 
+export { default as useForestApp } from "./useForestApp";
+export * from "./useForestApp";
+
 export { default as useDebounce } from "./useDebounce";
 export * from "./useDebounce";
 

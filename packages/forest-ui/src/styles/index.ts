@@ -1,2 +1,2 @@
-export { default as mesh } from "./mesh";
-export * from "./mesh";
+export { default as getMesh } from "./getMesh";
+export * from "./getMesh";

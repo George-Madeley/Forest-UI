@@ -1,3 +1,5 @@
+"use client";
+
 /* eslint-disable react-hooks/refs */
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 import { Serializable } from "../types";

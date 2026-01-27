@@ -1,3 +1,5 @@
+"use client";
+
 import { ProviderContext } from "notistack";
 import React, { PropsWithChildren } from "react";
 
@@ -7,6 +9,28 @@ import { useTheme } from "@mui/material/styles";
 import { TooltipProps } from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
+
+/**
+ * HTML/CSS classes to access parts of the `InfoLabel` component
+ */
+export const infoLabelClasses = {
+  /**
+   * The root of the `InfoLabel` component
+   */
+  root: "ForestInfoLabel-root",
+  /**
+   * The container of the `InfoLabel` label
+   */
+  label: "ForestInfoLabel-label",
+  /**
+   * The container of the `InfoLabel` info button
+   */
+  info: "ForestInfoLabel-info",
+  /**
+   * The container of the `InfoLabel` child
+   */
+  child: "ForestInfoLabel-child",
+};
 
 /**
  * Info Label Props
@@ -104,11 +128,11 @@ export default function InfoLabelStructure(
   return (
     <Grid
       alignItems="center"
+      className={infoLabelClasses.root}
       container
       gap={1}
       id={props.id && props.id + "_label"}
       justifyContent="space-between"
-      sx={{ pb: "16px" }}
     >
       {size === "small" && props.label && (
         <>
@@ -119,32 +143,52 @@ export default function InfoLabelStructure(
             justifyContent="space-between"
             size={12}
           >
-            <Grid size="grow" sx={{ ml: 1 * nested }}>
+            <Grid
+              className={infoLabelClasses.label}
+              size="grow"
+              sx={{ ml: 1 * nested }}
+            >
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
                 {props.label}
               </Typography>
             </Grid>
-            <Grid size="auto">{props.infoButton}</Grid>
+            <Grid className={infoLabelClasses.info} size="auto">
+              {props.infoButton}
+            </Grid>
           </Grid>
-          <Grid size={12} sx={{ ml: 1 * nested }}>
+          <Grid
+            className={infoLabelClasses.child}
+            size={12}
+            sx={{ ml: 1 * nested }}
+          >
             {props.children}
           </Grid>
         </>
       )}
       {size === "small" && !props.label && (
         <>
-          <Grid size="grow" sx={{ ml: 1 * nested }}>
+          <Grid
+            className={infoLabelClasses.child}
+            size="grow"
+            sx={{ ml: 1 * nested }}
+          >
             {props.children}
           </Grid>
-          <Grid size="auto">{props.infoButton}</Grid>
+          <Grid className={infoLabelClasses.info} size="auto">
+            {props.infoButton}
+          </Grid>
         </>
       )}
       {size === "medium" && (
         <>
           {props.label && (
-            <Grid size={{ xs: 9, md: 3 }} sx={{ pl: 1 * nested }}>
+            <Grid
+              className={infoLabelClasses.label}
+              size={{ xs: 9, md: 3 }}
+              sx={{ pl: 1 * nested }}
+            >
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
@@ -152,16 +196,26 @@ export default function InfoLabelStructure(
               </Typography>
             </Grid>
           )}
-          <Grid size="grow" sx={{ pl: props.label ? 0 : 1 * nested }}>
+          <Grid
+            className={infoLabelClasses.child}
+            size="grow"
+            sx={{ pl: props.label ? 0 : 1 * nested }}
+          >
             {props.children}
           </Grid>
-          <Grid size="auto">{props.infoButton}</Grid>
+          <Grid className={infoLabelClasses.info} size="auto">
+            {props.infoButton}
+          </Grid>
         </>
       )}
       {size === "auto" && (
         <>
           {props.label && (
-            <Grid size="grow" sx={{ pl: 1 * nested }}>
+            <Grid
+              className={infoLabelClasses.label}
+              size="grow"
+              sx={{ pl: 1 * nested }}
+            >
               <Typography
                 color={props.disabled ? "textDisabled" : "textPrimary"}
               >
@@ -169,10 +223,16 @@ export default function InfoLabelStructure(
               </Typography>
             </Grid>
           )}
-          <Grid size="grow" sx={{ pl: props.label ? 0 : 1 * nested }}>
+          <Grid
+            className={infoLabelClasses.child}
+            size="grow"
+            sx={{ pl: props.label ? 0 : 1 * nested }}
+          >
             {props.children}
           </Grid>
-          <Grid size="auto">{props.infoButton}</Grid>
+          <Grid className={infoLabelClasses.info} size="auto">
+            {props.infoButton}
+          </Grid>
         </>
       )}
     </Grid>

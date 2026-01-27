@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback } from "react";
 
 import ClearAllIcon from "@mui/icons-material/ClearAll";
@@ -21,7 +23,7 @@ import { useNoti } from "../hooks";
  * @returns
  */
 export default function NotiDrawer(props: DrawerProps) {
-  const { committedNoti, toggleDrawerOpen, removeNoti, clearNoti } = useNoti();
+  const { committedNoti, toggleDrawerOpen, removeNoti } = useNoti();
 
   /**
    * Formats the notification for the notification drawer
@@ -33,8 +35,8 @@ export default function NotiDrawer(props: DrawerProps) {
       typeof notification.message === "boolean"
     ) {
       let content = "";
-      if (notification.options.code) {
-        content += `[Code: ${notification.options.code ?? -1}] - `;
+      if (notification.code) {
+        content += `[Code: ${notification.code ?? -1}] - `;
       }
       content += `${notification.message}`;
       return content;
@@ -46,11 +48,11 @@ export default function NotiDrawer(props: DrawerProps) {
   return (
     <Drawer {...props}>
       <Stack
-        sx={{ width: "100%", height: "100%", p: 1, overflow: "hidden" }}
-        justifyContent="space-between"
         gap={1}
+        justifyContent="space-between"
+        sx={{ width: "100%", height: "100%", p: 1, overflow: "hidden" }}
       >
-        <Stack direction="row" justifyContent="center" alignItems="center">
+        <Stack alignItems="center" direction="row" justifyContent="center">
           <IconButton
             onClick={() => toggleDrawerOpen(false)}
             sx={{ alignSelf: "start" }}
@@ -97,31 +99,27 @@ export default function NotiDrawer(props: DrawerProps) {
             .toSorted((a: Noti, b: Noti) => b.date - a.date)
             .map((noti) => (
               <Alert
-                key={noti.id}
                 action={
                   <Stack direction="row" gap={1}>
-                    {typeof noti.options.action === "function"
-                      ? noti.options.action(noti.id)
-                      : noti.options.action}
+                    {typeof noti.action === "function"
+                      ? noti.action(noti.key)
+                      : noti.action}
                     <Button
                       color="inherit"
-                      onClick={() => removeNoti(noti.id)}
+                      onClick={() => removeNoti(noti.key)}
                       size="small"
                     >
                       Close
                     </Button>
                   </Stack>
                 }
-                severity={
-                  noti.options.variant === "default"
-                    ? "success"
-                    : noti.options.variant
-                }
+                key={noti.key}
+                severity={noti.variant}
                 sx={{ width: "100%" }}
               >
                 <Stack>
                   <Typography variant="body2">{formatNoti(noti)}</Typography>
-                  <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                  <Typography sx={{ opacity: 0.8 }} variant="caption">
                     {new Date(noti.date).toLocaleTimeString("en-US")}
                   </Typography>
                 </Stack>
@@ -131,7 +129,7 @@ export default function NotiDrawer(props: DrawerProps) {
         <Divider />
         <Button
           disabled={committedNoti.length === 0}
-          onClick={() => clearNoti()}
+          onClick={() => removeNoti()}
           startIcon={<ClearAllIcon />}
           sx={{ width: "100%" }}
           variant="contained"
@@ -142,4 +140,3 @@ export default function NotiDrawer(props: DrawerProps) {
     </Drawer>
   );
 }
-

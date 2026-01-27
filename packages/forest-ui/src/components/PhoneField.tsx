@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * To render this component correctly, you will need to import or link to the
  * following css file:
@@ -21,8 +23,7 @@ import Typography from "@mui/material/Typography";
 /**
  * Phone field props
  */
-interface PhoneFieldProps
-  extends ExplicitOmit<TextFieldProps, "onChange" | "value"> {
+interface PhoneFieldProps extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
    * The on change callback
    * @param value - The entered phone number
@@ -50,7 +51,11 @@ export default function PhoneField(props: PhoneFieldProps) {
       value: value,
       countries: defaultCountries,
       onChange: (data) => {
-        onChange(data.phone);
+        // CHeck if the input value is empty without the country code
+        const phoneValue = data.phone
+          .replace(`+${data.country.dialCode}`, "")
+          .trim();
+        onChange(phoneValue ? data.phone : "");
       },
     });
 
@@ -87,6 +92,7 @@ export default function PhoneField(props: PhoneFieldProps) {
                     horizontal: "left",
                   },
                 }}
+                disabled={textFieldProps.disabled}
                 onChange={handleChange}
                 renderValue={handleRender}
                 sx={{
