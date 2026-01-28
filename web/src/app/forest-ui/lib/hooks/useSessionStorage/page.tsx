@@ -8,7 +8,7 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useSessionStorage-basic?raw";
 
 export default function Page() {
@@ -20,10 +20,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[{ href: "#use-session-storage-basic", label: "Usage" }]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useSessionStorage</Code> is a hook that keeps a serializable
@@ -44,8 +40,7 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-session-storage-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-session-storage-basic" title="Usage">
         <Typography>
           <Code>useEventListener</Code> takes in two arguments:
         </Typography>
@@ -85,7 +80,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

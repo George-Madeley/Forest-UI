@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useArray-basic?raw";
 
 export default function Page() {
@@ -18,8 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#use-array-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useArray</Code> hook is a generic wrapper around{" "}
@@ -28,8 +26,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-array-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-array-basic" title="Usage">
         <Typography>
           The hook takes in a default value which is used to initialize the
           state. It then returns an object with several properties:
@@ -101,7 +98,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

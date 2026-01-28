@@ -1,13 +1,13 @@
 import Grid from "@mui/material/Grid";
-import Stack from "@mui/material/Stack";
 
+import Section from "~/components/layout/Section";
 import TileButton from "~/components/TileButton";
 
 import { utilsNavItem } from "./item";
 
 export default function Page() {
   return (
-    <Stack>
+    <Section id="utilities" title="Utilities">
       <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {utilsNavItem.children
           ?.map((item, index) => {
@@ -30,6 +30,6 @@ export default function Page() {
           })
           .filter((item) => item !== null)}
       </Grid>
-    </Stack>
+    </Section>
   );
 }

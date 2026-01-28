@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/ToggleForm-basic?raw";
 import nonBooleanSample from "~/examples/ToggleForm-nonBoolean?raw";
 
@@ -19,8 +19,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#toggle-form-basic", label: "Basic" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>ToggleForm</Code> is a collapsible stack of components that
@@ -28,7 +26,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="toggle-form-basic">
+      <Section id="toggle-form-basic" title="Basic">
         <Typography variant="h5">Basic</Typography>
         <Typography>
           <Code>ToggleForm</Code> extends Material UI&apos;s <Code>Stack</Code>{" "}
@@ -75,7 +73,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

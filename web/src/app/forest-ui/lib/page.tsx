@@ -1,9 +1,8 @@
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import { Fragment } from "react";
 
+import Section from "~/components/layout/Section";
 import TileButton from "~/components/TileButton";
 
 import { componentsNavItem } from "./components/item";
@@ -26,8 +25,12 @@ export default function Page() {
         .map((parent, parentIndex) => {
           if (parent.children?.length)
             return (
-              <Fragment key={parentIndex}>
-                <Typography variant="h6">{parent.title}</Typography>
+              <Section
+                id={parent.title ?? ""}
+                key={parentIndex}
+                title={parent.title}
+                variant="h6"
+              >
                 <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
                   {parent.children
                     ?.map((child, childIndex) => {
@@ -49,7 +52,7 @@ export default function Page() {
                     })
                     .filter((child) => child !== null)}
                 </Grid>
-              </Fragment>
+              </Section>
             );
           else
             return (

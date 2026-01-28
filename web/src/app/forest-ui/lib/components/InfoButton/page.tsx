@@ -7,7 +7,7 @@ import Link from "next/link";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/InfoButton-basic?raw";
 
 export default function Page() {
@@ -20,8 +20,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#info-button-basic", label: "Basic" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           InfoButton allows the user to quickly display an information button
@@ -47,8 +45,7 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2} id="info-button-basic">
-        <Typography variant="h5">Basic InfoButton</Typography>
+      <Section id="info-button-basic" title="Basic InfoButton">
         <Typography>
           The <Code>InfoButton</Code> component takes in an <Code>info</Code>{" "}
           prop. This is what is displayed when the user clicks on the{" "}
@@ -72,7 +69,7 @@ export default function Page() {
           do not get the ability to change the Noti variant; this is fixed to{" "}
           <Code>&quot;info&quot;</Code>
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

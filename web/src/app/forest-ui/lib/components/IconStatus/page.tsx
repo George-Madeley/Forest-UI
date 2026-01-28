@@ -14,7 +14,7 @@ import { ReactNode } from "react";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import basicSample from "~/examples/IconStatus-basic?raw";
 import disabledSample from "~/examples/IconStatus-disabled?raw";
@@ -99,24 +99,13 @@ export default function Page() {
         componentName="IconStatus"
         overridePath="/components/IconStatus/iconStatusOverrides"
       />
-      <Contents
-        links={[
-          { href: "#icon-status-basic", label: "Basic" },
-          { href: "#icon-status-disabled", label: "Disabled" },
-          { href: "#icon-status-size", label: "Size" },
-          { href: "#icon-status-position", label: "Position" },
-          { href: "#icon-status-css-classes", label: "CSS Classes" },
-        ]}
-      />
-      <Divider />
       <Typography variant="subtitle1">
         <Code>IconStatus</Code> is a responsive component that renders takes in
         a heading, caption, icon, and color. The component styles the icon to
         match the given color and organises the layout of the component.
       </Typography>
       <Divider />
-      <Stack gap={2} id="icon-status-basic">
-        <Typography variant="h5">Basic</Typography>
+      <Section id="icon-status-basic" title="Basic">
         <Typography>
           The basic way to use <Code>IconStatus</Code> is to provide the four
           required props:
@@ -163,9 +152,8 @@ export default function Page() {
           <Code>IconStatus</Code> to inform the user that this process/operation
           is currently not supported, use the <Code>disabled</Code> prop.
         </Alert>
-      </Stack>
-      <Stack gap={2} id="icon-status-disabled">
-        <Typography variant="h5">Disabled</Typography>
+      </Section>
+      <Section id="icon-status-disabled" title="Disabled">
         <Typography>
           You can pass in a <Code>disabled</Code> flag which will style not just
           the icon but the text to show that the <Code>IconStatus</Code> is
@@ -181,9 +169,8 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
-      <Stack gap={2} id="icon-status-size">
-        <Typography variant="h5">Size</Typography>
+      </Section>
+      <Section id="icon-status-size" title="Size">
         <Typography>
           As the screen size changes, so does the layout of the{" "}
           <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
@@ -199,9 +186,8 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
-      <Stack gap={2} id="icon-status-position">
-        <Typography variant="h5">Icon Position and Size</Typography>
+      </Section>
+      <Section id="icon-status-position" title="Icon Position and Size">
         <Typography>
           You can also change the position of the icon. By default, it is
           positioned at the start but it can be position in the center or at the
@@ -240,10 +226,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider flexItem />
-      <Stack gap={2} id="icon-status-css-classes">
-        <Typography variant="h5">CSS Classes</Typography>
+      <Section id="icon-status-css-classes" title="CSS Classes">
         <TableContainer>
           <TableHead>
             <TableRow>
@@ -271,7 +256,7 @@ export default function Page() {
             ))}
           </TableBody>
         </TableContainer>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

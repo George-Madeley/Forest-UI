@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useStateValidation-basic?raw";
 
 export default function Page() {
@@ -18,10 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[{ href: "#use-state-validation-basic", label: "Usage" }]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useStateValidation</Code> is a hook tht allows a component
@@ -30,8 +26,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-state-validation-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-state-validation-basic" title="Usage">
         <Typography>
           <Code>useStateValidation</Code> takes two arguments:
         </Typography>
@@ -92,7 +87,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

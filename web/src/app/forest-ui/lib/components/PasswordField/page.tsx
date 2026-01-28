@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/PasswordField-basic?raw";
 import strengthSample from "~/examples/PasswordField-strength?raw";
 import validationSample from "~/examples/PasswordField-validation?raw";
@@ -21,14 +21,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#password-field-basic", label: "Basic" },
-          { href: "#password-field-strength", label: "Strength" },
-          { href: "#password-field-validation", label: "Validation" },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>PasswordField</Code> is an expansion upon the Material UI{" "}
@@ -51,8 +43,7 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2} id="password-field-basic">
-        <Typography variant="h5">Basic PasswordField</Typography>
+      <Section id="password-field-basic" title="Basic PasswordField">
         <Typography>
           Rendering the <Code>PasswordField</Code> shows a{" "}
           <Code>TextField</Code> component with an <Code>IconButton</Code> as
@@ -76,10 +67,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="password-field-strength">
-        <Typography variant="h5">Show Strength</Typography>
+      <Section id="password-field-strength" title="Show Strength">
         <Typography>
           The <Code>PasswordField</Code> contains a a <Code>showStrength</Code>{" "}
           prop which when set, the component will render a password strength
@@ -95,10 +85,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="password-field-validation">
-        <Typography variant="h5">Validate Strength</Typography>
+      <Section id="password-field-validation" title="Validate Strength">
         <Typography>
           <Code>zxcvbn</Code> provides a function that can be used to check the
           strength of the entered password. This can be combined with a form
@@ -118,7 +107,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

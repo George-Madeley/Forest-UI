@@ -5,13 +5,11 @@ import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 
 export default function Page() {
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#retry-async-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           <Code>retryAsync()</Code> retries the given asynchronous function
@@ -20,8 +18,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="retry-async-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="retry-async-basic" title="Usage">
         <Typography>The function takes in three arguments:</Typography>
         <List dense>
           <BulletListItem>
@@ -46,7 +43,7 @@ export default function Page() {
           <Code>retry()</Code> returns the result of the asynchronous function
           or error thrown by the function.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

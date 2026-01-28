@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/ResponsiveButton-basic?raw";
 
 export default function Page() {
@@ -18,10 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[{ href: "#responsive-button-basic", label: "Basic" }]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>ResponsiveButton</Code> is a button that adapts between a
@@ -30,8 +26,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="responsive-button-basic">
-        <Typography variant="h5">Basic</Typography>
+      <Section id="responsive-button-basic" title="Basic">
         <Typography>
           The <Code>ResponsiveButton</Code> extends the the common props between
           Material UI&apos;s <Code>Button</Code> and <Code>IconButton</Code>{" "}
@@ -76,7 +71,7 @@ export default function Page() {
           prop which allows the developer to pass props to the{" "}
           <Code>Tooltip</Code> component.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

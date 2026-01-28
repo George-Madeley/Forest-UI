@@ -1,17 +1,15 @@
-import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import { drawerClasses } from "@mui/material/Drawer";
 import { listItemIconClasses } from "@mui/material/ListItemIcon";
 import { listSubheaderClasses } from "@mui/material/ListSubheader";
 import { DashboardLayout } from "@toolpad/core/DashboardLayout";
-import { PageContainer } from "@toolpad/core/PageContainer";
+import { PropsWithChildren } from "react";
 
-import Footer from "~/components/Footer";
-import ScrollToTop from "~/components/ScrollToTop";
+import DocumentContainer from "~/components/layout/DocumentContainer";
 
 import { flatForestUiNavItem } from "./item";
 
-export default function Layout(props: LayoutProps<"/">) {
+export default function Layout(props: PropsWithChildren) {
   return (
     <DashboardLayout
       disableCollapsibleSidebar
@@ -31,11 +29,9 @@ export default function Layout(props: LayoutProps<"/">) {
         },
       }}
     >
-      <PageContainer>
-        <Box sx={{ flex: 1 }}>{props.children}</Box>
-        <Footer flatNavigation={flatForestUiNavItem} />
-        <ScrollToTop />
-      </PageContainer>
+      <DocumentContainer routeNavigationMap={flatForestUiNavItem}>
+        {props.children}
+      </DocumentContainer>
     </DashboardLayout>
   );
 }

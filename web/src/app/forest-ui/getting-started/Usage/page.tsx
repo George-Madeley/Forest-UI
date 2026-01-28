@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/InfoLabel-basic?raw";
 
 export default function Page() {
@@ -23,8 +24,7 @@ export default function Page() {
         Learn how to use Forest-UI library within your web apps and how to
         optimize your usage to minimize your bundle size.
       </Typography>
-      <Stack gap={2}>
-        <Typography variant="h5">Quickstart</Typography>
+      <Section id="quickstart" title="Quickstart">
         <Typography>
           After installation, you can import any Forest-UI component and start
           playing around. For example, you can try importing the{" "}
@@ -45,8 +45,8 @@ export default function Page() {
           Please ensure you are using the <Code>@forest-ui</Code> alias when
           importing components and functions into your project.
         </Typography>
-      </Stack>
-      <Stack gap={2}>
+      </Section>
+      <Section id="optimizations" title="Optimizations">
         <Typography variant="h5">Optimizations</Typography>
         <Typography>
           You may have noticed that you get dependency errors if you import
@@ -74,63 +74,65 @@ export default function Page() {
           </Link>
           .
         </Typography>
-        <Typography variant="h6">Configure Auto Import</Typography>
-        <Typography>
-          This can cause issues with TypeScript auto imports as they will
-          attempt to use the global import rather than the default import.
-          However, you can configure TypeScript to use direct imports instead.
-          To do this, add the following line to your VSCode settings.json file:
-        </Typography>
-        <code>
-          <pre>
-            // .vscode/settings.json
-            <br />
-            {JSON.stringify(
-              {
-                "typescript.preferences.autoImportSpecifierExcludeRegexes": [
-                  "^@forest-ui/[^/]+$",
-                ],
-              },
-              null,
-              2
-            )}
-          </pre>
-        </code>
-        <Typography>
-          If you are using ESLint to lint your web app, it is recommended to add
-          the following line to restrict imports:
-        </Typography>
-        <code>
-          <pre>
-            // .eslintrc <br />
-            {JSON.stringify(
-              {
-                rules: {
-                  "no-restricted-imports": [
-                    "error",
-                    {
-                      patterns: [{ regex: "^@forest-ui/[^/]+$" }],
-                    },
+        <Section id="auto-import" title="Configure Auto Import" variant="h6">
+          <Typography>
+            This can cause issues with TypeScript auto imports as they will
+            attempt to use the global import rather than the default import.
+            However, you can configure TypeScript to use direct imports instead.
+            To do this, add the following line to your VSCode settings.json
+            file:
+          </Typography>
+          <code>
+            <pre>
+              // .vscode/settings.json
+              <br />
+              {JSON.stringify(
+                {
+                  "typescript.preferences.autoImportSpecifierExcludeRegexes": [
+                    "^@forest-ui/[^/]+$",
                   ],
                 },
-              },
-              null,
-              2
-            )}
-          </pre>
-        </code>
-        <Typography>
-          Then, by running <Code>yarn lint</Code>, you cna find all instances in
-          your code base that does not use direct default imports.
-        </Typography>
-        <Alert severity="info">
-          <AlertTitle color="inherit">
-            Optimizations for other libraries
-          </AlertTitle>
-          It is recommended that you do the same for other libraries such as MUI
-          and toolpad/core if you have not already.
-        </Alert>
-      </Stack>
+                null,
+                2
+              )}
+            </pre>
+          </code>
+          <Typography>
+            If you are using ESLint to lint your web app, it is recommended to
+            add the following line to restrict imports:
+          </Typography>
+          <code>
+            <pre>
+              // .eslintrc <br />
+              {JSON.stringify(
+                {
+                  rules: {
+                    "no-restricted-imports": [
+                      "error",
+                      {
+                        patterns: [{ regex: "^@forest-ui/[^/]+$" }],
+                      },
+                    ],
+                  },
+                },
+                null,
+                2
+              )}
+            </pre>
+          </code>
+          <Typography>
+            Then, by running <Code>yarn lint</Code>, you cna find all instances
+            in your code base that does not use direct default imports.
+          </Typography>
+          <Alert severity="info">
+            <AlertTitle color="inherit">
+              Optimizations for other libraries
+            </AlertTitle>
+            It is recommended that you do the same for other libraries such as
+            MUI and toolpad/core if you have not already.
+          </Alert>
+        </Section>
+      </Section>
     </Stack>
   );
 }

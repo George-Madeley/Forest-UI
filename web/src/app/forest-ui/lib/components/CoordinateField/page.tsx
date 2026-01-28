@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/CoordinateField-basic?raw";
 import formatSample from "~/examples/CoordinateField-format?raw";
 import splitSample from "~/examples/CoordinateField-split?raw";
@@ -26,15 +26,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#coordinate-field-basic", label: "Basic" },
-          { href: "#coordinate-field-format", label: "Format" },
-          { href: "#coordinate-field-split", label: "Split" },
-          { href: "#coordinate-field-utilities", label: "Utilities" },
-        ]}
-      />
-      <Divider />
       <Typography variant="subtitle1">
         <Code>CoordinateField</Code> is a field that extends MUIs{" "}
         <Code>TextField</Code> to provide the user the ability to enter at
@@ -42,8 +33,7 @@ export default function Page() {
         or Degree Minutes Second format.
       </Typography>
       <Divider />
-      <Stack gap={2} id="coordinate-field-basic">
-        <Typography variant="h5">Basic</Typography>
+      <Section id="coordinate-field-basic" title="Basic">
         <Typography>
           To use the <Code>CoordinateField</Code>, one must provide a{" "}
           <Code>direction</Code> prop (either <Code>lat</Code> or{" "}
@@ -64,9 +54,8 @@ export default function Page() {
           The <Code>CoordinateField</Code> is exclusively controlled only. You
           need to provide a value and an <Code>onChange</Code> handler.
         </Alert>
-      </Stack>
-      <Stack gap={2} id="coordinate-field-format">
-        <Typography variant="h5">Format</Typography>
+      </Section>
+      <Section id="coordinate-field-format" title="Format">
         <Typography>
           To specify a coordinate format, pass in the desired format into the{" "}
           <Code>format</Code> prop. Whn entering a value in DDM or DMS format,
@@ -92,9 +81,8 @@ export default function Page() {
           It should be noted that for the user to type in a °, they should use
           an *.
         </Typography>
-      </Stack>
-      <Stack gap={2} id="coordinate-field-split">
-        <Typography variant="h5">Split</Typography>
+      </Section>
+      <Section id="coordinate-field-split" title="Split">
         <Typography>
           It may be difficult for the user to use this interface for entering
           coordinates especially in Degrees Decimal Minutes and Degrees Minutes
@@ -122,9 +110,8 @@ export default function Page() {
           <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which
           can be used to adjust the gap between each of the split fields.
         </Typography>
-      </Stack>
-      <Stack gap={2} id="coordinate-field-utilities">
-        <Typography variant="h5">Utilities</Typography>
+      </Section>
+      <Section id="coordinate-field-utilities" title="Utilities">
         <Typography>
           The <Code>CoordinateField</Code> is built on top of a series of custom
           utilities that are used to convert between the three formats and to
@@ -374,7 +361,7 @@ export default function Page() {
             </TableRow>
           </TableBody>
         </TableContainer>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

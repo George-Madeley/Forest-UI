@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useStateWithHistory-basic?raw";
 
 export default function Page() {
@@ -18,10 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[{ href: "#use-state-with-history-basic", label: "Usage" }]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useStateWithHistory</Code> is a hook that allows a component
@@ -29,8 +25,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-state-with-history-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-state-with-history-basic" title="Usage">
         <Typography>
           <Code>useStateWithHistory</Code> takes two arguments:
         </Typography>
@@ -104,7 +99,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

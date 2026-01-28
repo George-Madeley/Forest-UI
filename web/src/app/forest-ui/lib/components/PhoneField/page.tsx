@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/PhoneField-basic?raw";
 import validateSample from "~/examples/PhoneField-validation?raw";
 
@@ -20,13 +20,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#phone-field-basic", label: "Basic" },
-          { href: "#phone-field-validation", label: "Validation" },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>PhoneField</Code> is an expansion upon the Material UI{" "}
@@ -58,8 +51,7 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2} id="phone-field-basic">
-        <Typography variant="h5">Basic PhoneField</Typography>
+      <Section id="phone-field-basic" title="Basic PhoneField">
         <Typography>
           Rendering the <Code>PhoneField</Code> shows a <Code>TextField</Code>{" "}
           component with a <Code>Select</Code> as its start adornment. Clicking
@@ -77,10 +69,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="phone-field-validation">
-        <Typography variant="h5">Validate PhoneField</Typography>
+      <Section id="phone-field-validation" title="Validate PhoneField">
         <Typography>
           The <Code>react-international-phone</Code> library recommends using
           the <Code>google-libphonenumber</Code> library to validate the entered
@@ -101,7 +92,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

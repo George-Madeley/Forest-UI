@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import getEnumLabelExample from "~/examples/labels-getEnumLabel?raw";
 import selectExample from "~/examples/labels-select?raw";
 import toLabelExample from "~/examples/labels-toLabel?raw";
@@ -21,27 +21,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#labels-overview", label: "Setup" },
-          {
-            href: "#labels-create-format-label",
-            label: "createFormatLabel",
-            nesting: 1,
-          },
-          {
-            href: "#labels-to-label",
-            label: "toLabel",
-            nesting: 1,
-          },
-          {
-            href: "#labels-get-enum-label",
-            label: "getEnumLabel",
-            nesting: 1,
-          },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The labels utility is a utility function designed to create and format
@@ -52,12 +31,12 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="labels-setup">
-        <Typography variant="h5">Setup</Typography>
-        <Stack gap={2} id="labels-create-format-label">
-          <Typography variant="h6">
-            <Code>createFormatLabel</Code>
-          </Typography>
+      <Section id="labels-setup" title="Setup">
+        <Section
+          id="labels-create-format-label"
+          title={<Code>createFormatLabel</Code>}
+          variant="h6"
+        >
           <Typography>
             To setup these functions, you must first call the
             `createFormatLabel()` function. This will return an object
@@ -84,11 +63,8 @@ export default function Page() {
               </BulletListItem>
             </List>
           </Typography>
-        </Stack>
-        <Stack gap={2} id="labels-to-label">
-          <Typography variant="h6">
-            <Code>toLabel</Code>
-          </Typography>
+        </Section>
+        <Section id="labels-to-label" title={<Code>toLabel</Code>} variant="h6">
           <Typography>
             <Code>toLabel</Code> is the most basic function that{" "}
             <Code>createFormatLabel</Code> returns. At its core,{" "}
@@ -154,11 +130,12 @@ export default function Page() {
               </Typography>
             </BulletListItem>
           </List>
-        </Stack>
-        <Stack gap={2} id="labels-get-enum-label">
-          <Typography variant="h6">
-            <Code>getEnumLabel</Code>
-          </Typography>
+        </Section>
+        <Section
+          id="labels-get-enum-label"
+          title={<Code>getEnumLabel</Code>}
+          variant="h6"
+        >
           <Typography>
             <Code>getEnumLabel</Code> is another method returned by{" "}
             <Code>createFormatLabel</Code>. This takes in an object (where the
@@ -213,8 +190,8 @@ export default function Page() {
             showCode
             showPreview
           />
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
     </Stack>
   );
 }

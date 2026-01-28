@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
+import Section from "~/components/layout/Section";
 import viteConfig from "~/examples/viteConfig-install?raw";
 
 export default function Page() {
@@ -19,8 +20,7 @@ export default function Page() {
         library as a node package via <Code>npm</Code>, <Code>yarn</Code>, or
         the package manager of your choosing.
       </Alert>
-      <Stack gap={2}>
-        <Typography variant="h5">Submodule</Typography>
+      <Section id="submodules" title="Submodules">
         <Stack gap={1}>
           <Typography>
             To add Forest-UI as a submodule, run the following command in the
@@ -101,7 +101,7 @@ export default function Page() {
           If you have any linters or formatters, its recommended to ignore the
           forest-ui submodule o prevent any unwanted changes.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

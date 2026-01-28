@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/PlateButton-basic?raw";
 import colorSample from "~/examples/PlateButton-color?raw";
 
@@ -17,13 +17,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#plate-button-basic", label: "Usage" },
-          { href: "#plate-button-colors", label: "Colors" },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>PlateButton</Code> is an enlarged button with a mesh
@@ -32,8 +25,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="plate-button-basic">
-        <Typography variant="h5">Basic</Typography>
+      <Section id="plate-button-basic" title="Basic">
         <Typography>
           The <Code>PlateButton</Code> extends the <Code>CardActionArea</Code>{" "}
           props but requires the developer to provide an <Code>Icon</Code> prop.
@@ -49,10 +41,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="plate-button-colors">
-        <Typography variant="h5">Colors</Typography>
+      <Section id="plate-button-colors" title="Colors">
         <Typography>
           The <Code>PlateButton</Code> provides a <Code>color</Code> prop
           allowing the developer to change the background color. This limited to
@@ -75,7 +66,7 @@ export default function Page() {
           placement of the colors is dependent on this <Code>seed</Code>,
           therefore changing it changes the color placement.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

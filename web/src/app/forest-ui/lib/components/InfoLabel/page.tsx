@@ -10,7 +10,7 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
 import basicSample from "~/examples/InfoLabel-basic?raw";
 import labelSample from "~/examples/InfoLabel-label?raw";
@@ -29,20 +29,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#info-label-basic", label: "Basic" },
-          { href: "#info-label-sizes", label: "Sizes" },
-          { href: "#info-label-nesting", label: "Nesting" },
-          { href: "#info-label-variants", label: "Variants" },
-          {
-            href: "#info-label-alert-positions",
-            label: "Alert Positions",
-            nesting: 1,
-          },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Box>
           <Typography variant="subtitle1">
@@ -71,8 +57,7 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2} id="info-label-basic">
-        <Typography variant="h5">Basic InfoLabel</Typography>
+      <Section id="info-label-basic" title="Basic InfoLabel">
         <Typography>
           The <Code>InfoLabel</Code> component wraps a given child with a info
           button only requiring the info message to display.
@@ -101,10 +86,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="info-label-sizes">
-        <Typography variant="h5">Sizes</Typography>
+      <Section id="info-label-sizes" title="Sizes">
         <Typography>
           The <Code>InfoLabel</Code> contains a <Code>size</Code> props with two
           sizes; <Code>&quot;medium&quot;</Code> and{" "}
@@ -128,10 +112,9 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="info-label-nesting">
-        <Typography variant="h5">Nesting</Typography>
+      <Section id="info-label-nesting" title="Nesting">
         <Typography>
           The <Code>InfoLabel</Code> contains a <Code>nested</Code> which allows
           the user to modify the left padding of the component whilst still
@@ -158,10 +141,9 @@ export default function Page() {
           <Code>nested</Code> ensures the other wrapped child component stays
           inline with neighboring <Code>InfoLabel</Code> with different nesting
         </Typography>
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="info-label-variants">
-        <Typography variant="h5">Variants</Typography>
+      <Section id="info-label-variants" title="Variants">
         <Typography>
           The <Code>InfoLabel</Code> contains a <Code>variant</Code> prop which
           allows the user to modify how the info message is displayed. There are
@@ -270,8 +252,11 @@ export default function Page() {
           showCode
           showPreview
         />
-        <Stack gap={1} id="info-label-alert-positions">
-          <Typography variant="h6">Alert Position</Typography>
+        <Section
+          id="info-label-alert-positions"
+          title="Alert Position"
+          variant="h6"
+        >
           <Typography>
             The exposed <Code>Alert</Code> API contains an additional prop
             unique to this variant which is not apart of the standard Material
@@ -294,8 +279,8 @@ export default function Page() {
             showCode
             showPreview
           />
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
     </Stack>
   );
 }

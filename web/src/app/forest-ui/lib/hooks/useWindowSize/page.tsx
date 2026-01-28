@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useWindowSize-basic?raw";
 
 export default function Page() {
@@ -17,8 +17,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#use-window-size-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useWindowSize</Code> is a hook that allows a component to
@@ -26,8 +24,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-window-size-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-window-size-basic" title="Usage">
         <Typography>
           The hook creates an object called <Code>windowSize</Code> that
           contains the width and height of the browser window and sets the
@@ -59,7 +56,7 @@ export default function Page() {
           responsive design and adapt the layout or behavior of a component
           based on the size of the browser window.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

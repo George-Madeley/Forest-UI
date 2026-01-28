@@ -9,7 +9,7 @@ import Link from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import createGrpcExample from "~/examples/grpc-createGrpc?raw";
 import providerExample from "~/examples/grpc-provider?raw";
 import tsProtoExample from "~/examples/grpc-tsProto.sh?raw";
@@ -17,24 +17,6 @@ import tsProtoExample from "~/examples/grpc-tsProto.sh?raw";
 export default function Page() {
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#grpc-setup", label: "Setup" },
-          { href: "#grpc-compiling", label: "Compiling", nesting: 1 },
-          { href: "#grpc-integration", label: "Integration", nesting: 1 },
-          { href: "#grpc-provider", label: "Provider" },
-          { href: "#grpc-hooks", label: "Hooks" },
-          { href: "#grpc-use-grpc", label: "useGrpc", nesting: 1 },
-          { href: "#grpc-use-grpc-query", label: "useGrpcQuery", nesting: 1 },
-          {
-            href: "#grpc-use-grpc-client",
-            label: "useGrpcClient",
-            nesting: 1,
-          },
-          { href: "#grpc-multiple-services", label: "Multiple RPC Services" },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           gRPC is a modern open source high performance Remote Procedure Call
@@ -46,8 +28,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="grpc-setup">
-        <Typography variant="h5">Setup</Typography>
+      <Section id="grpc-setup" title="Usage">
         <Typography>
           The system works by creating a context-provider-hook system. A
           provider component is created storing your client stub (no more
@@ -55,8 +36,7 @@ export default function Page() {
           either give you access to the client stub or allow you to make quick
           gRPC calls.
         </Typography>
-        <Stack gap={2} id="grpc-compiling">
-          <Typography variant="h6">Compiling</Typography>
+        <Section id="grpc-compiling" title="Compiling" variant="h6">
           <Typography>
             To begin, you must first compile your protobuf files into TypeScript
             using `ts-proto` and `nice-grpc`. I recommend using the following
@@ -120,9 +100,8 @@ export default function Page() {
             that will be used by this system to create your type sage gRPC
             system.
           </Typography>
-        </Stack>
-        <Stack gap={2} id="grpc-integration">
-          <Typography variant="h6">Integration</Typography>
+        </Section>
+        <Section id="grpc-integration" title="Integration" variant="h6">
           <Typography>
             To get access to these providers and hooks, you must first create
             them by running the `createGrpc` method and pass in your RPC service
@@ -150,11 +129,10 @@ export default function Page() {
             Now you can use the returned hooks throughout your app in child
             components of the <Code>GrpcProvider</Code>.
           </Typography>
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
       <Divider />
-      <Stack gap={2} id="grpc-provider">
-        <Typography variant="h5">Provider</Typography>
+      <Section id="grpc-provider" title="Provider">
         <Typography>
           The <Code>GrpcProvider</Code> stores the gRPC client stub and
           providers and allows the developer to specify the endpoint. However,
@@ -196,18 +174,14 @@ export default function Page() {
             </Typography>
           </BulletListItem>
         </List>
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="grpc-hooks">
-        <Typography variant="h5">Hooks</Typography>
+      <Section id="grpc-hooks" title="Hooks">
         <Typography>
           <Code>createGrpc</Code> returns multiple hooks to allow you to make
           quick and responsive gRPC calls.
         </Typography>
-        <Stack gap={2} id="grpc-use-grpc">
-          <Typography variant="h6">
-            <Code>useGrpc</Code>
-          </Typography>
+        <Section id="grpc-use-grpc" title={<Code>useGrpc</Code>} variant="h6">
           <Typography>
             <Code>useGrpc</Code> is the most basic hook you can use to make gRPC
             calls. All you need to do is pass in a string of the name of the RPC
@@ -258,11 +232,12 @@ export default function Page() {
             overwrite the <Code>transport</Code> or{" "}
             <Code>defaultCallOptions</Code> from the <Code>GrpcProvider</Code>.
           </Alert>
-        </Stack>
-        <Stack gap={2} id="grpc-use-grpc-query">
-          <Typography variant="h6">
-            <Code>useGrpcQuery</Code>
-          </Typography>
+        </Section>
+        <Section
+          id="grpc-use-grpc-query"
+          title={<Code>useGrpcQuery</Code>}
+          variant="h6"
+        >
           <Typography>
             <Code>useGrpcQuery</Code> is very similar to the{" "}
             <Code>useGrpc</Code> hook but instead of he request eing wrapped
@@ -311,21 +286,21 @@ export default function Page() {
             caught error is re-thrown once the <Code>onError</Code> callback has
             run.
           </Typography>
-        </Stack>
-        <Stack gap={2} id="grpc-use-grpc-client">
-          <Typography variant="h6">
-            <Code>useGrpcClient</Code>
-          </Typography>
+        </Section>
+        <Section
+          id="grpc-use-grpc-client"
+          title={<Code>useGrpcClient</Code>}
+          variant="h6"
+        >
           <Typography>
             This hook just simply gives you direct access to the gRPC client
             created by the provider. Great if you want more direct control over
             the client instance.
           </Typography>
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
       <Divider />
-      <Stack gap={2} id="grpc-multiple-services">
-        <Typography variant="h5">Multiple RPC Services</Typography>
+      <Section id="grpc-multiple-services" title="Multiple RPC Services">
         <Typography>
           Because each call to <Code>createGrpc</Code> creates its own context,
           provider, and hooks, you can therefore use this system to create
@@ -334,7 +309,7 @@ export default function Page() {
           developer will not get confused over which provider/hook is connected
           to what gRPC service.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

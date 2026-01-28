@@ -11,7 +11,7 @@ export default function ScrollToTop() {
 
   useEffect(() => {
     // Get reference to the main element
-    mainRef.current = document.querySelector("main");
+    mainRef.current = document.querySelector("section");
 
     const handleScroll = () => {
       if (mainRef.current && mainRef.current.scrollTop > 200) {
@@ -58,8 +58,8 @@ export default function ScrollToTop() {
               position: "fixed",
               bottom: 0,
               right: 0,
-              mb: 6,
-              mr: 6,
+              mb: 3,
+              mr: 3,
               zIndex: 10,
               backgroundColor: (theme) => theme.vars?.palette.primary.dark,
               color: (theme) => theme.vars?.palette.primary.contrastText,

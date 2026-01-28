@@ -8,6 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
+import Section from "~/components/layout/Section";
 import TileButton from "~/components/TileButton";
 import { NavigationItemExt } from "~/types/global";
 
@@ -42,8 +43,7 @@ export default function Page() {
         documented, flexible, and can be easily integrated into pre-existing
         projects.
       </Typography>
-      <Stack gap={2}>
-        <Typography variant="h5">Introduction</Typography>
+      <Section id="introduction" title="Introduction">
         <Typography>
           Forest UI is a React component library that extends{" "}
           <Link
@@ -62,9 +62,8 @@ export default function Page() {
           ready for use in production right outside the box and extends MUIs
           suite of customization suite.
         </Typography>
-      </Stack>
-      <Stack gap={2}>
-        <Typography variant="h5">Advantages of Forest-UI</Typography>
+      </Section>
+      <Section id="advantages" title="Advantages of Forest-UI">
         <List dense sx={{ p: 0 }}>
           <BulletListItem>
             <Typography>
@@ -96,9 +95,8 @@ export default function Page() {
             </Typography>
           </BulletListItem>
         </List>
-      </Stack>
-      <Stack gap={2}>
-        <Typography variant="h5">Start now</Typography>
+      </Section>
+      <Section id="start" title="Start now">
         <Typography>
           Get started with Forest-UI today through some of these useful
           resources:
@@ -114,7 +112,7 @@ export default function Page() {
             </Grid>
           ))}
         </Grid>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

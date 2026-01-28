@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import addExample from "~/examples/Noti-add?raw";
 import addErrorExample from "~/examples/Noti-addError?raw";
 import closeExample from "~/examples/Noti-close?raw";
@@ -24,28 +24,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents
-        links={[
-          { href: "#noti-setup", label: "Setup" },
-          { href: "#noti-provider", label: "NotiProvider" },
-          { href: "#noti-provider-drawer", label: "Noti Drawer", nesting: 1 },
-          {
-            href: "#noti-provider-notistack",
-            label: "Notistack",
-            nesting: 1,
-          },
-          { href: "#noti-hook", label: "useNoti" },
-          { href: "#noti-add-noti", label: "Add Noti", nesting: 1 },
-          {
-            href: "#noti-add-error-noti",
-            label: "Add Error Noti",
-            nesting: 1,
-          },
-          { href: "#noti-close-noti", label: "Close Noti", nesting: 1 },
-          { href: "#noti-remove-noti", label: "Remove Noti", nesting: 1 },
-        ]}
-      />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           Noti (the prefix of notification) is a notification system designed on
@@ -54,8 +32,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="noti-setup">
-        <Typography variant="h5">Setup</Typography>
+      <Section id="noti-setup" title="Setup">
         <Typography>
           The Noti system extends NotiStacks system by creating two areas: the
           staging area and the committed area. When a notification is fired, it
@@ -93,14 +70,10 @@ export default function Page() {
           occur, therefore, it is recommend to place the{" "}
           <Code>NotiProvider</Code> at the root of your app.
         </Typography>
-      </Stack>
+      </Section>
       <Divider />
-      <Stack gap={2} id="noti-provider">
-        <Typography variant="h5">
-          <Code>NotiProvider</Code>
-        </Typography>
-        <Stack gap={2} id="noti-provider-drawer">
-          <Typography variant="h6">Noti Drawer</Typography>
+      <Section id="noti-provider" title={<Code>NotiProvider</Code>}>
+        <Section id="noti-provider-drawer" title="Noti Drawer" variant="h6">
           <Typography>
             On top of holding the Noti state, the <Code>NotiProvider</Code> also
             provides an in-built Noti drawer to house all of the committed
@@ -122,9 +95,8 @@ export default function Page() {
             showCode
             showPreview
           />
-        </Stack>
-        <Stack gap={2} id="noti-provider-notistack">
-          <Typography variant="h6">Notistack</Typography>
+        </Section>
+        <Section id="noti-provider-notistack" title="Notistack" variant="h6">
           <Typography>
             This component wraps around Notistacks <Code>SnackbarProvider</Code>{" "}
             and also extends its props, therefore, if you are already using
@@ -190,15 +162,11 @@ export default function Page() {
               </Typography>
             </BulletListItem>
           </List>
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
       <Divider />
-      <Stack gap={2} id="noti-hook">
-        <Typography variant="h5">
-          <Code>useNoti</Code>
-        </Typography>
-        <Stack gap={2} id="noti-add-noti">
-          <Typography variant="h6">Add Notification</Typography>
+      <Section id="noti-hook" title={<Code>useNoti</Code>}>
+        <Section id="noti-add-noti" title="Add Notification" variant="h6">
           <Typography>
             <Code>useNoti</Code> returns an object consisting of multiple
             different methods and variables. One such method is{" "}
@@ -247,9 +215,12 @@ export default function Page() {
               </Typography>
             </BulletListItem>
           </List>
-        </Stack>
-        <Stack gap={2} id="noti-add-error-noti">
-          <Typography variant="h6">Add Error Notification</Typography>
+        </Section>
+        <Section
+          id="noti-add-error-noti"
+          title="Add Error Notification"
+          variant="h6"
+        >
           <Typography>
             There are sometimes instances where you may want to display an error
             notification produces by catching an error. This can be tricky to do
@@ -273,9 +244,8 @@ export default function Page() {
             showCode
             showPreview
           />
-        </Stack>
-        <Stack gap={2} id="noti-close-noti">
-          <Typography variant="h6">Close Notification</Typography>
+        </Section>
+        <Section id="noti-close-noti" title="Close Notification" variant="h6">
           <Typography>
             Both <Code>addNoti()</Code> and <Code>addErrorNoti()</Code> return a
             unique identifier to the added Noti. This id can be passed to{" "}
@@ -300,9 +270,8 @@ export default function Page() {
             showCode
             showPreview
           />
-        </Stack>
-        <Stack gap={2} id="noti-remove-noti">
-          <Typography variant="h6">Remove Notification</Typography>
+        </Section>
+        <Section id="noti-remove-noti" title="Remove Notification" variant="h6">
           <Typography>
             To remove a noti from the committed area, the id returned by either{" "}
             <Code>addNoti()</Code> or <Code>addErrorNoti()</Code> can be passed
@@ -312,8 +281,8 @@ export default function Page() {
           {
             // todo: add code example
           }
-        </Stack>
-      </Stack>
+        </Section>
+      </Section>
     </Stack>
   );
 }

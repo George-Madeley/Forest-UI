@@ -7,13 +7,11 @@ import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 
 export default function Page() {
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#download-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>Download</Code> module is a context-provider-hook system
@@ -21,8 +19,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="download-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="download-basic" title="Usage">
         <Typography>
           In a standard React CSR app, if a developer wanted to programmatically
           download a given piece of data to the file system, they would
@@ -70,7 +67,7 @@ export default function Page() {
           The <Code>handleDownload()</Code> function will return false if the
           provider fails to download the file from the given link.
         </Typography>
-      </Stack>
+      </Section>
     </Stack>
   );
 }

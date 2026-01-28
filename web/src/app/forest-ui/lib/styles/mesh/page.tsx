@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/Mesh-basic?raw";
 
 export default function Page() {
@@ -18,8 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#mesh-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>getMesh</Code> function is a style provide which styles your
@@ -27,8 +25,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="mesh-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="mesh-basic" title="Usage">
         <Typography>The function takes in three arguments:</Typography>
         <List dense>
           <BulletListItem>
@@ -72,7 +69,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useToggle-basic?raw";
 
 export default function Page() {
@@ -16,8 +16,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#use-timeout-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useToggle</Code> is a hook that allows a component to toggle
@@ -25,8 +23,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-timeout-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-timeout-basic" title="Usage">
         <Typography>
           <Code>useToggle</Code> takes in a <Code>defaultValue</Code> argument
           to initialize the value state. Then, it return an array with two
@@ -46,7 +43,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }

@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
+import Section from "~/components/layout/Section";
 import basicSample from "~/examples/useDebounce-basic?raw";
 
 export default function Page() {
@@ -18,8 +18,6 @@ export default function Page() {
   };
   return (
     <Stack gap={4}>
-      <Contents links={[{ href: "#use-debounce-basic", label: "Usage" }]} />
-      <Divider />
       <Stack gap={2}>
         <Typography variant="subtitle1">
           The <Code>useDebounce</Code> is a hook that allows a component to
@@ -28,8 +26,7 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2} id="use-debounce-basic">
-        <Typography variant="h5">Usage</Typography>
+      <Section id="use-debounce-basic" title="Usage">
         <Typography>
           The hook uses a built-in <Code>useEffect</Code> hook and the{" "}
           <Code>useTimeout</Code> hook. <Code>useDebounce</Code> takes in three
@@ -74,7 +71,7 @@ export default function Page() {
           showCode
           showPreview
         />
-      </Stack>
+      </Section>
     </Stack>
   );
 }
