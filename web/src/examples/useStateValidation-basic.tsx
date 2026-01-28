@@ -14,16 +14,16 @@ export default function App() {
   return (
     <Demo>
       <Stack
+        alignItems="center"
         gap={1}
         justifyContent="center"
-        alignItems="center"
         sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
       >
         <Typography>Valid: {isValid.toString()}</Typography>
         <TextField
           label="Username"
-          value={username}
           onChange={(event) => setUsername(event.target.value)}
+          value={username}
         />
       </Stack>
     </Demo>

@@ -1,13 +1,12 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useState } from "react";
-
 import CancelIcon from "@mui/icons-material/Cancel";
 import InfoIcon from "@mui/icons-material/Info";
 import Alert from "@mui/material/Alert";
 import Collapse from "@mui/material/Collapse";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import { PropsWithChildren, useCallback, useState } from "react";
 
 import InfoLabelStructure, { InfoLabelProps } from "./InfoLabelStructure";
 

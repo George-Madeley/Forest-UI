@@ -1,17 +1,17 @@
 "use client";
 
-import Grid, { GridProps } from "@mui/material/Grid";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-
-import { motion } from "motion/react";
-import { ReactNode } from "react";
-import Card from "@mui/material/Card";
-import { svgIconClasses } from "@mui/material/SvgIcon";
-import FormExample from "./FormExample";
 import PlateButton from "@forest-ui/components/PlateButton";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import Grid, { GridProps } from "@mui/material/Grid";
+import Stack from "@mui/material/Stack";
+import { svgIconClasses } from "@mui/material/SvgIcon";
+import Typography from "@mui/material/Typography";
+import { motion } from "motion/react";
+import { ReactNode } from "react";
+
+import FormExample from "./FormExample";
 
 interface FeatureItem {
   title: string;
@@ -44,12 +44,12 @@ export default function Feature({
     <Stack sx={{ gap: { xs: 3, sm: 4, md: 5 } }}>
       <motion.div
         initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
         transition={{
           duration: 0.5,
           delay: 0.3,
         }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, y: 0 }}
       >
         <Stack
           sx={{
@@ -61,8 +61,8 @@ export default function Feature({
           {caption && (
             <Typography
               component="p"
-              variant="h6"
               sx={{ color: "text.secondary" }}
+              variant="h6"
             >
               {caption}
             </Typography>
@@ -71,12 +71,12 @@ export default function Feature({
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
         transition={{
           duration: 0.5,
           delay: 0.4,
         }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, y: 0 }}
       >
         <Box sx={{ position: "relative", overflow: "visible" }}>
           <FormExample
@@ -109,6 +109,7 @@ export default function Feature({
             GitHub
           </PlateButton>
           <Grid
+            alignItems="stretch"
             container
             spacing={1}
             sx={{
@@ -116,7 +117,6 @@ export default function Feature({
               bgcolor: "background.default",
               zIndex: 1,
             }}
-            alignItems="stretch"
           >
             {features &&
               features.map((item, index) => (
@@ -143,18 +143,18 @@ export default function Feature({
                     >
                       <motion.div
                         initial={{ opacity: 0, scale: 0.6 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
                         transition={{ duration: 2, delay: index * 0.1 }}
+                        viewport={{ once: true }}
+                        whileInView={{ opacity: 1, scale: 1 }}
                       >
                         {item.icon}
                       </motion.div>
                       <Stack sx={{ gap: { xs: 0.5, md: 1 } }}>
                         <motion.div
                           initial={{ opacity: 0, y: 25 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
                           transition={{ duration: 0.5, delay: index * 0.2 }}
+                          viewport={{ once: true }}
+                          whileInView={{ opacity: 1, y: 0 }}
                         >
                           {item.title && (
                             <Typography variant="h4">{item.title}</Typography>
@@ -162,9 +162,9 @@ export default function Feature({
                         </motion.div>
                         <motion.div
                           initial={{ opacity: 0, y: 25 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true }}
                           transition={{ duration: 0.5, delay: index * 0.3 }}
+                          viewport={{ once: true }}
+                          whileInView={{ opacity: 1, y: 0 }}
                         >
                           {item.caption && (
                             <Typography sx={{ color: "text.secondary" }}>
@@ -182,33 +182,33 @@ export default function Feature({
       </motion.div>
       <Stack sx={{ alignItems: "center", gap: 3 }}>
         <Typography
-          variant="h6"
           sx={{
             color: "text.secondary",
             maxWidth: { xs: "75%", sm: "45%" },
             textAlign: "center",
           }}
+          variant="h6"
         >
           <motion.div
             initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
             transition={{
               duration: 0.5,
               delay: 0.4,
             }}
+            viewport={{ once: true }}
+            whileInView={{ opacity: 1, y: 0 }}
           >
             {caption}
           </motion.div>
         </Typography>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
           transition={{
             duration: 0.5,
             delay: 0.5,
           }}
+          viewport={{ once: true }}
+          whileInView={{ opacity: 1, y: 0 }}
         >
           <Stack
             direction="row"
@@ -216,8 +216,8 @@ export default function Feature({
           >
             {secondaryBtn && (
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 30 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 whileHover={{ scale: 1.06 }}
               >
@@ -226,8 +226,8 @@ export default function Feature({
             )}
             {actionBtn && (
               <motion.div
-                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 30 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 whileHover={{ scale: 1.06 }}
               >

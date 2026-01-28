@@ -1,38 +1,37 @@
 import InfoLabel from "@forest-ui/components/InfoLabel";
-
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 
 import Demo from "./Demo";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function App() {
   return (
     <Demo>
       <Stack gap={1}>
         <InfoLabel
-          size="small"
-          label={<code>size=small</code>}
           info={<Typography>This will always be small</Typography>}
+          label={<code>size=small</code>}
+          size="small"
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
-          size="medium"
-          label={<code>size=medium</code>}
           info={<Typography>This will always be medium</Typography>}
+          label={<code>size=medium</code>}
+          size="medium"
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
-          label={<code>size=undefined</code>}
           info={
             <Typography>
               This will adapt its size based on the size of the screen
             </Typography>
           }
+          label={<code>size=undefined</code>}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
       </Stack>
     </Demo>

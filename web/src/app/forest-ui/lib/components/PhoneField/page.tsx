@@ -1,14 +1,14 @@
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
-import basicSample from "~/examples/PhoneField-basic?raw";
-import validateSample from "~/examples/PhoneField-validation?raw";
-
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+
+import Code from "~/components/Code";
+import CodePreview from "~/components/CodePreview";
+import Contents from "~/components/Contents";
+import basicSample from "~/examples/PhoneField-basic?raw";
+import validateSample from "~/examples/PhoneField-validation?raw";
 
 export default function Page() {
   const dependencies = {
@@ -68,14 +68,14 @@ export default function Page() {
           alphabetical order and is searchable using the keyboard.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -88,11 +88,6 @@ export default function Page() {
           such as <Code>react-hook-form</Code>:
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": validateSample,
-          }}
           customSetup={{
             dependencies: {
               ...dependencies,
@@ -100,6 +95,11 @@ export default function Page() {
               "google-libphonenumber": "latest",
             },
           }}
+          files={{
+            "/App.tsx": validateSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
     </Stack>

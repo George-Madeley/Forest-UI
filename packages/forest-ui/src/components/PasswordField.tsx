@@ -1,8 +1,5 @@
 "use client";
 
-import { ChangeEvent, forwardRef, useState } from "react";
-import zxcvbn, { ZXCVBNScore } from "zxcvbn";
-
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import FormHelperText from "@mui/material/FormHelperText";
@@ -11,6 +8,8 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import { Theme } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { ChangeEvent, forwardRef, useState } from "react";
+import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
 /**
  * Password field props

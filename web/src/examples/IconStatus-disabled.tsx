@@ -14,17 +14,17 @@ export default function App() {
         }}
       >
         <IconStatus
-          heading="State"
           caption="Not disabled"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="State"
+          icon={<BatteryFullIcon />}
         />
         <IconStatus
-          heading="State"
           caption="Disabled"
-          icon={<BatteryFullIcon />}
           color="success"
           disabled
+          heading="State"
+          icon={<BatteryFullIcon />}
         />
       </Stack>
     </Demo>

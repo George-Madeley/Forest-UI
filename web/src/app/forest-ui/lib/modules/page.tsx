@@ -1,20 +1,22 @@
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
-import { modulesNavItem } from "./item";
+
 import TileButton from "~/components/TileButton";
+
+import { modulesNavItem } from "./item";
 
 export default function Page() {
   return (
     <Stack>
-      <Grid container columns={{ xs: 4, sm: 8, md: 12 }} spacing={2}>
+      <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {modulesNavItem.children
           ?.map((item, index) => {
             if (item.kind === "page" || item.kind === undefined) {
               return (
                 <Grid key={index} size={4}>
                   <TileButton
-                    item={item}
                     href={`/forest-ui/${modulesNavItem.segment}/${item.segment}`}
+                    item={item}
                     sx={{
                       height: "100%",
                       aspectRatio: { xs: "unset", sm: 5 / 3 },

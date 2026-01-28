@@ -1,8 +1,7 @@
-import { useState } from "react";
-
 import CoordinateField from "@forest-ui/components/CoordinateField";
 import InfoLabel from "@forest-ui/components/InfoLabel";
 import Stack from "@mui/material/Stack";
+import { useState } from "react";
 
 import Demo from "./Demo";
 
@@ -12,37 +11,37 @@ export default function App() {
   return (
     <Demo>
       <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
-        <InfoLabel label="Decimal" info="Decimal format">
+        <InfoLabel info="Decimal format" label="Decimal">
           <CoordinateField
-            fullWidth
-            split
-            value={latitude}
-            onChange={setLatitude}
             direction="lat"
             format="decimal"
-            gap={1}
-          />
-        </InfoLabel>
-        <InfoLabel label="DDM" info="Degrees Decimal Minutes format">
-          <CoordinateField
             fullWidth
+            gap={1}
+            onChange={setLatitude}
             split
             value={latitude}
-            onChange={setLatitude}
+          />
+        </InfoLabel>
+        <InfoLabel info="Degrees Decimal Minutes format" label="DDM">
+          <CoordinateField
             direction="lat"
             format="DDM"
-            gap={1}
-          />
-        </InfoLabel>
-        <InfoLabel label="DMS" info="Degrees Minutes Seconds format">
-          <CoordinateField
             fullWidth
+            gap={1}
+            onChange={setLatitude}
             split
             value={latitude}
-            onChange={setLatitude}
+          />
+        </InfoLabel>
+        <InfoLabel info="Degrees Minutes Seconds format" label="DMS">
+          <CoordinateField
             direction="lat"
             format="DMS"
+            fullWidth
             gap={1}
+            onChange={setLatitude}
+            split
+            value={latitude}
           />
         </InfoLabel>
       </Stack>

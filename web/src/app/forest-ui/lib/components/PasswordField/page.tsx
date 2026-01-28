@@ -1,15 +1,15 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Divider from "@mui/material/Divider";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
 import basicSample from "~/examples/PasswordField-basic?raw";
 import strengthSample from "~/examples/PasswordField-strength?raw";
 import validationSample from "~/examples/PasswordField-validation?raw";
-
-import Alert from "@mui/material/Alert";
-import AlertTitle from "@mui/material/AlertTitle";
-import Divider from "@mui/material/Divider";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function Page() {
   const dependencies = {
@@ -67,14 +67,14 @@ export default function Page() {
           <Code>PasswordFields</Code>&apos;s <Code>IconButton</Code>.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -86,14 +86,14 @@ export default function Page() {
           measurement. This is calculated using <Code>zxcvbn</Code> library.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": strengthSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": strengthSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -106,17 +106,17 @@ export default function Page() {
           user enters a password of s given strength.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": validationSample,
-          }}
           customSetup={{
             dependencies: {
               ...dependencies,
               "react-hook-form": "latest",
             },
           }}
+          files={{
+            "/App.tsx": validationSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
     </Stack>

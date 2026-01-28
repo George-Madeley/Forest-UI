@@ -1,7 +1,3 @@
-import demoSample from "~/examples/Demo?raw";
-import themeSample from "~/examples/theme?raw";
-import darkModeToggleSample from "~/examples/DarkModeToggle?raw";
-
 import {
   CodeEditorProps,
   PreviewProps,
@@ -16,6 +12,10 @@ import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
+
+import darkModeToggleSample from "~/examples/DarkModeToggle?raw";
+import demoSample from "~/examples/Demo?raw";
+import themeSample from "~/examples/theme?raw";
 
 import { sandpackImports } from "../gen/forest-ui/package";
 
@@ -57,8 +57,6 @@ export default function CodePreview(props: CodePreviewProps) {
   return (
     <SandpackProvider
       {...providerProps}
-      theme="auto"
-      template="react-ts"
       customSetup={{
         ...providerProps.customSetup,
       }}
@@ -89,6 +87,8 @@ export default function CodePreview(props: CodePreviewProps) {
         },
         ...sandpackImports,
       }}
+      template="react-ts"
+      theme="auto"
     >
       <Stack
         sx={{
@@ -100,7 +100,7 @@ export default function CodePreview(props: CodePreviewProps) {
       >
         {showPreview && <SandpackPreview {...previewProps} />}
         {showCode && (
-          <Accordion elevation={0} disableGutters>
+          <Accordion disableGutters elevation={0}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Chip label="Show code" />
             </AccordionSummary>

@@ -1,11 +1,11 @@
+import Divider from "@mui/material/Divider";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
 import basicSample from "~/examples/useSize-basic?raw";
-
-import Divider from "@mui/material/Divider";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function Page() {
   const dependencies = {
@@ -47,19 +47,19 @@ export default function Page() {
           <Code>y</Code>, etc.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
           previewProps={{
             style: {
               height: "500px",
             },
           }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
       </Stack>
     </Stack>

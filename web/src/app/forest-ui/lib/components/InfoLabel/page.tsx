@@ -1,14 +1,3 @@
-import Link from "next/link";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
-import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
-import basicSample from "~/examples/InfoLabel-basic?raw";
-import labelSample from "~/examples/InfoLabel-label?raw";
-import nestedSample from "~/examples/InfoLabel-nested?raw";
-import sizeSample from "~/examples/InfoLabel-size?raw";
-import slotPropsSample from "~/examples/InfoLabel-slotProps?raw";
-import variantsSample from "~/examples/InfoLabel-variants?raw";
-
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
@@ -16,8 +5,19 @@ import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Contents from "~/components/Contents";
+import Link from "next/link";
+
 import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/Code";
+import CodePreview from "~/components/CodePreview";
+import Contents from "~/components/Contents";
+import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
+import basicSample from "~/examples/InfoLabel-basic?raw";
+import labelSample from "~/examples/InfoLabel-label?raw";
+import nestedSample from "~/examples/InfoLabel-nested?raw";
+import sizeSample from "~/examples/InfoLabel-size?raw";
+import slotPropsSample from "~/examples/InfoLabel-slotProps?raw";
+import variantsSample from "~/examples/InfoLabel-variants?raw";
 
 export default function Page() {
   const dependencies = {
@@ -78,28 +78,28 @@ export default function Page() {
           button only requiring the info message to display.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           <Code>InfoLabel</Code> require an <Code>info</Code> prop, however, a{" "}
           <Code>label</Code> prop can also be provided
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": labelSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": labelSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -114,19 +114,19 @@ export default function Page() {
           use one size over the other.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": sizeSample,
+          }}
           previewProps={{
             style: {
               height: "450px",
             },
           }}
-          files={{
-            "/App.tsx": sizeSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -139,19 +139,19 @@ export default function Page() {
           that a given field is a child of another.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": nestedSample,
+          }}
           previewProps={{
             style: {
               height: "450px",
             },
           }}
-          files={{
-            "/App.tsx": nestedSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Typography>
           Unlike adjusting the padding/margin of a containing component,{" "}
@@ -188,19 +188,19 @@ export default function Page() {
           </Link>
         </Alert>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": variantsSample,
+          }}
           previewProps={{
             style: {
               height: "350px",
             },
           }}
-          files={{
-            "/App.tsx": variantsSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Typography>
           Each variant has their own associated component.{" "}
@@ -256,19 +256,19 @@ export default function Page() {
           <Code>Noti</Code> component.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": slotPropsSample,
+          }}
           previewProps={{
             style: {
               height: "350px",
             },
           }}
-          files={{
-            "/App.tsx": slotPropsSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Stack gap={1} id="info-label-alert-positions">
           <Typography variant="h6">Alert Position</Typography>
@@ -280,19 +280,19 @@ export default function Page() {
             <Code>InfoLabel</Code>.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": alertPositionSample,
+            }}
             previewProps={{
               style: {
                 height: "300px",
               },
             }}
-            files={{
-              "/App.tsx": alertPositionSample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
         </Stack>
       </Stack>

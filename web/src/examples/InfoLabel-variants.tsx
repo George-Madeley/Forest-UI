@@ -1,36 +1,36 @@
 import InfoLabel from "@forest-ui/components/InfoLabel";
 import NotiProvider from "@forest-ui/providers/NotiProvider";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 
 import Demo from "./Demo";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function App() {
   return (
     <Demo>
       <Stack gap={1}>
         <InfoLabel
+          info={<Typography>This is the Alert variant</Typography>}
           label="Alert"
           variant="alert"
-          info={<Typography>This is the Alert variant</Typography>}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
+          info={<Typography>This is the Tooltip variant</Typography>}
           label="Tooltip"
           variant="tooltip"
-          info={<Typography>This is the Tooltip variant</Typography>}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <NotiProvider>
           <InfoLabel
+            info={<Typography>This is the Noti variant</Typography>}
             label="Noti"
             variant="noti"
-            info={<Typography>This is the Noti variant</Typography>}
           >
-            <TextField placeholder="placeholder" fullWidth />
+            <TextField fullWidth placeholder="placeholder" />
           </InfoLabel>
         </NotiProvider>
       </Stack>

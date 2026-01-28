@@ -3,6 +3,7 @@ import {
   ComponentsVariants,
   Theme as MuiTheme,
 } from "@mui/material/styles";
+
 import { CodeProps } from "./Code";
 
 type Theme = Omit<MuiTheme, "components">;

@@ -1,11 +1,10 @@
+import PasswordField from "@forest-ui/components/PasswordField";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import zxcvbn from "zxcvbn";
 
-import PasswordField from "@forest-ui/components/PasswordField";
-
 import Demo from "./Demo";
-import Stack from "@mui/material/Stack";
-import Button from "@mui/material/Button";
 
 interface PasswordForm {
   password: string;
@@ -35,10 +34,10 @@ export default function App() {
                 {...args.field}
                 error={!!args.fieldState.error}
                 fullWidth
-                showStrength
                 helperText={args.fieldState.error?.message}
                 label="Password"
                 required
+                showStrength
               />
             )}
             rules={{
@@ -47,10 +46,10 @@ export default function App() {
             }}
           />
           <Button
-            variant="outlined"
+            color={formState.isSubmitSuccessful ? "success" : "primary"}
             fullWidth
             type="submit"
-            color={formState.isSubmitSuccessful ? "success" : "primary"}
+            variant="outlined"
           >
             {formState.isSubmitSuccessful ? "Submitted" : "Submit"}
           </Button>

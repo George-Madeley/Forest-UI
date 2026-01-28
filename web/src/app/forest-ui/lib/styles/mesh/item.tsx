@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import PaletteIcon from "@mui/icons-material/Palette";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const meshNavItem: NavigationItemExt = {
   segment: "mesh",

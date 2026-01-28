@@ -1,16 +1,16 @@
 "use client";
 
-import { motion } from "motion/react";
-import Image from "next/image";
-import { ReactNode } from "react";
-import Wave from "~/components/Wave";
-
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Link from "@mui/material/Link";
 import Stack, { StackProps } from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
+import { motion } from "motion/react";
+import Image from "next/image";
+import { ReactNode } from "react";
+
+import Wave from "~/components/Wave";
 
 interface TechLabel {
   label: string;
@@ -39,8 +39,6 @@ export default function Hero({
   return (
     <Stack alignItems="center" gap={2} {...stackProps}>
       <motion.div
-        initial={{ opacity: 0, scale: 0.6 }}
-        whileInView={{ opacity: 1, scale: [0.6, 1.15, 0.95, 1] }}
         animate={{
           boxShadow: [
             `0 0 0px rgba(${theme.vars?.palette.primary.darkChannel} / 0)`,
@@ -49,11 +47,12 @@ export default function Hero({
           ],
           borderRadius: "74px",
         }}
-        viewport={{ once: true }}
+        initial={{ opacity: 0, scale: 0.6 }}
         transition={{ duration: 0.6, delay: 0.8, ease: "linear" }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, scale: [0.6, 1.15, 0.95, 1] }}
       >
         <Chip
-          variant="outlined"
           label={chip}
           slotProps={{
             label: {
@@ -64,27 +63,28 @@ export default function Hero({
             },
           }}
           sx={{ height: "unset", borderRadius: "1000px" }}
+          variant="outlined"
         />
       </motion.div>
       <motion.div
         initial={{ opacity: 0, scale: 0.6 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
         transition={{ duration: 0.6, delay: 0.2, ease: "linear" }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, scale: 1 }}
       >
-        <Typography variant="h1" align="center" sx={{ maxWidth: 800 }}>
+        <Typography align="center" sx={{ maxWidth: 800 }} variant="h1">
           {headLine}
         </Typography>
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
         transition={{
           duration: 1,
           delay: 0.2,
           ease: [0.215, 0.61, 0.355, 1],
         }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, y: 0 }}
       >
         <Box sx={{ pt: 0.5, pb: 0.75 }}>
           <Wave />
@@ -92,18 +92,18 @@ export default function Hero({
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
         transition={{
           duration: 1,
           delay: 0.3,
           ease: [0.215, 0.61, 0.355, 1],
         }}
+        viewport={{ once: true }}
+        whileInView={{ opacity: 1, y: 0 }}
       >
         <Typography
-          variant="h6"
           align="center"
           sx={{ color: "text.secondary", maxWidth: 650 }}
+          variant="h6"
         >
           {captionLine}
         </Typography>
@@ -114,15 +114,15 @@ export default function Hero({
       >
         {techLabels.map((item, index) => (
           <motion.div
-            key={index}
             initial={{ opacity: 0, scale: 0.6 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
+            key={index}
             transition={{
               duration: 0.9,
               delay: index * 0.08,
               ease: "linear",
             }}
+            viewport={{ once: true }}
+            whileInView={{ opacity: 1, scale: 1 }}
           >
             <Link
               href={item.href}
@@ -132,37 +132,37 @@ export default function Hero({
               }}
             >
               <Chip
+                icon={
+                  <Image
+                    alt={item.alt}
+                    height={16}
+                    src={item.src}
+                    style={{
+                      marginRight: 1,
+                    }}
+                    width={16}
+                  />
+                }
                 label={item.label}
-                variant="filled"
                 onClick={() => {
                   // Done to render an onHover animation
                   console.log(`Navigating to ${item.href}`);
                 }}
-                icon={
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    width={16}
-                    height={16}
-                    style={{
-                      marginRight: 1,
-                    }}
-                  />
-                }
                 slotProps={{
                   label: {
                     sx: { py: 0.75, px: 1, typography: "caption2" },
                   },
                 }}
                 sx={{ height: 32, px: 1 }}
+                variant="filled"
               />
             </Link>
           </motion.div>
         ))}
       </Stack>
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 30 }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         whileHover={{ scale: 1.06 }}
       >

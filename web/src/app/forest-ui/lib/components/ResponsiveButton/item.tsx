@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import GamepadIcon from "@mui/icons-material/Gamepad";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const responsiveButtonNavItem: NavigationItemExt = {
   segment: "ResponsiveButton",

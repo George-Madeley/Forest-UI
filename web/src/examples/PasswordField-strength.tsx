@@ -1,7 +1,7 @@
 import PasswordField from "@forest-ui/components/PasswordField";
+import Box from "@mui/material/Box";
 
 import Demo from "./Demo";
-import Box from "@mui/material/Box";
 
 export default function App() {
   return (

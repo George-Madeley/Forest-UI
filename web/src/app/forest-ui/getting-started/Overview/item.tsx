@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import DrawIcon from "@mui/icons-material/Draw";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const overviewNavItem: NavigationItemExt = {
   segment: "forest-ui/getting-started/Overview",

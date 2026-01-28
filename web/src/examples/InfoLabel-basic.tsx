@@ -7,7 +7,7 @@ export default function App() {
   return (
     <Demo>
       <InfoLabel info="This is the info message">
-        <TextField placeholder="placeholder" fullWidth />
+        <TextField fullWidth placeholder="placeholder" />
       </InfoLabel>
     </Demo>
   );

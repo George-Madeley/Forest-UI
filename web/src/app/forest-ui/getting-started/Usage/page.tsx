@@ -4,6 +4,7 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import basicSample from "~/examples/InfoLabel-basic?raw";
@@ -31,14 +32,14 @@ export default function Page() {
           around a given child:
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           Please ensure you are using the <Code>@forest-ui</Code> alias when

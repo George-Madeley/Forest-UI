@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import PhoneIcon from "@mui/icons-material/Phone";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const phoneFieldNavItem: NavigationItemExt = {
   segment: "PhoneField",

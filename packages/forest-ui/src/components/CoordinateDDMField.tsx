@@ -1,13 +1,12 @@
 "use client";
 
-import { ChangeEvent, useCallback, useEffect, useState } from "react";
-
+import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack, { StackProps } from "@mui/material/Stack";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { ChangeEvent, useCallback, useEffect, useState } from "react";
 
 import { Cardinal, DDM, DdmUnits, serializeDDM } from "../utils/coordinates";
-import FormHelperText from "@mui/material/FormHelperText";
 
 /**
  * Coordinate DDM Field Props

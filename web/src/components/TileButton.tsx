@@ -5,6 +5,7 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
+
 import { NavigationItemExt } from "~/types/global";
 
 interface TileButtonProps extends CardProps {
@@ -43,11 +44,11 @@ export default function TileButton(props: TileButtonProps) {
               }}
             >
               {item.icon}
-              <Stack gap={1} flex={1} sx={{ overflow: "hidden" }}>
+              <Stack flex={1} gap={1} sx={{ overflow: "hidden" }}>
                 <Typography>
                   <b>{item.title}</b>
                 </Typography>
-                <Typography variant="body2" sx={{ textOverflow: "ellipsis" }}>
+                <Typography sx={{ textOverflow: "ellipsis" }} variant="body2">
                   {item.description}
                 </Typography>
               </Stack>

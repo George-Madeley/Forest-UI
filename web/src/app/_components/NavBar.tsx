@@ -1,10 +1,5 @@
 "use client";
 
-import { Route } from "next";
-import NextLink from "next/link";
-import { usePathname } from "next/navigation";
-import { ReactNode, useState } from "react";
-
 import MenuIcon from "@mui/icons-material/Menu";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import AppBar from "@mui/material/AppBar";
@@ -20,6 +15,10 @@ import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
 import { Branding, NavigationPageItem } from "@toolpad/core/AppProvider";
+import { Route } from "next";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+import { ReactNode, useState } from "react";
 
 export const navbar10Height = { xs: 64, sm: 72, md: 84 };
 
@@ -56,17 +55,17 @@ export default function Navbar(props: NavBarProps) {
 
   return (
     <AppBar
-      position="static"
-      elevation={0}
-      component="nav"
       color="inherit"
+      component="nav"
+      elevation={0}
+      position="static"
       sx={{ background: "transparent" }}
     >
       <StyledToolbar>
         <Container>
           <Stack
-            direction="row"
             alignItems="center"
+            direction="row"
             justifyContent="space-between"
           >
             <NextLink
@@ -77,7 +76,7 @@ export default function Navbar(props: NavBarProps) {
                 color: "var(--mui-palette-primary)",
               }}
             >
-              <Stack direction="row" gap={1} alignItems="center">
+              <Stack alignItems="center" direction="row" gap={1}>
                 {props.branding?.logo}
                 {props.branding?.title}
               </Stack>
@@ -92,10 +91,10 @@ export default function Navbar(props: NavBarProps) {
               >
                 {props.items.map((item, index) => (
                   <Button
-                    key={index}
-                    size="small"
                     component={NextLink}
                     href={item.segment ?? "/"}
+                    key={index}
+                    size="small"
                     sx={{
                       color: "text.primary",
                       py: 1.5,
@@ -117,10 +116,10 @@ export default function Navbar(props: NavBarProps) {
               </Card>
             )}
             <Stack
-              flex={1}
-              direction="row"
-              gap={1}
               alignItems="center"
+              direction="row"
+              flex={1}
+              gap={1}
               justifyContent="flex-end"
             >
               <Stack
@@ -131,8 +130,8 @@ export default function Navbar(props: NavBarProps) {
                 {props.buttons}
               </Stack>
               <IconButton
-                sx={{ display: { xs: "inline-flex", md: "none" } }}
                 onClick={() => setOpen((prev) => !prev)}
+                sx={{ display: { xs: "inline-flex", md: "none" } }}
               >
                 {open ? (
                   <MenuOpenIcon sx={{ translate: "scaleX(-1)" }} />
@@ -167,9 +166,9 @@ export default function Navbar(props: NavBarProps) {
                   <List sx={{ flex: 1 }}>
                     {props.items.map((item, index) => (
                       <ListItemButton
-                        sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
                         key={index}
                         selected={currentPath === item.segment}
+                        sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
                       >
                         <ListItemText primary={item.title} />
                       </ListItemButton>

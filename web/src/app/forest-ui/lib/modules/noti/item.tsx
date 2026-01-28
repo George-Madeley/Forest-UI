@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const notiNavItem: NavigationItemExt = {
   segment: "noti",

@@ -3,7 +3,14 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
+import { ReactNode } from "react";
+
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
@@ -11,15 +18,9 @@ import Contents from "~/components/Contents";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import basicSample from "~/examples/IconStatus-basic?raw";
 import disabledSample from "~/examples/IconStatus-disabled?raw";
-import sizeSample from "~/examples/IconStatus-size?raw";
 import iconPositionSample from "~/examples/IconStatus-iconPosition?raw";
 import iconSizeSample from "~/examples/IconStatus-iconSize?raw";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import TableCell from "@mui/material/TableCell";
-import TableBody from "@mui/material/TableBody";
-import { ReactNode } from "react";
+import sizeSample from "~/examples/IconStatus-size?raw";
 
 interface CssClasses {
   name: string;
@@ -121,14 +122,14 @@ export default function Page() {
           required props:
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           <Code>IconStatus</Code> takes in one of four colors:
@@ -171,14 +172,14 @@ export default function Page() {
           disabled.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": disabledSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": disabledSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Stack gap={2} id="icon-status-size">
@@ -189,14 +190,14 @@ export default function Page() {
           <Code>size</Code> prop.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": sizeSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": sizeSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Stack gap={2} id="icon-status-position">
@@ -216,28 +217,28 @@ export default function Page() {
           you set <Code>size</Code> to <Code>&quot;medium&quot;</Code>.
         </Alert>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": iconPositionSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": iconPositionSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           You can also modify the amount of space that is taken up by the icon
           by using the <Code>iconSize</Code> prop.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": iconSizeSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": iconSizeSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider flexItem />

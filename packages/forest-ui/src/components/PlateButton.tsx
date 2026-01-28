@@ -1,8 +1,8 @@
-import getMesh from "../styles/getMesh";
-
 import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import { svgIconClasses } from "@mui/material/SvgIcon";
+
+import getMesh from "../styles/getMesh";
 
 /**
  * Plate button props

@@ -1,12 +1,12 @@
+import useNoti from "@forest-ui/hooks/useNoti";
 import useUpdateEffect from "@forest-ui/hooks/useUpdateEffect";
+import NotiProvider from "@forest-ui/providers/NotiProvider";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
 
 import Demo from "./Demo";
-import { useState } from "react";
-import useNoti from "@forest-ui/hooks/useNoti";
-import NotiProvider from "@forest-ui/providers/NotiProvider";
 
 export default function App() {
   return (
@@ -25,9 +25,9 @@ function Child() {
 
   return (
     <Stack
+      alignItems="center"
       gap={1}
       justifyContent="center"
-      alignItems="center"
       sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
     >
       <Typography>Count: {count}</Typography>

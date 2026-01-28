@@ -1,10 +1,10 @@
-import Link from "next/link";
-import { ReactNode } from "react";
-
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Route } from "next";
+import Link from "next/link";
+import { ReactNode } from "react";
+
 import BulletListItem from "./BulletListItem";
 
 interface ContentsProps {

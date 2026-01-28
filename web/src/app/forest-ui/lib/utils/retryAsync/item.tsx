@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import ReplayIcon from "@mui/icons-material/Replay";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const retryAsyncNavItem: NavigationItemExt = {
   segment: "retryAsync",

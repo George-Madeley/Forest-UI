@@ -1,5 +1,6 @@
 "use client";
 
+import { drawerClasses } from "@mui/material/Drawer";
 import { SnackbarProvider, SnackbarProviderProps } from "notistack";
 import {
   Dispatch,
@@ -16,7 +17,6 @@ import NotiDrawer from "../components/NotiDrawer";
 import notiContext, { Noti } from "../contexts/notiContext";
 import useEventListener from "../hooks/useEventListener";
 import useToggle from "../hooks/useToggle";
-import { drawerClasses } from "@mui/material/Drawer";
 
 /**
  * Props for the notification provider

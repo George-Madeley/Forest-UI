@@ -1,5 +1,5 @@
-import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
 import generateUtilityClass from "@mui/utils/generateUtilityClass";
+import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
 
 export const iconStatusName = "ForestIconStatus" as const;
 

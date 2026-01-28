@@ -1,12 +1,12 @@
+import Divider from "@mui/material/Divider";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
 import basicSample from "~/examples/ToggleForm-basic?raw";
 import nonBooleanSample from "~/examples/ToggleForm-nonBoolean?raw";
-
-import Divider from "@mui/material/Divider";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function Page() {
   const dependencies = {
@@ -40,19 +40,19 @@ export default function Page() {
           on/off input element.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
           previewProps={{
             style: {
               height: "300px",
             },
           }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Typography>
           The <Code>header</Code> component does need to be exclusively a
@@ -61,19 +61,19 @@ export default function Page() {
           state of the <Code>ToggleForm</Code> component.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": nonBooleanSample,
+          }}
           previewProps={{
             style: {
               height: "200px",
             },
           }}
-          files={{
-            "/App.tsx": nonBooleanSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
       </Stack>
     </Stack>

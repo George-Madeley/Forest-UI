@@ -1,9 +1,8 @@
-import { useState } from "react";
-
 import useTimeout from "@forest-ui/hooks/useTimeout";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
 
 import Demo from "./Demo";
 
@@ -14,9 +13,9 @@ export default function App() {
   return (
     <Demo>
       <Stack
+        alignItems="center"
         gap={1}
         justifyContent="center"
-        alignItems="center"
         sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
       >
         <Typography>Count: {count}</Typography>

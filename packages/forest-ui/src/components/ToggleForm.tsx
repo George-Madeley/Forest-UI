@@ -1,7 +1,6 @@
-import { PropsWithChildren, ReactNode } from "react";
-
 import Collapse from "@mui/material/Collapse";
 import Stack, { StackProps } from "@mui/material/Stack";
+import { PropsWithChildren, ReactNode } from "react";
 
 /**
  * Toggle Form props

@@ -1,26 +1,28 @@
-import Chip from "@mui/material/Chip";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import Stack from "@mui/material/Stack";
-import Navbar from "./_components/NavBar";
-import IconButton from "@mui/material/IconButton";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LanguageIcon from "@mui/icons-material/Language";
-import branding from "~/styles/branding";
-import { Route } from "next";
-import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
-import Button from "@mui/material/Button";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import NextLink from "next/link";
-import Hero from "./_components/Hero";
-import Feature from "./_components/Feature";
-import Container from "@mui/material/Container";
-import TypeSpecimenIcon from "@mui/icons-material/TypeSpecimen";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
-import StorageIcon from "@mui/icons-material/Storage";
-import HomeIcon from "@mui/icons-material/Home";
-import DownloadIcon from "@mui/icons-material/Download";
 import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
+import DownloadIcon from "@mui/icons-material/Download";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import HomeIcon from "@mui/icons-material/Home";
+import LanguageIcon from "@mui/icons-material/Language";
+import StorageIcon from "@mui/icons-material/Storage";
+import TypeSpecimenIcon from "@mui/icons-material/TypeSpecimen";
+import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
+import Container from "@mui/material/Container";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
+import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
+import { Route } from "next";
+import NextLink from "next/link";
+
+import branding from "~/styles/branding";
+
+import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
+import Hero from "./_components/Hero";
+import Navbar from "./_components/NavBar";
 import { componentsNavItem } from "./forest-ui/lib/components/item";
 import { hooksNavItem } from "./forest-ui/lib/hooks/item";
 import { modulesNavItem } from "./forest-ui/lib/modules/item";
@@ -54,16 +56,16 @@ export default function Page() {
             buttons={[
               <ThemeSwitcher key="theme-switcher" />,
               <IconButton
-                key="portfolio-button"
                 color="primary"
                 href="https://www.george-madeley-portfolio.co.uk/"
+                key="portfolio-button"
               >
                 <LanguageIcon />
               </IconButton>,
               <IconButton
-                key="github-button"
                 color="primary"
                 href="https://www.george-madeley-portfolio.co.uk/"
+                key="github-button"
               >
                 <GitHubIcon />
               </IconButton>,
@@ -84,31 +86,31 @@ export default function Page() {
             ]}
           />
           <Hero
-            sx={{ height: "50vh" }}
-            justifyContent="center"
-            chip={
-              <Stack direction="row" gap={1} alignItems="center">
-                Over 20+{" "}
-                <Chip
-                  label="Components"
-                  color="primary"
-                  icon={<AutoAwesomeIcon />}
-                />
-              </Stack>
-            }
             button={
               <Button
-                href={"/forest-ui/getting-started/Overview" satisfies Route}
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
+                href={"/forest-ui/getting-started/Overview" satisfies Route}
                 sx={{ mt: 5 }}
                 variant="contained"
               >
                 Get Started
               </Button>
             }
-            headLine="Forest UI"
             captionLine="A developer-first React component library for web apps"
+            chip={
+              <Stack alignItems="center" direction="row" gap={1}>
+                Over 20+{" "}
+                <Chip
+                  color="primary"
+                  icon={<AutoAwesomeIcon />}
+                  label="Components"
+                />
+              </Stack>
+            }
+            headLine="Forest UI"
+            justifyContent="center"
+            sx={{ height: "50vh" }}
             techLabels={[
               {
                 label: "React",
@@ -143,18 +145,17 @@ export default function Page() {
             ]}
           />
           <Feature
-            heading="Components designed for our products"
-            caption="Develop quicker, simplify code, and design with cohesion."
             actionBtn={
               <Button
-                href={"/forest-ui" satisfies Route}
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
+                href={"/forest-ui" satisfies Route}
                 variant="contained"
               >
                 Explore all Features
               </Button>
             }
+            caption="Develop quicker, simplify code, and design with cohesion."
             features={[
               {
                 icon: <TypeSpecimenIcon />,
@@ -191,13 +192,13 @@ export default function Page() {
                 caption: "Thoroughly documented with interactive examples.",
               },
             ]}
+            heading="Components designed for our products"
           />
           <Footer
-            branding={branding}
             actions={[
               <IconButton
-                key="portfolio-action"
                 href="https://www.george-madeley-portfolio.co.uk/"
+                key="portfolio-action"
                 sx={{
                   color: "text.secondary",
                 }}
@@ -205,8 +206,8 @@ export default function Page() {
                 <LanguageIcon />
               </IconButton>,
               <IconButton
-                key="github-action"
                 href="https://github.com/George-Madeley/Forest-UI"
+                key="github-action"
                 sx={{
                   color: "text.secondary",
                 }}
@@ -214,6 +215,7 @@ export default function Page() {
                 <GitHubIcon />
               </IconButton>,
             ]}
+            branding={branding}
             menus={[
               {
                 title: "Forest-UI",

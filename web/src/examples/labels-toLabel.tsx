@@ -20,18 +20,18 @@ export default function App() {
   return (
     <Demo>
       <Grid
+        alignItems="start"
         container
         justifyContent="space-between"
-        alignItems="start"
         spacing={1}
         sx={{ width: "100%", maxWidth: "400px" }}
       >
         {cases.map((c) => (
           <>
-            <Grid size={6} key={`${c}-label`}>
+            <Grid key={`${c}-label`} size={6}>
               <Typography>&quot;{c}&quot;:</Typography>
             </Grid>
-            <Grid size={6} key={`${c}-value`}>
+            <Grid key={`${c}-value`} size={6}>
               <Typography textAlign="end">{toLabel(c).label}</Typography>
             </Grid>
           </>

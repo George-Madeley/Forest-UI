@@ -1,16 +1,15 @@
-import Contents from "~/components/Contents";
-import Code from "~/components/Code";
-
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import List from "@mui/material/List";
 
-import toLabelExample from "~/examples/labels-toLabel?raw";
+import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/Code";
+import CodePreview from "~/components/CodePreview";
+import Contents from "~/components/Contents";
 import getEnumLabelExample from "~/examples/labels-getEnumLabel?raw";
 import selectExample from "~/examples/labels-select?raw";
-import CodePreview from "~/components/CodePreview";
-import BulletListItem from "~/components/BulletListItem";
+import toLabelExample from "~/examples/labels-toLabel?raw";
 
 export default function Page() {
   const dependencies = {
@@ -97,19 +96,19 @@ export default function Page() {
             formats it into human readable text.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": toLabelExample,
+            }}
             previewProps={{
               style: {
                 height: "250px",
               },
             }}
-            files={{
-              "/App.tsx": toLabelExample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
           <Typography>
             The function finds every word in the given string, separates them
@@ -171,19 +170,19 @@ export default function Page() {
             label.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": getEnumLabelExample,
+            }}
             previewProps={{
               style: {
                 height: "250px",
               },
             }}
-            files={{
-              "/App.tsx": getEnumLabelExample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
           <Typography>
             The whole function is type-safe allowing you to use the original
@@ -200,19 +199,19 @@ export default function Page() {
             the protobuf enums.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": selectExample,
+            }}
             previewProps={{
               style: {
                 height: "250px",
               },
             }}
-            files={{
-              "/App.tsx": selectExample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
         </Stack>
       </Stack>

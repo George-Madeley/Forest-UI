@@ -1,22 +1,21 @@
-import { PropsWithChildren } from "react";
-
 import CssBaseline from "@mui/material/CssBaseline";
 import Stack from "@mui/material/Stack";
 import { ThemeProvider } from "@mui/material/styles";
+import { PropsWithChildren } from "react";
 
-import theme from "./theme";
 import DarkModeToggle from "./DarkModeToggle";
+import theme from "./theme";
 
 /**
  * Demo component for the code examples. Provides the MUI theme and CSS baseline
  */
 export default function Demo(props: PropsWithChildren) {
   return (
-    <ThemeProvider theme={theme} defaultMode="dark">
+    <ThemeProvider defaultMode="dark" theme={theme}>
       <CssBaseline />
       <Stack
-        justifyContent="center"
         alignItems="center"
+        justifyContent="center"
         sx={{
           position: "relative",
           width: "100%",

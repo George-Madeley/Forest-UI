@@ -1,13 +1,13 @@
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
-import Contents from "~/components/Contents";
-import basicSample from "~/examples/Mesh-basic?raw";
-
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+
 import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/Code";
+import CodePreview from "~/components/CodePreview";
+import Contents from "~/components/Contents";
+import basicSample from "~/examples/Mesh-basic?raw";
 
 export default function Page() {
   const dependencies = {
@@ -58,19 +58,19 @@ export default function Page() {
           block color.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
           previewProps={{
             style: {
               height: "350px",
             },
           }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
       </Stack>
     </Stack>

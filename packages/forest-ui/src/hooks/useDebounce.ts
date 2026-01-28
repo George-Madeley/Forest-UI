@@ -1,6 +1,7 @@
 "use client";
 
 import { DependencyList, useEffect } from "react";
+
 import useTimeout from "./useTimeout";
 
 /**

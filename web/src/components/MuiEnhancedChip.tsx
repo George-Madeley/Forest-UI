@@ -1,18 +1,19 @@
 "use client";
 
-import Chip, { ChipProps } from "@mui/material/Chip";
 import PaletteIcon from "@mui/icons-material/Palette";
-import { DialogProps, useDialogs } from "@toolpad/core/useDialogs";
-import Code from "./Code";
-import Typography from "@mui/material/Typography";
-import Stack from "@mui/material/Stack";
-import Link from "@mui/material/Link";
 import Box from "@mui/material/Box";
-import DialogActions from "@mui/material/DialogActions";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
 import Button from "@mui/material/Button";
+import Chip, { ChipProps } from "@mui/material/Chip";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { DialogProps, useDialogs } from "@toolpad/core/useDialogs";
+
+import Code from "./Code";
 
 interface MuiEnhancedDialogProps {
   overridePath: string;
@@ -26,7 +27,7 @@ function MuiEnhancedDialog({
 }: DialogProps<MuiEnhancedDialogProps, void>) {
   const { overridePath, componentName } = payload;
   return (
-    <Dialog open={open} onClose={() => onClose()} fullWidth maxWidth="md">
+    <Dialog fullWidth maxWidth="md" onClose={() => onClose()} open={open}>
       <DialogTitle>
         <Code>{componentName}</Code> is MUI Theme Enhanced!
       </DialogTitle>
@@ -80,9 +81,9 @@ export default function MuiEnhancedChip({
   return (
     <Box>
       <Chip
-        label="Supports MUI Theme"
-        icon={<PaletteIcon />}
         color="primary"
+        icon={<PaletteIcon />}
+        label="Supports MUI Theme"
         onClick={handleClick}
         sx={{
           border: (theme) => `1px solid ${theme.vars?.palette.primary.main}`,

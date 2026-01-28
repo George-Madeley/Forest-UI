@@ -3,26 +3,26 @@ import BluetoothIcon from "@mui/icons-material/Bluetooth";
 import UsbIcon from "@mui/icons-material/Usb";
 import WifiIcon from "@mui/icons-material/Wifi";
 import Grid from "@mui/material/Grid";
+import Typography from "@mui/material/Typography";
 
 import Demo from "./Demo";
-import Typography from "@mui/material/Typography";
 
 export default function App() {
   return (
     <Demo>
-      <Grid container sx={{ width: "60%", height: "100%" }} spacing={2}>
+      <Grid container spacing={2} sx={{ width: "60%", height: "100%" }}>
         <Grid size="grow">
-          <PlateButton color="error" Icon={UsbIcon}>
+          <PlateButton Icon={UsbIcon} color="error">
             <Typography variant="h4">USB</Typography>
           </PlateButton>
         </Grid>
         <Grid size="grow">
-          <PlateButton color="warning" Icon={BluetoothIcon}>
+          <PlateButton Icon={BluetoothIcon} color="warning">
             <Typography variant="h4">Bluetooth</Typography>
           </PlateButton>
         </Grid>
         <Grid size="grow">
-          <PlateButton color="success" Icon={WifiIcon}>
+          <PlateButton Icon={WifiIcon} color="success">
             <Typography variant="h4">Wi-Fi</Typography>
           </PlateButton>
         </Grid>

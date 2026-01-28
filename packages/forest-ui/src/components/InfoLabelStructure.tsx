@@ -1,14 +1,13 @@
 "use client";
 
-import { ProviderContext } from "notistack";
-import React, { PropsWithChildren } from "react";
-
 import { AlertProps } from "@mui/material/Alert";
 import Grid from "@mui/material/Grid";
 import { useTheme } from "@mui/material/styles";
 import { TooltipProps } from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
+import { ProviderContext } from "notistack";
+import React, { PropsWithChildren } from "react";
 
 /**
  * HTML/CSS classes to access parts of the `InfoLabel` component

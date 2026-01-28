@@ -14,31 +14,31 @@ export default function App() {
         }}
       >
         <IconStatus
-          heading="Position"
           caption="start"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="Position"
+          icon={<BatteryFullIcon />}
           iconPosition="start"
         />
         <IconStatus
-          heading="Position"
           caption="center"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="Position"
+          icon={<BatteryFullIcon />}
           iconPosition="center"
         />
         <IconStatus
-          heading="Position"
           caption="end"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="Position"
+          icon={<BatteryFullIcon />}
           iconPosition="end"
         />
         <IconStatus
-          heading="Position"
           caption="center (fixed)"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="Position"
+          icon={<BatteryFullIcon />}
           iconPosition="center"
           size="medium"
         />

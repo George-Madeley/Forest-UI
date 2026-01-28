@@ -1,19 +1,18 @@
-import Code from "~/components/Code";
-import Contents from "~/components/Contents";
-
-import addExample from "~/examples/Noti-add?raw";
-import addErrorExample from "~/examples/Noti-addError?raw";
-import closeExample from "~/examples/Noti-close?raw";
-import drawerExample from "~/examples/Noti-drawer?raw";
-
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import AlertTitle from "@mui/material/AlertTitle";
-import Alert from "@mui/material/Alert";
-import CodePreview from "~/components/CodePreview";
+
 import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/Code";
+import CodePreview from "~/components/CodePreview";
+import Contents from "~/components/Contents";
+import addExample from "~/examples/Noti-add?raw";
+import addErrorExample from "~/examples/Noti-addError?raw";
+import closeExample from "~/examples/Noti-close?raw";
+import drawerExample from "~/examples/Noti-drawer?raw";
 
 export default function Page() {
   const dependencies = {
@@ -109,19 +108,19 @@ export default function Page() {
             open state of this drawer.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": drawerExample,
+            }}
             previewProps={{
               style: {
                 height: "400px",
               },
             }}
-            files={{
-              "/App.tsx": drawerExample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
         </Stack>
         <Stack gap={2} id="noti-provider-notistack">
@@ -208,14 +207,14 @@ export default function Page() {
             <Code>string</Code> or a <Code>ReactNode</Code>.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
-            files={{
-              "/App.tsx": addExample,
-            }}
             customSetup={{
               dependencies,
             }}
+            files={{
+              "/App.tsx": addExample,
+            }}
+            showCode
+            showPreview
           />
           <Typography>
             <Code>useNoti</Code> takes in a second optional argument{" "}
@@ -265,14 +264,14 @@ export default function Page() {
             and message.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
-            files={{
-              "/App.tsx": addErrorExample,
-            }}
             customSetup={{
               dependencies,
             }}
+            files={{
+              "/App.tsx": addErrorExample,
+            }}
+            showCode
+            showPreview
           />
         </Stack>
         <Stack gap={2} id="noti-close-noti">
@@ -287,19 +286,19 @@ export default function Page() {
             is provided, all staged Notification will be closed.
           </Typography>
           <CodePreview
-            showPreview
-            showCode
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": closeExample,
+            }}
             previewProps={{
               style: {
                 height: "300px",
               },
             }}
-            files={{
-              "/App.tsx": closeExample,
-            }}
-            customSetup={{
-              dependencies,
-            }}
+            showCode
+            showPreview
           />
         </Stack>
         <Stack gap={2} id="noti-remove-noti">

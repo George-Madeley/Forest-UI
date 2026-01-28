@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import ToggleOnIcon from "@mui/icons-material/ToggleOn";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const toggleFormNavItem: NavigationItemExt = {
   segment: "ToggleForm",

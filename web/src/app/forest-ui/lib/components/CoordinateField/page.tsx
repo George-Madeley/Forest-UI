@@ -8,6 +8,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
@@ -49,14 +50,14 @@ export default function Page() {
           <Code>lng</Code> for latitude and longitude respectively).
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
         <Alert severity="warning">
           <AlertTitle>Controlled Components</AlertTitle>
@@ -73,19 +74,19 @@ export default function Page() {
           automatically been converted to decimal format.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": formatSample,
+          }}
           previewProps={{
             style: {
               height: "350px",
             },
           }}
-          files={{
-            "/App.tsx": formatSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Typography>
           It should be noted that for the user to type in a °, they should use
@@ -103,19 +104,19 @@ export default function Page() {
           depending on the format.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
+          customSetup={{
+            dependencies,
+          }}
+          files={{
+            "/App.tsx": splitSample,
+          }}
           previewProps={{
             style: {
               height: "350px",
             },
           }}
-          files={{
-            "/App.tsx": splitSample,
-          }}
-          customSetup={{
-            dependencies,
-          }}
+          showCode
+          showPreview
         />
         <Typography>
           <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which

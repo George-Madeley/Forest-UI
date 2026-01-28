@@ -14,28 +14,28 @@ export default function App() {
         }}
       >
         <IconStatus
-          heading="Heading"
           caption="Success"
-          icon={<BatteryFullIcon />}
           color="success"
+          heading="Heading"
+          icon={<BatteryFullIcon />}
         />
         <IconStatus
-          heading="Heading"
           caption="Warning"
-          icon={<BatteryFullIcon />}
           color="warning"
+          heading="Heading"
+          icon={<BatteryFullIcon />}
         />
         <IconStatus
-          heading="Heading"
           caption="Error"
-          icon={<BatteryFullIcon />}
           color="error"
+          heading="Heading"
+          icon={<BatteryFullIcon />}
         />
         <IconStatus
-          heading="Heading"
           caption="Inactive"
-          icon={<BatteryFullIcon />}
           color="disabled"
+          heading="Heading"
+          icon={<BatteryFullIcon />}
         />
       </Stack>
     </Demo>

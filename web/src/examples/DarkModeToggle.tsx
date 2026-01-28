@@ -1,11 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
-
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import IconButton, { IconButtonProps } from "@mui/material/IconButton";
 import { useColorScheme } from "@mui/material/styles";
+import { ReactNode } from "react";
 
 export default function DarkModeToggle(
   props: Omit<IconButtonProps, "children" | "onClick">

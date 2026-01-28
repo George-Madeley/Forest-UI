@@ -6,6 +6,11 @@
  * import "react-international-phone/style.css";
  */
 
+import InputAdornment from "@mui/material/InputAdornment";
+import MenuItem from "@mui/material/MenuItem";
+import Select, { SelectChangeEvent } from "@mui/material/Select";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 import {
   CountryIso2,
   defaultCountries,
@@ -13,12 +18,6 @@ import {
   parseCountry,
   usePhoneInput,
 } from "react-international-phone";
-
-import InputAdornment from "@mui/material/InputAdornment";
-import MenuItem from "@mui/material/MenuItem";
-import Select, { SelectChangeEvent } from "@mui/material/Select";
-import TextField, { TextFieldProps } from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 
 /**
  * Phone field props

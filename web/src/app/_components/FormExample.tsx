@@ -1,12 +1,12 @@
 "use client";
 import "react-international-phone/style.css";
 
+import InfoLabel from "@forest-ui/components/InfoLabel";
+import PasswordField from "@forest-ui/components/PasswordField";
+import PhoneField from "@forest-ui/components/PhoneField";
 import Card, { CardProps } from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
-import PasswordField from "@forest-ui/components/PasswordField";
-import InfoLabel from "@forest-ui/components/InfoLabel";
-import PhoneField from "@forest-ui/components/PhoneField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
@@ -30,11 +30,11 @@ export default function FormExample(props: CardProps) {
             }}
           >
             <PasswordField
-              initialVisibility
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
               fullWidth
+              initialVisibility
+              onChange={(event) => setPassword(event.target.value)}
               showStrength
+              value={password}
             />
           </InfoLabel>
           <InfoLabel
@@ -49,8 +49,8 @@ export default function FormExample(props: CardProps) {
           >
             <PhoneField
               fullWidth
-              value={phone}
               onChange={(value) => setPhone(value)}
+              value={phone}
             />
           </InfoLabel>
         </Stack>

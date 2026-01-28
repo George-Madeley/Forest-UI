@@ -20,9 +20,9 @@ export default function App() {
   return (
     <Demo>
       <Grid
+        alignItems="start"
         container
         justifyContent="space-between"
-        alignItems="start"
         spacing={1}
         sx={{ width: "100%", maxWidth: "800px" }}
       >
@@ -37,13 +37,13 @@ export default function App() {
         </Grid>
         {connectionStateLabels.map(({ label, value, key }) => (
           <>
-            <Grid size={7} key={`${key}-key`}>
+            <Grid key={`${key}-key`} size={7}>
               <Typography>{key}</Typography>
             </Grid>
-            <Grid size={1} key={`${key}-value`}>
+            <Grid key={`${key}-value`} size={1}>
               <Typography textAlign="center">{value}</Typography>
             </Grid>
-            <Grid size={4} key={`${key}-label`}>
+            <Grid key={`${key}-label`} size={4}>
               <Typography>{label}</Typography>
             </Grid>
           </>

@@ -1,9 +1,8 @@
 "use client";
 
-import { PropsWithChildren, useCallback } from "react";
-
 import InfoIcon from "@mui/icons-material/Info";
 import IconButton from "@mui/material/IconButton";
+import { PropsWithChildren, useCallback } from "react";
 
 import useNoti from "../hooks/useNoti";
 import InfoLabelStructure, { InfoLabelProps } from "./InfoLabelStructure";

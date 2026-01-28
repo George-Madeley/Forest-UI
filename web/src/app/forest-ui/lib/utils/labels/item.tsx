@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import MoreIcon from "@mui/icons-material/More";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const labelsNavItem: NavigationItemExt = {
   segment: "labels",

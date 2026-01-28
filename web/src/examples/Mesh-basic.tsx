@@ -1,15 +1,15 @@
 import getMesh from "@forest-ui/styles/getMesh";
-
-import Demo from "./Demo";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+
+import Demo from "./Demo";
 
 export default function App() {
   return (
     <Demo>
       <Stack
-        justifyContent="center"
         alignItems="center"
+        justifyContent="center"
         sx={{
           width: "50%",
           height: "50%",
@@ -24,7 +24,7 @@ export default function App() {
           ),
         }}
       >
-        <Typography variant="h3" fontWeight={700}>
+        <Typography fontWeight={700} variant="h3">
           MESH
         </Typography>
       </Stack>

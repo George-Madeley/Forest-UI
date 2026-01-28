@@ -4,6 +4,7 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
@@ -55,14 +56,14 @@ export default function Page() {
           <Code>ReactNode</Code> component, not just <Code>strings</Code>.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           The <Code>InfoButton</Code> exposes options to the Noti API under the{" "}

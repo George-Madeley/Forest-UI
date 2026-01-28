@@ -1,10 +1,9 @@
-import { useState } from "react";
-
 import InfoLabel from "@forest-ui/components/InfoLabel";
 import PasswordField from "@forest-ui/components/PasswordField";
 import ToggleForm from "@forest-ui/components/ToggleForm";
 import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
+import { useState } from "react";
 
 import Demo from "./Demo";
 
@@ -20,17 +19,17 @@ export default function App() {
             label="Enable Auth:"
           >
             <Switch
-              onChange={(_, checked) => setOpen(checked)}
               checked={open}
+              onChange={(_, checked) => setOpen(checked)}
             />
           </InfoLabel>
         }
         open={open}
       >
-        <InfoLabel label="Username" info="Username" nested={1}>
+        <InfoLabel info="Username" label="Username" nested={1}>
           <TextField fullWidth label="Username" />
         </InfoLabel>
-        <InfoLabel label="Password" info="Password" nested={1}>
+        <InfoLabel info="Password" label="Password" nested={1}>
           <PasswordField fullWidth label="Password" />
         </InfoLabel>
       </ToggleForm>

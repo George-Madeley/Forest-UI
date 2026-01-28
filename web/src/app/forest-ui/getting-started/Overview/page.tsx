@@ -1,13 +1,13 @@
-import BulletListItem from "~/components/BulletListItem";
-import GitHubIcon from "@mui/icons-material/GitHub";
-
 import DrawIcon from "@mui/icons-material/Draw";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import InstallDesktopIcon from "@mui/icons-material/InstallDesktop";
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+
+import BulletListItem from "~/components/BulletListItem";
 import TileButton from "~/components/TileButton";
 import { NavigationItemExt } from "~/types/global";
 
@@ -103,12 +103,12 @@ export default function Page() {
           Get started with Forest-UI today through some of these useful
           resources:
         </Typography>
-        <Grid container columns={{ xs: 6, sm: 8, md: 12 }} spacing={2}>
+        <Grid columns={{ xs: 6, sm: 8, md: 12 }} container spacing={2}>
           {linkTiles.map((linkTile, index) => (
             <Grid key={index} size={4}>
               <TileButton
-                item={linkTile}
                 href={linkTile.segment ?? "/"}
+                item={linkTile}
                 sx={{ height: "100%" }}
               />
             </Grid>

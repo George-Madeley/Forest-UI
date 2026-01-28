@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import PasswordIcon from "@mui/icons-material/Password";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const passwordFieldNavItem: NavigationItemExt = {
   segment: "PasswordField",

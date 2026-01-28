@@ -1,11 +1,11 @@
-import Typography from "@mui/material/Typography";
-import viteConfig from "~/examples/viteConfig-install?raw";
-
-import Stack from "@mui/material/Stack";
-import AlertTitle from "@mui/material/AlertTitle";
-import Code from "~/components/Code";
 import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
+import Code from "~/components/Code";
+import viteConfig from "~/examples/viteConfig-install?raw";
 
 export default function Page() {
   return (

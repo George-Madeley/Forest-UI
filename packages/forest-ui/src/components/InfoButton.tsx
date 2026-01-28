@@ -1,12 +1,11 @@
 "use client";
 
-import { ReactNode, useCallback } from "react";
-
 import InfoIcon from "@mui/icons-material/Info";
 import IconButton from "@mui/material/IconButton";
+import { ReactNode, useCallback } from "react";
 
-import useNoti from "../hooks/useNoti";
 import { NotiContentOptions } from "../contexts/notiContext";
+import useNoti from "../hooks/useNoti";
 
 /**
  * Info Button props

@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import ThermostatIcon from "@mui/icons-material/Thermostat";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const iconStatusNavItem: NavigationItemExt = {
   segment: "IconStatus",

@@ -1,5 +1,12 @@
 import "../overrides";
 
+import {
+  QueryKey,
+  useMutation,
+  UseMutationOptions,
+  useQuery,
+  UseQueryOptions,
+} from "@tanstack/react-query";
 import { Metadata } from "nice-grpc-common";
 import {
   AnyMethodDefinition,
@@ -11,6 +18,7 @@ import {
   NormalizedServiceDefinition,
   ServiceDefinition,
 } from "nice-grpc-web";
+import { Frame, TransportParams } from "nice-grpc-web/lib/client/Transport";
 import {
   fromGrpcWebServiceDefinition,
   isGrpcWebServiceDefinition,
@@ -25,15 +33,6 @@ import {
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
 import { createContext, PropsWithChildren, useContext, useState } from "react";
-
-import {
-  QueryKey,
-  useMutation,
-  UseMutationOptions,
-  useQuery,
-  UseQueryOptions,
-} from "@tanstack/react-query";
-import { Frame, TransportParams } from "nice-grpc-web/lib/client/Transport";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)

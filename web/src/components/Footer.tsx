@@ -1,21 +1,20 @@
 "use client";
 
-import NextLink from "next/link";
-import branding from "~/styles/branding";
-
+import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import CircleIcon from "@mui/icons-material/Circle";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import LanguageIcon from "@mui/icons-material/Language";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { CSSObject } from "@mui/material/styles";
-import CircleIcon from "@mui/icons-material/Circle";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
-
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LanguageIcon from "@mui/icons-material/Language";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
+
+import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
 interface FooterProps {
@@ -51,20 +50,20 @@ export default function Footer({ flatNavigation }: FooterProps) {
         <>
           <Divider flexItem />
           <Stack
-            direction="row"
             alignItems="center"
+            direction="row"
             justifyContent={justifyContent}
           >
             {prev && (
               <Button
                 LinkComponent={NextLink}
-                startIcon={<ChevronLeftIcon />}
-                variant="text"
                 href={prev.segment}
                 size="small"
+                startIcon={<ChevronLeftIcon />}
                 sx={{
                   textTransform: "none",
                 }}
+                variant="text"
               >
                 {prev.title}
               </Button>
@@ -73,12 +72,12 @@ export default function Footer({ flatNavigation }: FooterProps) {
               <Button
                 LinkComponent={NextLink}
                 endIcon={<ChevronRightIcon />}
-                variant="text"
-                size="small"
                 href={next.segment}
+                size="small"
                 sx={{
                   textTransform: "none",
                 }}
+                variant="text"
               >
                 {next.title}
               </Button>
@@ -87,7 +86,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
         </>
       )}
       <Divider flexItem />
-      <Stack direction="row" alignItems="center" justifyContent="space-between">
+      <Stack alignItems="center" direction="row" justifyContent="space-between">
         <Stack direction="row" gap={1}>
           <Button
             component={NextLink}
@@ -117,7 +116,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
             Repo
           </Button>
         </Stack>
-        <Stack direction="row" gap={1} alignItems="center">
+        <Stack alignItems="center" direction="row" gap={1}>
           <IconButton
             href="https://www.george-madeley-portfolio.co.uk/"
             sx={{

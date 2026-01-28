@@ -1,11 +1,10 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useState } from "react";
-
 import CancelIcon from "@mui/icons-material/Cancel";
 import InfoIcon from "@mui/icons-material/Info";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
+import { PropsWithChildren, useCallback, useState } from "react";
 
 import InfoLabelStructure, { InfoLabelProps } from "./InfoLabelStructure";
 

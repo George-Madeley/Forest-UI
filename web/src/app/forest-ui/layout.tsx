@@ -1,13 +1,15 @@
-import { DashboardLayout } from "@toolpad/core/DashboardLayout";
-import { PageContainer } from "@toolpad/core/PageContainer";
+import Box from "@mui/material/Box";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import { drawerClasses } from "@mui/material/Drawer";
-import Footer from "~/components/Footer";
-import Box from "@mui/material/Box";
-import { listSubheaderClasses } from "@mui/material/ListSubheader";
 import { listItemIconClasses } from "@mui/material/ListItemIcon";
-import { flatForestUiNavItem } from "./item";
+import { listSubheaderClasses } from "@mui/material/ListSubheader";
+import { DashboardLayout } from "@toolpad/core/DashboardLayout";
+import { PageContainer } from "@toolpad/core/PageContainer";
+
+import Footer from "~/components/Footer";
 import ScrollToTop from "~/components/ScrollToTop";
+
+import { flatForestUiNavItem } from "./item";
 
 export default function Layout(props: LayoutProps<"/">) {
   return (

@@ -1,40 +1,40 @@
 import InfoLabel from "@forest-ui/components/InfoLabel";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 
 import Demo from "./Demo";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function App() {
   return (
     <Demo>
       <Stack gap={1}>
         <InfoLabel
-          label="Nested level 0"
           info={<Typography>This has 0 nesting</Typography>}
+          label="Nested level 0"
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
-          nested={1}
+          info={<Typography>This has 1 nesting</Typography>}
           label="Nested level 1"
-          info={<Typography>This has 1 nesting</Typography>}
+          nested={1}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
-          nested={2}
+          info={<Typography>This has 1 nesting</Typography>}
           label="Nested level 2"
-          info={<Typography>This has 1 nesting</Typography>}
+          nested={2}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
         <InfoLabel
-          nested={3}
-          label="Nested level 3"
           info={<Typography>This has 1 nesting</Typography>}
+          label="Nested level 3"
+          nested={3}
         >
-          <TextField placeholder="placeholder" fullWidth />
+          <TextField fullWidth placeholder="placeholder" />
         </InfoLabel>
       </Stack>
     </Demo>

@@ -1,13 +1,12 @@
 import "react-international-phone/style.css";
 
-import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { PhoneNumberUtil } from "google-libphonenumber";
-
 import PhoneField from "@forest-ui/components/PhoneField";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import { PhoneNumberUtil } from "google-libphonenumber";
+import { Controller, SubmitHandler, useForm } from "react-hook-form";
 
 import Demo from "./Demo";
-import Stack from "@mui/material/Stack";
-import Button from "@mui/material/Button";
 
 interface PhoneForm {
   phoneNumber: string;
@@ -39,10 +38,10 @@ export default function App() {
                 {...args.field}
                 error={!!args.fieldState.error}
                 fullWidth
-                showStrength
                 helperText={args.fieldState.error?.message}
                 label="Phone Number"
                 required
+                showStrength
               />
             )}
             rules={{
@@ -58,10 +57,10 @@ export default function App() {
             }}
           />
           <Button
-            variant="outlined"
+            color={formState.isSubmitSuccessful ? "success" : "primary"}
             fullWidth
             type="submit"
-            color={formState.isSubmitSuccessful ? "success" : "primary"}
+            variant="outlined"
           >
             {formState.isSubmitSuccessful ? "Submitted" : "Submit"}
           </Button>

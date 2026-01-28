@@ -1,11 +1,11 @@
 import createFormatLabel from "@forest-ui/utils/labels";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
 
 import Demo from "./Demo";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import { useState } from "react";
-import Typography from "@mui/material/Typography";
-import Stack from "@mui/material/Stack";
 
 const { getEnumLabel } = createFormatLabel();
 
@@ -51,14 +51,14 @@ export default function App() {
         </Typography>
         <Select
           fullWidth
-          value={vehicleType}
           onChange={(event) => setVehicleType(event.target.value)}
+          value={vehicleType}
         >
           {vehicleTypeLabels.map(({ label, value, key }) => (
             <MenuItem
+              disabled={value === VehicleType.VEHICLE_TYPE_UNSPECIFIED}
               key={key}
               value={value}
-              disabled={value === VehicleType.VEHICLE_TYPE_UNSPECIFIED}
             >
               {label}
             </MenuItem>

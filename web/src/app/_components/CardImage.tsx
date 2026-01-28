@@ -1,5 +1,5 @@
-import Card, { CardProps } from "@mui/material/Card";
 import Box from "@mui/material/Box";
+import Card, { CardProps } from "@mui/material/Card";
 
 interface CardImageProps extends CardProps {
   overlay?: string;
@@ -15,10 +15,10 @@ export default function CardImage({
 }: CardImageProps) {
   return (
     <Card
-      role="img"
-      rel="noopener noreferrer"
       aria-label="graphics card"
       elevation={0}
+      rel="noopener noreferrer"
+      role="img"
       sx={{
         bgcolor: "background.default",
         borderRadius: { xs: 6, sm: 8, md: 10 },

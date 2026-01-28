@@ -1,20 +1,18 @@
 "use client";
 
-import NextLink from "next/link";
-
-import Grid, { GridProps } from "@mui/material/Grid";
-import Link from "@mui/material/Link";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-
-import { motion } from "framer-motion";
-import { Branding, NavigationPageItem } from "@toolpad/core/AppProvider";
-import { Fragment, ReactNode } from "react";
 import Card from "@mui/material/Card";
-import MenuList from "@mui/material/MenuList";
-import MenuItem from "@mui/material/MenuItem";
 import CardContent from "@mui/material/CardContent";
 import Divider from "@mui/material/Divider";
+import Grid, { GridProps } from "@mui/material/Grid";
+import Link from "@mui/material/Link";
+import MenuItem from "@mui/material/MenuItem";
+import MenuList from "@mui/material/MenuList";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { Branding, NavigationPageItem } from "@toolpad/core/AppProvider";
+import { motion } from "framer-motion";
+import NextLink from "next/link";
+import { Fragment, ReactNode } from "react";
 
 interface Menu {
   gridProps?: GridProps;
@@ -38,12 +36,12 @@ export default function Footer({
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
       transition={{
         duration: 0.5,
         delay: 0.4,
       }}
+      viewport={{ once: true }}
+      whileInView={{ opacity: 1, y: 0 }}
     >
       <Card
         sx={{
@@ -54,14 +52,14 @@ export default function Footer({
       >
         <CardContent>
           <Stack
-            role="contentinfo"
             rel="noopener noreferrer"
+            role="contentinfo"
             sx={{ gap: { xs: 3, sm: 4, md: 5 } }}
           >
             <Grid
               container
-              spacing={{ xs: 4, sm: 2, md: 3 }}
               justifyContent="space-between"
+              spacing={{ xs: 4, sm: 2, md: 3 }}
               sx={{
                 py: { xs: 2, sm: 1.5 },
                 px: { xs: 2, sm: 3 },
@@ -86,10 +84,10 @@ export default function Footer({
                       }}
                     >
                       <Stack
-                        justifyContent="center"
                         alignItems="center"
                         direction="row"
                         gap={1}
+                        justifyContent="center"
                         sx={{ textDecoration: "none", color: "primary.main" }}
                       >
                         {branding.logo}
@@ -97,12 +95,12 @@ export default function Footer({
                       </Stack>
                     </NextLink>
                     <Typography
-                      variant="h6"
                       sx={{ maxWidth: { sm: 280 }, mb: { xs: -1, sm: -2.5 } }}
+                      variant="h6"
                     >
                       {process.env.NEXT_PUBLIC_VERSION ?? "0.0.0"}
                     </Typography>
-                    <Typography variant="body2" sx={{ maxWidth: { sm: 280 } }}>
+                    <Typography sx={{ maxWidth: { sm: 280 } }} variant="body2">
                       Explore the what {branding.title} offers.
                     </Typography>
                   </Stack>
@@ -111,17 +109,17 @@ export default function Footer({
                       links.map((item, index) => (
                         <Stack
                           direction="row"
-                          sx={{ gap: 1, alignItems: "center" }}
                           key={index}
+                          sx={{ gap: 1, alignItems: "center" }}
                         >
                           {item.icon}
                           <Link
-                            variant="body2"
+                            aria-label="Useful Links"
                             color="text.secondary"
                             href={item.segment}
-                            target="_blank"
                             rel="noopener noreferrer"
-                            aria-label="Useful Links"
+                            target="_blank"
+                            variant="body2"
                           >
                             {item.title}
                           </Link>
@@ -132,8 +130,8 @@ export default function Footer({
               </Grid>
               {menus && (
                 <Divider
-                  orientation="vertical"
                   flexItem
+                  orientation="vertical"
                   sx={{ display: { xs: "none", sm: "flex" } }}
                 />
               )}
@@ -147,17 +145,17 @@ export default function Footer({
                           {menu?.links &&
                             menu?.links.map((link, i) => (
                               <MenuItem
-                                key={i}
+                                aria-label={link.title}
                                 disableRipple
+                                href={link.segment ?? "/"}
+                                key={i}
                                 sx={{
                                   typography: "caption2",
                                   fontWeight: 400,
                                   borderRadius: (theme) =>
                                     theme.vars?.shape.borderRadius,
                                 }}
-                                href={link.segment ?? "/"}
                                 tabIndex={0}
-                                aria-label={link.title}
                               >
                                 {link.title}
                               </MenuItem>
@@ -166,8 +164,8 @@ export default function Footer({
                       </Stack>
                     </Grid>
                     <Divider
-                      orientation="vertical"
                       flexItem
+                      orientation="vertical"
                       sx={{
                         display: { xs: "none", sm: "flex" },
                         visibility:

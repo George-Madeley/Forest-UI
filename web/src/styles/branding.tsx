@@ -1,4 +1,5 @@
 import { Branding } from "@toolpad/core/AppProvider";
+
 import Logo from "./Logo";
 
 const branding: Branding = {

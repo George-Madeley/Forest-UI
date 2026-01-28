@@ -1,12 +1,12 @@
+import Divider from "@mui/material/Divider";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Contents from "~/components/Contents";
 import basicSample from "~/examples/PlateButton-basic?raw";
 import colorSample from "~/examples/PlateButton-color?raw";
-
-import Divider from "@mui/material/Divider";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 export default function Page() {
   const dependencies = {
@@ -40,14 +40,14 @@ export default function Page() {
           This can be set to any icon from the Material UI library.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": basicSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": basicSample,
+          }}
+          showCode
+          showPreview
         />
       </Stack>
       <Divider />
@@ -59,14 +59,14 @@ export default function Page() {
           the colors defined within the Material UI&apos;s theme color palette.
         </Typography>
         <CodePreview
-          showPreview
-          showCode
-          files={{
-            "/App.tsx": colorSample,
-          }}
           customSetup={{
             dependencies,
           }}
+          files={{
+            "/App.tsx": colorSample,
+          }}
+          showCode
+          showPreview
         />
         <Typography>
           The color placement is randomized causing differences each mount. To

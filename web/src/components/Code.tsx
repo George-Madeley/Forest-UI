@@ -30,7 +30,7 @@ const Code = forwardRef<HTMLDivElement, CodeProps>(function Code(inProps, ref) {
   const ownerState = { ...props, variant };
 
   return (
-    <CodeRoot ref={ref} ownerState={ownerState}>
+    <CodeRoot ownerState={ownerState} ref={ref}>
       {children}
     </CodeRoot>
   );

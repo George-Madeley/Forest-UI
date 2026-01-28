@@ -1,8 +1,8 @@
 "use client";
 
 import { useTheme } from "@mui/material/styles";
-import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export default function Logo() {
   const theme = useTheme();
@@ -37,10 +37,10 @@ export default function Logo() {
 
   return (
     <Image
-      src={`/images/forest-ui-${colorScheme}.svg`}
       alt="logo"
-      width={24}
       height={24}
+      src={`/images/forest-ui-${colorScheme}.svg`}
+      width={24}
     />
   );
 }

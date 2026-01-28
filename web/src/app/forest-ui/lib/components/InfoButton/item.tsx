@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import InfoIcon from "@mui/icons-material/Info";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const infoButtonNavItem: NavigationItemExt = {
   segment: "InfoButton",

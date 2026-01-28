@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const coordinateFieldNavItem: NavigationItemExt = {
   segment: "CoordinateField",

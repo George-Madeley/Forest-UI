@@ -7,8 +7,8 @@ export default function App() {
   return (
     <Demo>
       <ResponsiveButton
-        icon={<KeyboardCommandKeyIcon />}
         breakpoint="sm"
+        icon={<KeyboardCommandKeyIcon />}
         tooltipProps={{
           placement: "top",
         }}

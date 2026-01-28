@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import DownloadIcon from "@mui/icons-material/Download";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const downloadNavItem: NavigationItemExt = {
   segment: "download",

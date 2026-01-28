@@ -1,6 +1,8 @@
 "use client";
 
+import { StackProps } from "@mui/material/Stack";
 import { TextFieldProps } from "@mui/material/TextField";
+
 import {
   CoordinateFormat,
   DDM,
@@ -12,7 +14,6 @@ import {
 import { CoordinateDDMField } from "./CoordinateDDMField";
 import { CoordinateDecimalField } from "./CoordinateDecimalField";
 import { CoordinateDmsField } from "./CoordinateDMSField";
-import { StackProps } from "@mui/material/Stack";
 
 /**
  * Coordinate Field Props

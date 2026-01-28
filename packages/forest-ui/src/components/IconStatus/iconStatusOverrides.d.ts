@@ -1,9 +1,10 @@
-import { IconStatusProps } from "./IconStatus";
 import {
   ComponentsOverrides,
   ComponentsVariants,
   Theme as MuiTheme,
 } from "@mui/material/styles";
+
+import { IconStatusProps } from "./IconStatus";
 
 type Theme = Omit<MuiTheme, "components">;
 

@@ -1,5 +1,6 @@
-import { NavigationItemExt } from "~/types/global";
 import PhishingIcon from "@mui/icons-material/Phishing";
+
+import { NavigationItemExt } from "~/types/global";
 
 export const useStateValidationNavItem: NavigationItemExt = {
   segment: "useStateValidation",

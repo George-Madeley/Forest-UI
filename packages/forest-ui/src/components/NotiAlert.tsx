@@ -1,12 +1,11 @@
 "use client";
 
+import CloseIcon from "@mui/icons-material/Close";
+import Alert from "@mui/material/Alert";
+import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
 import { CustomContentProps, SnackbarContent, useSnackbar } from "notistack";
 import { forwardRef, useCallback } from "react";
-
-import Alert from "@mui/material/Alert";
-import Stack from "@mui/material/Stack";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 
 /**
  * Notification alert component. A custom replacement for Notistack snackbar

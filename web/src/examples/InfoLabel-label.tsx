@@ -6,8 +6,8 @@ import Demo from "./Demo";
 export default function App() {
   return (
     <Demo>
-      <InfoLabel label="Name" info="This is the info message">
-        <TextField placeholder="placeholder" fullWidth />
+      <InfoLabel info="This is the info message" label="Name">
+        <TextField fullWidth placeholder="placeholder" />
       </InfoLabel>
     </Demo>
   );

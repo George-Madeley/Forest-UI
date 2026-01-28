@@ -1,8 +1,5 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
-
 import {
   AppProvider,
   AppProviderProps,
@@ -10,6 +7,8 @@ import {
   Router,
 } from "@toolpad/core/AppProvider";
 import { mapProperties } from "@toolpad/utils/collections";
+import { useCallback, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 
 import Link from "../components/Link";
 import forestAppContext from "../contexts/forestAppContext";

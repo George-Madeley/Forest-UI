@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import "./globals.css";
 
+import LinearProgress from "@mui/material/LinearProgress";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import { NextAppProvider } from "@toolpad/core/nextjs";
+import type { Metadata } from "next";
 import { Suspense } from "react";
+
+import branding from "~/styles/branding";
 import theme from "~/styles/theme";
 
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import LinearProgress from "@mui/material/LinearProgress";
-import { NextAppProvider } from "@toolpad/core/nextjs";
-import branding from "~/styles/branding";
 import { forestUiNavItem } from "./forest-ui/item";
 
 export const metadata: Metadata = {
@@ -26,8 +27,8 @@ export default function Layout({
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <Suspense fallback={<LinearProgress />}>
             <NextAppProvider
-              navigation={forestUiNavItem}
               branding={branding}
+              navigation={forestUiNavItem}
               theme={theme}
             >
               {children}
