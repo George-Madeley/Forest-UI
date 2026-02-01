@@ -10,16 +10,20 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
 import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
-import basicSample from "~/examples/InfoLabel-basic?raw";
 import labelSample from "~/examples/InfoLabel-label?raw";
 import nestedSample from "~/examples/InfoLabel-nested?raw";
 import sizeSample from "~/examples/InfoLabel-size?raw";
 import slotPropsSample from "~/examples/InfoLabel-slotProps?raw";
+import usageSample from "~/examples/InfoLabel-usage?raw";
 import variantsSample from "~/examples/InfoLabel-variants?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -37,9 +41,9 @@ export default function Page() {
             the ability to chose how to display the info text:
           </Typography>
           <List dense>
-            <BulletListItem>- Alert (default)</BulletListItem>
-            <BulletListItem>- Tooltip</BulletListItem>
-            <BulletListItem>- Noti</BulletListItem>
+            <BulletListItem>Alert (default)</BulletListItem>
+            <BulletListItem>Tooltip</BulletListItem>
+            <BulletListItem>Noti</BulletListItem>
           </List>
         </Box>
         <Alert severity="info">
@@ -57,169 +61,109 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id="info-label-basic" title="Basic InfoLabel">
-        <Typography>
-          The <Code>InfoLabel</Code> component wraps a given child with a info
-          button only requiring the info message to display.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          <Code>InfoLabel</Code> require an <Code>info</Code> prop, however, a{" "}
-          <Code>label</Code> prop can also be provided
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": labelSample,
-          }}
-          showCode
-          showPreview
-        />
-      </Section>
-      <Divider />
-      <Section id="info-label-sizes" title="Sizes">
-        <Typography>
-          The <Code>InfoLabel</Code> contains a <Code>size</Code> props with two
-          sizes; <Code>&quot;medium&quot;</Code> and{" "}
-          <Code>&quot;small&quot;</Code>. By default, the <Code>InfoLabel</Code>{" "}
-          component will decide what size to use based on your screen size,
-          however, by setting the prop, you can force the component to always
-          use one size over the other.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": sizeSample,
-          }}
-          previewProps={{
-            style: {
-              height: "450px",
-            },
-          }}
-          showCode
-          showPreview
-        />
-      </Section>
-      <Divider />
-      <Section id="info-label-nesting" title="Nesting">
-        <Typography>
-          The <Code>InfoLabel</Code> contains a <Code>nested</Code> which allows
-          the user to modify the left padding of the component whilst still
-          keeping the contents inline. This is useful for when you want to show
-          that a given field is a child of another.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": nestedSample,
-          }}
-          previewProps={{
-            style: {
-              height: "450px",
-            },
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          Unlike adjusting the padding/margin of a containing component,{" "}
-          <Code>nested</Code> ensures the other wrapped child component stays
-          inline with neighboring <Code>InfoLabel</Code> with different nesting
-        </Typography>
-      </Section>
-      <Divider />
-      <Section id="info-label-variants" title="Variants">
-        <Typography>
-          The <Code>InfoLabel</Code> contains a <Code>variant</Code> prop which
-          allows the user to modify how the info message is displayed. There are
-          three variants: <Code>&quot;alert&quot;</Code>,{" "}
-          <Code>&quot;tooltip&quot;</Code>, and <Code>&quot;noti&quot;</Code>.
-        </Typography>
-        <Alert severity="warning">
-          <AlertTitle>
-            Using <Code>&quot;noti&quot;</Code> variant
-          </AlertTitle>
-          To use the <Code>&quot;noti&quot;</Code> variant, you first need to
-          setup the Noti system and then use the <Code>InfoLabel</Code> as a
-          child component of the <Code>NotiProvider</Code>. To learn how to set
-          up the Noti system, please see:{" "}
-          <Link
-            href="/forest-ui/lib/modules/noti"
-            style={{
-              color: "inherit",
-              textDecoration: "none",
-              fontWeight: 700,
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The <Code>InfoLabel</Code> component wraps a given child with a info
+            button only requiring the info message to display.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
             }}
-          >
-            /forest-ui/modules/Noti
-          </Link>
-        </Alert>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": variantsSample,
-          }}
-          previewProps={{
-            style: {
-              height: "350px",
-            },
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          Each variant has their own associated component.{" "}
-          <Code>InfoLabel</Code> exposes these components props via the{" "}
-          <Code>slotProps</Code> prop. This allows the user to modify the props
-          of the <Code>Alert</Code>, <Code>Tooltip</Code>, and <Code>Noti</Code>{" "}
-          components. To learn more about these components APIs, please see:
-        </Typography>
-        <List dense>
-          <BulletListItem>
-            Alert:
-            <Link
-              href="https://mui.com/material-ui/api/alert/"
-              style={{
-                color: "inherit",
-                textDecoration: "none",
-                fontWeight: 700,
-              }}
-            >
-              https://mui.com/material-ui/api/alert/
-            </Link>
-          </BulletListItem>
-          <BulletListItem>
-            Tooltip:
-            <Link
-              href="https://mui.com/material-ui/api/tooltip/"
-              style={{
-                color: "inherit",
-                textDecoration: "none",
-                fontWeight: 700,
-              }}
-            >
-              https://mui.com/material-ui/api/tooltip/
-            </Link>
-          </BulletListItem>
-          <BulletListItem>
-            Noti:
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            <Code>InfoLabel</Code> require an <Code>info</Code> prop, however, a{" "}
+            <Code>label</Code> prop can also be provided
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": labelSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+        <Divider />
+        <Section id={`${pageId}-sizes`} level={1} title="Sizes">
+          <Typography>
+            The <Code>InfoLabel</Code> contains a <Code>size</Code> props with
+            two sizes; <Code>&quot;medium&quot;</Code> and{" "}
+            <Code>&quot;small&quot;</Code>. By default, the{" "}
+            <Code>InfoLabel</Code> component will decide what size to use based
+            on your screen size, however, by setting the prop, you can force the
+            component to always use one size over the other.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": sizeSample,
+            }}
+            previewProps={{
+              style: {
+                height: "450px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+        <Divider />
+        <Section id={`${pageId}-nesting`} level={1} title="Nesting">
+          <Typography>
+            The <Code>InfoLabel</Code> contains a <Code>nested</Code> which
+            allows the user to modify the left padding of the component whilst
+            still keeping the contents inline. This is useful for when you want
+            to show that a given field is a child of another.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": nestedSample,
+            }}
+            previewProps={{
+              style: {
+                height: "450px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            Unlike adjusting the padding/margin of a containing component,{" "}
+            <Code>nested</Code> ensures the other wrapped child component stays
+            inline with neighboring <Code>InfoLabel</Code> with different
+            nesting
+          </Typography>
+        </Section>
+        <Divider />
+        <Section id={`${pageId}-variants`} level={1} title="Variants">
+          <Typography>
+            The <Code>InfoLabel</Code> contains a <Code>variant</Code> prop
+            which allows the user to modify how the info message is displayed.
+            There are three variants: <Code>&quot;alert&quot;</Code>,{" "}
+            <Code>&quot;tooltip&quot;</Code>, and <Code>&quot;noti&quot;</Code>.
+          </Typography>
+          <Alert severity="warning">
+            <AlertTitle>
+              Using <Code>&quot;noti&quot;</Code> variant
+            </AlertTitle>
+            To use the <Code>&quot;noti&quot;</Code> variant, you first need to
+            setup the Noti system and then use the <Code>InfoLabel</Code> as a
+            child component of the <Code>NotiProvider</Code>. To learn how to
+            set up the Noti system, please see:{" "}
             <Link
               href="/forest-ui/lib/modules/noti"
               style={{
@@ -230,56 +174,123 @@ export default function Page() {
             >
               /forest-ui/modules/Noti
             </Link>
-          </BulletListItem>
-        </List>
-        <Typography>
-          Despite exposing the underlying API for these components, the user
-          cannot change the variant of the <Code>Alert</Code> nor the{" "}
-          <Code>Noti</Code> component.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": slotPropsSample,
-          }}
-          previewProps={{
-            style: {
-              height: "350px",
-            },
-          }}
-          showCode
-          showPreview
-        />
-        <Section
-          id="info-label-alert-positions"
-          title="Alert Position"
-          variant="h6"
-        >
+          </Alert>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": variantsSample,
+            }}
+            previewProps={{
+              style: {
+                height: "350px",
+              },
+            }}
+            showCode
+            showPreview
+          />
           <Typography>
-            The exposed <Code>Alert</Code> API contains an additional prop
-            unique to this variant which is not apart of the standard Material
-            UI API. This prop is the <Code>position</Code> prop which dictates
-            whether the <Code>Alert</Code> appears above or below the{" "}
-            <Code>InfoLabel</Code>.
+            Each variant has their own associated component.{" "}
+            <Code>InfoLabel</Code> exposes these components props via the{" "}
+            <Code>slotProps</Code> prop. This allows the user to modify the
+            props of the <Code>Alert</Code>, <Code>Tooltip</Code>, and{" "}
+            <Code>Noti</Code> components. To learn more about these components
+            APIs, please see:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              Alert:
+              <Link
+                href="https://mui.com/material-ui/api/alert/"
+                style={{
+                  color: "inherit",
+                  textDecoration: "none",
+                  fontWeight: 700,
+                }}
+              >
+                https://mui.com/material-ui/api/alert/
+              </Link>
+            </BulletListItem>
+            <BulletListItem>
+              Tooltip:
+              <Link
+                href="https://mui.com/material-ui/api/tooltip/"
+                style={{
+                  color: "inherit",
+                  textDecoration: "none",
+                  fontWeight: 700,
+                }}
+              >
+                https://mui.com/material-ui/api/tooltip/
+              </Link>
+            </BulletListItem>
+            <BulletListItem>
+              Noti:
+              <Link
+                href="/forest-ui/lib/modules/noti"
+                style={{
+                  color: "inherit",
+                  textDecoration: "none",
+                  fontWeight: 700,
+                }}
+              >
+                /forest-ui/modules/Noti
+              </Link>
+            </BulletListItem>
+          </List>
+          <Typography>
+            Despite exposing the underlying API for these components, the user
+            cannot change the variant of the <Code>Alert</Code> nor the{" "}
+            <Code>Noti</Code> component.
           </Typography>
           <CodePreview
             customSetup={{
               dependencies,
             }}
             files={{
-              "/App.tsx": alertPositionSample,
+              "/App.tsx": slotPropsSample,
             }}
             previewProps={{
               style: {
-                height: "300px",
+                height: "350px",
               },
             }}
             showCode
             showPreview
           />
+          <Section
+            id={`${pageId}-alert-positions`}
+            level={2}
+            title="Alert Position"
+          >
+            <Typography>
+              The exposed <Code>Alert</Code> API contains an additional prop
+              unique to this variant which is not apart of the standard Material
+              UI API. This prop is the <Code>position</Code> prop which dictates
+              whether the <Code>Alert</Code> appears above or below the{" "}
+              <Code>InfoLabel</Code>.
+            </Typography>
+            <CodePreview
+              customSetup={{
+                dependencies,
+              }}
+              files={{
+                "/App.tsx": alertPositionSample,
+              }}
+              previewProps={{
+                style: {
+                  height: "300px",
+                },
+              }}
+              showCode
+              showPreview
+            />
+          </Section>
         </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/InfoLabel.tsx" />
       </Section>
     </Stack>
   );

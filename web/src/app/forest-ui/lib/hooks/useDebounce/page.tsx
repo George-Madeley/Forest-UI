@@ -6,10 +6,14 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/useDebounce-basic?raw";
+import usageSample from "~/examples/useDebounce-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -26,51 +30,56 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="use-debounce-basic" title="Usage">
-        <Typography>
-          The hook uses a built-in <Code>useEffect</Code> hook and the{" "}
-          <Code>useTimeout</Code> hook. <Code>useDebounce</Code> takes in three
-          arguments:
-        </Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>callback</Code> is the function that should be debounced,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>delay</Code> is the time in milliseconds that should pass
-              before the callback is invoked.
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>dependencies</Code> is an array of values that the hook
-              should listen to for changes and re-run the callback if any of the
-              dependencies change.
-            </Typography>
-          </BulletListItem>
-        </List>
-        <Typography>
-          <Code>useDebounce</Code> hook uses the <Code>useTimeout</Code> hook to
-          create a timeout that will invoke callback function after the
-          specified delay. The <Code>useEffect</Code> hook is used to set the
-          timeout on mount and clear it on unmount. The first{" "}
-          <Code>useEffect</Code> will call the reset function when any
-          dependencies change, and the second <Code>useEffect</Code> call the
-          clear function when the component unmounts.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The hook uses a built-in <Code>useEffect</Code> hook and the{" "}
+            <Code>useTimeout</Code> hook. <Code>useDebounce</Code> takes in
+            three arguments:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>callback</Code> is the function that should be debounced,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>delay</Code> is the time in milliseconds that should pass
+                before the callback is invoked.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>dependencies</Code> is an array of values that the hook
+                should listen to for changes and re-run the callback if any of
+                the dependencies change.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>useDebounce</Code> hook uses the <Code>useTimeout</Code> hook
+            to create a timeout that will invoke callback function after the
+            specified delay. The <Code>useEffect</Code> hook is used to set the
+            timeout on mount and clear it on unmount. The first{" "}
+            <Code>useEffect</Code> will call the reset function when any
+            dependencies change, and the second <Code>useEffect</Code> call the
+            clear function when the component unmounts.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="hooks/useDebounce.ts" />
       </Section>
     </Stack>
   );

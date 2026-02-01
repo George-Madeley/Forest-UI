@@ -28,8 +28,8 @@ export default function Page() {
               <Section
                 id={parent.title ?? ""}
                 key={parentIndex}
+                level={1}
                 title={parent.title}
-                variant="h6"
               >
                 <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
                   {parent.children

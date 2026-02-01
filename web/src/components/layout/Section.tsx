@@ -1,7 +1,7 @@
 "use client";
 
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import Typography, { TypographyProps } from "@mui/material/Typography";
 import { PropsWithChildren, useCallback, useEffect } from "react";
 
 import { Heading } from "~/contexts/tocContext";
@@ -12,35 +12,38 @@ interface SectionProps extends PropsWithChildren, Heading {}
 export default function Section({
   title,
   id,
-  level,
-  variant = "h5",
+  level = 0,
   children,
 }: SectionProps) {
   const { registerHeading } = useToc();
 
-  const variantToLevel = useCallback((variant: Heading["variant"]) => {
-    switch (variant) {
-      case "h5":
-        return 0;
-      case "h6":
-        return 1;
-      default:
-        return 0;
-    }
-  }, []);
+  const levelToVariant = useCallback(
+    (variant: Heading["level"]): NonNullable<TypographyProps["variant"]> => {
+      switch (variant) {
+        case 0:
+          return "h5";
+        case 1:
+          return "h6";
+        case 2:
+          return "subtitle1";
+        default:
+          return "subtitle2";
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     registerHeading({
       title,
       id,
-      level: level ?? variantToLevel(variant),
-      variant,
+      level,
     });
   });
 
   return (
     <Stack gap={2} id={id}>
-      <Typography variant={variant}>{title}</Typography>
+      <Typography variant={levelToVariant(level)}>{title}</Typography>
       {children}
     </Stack>
   );

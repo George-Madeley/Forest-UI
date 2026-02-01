@@ -6,10 +6,14 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/useEventListener-basic?raw";
+import usageSample from "~/examples/useEventListener-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -26,51 +30,56 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="use-event-listener-basic" title="Usage">
-        <Typography>
-          The hook uses a built-in <Code>useEffect</Code> hook.{" "}
-          <Code>useEventListener</Code> takes in three arguments:
-        </Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>eventType</Code> is a string representing the type of event
-              to listen for, such as <Code>&quot;click&quot;</Code> or{" "}
-              <Code>&quot;keydown&quot;</Code>,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>callback</Code> is a function that represents the action to
-              be taken when the event occurs.
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>element</Code> is an optional DOM element to add the event
-              listener to. The default value is <Code>window</Code>, meaning the
-              event listener will be added to the global window object.
-            </Typography>
-          </BulletListItem>
-        </List>
-        <Typography>
-          <Code>useDebounce</Code> hook also creates a ref called{" "}
-          <Code>callbackRef</Code> to store the current callback function. The{" "}
-          <Code>useEffect</Code> hook is used to set up the event listener when
-          the component mounts and to remove the event listener when the
-          component unmounts. It also updates the callback ref when the callback
-          function changes.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The hook uses a built-in <Code>useEffect</Code> hook.{" "}
+            <Code>useEventListener</Code> takes in three arguments:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>eventType</Code> is a string representing the type of
+                event to listen for, such as <Code>&quot;click&quot;</Code> or{" "}
+                <Code>&quot;keydown&quot;</Code>,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>callback</Code> is a function that represents the action
+                to be taken when the event occurs.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>element</Code> is an optional DOM element to add the event
+                listener to. The default value is <Code>window</Code>, meaning
+                the event listener will be added to the global window object.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>useDebounce</Code> hook also creates a ref called{" "}
+            <Code>callbackRef</Code> to store the current callback function. The{" "}
+            <Code>useEffect</Code> hook is used to set up the event listener
+            when the component mounts and to remove the event listener when the
+            component unmounts. It also updates the callback ref when the
+            callback function changes.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="hooks/useEventListener.ts" />
       </Section>
     </Stack>
   );

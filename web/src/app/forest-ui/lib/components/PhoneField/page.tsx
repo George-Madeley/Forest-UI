@@ -6,11 +6,15 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/PhoneField-basic?raw";
+import usageSample from "~/examples/PhoneField-usage?raw";
 import validateSample from "~/examples/PhoneField-validation?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -51,47 +55,56 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id="phone-field-basic" title="Basic PhoneField">
-        <Typography>
-          Rendering the <Code>PhoneField</Code> shows a <Code>TextField</Code>{" "}
-          component with a <Code>Select</Code> as its start adornment. Clicking
-          this <Code>Select</Code> allows the user to select the area code for
-          their phone number. This <Code>Select</Code> renders the countries in
-          alphabetical order and is searchable using the keyboard.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            Rendering the <Code>PhoneField</Code> shows a <Code>TextField</Code>{" "}
+            component with a <Code>Select</Code> as its start adornment.
+            Clicking this <Code>Select</Code> allows the user to select the area
+            code for their phone number. This <Code>Select</Code> renders the
+            countries in alphabetical order and is searchable using the
+            keyboard.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+        <Section
+          id={`${pageId}-validation`}
+          level={1}
+          title="Validate PhoneField"
+        >
+          <Typography>
+            The <Code>react-international-phone</Code> library recommends using
+            the <Code>google-libphonenumber</Code> library to validate the
+            entered phone number. This can be integrated into a for management
+            library such as <Code>react-hook-form</Code>:
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies: {
+                ...dependencies,
+                "react-hook-form": "latest",
+                "google-libphonenumber": "latest",
+              },
+            }}
+            files={{
+              "/App.tsx": validateSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
       </Section>
-      <Divider />
-      <Section id="phone-field-validation" title="Validate PhoneField">
-        <Typography>
-          The <Code>react-international-phone</Code> library recommends using
-          the <Code>google-libphonenumber</Code> library to validate the entered
-          phone number. This can be integrated into a for management library
-          such as <Code>react-hook-form</Code>:
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies: {
-              ...dependencies,
-              "react-hook-form": "latest",
-              "google-libphonenumber": "latest",
-            },
-          }}
-          files={{
-            "/App.tsx": validateSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/PhoneField.tsx" />
       </Section>
     </Stack>
   );

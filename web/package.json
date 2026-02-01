@@ -8,10 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "clean": "rm -rf .next",
+    "gen:deps": "ts-node ./scripts/genDeps.ts ../packages/forest-ui/src",
     "gen:lib": "ts-node ./scripts/genForestUi.ts"
   },
   "dependencies": {
-    "local-@forest/ui": "workspace:*",
     "@codesandbox/sandpack-react": "^2.20.0",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
@@ -40,8 +40,10 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.6",
     "notistack": "^3.0.2",
+    "precinct": "^12.2.0",
     "ts-node": "^10.9.2",
     "tsup": "^8.5.1",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }

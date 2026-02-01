@@ -2,12 +2,14 @@ import Grid from "@mui/material/Grid";
 
 import Section from "~/components/layout/Section";
 import TileButton from "~/components/TileButton";
+import getPageId from "~/utils/getPageId";
 
 import { componentsNavItem } from "./item";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
   return (
-    <Section id="components" title="Components">
+    <Section id={pageId} title="Components">
       <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {componentsNavItem.children
           ?.map((item, index) => {

@@ -6,10 +6,14 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/Mesh-basic?raw";
+import usageSample from "~/examples/Mesh-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -25,50 +29,56 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="mesh-basic" title="Usage">
-        <Typography>The function takes in three arguments:</Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>background</Code> is the background color to use for the
-              component,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>colors</Code> is a list of colors for the mesh to pick from.
-              The function will select a random color from this list to color
-              each <i>blob</i>,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>seed</Code> random number generator. Used to ensure the
-              background remains fixed after re-renders. If not specified,{" "}
-              <Code>Math.random()</Code> is used instead causing the mesh to
-              change color due to color selection when the component re-renders.
-            </Typography>
-          </BulletListItem>
-        </List>
-        <Typography>
-          This can be easily used to style a background to differ from a plain
-          block color.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          previewProps={{
-            style: {
-              height: "350px",
-            },
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>The function takes in three arguments:</Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>background</Code> is the background color to use for the
+                component,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>colors</Code> is a list of colors for the mesh to pick
+                from. The function will select a random color from this list to
+                color each <i>blob</i>,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>seed</Code> random number generator. Used to ensure the
+                background remains fixed after re-renders. If not specified,{" "}
+                <Code>Math.random()</Code> is used instead causing the mesh to
+                change color due to color selection when the component
+                re-renders.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            This can be easily used to style a background to differ from a plain
+            block color.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            previewProps={{
+              style: {
+                height: "350px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="styles/getMesh.ts" />
       </Section>
     </Stack>
   );

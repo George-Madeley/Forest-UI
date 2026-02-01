@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/InfoLabel-basic?raw";
+import basicSample from "~/examples/InfoLabel-usage?raw";
 
 export default function Page() {
   const dependencies = {
@@ -74,7 +74,7 @@ export default function Page() {
           </Link>
           .
         </Typography>
-        <Section id="auto-import" title="Configure Auto Import" variant="h6">
+        <Section id="auto-import" level={1} title="Configure Auto Import">
           <Typography>
             This can cause issues with TypeScript auto imports as they will
             attempt to use the global import rather than the default import.

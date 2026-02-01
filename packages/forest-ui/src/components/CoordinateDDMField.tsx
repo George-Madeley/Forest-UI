@@ -11,8 +11,10 @@ import { Cardinal, DDM, DdmUnits, serializeDDM } from "../utils/coordinates";
 /**
  * Coordinate DDM Field Props
  */
-interface CoordinateDDMFieldProps
-  extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateDDMFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
    * Direction (i.e., latitude or longitude)
    */

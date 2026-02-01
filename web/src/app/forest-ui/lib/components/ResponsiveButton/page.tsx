@@ -6,10 +6,14 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/ResponsiveButton-basic?raw";
+import usageSample from "~/examples/ResponsiveButton-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -26,51 +30,56 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="responsive-button-basic" title="Basic">
-        <Typography>
-          The <Code>ResponsiveButton</Code> extends the the common props between
-          Material UI&apos;s <Code>Button</Code> and <Code>IconButton</Code>{" "}
-          components. <Code>ResponsiveButton</Code> requires the developer to
-          provide the following props:
-        </Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>Icon</Code> the icon to use for both buttons. As{" "}
-              <Code>ResponsiveButton</Code> adapts into an{" "}
-              <Code>IconButton</Code>, and Icon is required. Note that when{" "}
-              <Code>ResponsiveButton</Code> is in the <Code>BUtton</Code> form,
-              the <Code>Icon</Code> is rendered at the start.
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>breakpoint</Code> is the size to switch from{" "}
-              <Code>Button</Code> to <Code>IconButton</Code> and vice versa.
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>children</Code> The child for the Button and the title for
-              the tooltip for the IconButton
-            </Typography>
-          </BulletListItem>
-        </List>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          <Code>ResponsiveButton</Code> also exposes a <Code>tooltipProps</Code>{" "}
-          prop which allows the developer to pass props to the{" "}
-          <Code>Tooltip</Code> component.
-        </Typography>
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="usage">
+          <Typography>
+            The <Code>ResponsiveButton</Code> extends the the common props
+            between Material UI&apos;s <Code>Button</Code> and{" "}
+            <Code>IconButton</Code> components. <Code>ResponsiveButton</Code>{" "}
+            requires the developer to provide the following props:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>Icon</Code> the icon to use for both buttons. As{" "}
+                <Code>ResponsiveButton</Code> adapts into an{" "}
+                <Code>IconButton</Code>, and Icon is required. Note that when{" "}
+                <Code>ResponsiveButton</Code> is in the <Code>BUtton</Code>{" "}
+                form, the <Code>Icon</Code> is rendered at the start.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>breakpoint</Code> is the size to switch from{" "}
+                <Code>Button</Code> to <Code>IconButton</Code> and vice versa.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>children</Code> The child for the Button and the title for
+                the tooltip for the IconButton
+              </Typography>
+            </BulletListItem>
+          </List>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            <Code>ResponsiveButton</Code> also exposes a{" "}
+            <Code>tooltipProps</Code> prop which allows the developer to pass
+            props to the <Code>Tooltip</Code> component.
+          </Typography>
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/ResponsiveButton.tsx" />
       </Section>
     </Stack>
   );

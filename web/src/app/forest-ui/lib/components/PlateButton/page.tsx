@@ -4,11 +4,15 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/PlateButton-basic?raw";
 import colorSample from "~/examples/PlateButton-color?raw";
+import usageSample from "~/examples/PlateButton-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -25,25 +29,27 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="plate-button-basic" title="Basic">
-        <Typography>
-          The <Code>PlateButton</Code> extends the <Code>CardActionArea</Code>{" "}
-          props but requires the developer to provide an <Code>Icon</Code> prop.
-          This can be set to any icon from the Material UI library.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The <Code>PlateButton</Code> extends the <Code>CardActionArea</Code>{" "}
+            props but requires the developer to provide an <Code>Icon</Code>{" "}
+            prop. This can be set to any icon from the Material UI library.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
       </Section>
       <Divider />
-      <Section id="plate-button-colors" title="Colors">
+      <Section id={`${pageId}-colors`} title="Colors">
         <Typography>
           The <Code>PlateButton</Code> provides a <Code>color</Code> prop
           allowing the developer to change the background color. This limited to
@@ -66,6 +72,9 @@ export default function Page() {
           placement of the colors is dependent on this <Code>seed</Code>,
           therefore changing it changes the color placement.
         </Typography>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/PlateButton.tsx" />
       </Section>
     </Stack>
   );

@@ -4,10 +4,14 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/useWindowSize-basic?raw";
+import usageSample from "~/examples/useWindowSize-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -24,38 +28,43 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="use-window-size-basic" title="Usage">
-        <Typography>
-          The hook creates an object called <Code>windowSize</Code> that
-          contains the width and height of the browser window and sets the
-          initial state using the
-          <Code>window.innerWidth</Code> and <Code>window.innerHeight</Code>{" "}
-          properties.
-        </Typography>
-        <Typography>
-          It uses the <Code>useEventListener</Code> hook to add a resize event
-          listener to the window object and updates the state with the new width
-          and height of the window when the event occurs.
-        </Typography>
-        <Typography>
-          It returns the <Code>windowSize</Code> object, which contains the
-          current width and height of the browser window.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          This hook can be helpful in situations where you want to make a
-          responsive design and adapt the layout or behavior of a component
-          based on the size of the browser window.
-        </Typography>
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The hook creates an object called <Code>windowSize</Code> that
+            contains the width and height of the browser window and sets the
+            initial state using the
+            <Code>window.innerWidth</Code> and <Code>window.innerHeight</Code>{" "}
+            properties.
+          </Typography>
+          <Typography>
+            It uses the <Code>useEventListener</Code> hook to add a resize event
+            listener to the window object and updates the state with the new
+            width and height of the window when the event occurs.
+          </Typography>
+          <Typography>
+            It returns the <Code>windowSize</Code> object, which contains the
+            current width and height of the browser window.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            This hook can be helpful in situations where you want to make a
+            responsive design and adapt the layout or behavior of a component
+            based on the size of the browser window.
+          </Typography>
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="hooks/useWindowSize.ts" />
       </Section>
     </Stack>
   );

@@ -21,8 +21,10 @@ import useToggle from "../hooks/useToggle";
 /**
  * Props for the notification provider
  */
-interface NotiProviderProps
-  extends Omit<SnackbarProviderProps, "children" | "Components" | "ref"> {
+interface NotiProviderProps extends Omit<
+  SnackbarProviderProps,
+  "children" | "Components" | "ref"
+> {
   /**
    * If true, prevents all notifications from being added the commit area.
    * Toggling the value to tue will also erase all notifications in the

@@ -4,11 +4,15 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/ToggleForm-basic?raw";
 import nonBooleanSample from "~/examples/ToggleForm-nonBoolean?raw";
+import usageSample from "~/examples/ToggleForm-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -26,53 +30,58 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="toggle-form-basic" title="Basic">
-        <Typography variant="h5">Basic</Typography>
-        <Typography>
-          <Code>ToggleForm</Code> extends Material UI&apos;s <Code>Stack</Code>{" "}
-          props whilst allowing developers to hide the children components based
-          on the value of the <Code>open</Code> prop. The component provides a{" "}
-          <Code>header</Code> prop to pass in a <Code>ReactNode</Code> to act as
-          the means to toggle the open and close state of the component. Used
-          for when the developer wants to hide related form items to a toggle
-          on/off input element.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          previewProps={{
-            style: {
-              height: "300px",
-            },
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          The <Code>header</Code> component does need to be exclusively a
-          boolean input; you can use any time of input as long as the entered
-          value cna be process into a boolean value to then toggle the open
-          state of the <Code>ToggleForm</Code> component.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": nonBooleanSample,
-          }}
-          previewProps={{
-            style: {
-              height: "200px",
-            },
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="USage">
+          <Typography variant="h5">Usage</Typography>
+          <Typography>
+            <Code>ToggleForm</Code> extends Material UI&apos;s{" "}
+            <Code>Stack</Code> props whilst allowing developers to hide the
+            children components based on the value of the <Code>open</Code>{" "}
+            prop. The component provides a <Code>header</Code> prop to pass in a{" "}
+            <Code>ReactNode</Code> to act as the means to toggle the open and
+            close state of the component. Used for when the developer wants to
+            hide related form items to a toggle on/off input element.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            previewProps={{
+              style: {
+                height: "300px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            The <Code>header</Code> component does need to be exclusively a
+            boolean input; you can use any time of input as long as the entered
+            value cna be process into a boolean value to then toggle the open
+            state of the <Code>ToggleForm</Code> component.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": nonBooleanSample,
+            }}
+            previewProps={{
+              style: {
+                height: "200px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/ToggleForm.tsx" />
       </Section>
     </Stack>
   );

@@ -13,6 +13,7 @@ export default function Layout(props: PropsWithChildren) {
   return (
     <DashboardLayout
       disableCollapsibleSidebar
+      sidebarExpandedWidth={240}
       sx={{
         [`& .${drawerClasses.root}`]: {
           [`& .${buttonBaseClasses.root}`]: {

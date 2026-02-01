@@ -20,6 +20,8 @@ export default defineConfig([
     "**/.next/*",
     "**/imports/*",
     "**/gen/*",
+    "**/dist/*",
+    "**/next-env.d.ts",
   ]),
   {
     files: ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"],

@@ -7,10 +7,14 @@ import Link from "next/link";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/InfoButton-basic?raw";
+import usageSample from "~/examples/InfoButton-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -45,30 +49,35 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id="info-button-basic" title="Basic InfoButton">
-        <Typography>
-          The <Code>InfoButton</Code> component takes in an <Code>info</Code>{" "}
-          prop. This is what is displayed when the user clicks on the{" "}
-          <Code>InfoButton</Code>. <Code>info</Code> accepts any{" "}
-          <Code>ReactNode</Code> component, not just <Code>strings</Code>.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          The <Code>InfoButton</Code> exposes options to the Noti API under the{" "}
-          <Code>options</Code> prop. This gives you access to all the options
-          would would get with the <Code>addNoti()</Code> function, however, you
-          do not get the ability to change the Noti variant; this is fixed to{" "}
-          <Code>&quot;info&quot;</Code>
-        </Typography>
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The <Code>InfoButton</Code> component takes in an <Code>info</Code>{" "}
+            prop. This is what is displayed when the user clicks on the{" "}
+            <Code>InfoButton</Code>. <Code>info</Code> accepts any{" "}
+            <Code>ReactNode</Code> component, not just <Code>strings</Code>.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            The <Code>InfoButton</Code> exposes options to the Noti API under
+            the <Code>options</Code> prop. This gives you access to all the
+            options would would get with the <Code>addNoti()</Code> function,
+            however, you do not get the ability to change the Noti variant; this
+            is fixed to <Code>&quot;info&quot;</Code>
+          </Typography>
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/InfoButton.tsx" />
       </Section>
     </Stack>
   );

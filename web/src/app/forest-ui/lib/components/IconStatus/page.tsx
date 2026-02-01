@@ -14,20 +14,24 @@ import { ReactNode } from "react";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import basicSample from "~/examples/IconStatus-basic?raw";
 import disabledSample from "~/examples/IconStatus-disabled?raw";
 import iconPositionSample from "~/examples/IconStatus-iconPosition?raw";
 import iconSizeSample from "~/examples/IconStatus-iconSize?raw";
 import sizeSample from "~/examples/IconStatus-size?raw";
+import usageSample from "~/examples/IconStatus-usage?raw";
+import getPageId from "~/utils/getPageId";
 
 interface CssClasses {
   name: string;
   description: ReactNode;
 }
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -105,130 +109,138 @@ export default function Page() {
         match the given color and organises the layout of the component.
       </Typography>
       <Divider />
-      <Section id="icon-status-basic" title="Basic">
-        <Typography>
-          The basic way to use <Code>IconStatus</Code> is to provide the four
-          required props:
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          <Code>IconStatus</Code> takes in one of four colors:
-        </Typography>
-        <List>
-          <BulletListItem>
-            <Code>&quot;success&quot;</Code> for active or successful
-            operations.
-          </BulletListItem>
-          <BulletListItem>
-            <Code>&quot;warning&quot;</Code> for processes that are about to
-            begin.
-          </BulletListItem>
-          <BulletListItem>
-            <Code>&quot;error&quot;</Code> for processes that have failed or
-            where an error has occurred.
-          </BulletListItem>
-          <BulletListItem>
-            <Code>&quot;disabled&quot;</Code> for inactive process
-          </BulletListItem>
-        </List>
-        <Typography>
-          All of these colors are already apart of the MUI theme.
-        </Typography>
-        <Alert severity="warning">
-          <AlertTitle>
-            Be aware of <Code>&quot;disabled&quot;</Code>
-          </AlertTitle>
-          The <Code>&quot;disabled&quot;</Code> options where a process or
-          operation is inactive. If you want to disable the whole{" "}
-          <Code>IconStatus</Code> to inform the user that this process/operation
-          is currently not supported, use the <Code>disabled</Code> prop.
-        </Alert>
-      </Section>
-      <Section id="icon-status-disabled" title="Disabled">
-        <Typography>
-          You can pass in a <Code>disabled</Code> flag which will style not just
-          the icon but the text to show that the <Code>IconStatus</Code> is
-          disabled.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": disabledSample,
-          }}
-          showCode
-          showPreview
-        />
-      </Section>
-      <Section id="icon-status-size" title="Size">
-        <Typography>
-          As the screen size changes, so does the layout of the{" "}
-          <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
-          <Code>size</Code> prop.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": sizeSample,
-          }}
-          showCode
-          showPreview
-        />
-      </Section>
-      <Section id="icon-status-position" title="Icon Position and Size">
-        <Typography>
-          You can also change the position of the icon. By default, it is
-          positioned at the start but it can be position in the center or at the
-          end.
-        </Typography>
-        <Alert severity="warning">
-          <AlertTitle>
-            Center when <Code>size</Code> is <Code>&quot;small&quot;</Code>
-          </AlertTitle>
-          The icon cannot be rendered in the center whilst <Code>size</Code> is{" "}
-          <Code>&quot;small&quot;</Code> (implicitly or explicitly defined),
-          instead, the icon is positioned at the start. To resolve this, ensure
-          you set <Code>size</Code> to <Code>&quot;medium&quot;</Code>.
-        </Alert>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": iconPositionSample,
-          }}
-          showCode
-          showPreview
-        />
-        <Typography>
-          You can also modify the amount of space that is taken up by the icon
-          by using the <Code>iconSize</Code> prop.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": iconSizeSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            The usage way to use <Code>IconStatus</Code> is to provide the four
+            required props:
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            <Code>IconStatus</Code> takes in one of four colors:
+          </Typography>
+          <List>
+            <BulletListItem>
+              <Code>&quot;success&quot;</Code> for active or successful
+              operations.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;warning&quot;</Code> for processes that are about to
+              begin.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;error&quot;</Code> for processes that have failed or
+              where an error has occurred.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;disabled&quot;</Code> for inactive process
+            </BulletListItem>
+          </List>
+          <Typography>
+            All of these colors are already apart of the MUI theme.
+          </Typography>
+          <Alert severity="warning">
+            <AlertTitle>
+              Be aware of <Code>&quot;disabled&quot;</Code>
+            </AlertTitle>
+            The <Code>&quot;disabled&quot;</Code> options where a process or
+            operation is inactive. If you want to disable the whole{" "}
+            <Code>IconStatus</Code> to inform the user that this
+            process/operation is currently not supported, use the{" "}
+            <Code>disabled</Code> prop.
+          </Alert>
+        </Section>
+        <Section id={`${pageId}-disabled`} level={2} title="Disabled">
+          <Typography>
+            You can pass in a <Code>disabled</Code> flag which will style not
+            just the icon but the text to show that the <Code>IconStatus</Code>{" "}
+            is disabled.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": disabledSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+        <Section id={`${pageId}-size`} level={2} title="Size">
+          <Typography>
+            As the screen size changes, so does the layout of the{" "}
+            <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
+            <Code>size</Code> prop.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": sizeSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+        <Section
+          id={`${pageId}-position`}
+          level={2}
+          title="Icon Position and Size"
+        >
+          <Typography>
+            You can also change the position of the icon. By default, it is
+            positioned at the start but it can be position in the center or at
+            the end.
+          </Typography>
+          <Alert severity="warning">
+            <AlertTitle>
+              Center when <Code>size</Code> is <Code>&quot;small&quot;</Code>
+            </AlertTitle>
+            The icon cannot be rendered in the center whilst <Code>size</Code>{" "}
+            is <Code>&quot;small&quot;</Code> (implicitly or explicitly
+            defined), instead, the icon is positioned at the start. To resolve
+            this, ensure you set <Code>size</Code> to{" "}
+            <Code>&quot;medium&quot;</Code>.
+          </Alert>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": iconPositionSample,
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            You can also modify the amount of space that is taken up by the icon
+            by using the <Code>iconSize</Code> prop.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": iconSizeSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
       </Section>
       <Divider flexItem />
-      <Section id="icon-status-css-classes" title="CSS Classes">
+      <Section id={`${pageId}-css-classes`} title="CSS Classes">
         <TableContainer>
           <TableHead>
             <TableRow>
@@ -256,6 +268,9 @@ export default function Page() {
             ))}
           </TableBody>
         </TableContainer>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="components/IconStatus/index.ts" />
       </Section>
     </Stack>
   );

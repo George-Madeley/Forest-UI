@@ -5,9 +5,12 @@ import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
   return (
     <Stack gap={4}>
       <Stack gap={2}>
@@ -18,31 +21,36 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="retry-async-basic" title="Usage">
-        <Typography>The function takes in three arguments:</Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>fn</Code> is the asynchronous function to call,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>retires</Code> is the max number of attempts to retry the
-              given <Code>fn</Code> until giving up.
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>delayMs</Code> is the optional delay in milliseconds between
-              each failed attempt.
-            </Typography>
-          </BulletListItem>
-        </List>
-        <Typography>
-          <Code>retry()</Code> returns the result of the asynchronous function
-          or error thrown by the function.
-        </Typography>
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>The function takes in three arguments:</Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>fn</Code> is the asynchronous function to call,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>retires</Code> is the max number of attempts to retry the
+                given <Code>fn</Code> until giving up.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>delayMs</Code> is the optional delay in milliseconds
+                between each failed attempt.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>retry()</Code> returns the result of the asynchronous function
+            or error thrown by the function.
+          </Typography>
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="utils/retryAsync.ts" />
       </Section>
     </Stack>
   );

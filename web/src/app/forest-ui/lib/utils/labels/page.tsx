@@ -6,12 +6,16 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
 import getEnumLabelExample from "~/examples/labels-getEnumLabel?raw";
 import selectExample from "~/examples/labels-select?raw";
 import toLabelExample from "~/examples/labels-toLabel?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -31,11 +35,11 @@ export default function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id="labels-setup" title="Setup">
+      <Section id={`${pageId}-api`} title="API">
         <Section
-          id="labels-create-format-label"
+          id={`${pageId}-label`}
+          level={1}
           title={<Code>createFormatLabel</Code>}
-          variant="h6"
         >
           <Typography>
             To setup these functions, you must first call the
@@ -64,7 +68,11 @@ export default function Page() {
             </List>
           </Typography>
         </Section>
-        <Section id="labels-to-label" title={<Code>toLabel</Code>} variant="h6">
+        <Section
+          id={`${pageId}-to-label`}
+          level={1}
+          title={<Code>toLabel</Code>}
+        >
           <Typography>
             <Code>toLabel</Code> is the most basic function that{" "}
             <Code>createFormatLabel</Code> returns. At its core,{" "}
@@ -132,9 +140,9 @@ export default function Page() {
           </List>
         </Section>
         <Section
-          id="labels-get-enum-label"
+          id={`${pageId}-get-enum-label`}
+          level={1}
           title={<Code>getEnumLabel</Code>}
-          variant="h6"
         >
           <Typography>
             <Code>getEnumLabel</Code> is another method returned by{" "}
@@ -191,6 +199,9 @@ export default function Page() {
             showPreview
           />
         </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="utils/labels.ts" />
       </Section>
     </Stack>
   );

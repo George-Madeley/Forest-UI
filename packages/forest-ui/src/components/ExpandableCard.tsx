@@ -13,8 +13,10 @@ import useToggle from "../hooks/useToggle";
 /**
  * Expandable Card Props
  */
-interface ExpandableCardProps
-  extends ExplicitOmit<AccordionProps, "title" | "onClick"> {
+interface ExpandableCardProps extends ExplicitOmit<
+  AccordionProps,
+  "title" | "onClick"
+> {
   /**
    * The title of the expandable card
    */

@@ -3,8 +3,10 @@
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 
-interface CoordinateDecimalFieldProps
-  extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateDecimalFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
    * The controlled value
    */

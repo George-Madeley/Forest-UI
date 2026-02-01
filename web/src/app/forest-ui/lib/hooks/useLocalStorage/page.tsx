@@ -8,10 +8,14 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import DependencyTable from "~/components/DependencyTable";
 import Section from "~/components/layout/Section";
-import basicSample from "~/examples/useLocalStorage-basic?raw";
+import usageSample from "~/examples/useLocalStorage-usage?raw";
+import getPageId from "~/utils/getPageId";
 
-export default function Page() {
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
   const dependencies = {
     "@mui/material": "latest",
     "@mui/icons-material": "latest",
@@ -41,46 +45,51 @@ export default function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id="use-local-storage-basic" title="Usage">
-        <Typography>
-          <Code>useEventListener</Code> takes in two arguments:
-        </Typography>
-        <List dense>
-          <BulletListItem>
-            <Typography>
-              <Code>key</Code> is the unique identifier of the state value when
-              stored in local storage,
-            </Typography>
-          </BulletListItem>
-          <BulletListItem>
-            <Typography>
-              <Code>initialState</Code> the initial value of the state if no
-              found in local storage.
-            </Typography>
-          </BulletListItem>
-        </List>
-        <Typography>
-          <Code>useLocalStorage</Code> hook returns the state value, the setter,
-          and a method to remove the key-value pair from local storage and set
-          the state back to its initial value.
-        </Typography>
-        <Typography>
-          If <Code>useLocalStorage</Code> hook is used in multiple places with
-          the same key, the state values will remain in-sync with each other.
-          This also works across tabs. i.e., if the user has multiple tabs of
-          the same app open and makes a state change in one of them, all of the
-          tabs will acquire that new state value.
-        </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
+      <Section id={`${pageId}-api`} title="API">
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
+          <Typography>
+            <Code>useEventListener</Code> takes in two arguments:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>key</Code> is the unique identifier of the state value
+                when stored in local storage,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>initialState</Code> the initial value of the state if no
+                found in local storage.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>useLocalStorage</Code> hook returns the state value, the
+            setter, and a method to remove the key-value pair from local storage
+            and set the state back to its initial value.
+          </Typography>
+          <Typography>
+            If <Code>useLocalStorage</Code> hook is used in multiple places with
+            the same key, the state values will remain in-sync with each other.
+            This also works across tabs. i.e., if the user has multiple tabs of
+            the same app open and makes a state change in one of them, all of
+            the tabs will acquire that new state value.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": usageSample,
+            }}
+            showCode
+            showPreview
+          />
+        </Section>
+      </Section>
+      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        <DependencyTable file="hooks/useLocalStorage.ts" />
       </Section>
     </Stack>
   );
