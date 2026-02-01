@@ -1,6 +1,5 @@
 {
   "author": "George Madeley",
-  "dependencies": {},
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based producsts",
   "devDependencies": {
     "@commitlint/cli": "^19.8.1",
@@ -28,7 +27,6 @@
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
     "jsdom": "^26.1.0",
-    "lerna": "^9.0.0",
     "lint-staged": "^16.1.2",
     "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
@@ -36,6 +34,10 @@
     "typescript-eslint": "^8.47.0",
     "vite": "^7.0.0"
   },
+  "workspaces": [
+    "web",
+    "packages/*"
+  ],
   "license": "ISC",
   "lint-staged": {
     "*.{js, jsx,ts,tsx}": [

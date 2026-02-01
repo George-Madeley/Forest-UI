@@ -1,6 +1,6 @@
 "use client";
 
-import PlateButton from "@forest-ui/components/PlateButton";
+import PlateButton from "@forest/ui/components/PlateButton";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";

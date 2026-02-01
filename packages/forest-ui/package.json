@@ -1,6 +1,75 @@
 {
   "author": "George Madeley",
-  "dependencies": {
+  "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.4",
+    "@mui/material": "^7.3.4",
+    "@mui/system": "^7.3.7",
+    "@tanstack/react-query": "^5.90.6",
+    "@toolpad/core": "^0.16.0",
+    "@types/node": "^25.1.0",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "@types/zxcvbn": "^4.4.5",
+    "@vitejs/plugin-react": "^5.1.2",
+    "glob": "^13.0.0",
+    "nice-grpc-common": "^2.0.2",
+    "nice-grpc-web": "^3.3.8",
+    "notistack": "^3.0.2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-international-phone": "^4.6.0",
+    "react-router": "^7.9.6",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-externalize-dependencies": "^1.0.1",
+    "vite-plugin-static-copy": "^3.2.0",
+    "zxcvbn": "^4.4.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./*": {
+      "import": {
+        "types": "./dist/esm/*.d.ts",
+        "default": "./dist/esm/*.mjs"
+      },
+      "require": {
+        "types": "./dist/*.d.ts",
+        "default": "./dist/*.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "react",
+    "react-component",
+    "forest",
+    "forest-ui"
+  ],
+  "license": "ISC",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "name": "@forest/ui",
+  "peerDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.4",
@@ -17,34 +86,16 @@
     "react-router": "^7.9.6",
     "zxcvbn": "^4.4.2"
   },
-  "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
-  "devDependencies": {
-    "@types/zxcvbn": "^4.4.5",
-    "tsup": "^8.5.1"
-  },
-  "engines": {
-    "node": ">=14.0.0"
-  },
-  "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*/index.ts"
-  },
-  "keywords": [
-    "react",
-    "react-component",
-    "forest",
-    "forest-ui"
-  ],
-  "license": "ISC",
-  "name": "forest-ui",
   "publishConfig": {
     "access": "public",
     "directory": "build"
   },
   "scripts": {
-    "typescript": "tsc -p tsconfig.json",
-    "gen:bundle": "tsup"
+    "build": "tsc -b && vite build",
+    "clean": "rm -rf dist",
+    "dev": "vite build --watch"
   },
-  "version": "1.0.0",
-  "type": "module"
+  "type": "module",
+  "types": "./dist/types/index.d.ts",
+  "version": "1.0.0"
 }

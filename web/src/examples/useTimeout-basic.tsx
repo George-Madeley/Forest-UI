@@ -1,4 +1,4 @@
-import useTimeout from "@forest-ui/hooks/useTimeout";
+import useTimeout from "@forest/ui/hooks/useTimeout";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";

@@ -1,4 +1,4 @@
-import InfoLabel from "@forest-ui/components/InfoLabel";
+import InfoLabel from "@forest/ui/components/InfoLabel";
 import TextField from "@mui/material/TextField";
 
 import Demo from "./Demo";

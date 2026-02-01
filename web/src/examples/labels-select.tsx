@@ -1,4 +1,4 @@
-import createFormatLabel from "@forest-ui/utils/labels";
+import createFormatLabel from "@forest/ui/utils/labels";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";

@@ -1,6 +1,6 @@
 import "react-international-phone/style.css";
 
-import PhoneField from "@forest-ui/components/PhoneField";
+import PhoneField from "@forest/ui/components/PhoneField";
 import Box from "@mui/material/Box";
 import { useState } from "react";
 

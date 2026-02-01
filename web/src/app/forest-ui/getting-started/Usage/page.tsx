@@ -42,7 +42,7 @@ export default function Page() {
           showPreview
         />
         <Typography>
-          Please ensure you are using the <Code>@forest-ui</Code> alias when
+          Please ensure you are using the <Code>@forest/ui</Code> alias when
           importing components and functions into your project.
         </Typography>
       </Section>
@@ -50,9 +50,9 @@ export default function Page() {
         <Typography variant="h5">Optimizations</Typography>
         <Typography>
           You may have noticed that you get dependency errors if you import
-          directly from <Code>@forest-ui</Code> i.e.:{" "}
+          directly from <Code>@forest/ui</Code> i.e.:{" "}
         </Typography>
-        <Code>import &#123; InfoLabel &#125; from &quot;@forest-ui&quot;;</Code>
+        <Code>import &#123; InfoLabel &#125; from &quot;@forest/ui&quot;;</Code>
         <Typography>
           without installing all of the peer-dependencies that all the component
           require. This is because you are unintentionally importing every
@@ -63,7 +63,7 @@ export default function Page() {
           To solve this, you need to use the direct imports of the files i.e.:
         </Typography>
         <Code>
-          import InfoLabel from &quot;@forest-ui/components/InfoLabel&quot;;
+          import InfoLabel from &quot;@forest/ui/components/InfoLabel&quot;;
         </Code>
         <Typography>
           As this will only grab the component your want, with no side-effects,
@@ -89,7 +89,7 @@ export default function Page() {
               {JSON.stringify(
                 {
                   "typescript.preferences.autoImportSpecifierExcludeRegexes": [
-                    "^@forest-ui/[^/]+$",
+                    "^@forest/ui/[^/]+$",
                   ],
                 },
                 null,
@@ -110,7 +110,7 @@ export default function Page() {
                     "no-restricted-imports": [
                       "error",
                       {
-                        patterns: [{ regex: "^@forest-ui/[^/]+$" }],
+                        patterns: [{ regex: "^@forest/ui/[^/]+$" }],
                       },
                     ],
                   },

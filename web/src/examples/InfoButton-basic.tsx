@@ -1,5 +1,5 @@
-import InfoButton from "@forest-ui/components/InfoButton";
-import NotiProvider from "@forest-ui/providers/NotiProvider";
+import InfoButton from "@forest/ui/components/InfoButton";
+import NotiProvider from "@forest/ui/providers/NotiProvider";
 
 import Demo from "./Demo";
 

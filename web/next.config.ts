@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { resolve } from "path";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -19,6 +20,12 @@ const nextConfig: NextConfig = {
         ].concat(config.module.rules[index].oneOf);
       }
     }
+
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "~": resolve(__dirname, "src"),
+      "@forest/ui": resolve(__dirname, "src", "gen", "forest-ui"),
+    };
 
     return config;
   },

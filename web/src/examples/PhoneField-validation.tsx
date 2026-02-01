@@ -1,6 +1,6 @@
 import "react-international-phone/style.css";
 
-import PhoneField from "@forest-ui/components/PhoneField";
+import PhoneField from "@forest/ui/components/PhoneField";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { PhoneNumberUtil } from "google-libphonenumber";

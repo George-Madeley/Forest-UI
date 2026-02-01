@@ -6,8 +6,13 @@
 import { execSync } from "child_process";
 import {
   copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
+  rmdirSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "fs";
@@ -32,22 +37,29 @@ try {
   const forestUiDir = join(__dirname, "..", "..", "packages", "forest-ui");
   process.chdir(forestUiDir);
 
-  console.log("Running tsup");
-  execSync("yarn tsup", { stdio: "inherit" });
+  console.log("Building");
+  execSync("yarn build", { stdio: "inherit" });
 
   console.log("Changing directory to web");
   const webDir = join(__dirname, "..");
   process.chdir(webDir);
 
   const genDir = join(__dirname, "..", "src", "gen", "forest-ui");
+  if (existsSync(genDir)) rmSync(genDir, { recursive: true, force: true });
+  mkdirSync(genDir, { recursive: true });
+
+  console.log("Copying build files");
+  cpSync(join(forestUiDir, "dist"), genDir, { recursive: true });
 
   console.log("Copying package.json");
-  copyFileSync(join(forestUiDir, "package.json"), join(genDir, "package.json"));
+  cpSync(join(forestUiDir, "package.json"), join(genDir, "package.json"));
 
   const sourceFiles: string[] = [];
   const reactImport = `import React from "react";\n`;
+  const jsExts = [".js", ".cjs", ".mjs"];
 
   async function walk(currentDir: string) {
+    console.log(`walking ${currentDir}...`);
     const entries = readdirSync(currentDir);
 
     for (const entry of entries) {
@@ -56,14 +68,14 @@ try {
       const relativePath = relative(genDir, fullPath);
 
       if (stats.isDirectory()) {
-        // We create a package.json for each sub-directory of the @forest-ui lib.
+        // We create a package.json for each sub-directory of the @forest/ui lib.
         // This is because sandpack doesn't uses the root package.json's
         // `exports` or `files` properties; only `main`. Therefore, to perform
         // direct imports to get the default exports, each subdirectory needs
         // its own package.json
         const packageFile = await prettier.format(
           JSON.stringify({
-            name: `@forest-ui/${relativePath}`,
+            name: `@forest/ui/${relativePath}`,
             type: "module",
             main: "index.js",
             types: "index.d.ts",
@@ -74,16 +86,18 @@ try {
         sourceFiles.push(join(relativePath, "package.json"));
         await walk(fullPath);
       } else {
-        if (fullPath.endsWith(".js") && !fullPath.endsWith(".d.js")) {
-          // we add the `React` import to each source file as Sandpack requires
-          // it (despite other builders like Vite not requiring it)
-          let sourceContent = readFileSync(fullPath, "utf-8");
-          sourceContent = sourceContent.startsWith(reactImport)
-            ? sourceContent
-            : reactImport + sourceContent;
-          writeFileSync(fullPath, sourceContent, "utf-8");
-          sourceFiles.push(relativePath);
-        }
+        jsExts.forEach((jsExt) => {
+          if (fullPath.endsWith(jsExt) && !fullPath.endsWith(`.d${jsExt}`)) {
+            // we add the `React` import to each source file as Sandpack requires
+            // it (despite other builders like Vite not requiring it)
+            let sourceContent = readFileSync(fullPath, "utf-8");
+            sourceContent = sourceContent.startsWith(reactImport)
+              ? sourceContent
+              : reactImport + sourceContent;
+            writeFileSync(fullPath, sourceContent, "utf-8");
+            sourceFiles.push(relativePath);
+          }
+        });
       }
     }
   }
@@ -93,7 +107,7 @@ try {
   const imports = sourceFiles.reduce<string>(
     (acc: string, curr: string) =>
       acc +
-      `import ${curr.replaceAll(/(\/|\\|\.)/gm, "_")}_raw from "~/gen/forest-ui/${curr.replaceAll("\\", "/").replace(/(\.json|\.js)/gm, "")}?raw";\n`,
+      `import ${curr.replaceAll(/(\/|\\|\.)/gm, "_")}_raw from "./${curr.replaceAll("\\", "/").replace(/(\.json|\.js)/gm, "")}?raw";\n`,
     ""
   );
 
@@ -106,7 +120,7 @@ try {
       };
       return {
         ...acc,
-        [`/node_modules/@forest-ui/${curr.replaceAll("\\", "/")}`]: file,
+        [`/node_modules/@forest/ui/${curr.replaceAll("\\", "/")}`]: file,
       };
     },
     {}

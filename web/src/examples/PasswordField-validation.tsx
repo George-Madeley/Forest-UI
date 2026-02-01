@@ -1,4 +1,4 @@
-import PasswordField from "@forest-ui/components/PasswordField";
+import PasswordField from "@forest/ui/components/PasswordField";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";

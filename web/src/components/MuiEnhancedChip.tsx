@@ -41,7 +41,7 @@ function MuiEnhancedDialog({
           </Typography>
           <pre>
             <Code>
-              import type &#123;&#125; from &quot;@forest-ui
+              import type &#123;&#125; from &quot;@forest/ui
               {overridePath}
               &quot;;
             </Code>

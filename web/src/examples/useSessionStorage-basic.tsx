@@ -1,4 +1,4 @@
-import useSessionStorage from "@forest-ui/hooks/useSessionStorage";
+import useSessionStorage from "@forest/ui/hooks/useSessionStorage";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";

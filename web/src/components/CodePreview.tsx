@@ -16,8 +16,7 @@ import Stack from "@mui/material/Stack";
 import darkModeToggleSample from "~/examples/DarkModeToggle?raw";
 import demoSample from "~/examples/Demo?raw";
 import themeSample from "~/examples/theme?raw";
-
-import { sandpackImports } from "../gen/forest-ui/package";
+import { sandpackImports } from "~/gen/forest-ui/package";
 
 /**
  * Code Preview props
@@ -77,12 +76,12 @@ export default function CodePreview(props: CodePreviewProps) {
         /**
          * Imports the package.json for the forest-ui library
          */
-        "/node_modules/@forest-ui/package.json": {
+        "/node_modules/@forest/ui/package.json": {
           hidden: true,
           code: JSON.stringify({
-            name: "@forest-ui",
+            name: "@forest/ui",
             type: "module",
-            main: "index.js",
+            main: "index.mjs",
           }),
         },
         ...sandpackImports,

@@ -1,6 +1,6 @@
-import { Noti } from "@forest-ui/contexts/notiContext";
-import useNoti from "@forest-ui/hooks/useNoti";
-import NotiProvider from "@forest-ui/providers/NotiProvider";
+import { Noti } from "@forest/ui/contexts/notiContext";
+import useNoti from "@forest/ui/hooks/useNoti";
+import NotiProvider from "@forest/ui/providers/NotiProvider";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";

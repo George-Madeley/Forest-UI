@@ -1,4 +1,4 @@
-import getMesh from "@forest-ui/styles/getMesh";
+import getMesh from "@forest/ui/styles/getMesh";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 

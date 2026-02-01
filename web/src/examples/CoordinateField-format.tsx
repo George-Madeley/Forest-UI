@@ -1,5 +1,5 @@
-import CoordinateField from "@forest-ui/components/CoordinateField";
-import InfoLabel from "@forest-ui/components/InfoLabel";
+import CoordinateField from "@forest/ui/components/CoordinateField";
+import InfoLabel from "@forest/ui/components/InfoLabel";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 

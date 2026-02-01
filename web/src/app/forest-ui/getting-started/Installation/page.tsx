@@ -58,7 +58,7 @@ export default function Page() {
                   {
                     compilerOptions: {
                       paths: {
-                        "@forest-ui/*": [
+                        "@forest/ui/*": [
                           "/path/to/imports/forest-ui/packages/forest-ui/src/*",
                         ],
                       },
@@ -95,7 +95,7 @@ export default function Page() {
         </Stack>
         <Typography>
           You can now use components a functions from Forest-UI, with the{" "}
-          <Code>@forest-ui</Code> alias, within your project.
+          <Code>@forest/ui</Code> alias, within your project.
         </Typography>
         <Typography>
           If you have any linters or formatters, its recommended to ignore the

@@ -1,4 +1,4 @@
-import createGrpc from "@forest-ui/modules/grpc";
+import createGrpc from "@forest/ui/modules/grpc";
 import Outlet from "react-router";
 
 const { GrpcProvider } = createGrpc(WebRpcDefinition);

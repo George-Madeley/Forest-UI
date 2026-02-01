@@ -1,5 +1,5 @@
-import InfoLabel from "@forest-ui/components/InfoLabel";
-import ToggleForm from "@forest-ui/components/ToggleForm";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import ToggleForm from "@forest/ui/components/ToggleForm";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";

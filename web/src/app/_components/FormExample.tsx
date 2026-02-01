@@ -1,9 +1,9 @@
 "use client";
 import "react-international-phone/style.css";
 
-import InfoLabel from "@forest-ui/components/InfoLabel";
-import PasswordField from "@forest-ui/components/PasswordField";
-import PhoneField from "@forest-ui/components/PhoneField";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import PasswordField from "@forest/ui/components/PasswordField";
+import PhoneField from "@forest/ui/components/PhoneField";
 import Card, { CardProps } from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";

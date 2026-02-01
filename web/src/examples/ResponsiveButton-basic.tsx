@@ -1,4 +1,4 @@
-import ResponsiveButton from "@forest-ui/components/ResponsiveButton";
+import ResponsiveButton from "@forest/ui/components/ResponsiveButton";
 import KeyboardCommandKeyIcon from "@mui/icons-material/KeyboardCommandKey";
 
 import Demo from "./Demo";

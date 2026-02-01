@@ -1,4 +1,4 @@
-import PasswordField from "@forest-ui/components/PasswordField";
+import PasswordField from "@forest/ui/components/PasswordField";
 import Box from "@mui/material/Box";
 
 import Demo from "./Demo";

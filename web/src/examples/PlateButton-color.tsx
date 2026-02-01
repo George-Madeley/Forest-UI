@@ -1,4 +1,4 @@
-import PlateButton from "@forest-ui/components/PlateButton";
+import PlateButton from "@forest/ui/components/PlateButton";
 import BluetoothIcon from "@mui/icons-material/Bluetooth";
 import UsbIcon from "@mui/icons-material/Usb";
 import WifiIcon from "@mui/icons-material/Wifi";

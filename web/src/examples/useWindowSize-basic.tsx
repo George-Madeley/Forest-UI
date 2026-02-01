@@ -1,4 +1,4 @@
-import useWindowSize from "@forest-ui/hooks/useWindowSize";
+import useWindowSize from "@forest/ui/hooks/useWindowSize";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 

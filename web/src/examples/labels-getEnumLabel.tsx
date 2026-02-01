@@ -1,4 +1,4 @@
-import createFormatLabel from "@forest-ui/utils/labels";
+import createFormatLabel from "@forest/ui/utils/labels";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 

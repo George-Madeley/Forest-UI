@@ -1,4 +1,4 @@
-import IconStatus from "@forest-ui/components/IconStatus";
+import IconStatus from "@forest/ui/components/IconStatus";
 import BatteryFullIcon from "@mui/icons-material/BatteryFull";
 import Stack from "@mui/material/Stack";
 

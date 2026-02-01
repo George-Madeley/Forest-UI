@@ -1,5 +1,5 @@
-import InfoLabel from "@forest-ui/components/InfoLabel";
-import NotiProvider from "@forest-ui/providers/NotiProvider";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import NotiProvider from "@forest/ui/providers/NotiProvider";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";

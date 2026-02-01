@@ -1,6 +1,6 @@
-import InfoLabel from "@forest-ui/components/InfoLabel";
-import PasswordField from "@forest-ui/components/PasswordField";
-import ToggleForm from "@forest-ui/components/ToggleForm";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import PasswordField from "@forest/ui/components/PasswordField";
+import ToggleForm from "@forest/ui/components/ToggleForm";
 import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";

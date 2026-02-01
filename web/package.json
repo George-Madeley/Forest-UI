@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 4000",
-    "build": "next build",
+    "build": "yarn gen:lib && next build",
     "start": "next start",
     "lint": "eslint",
+    "clean": "rm -rf .next",
     "gen:lib": "ts-node ./scripts/genForestUi.ts"
   },
   "dependencies": {
+    "local-@forest/ui": "workspace:*",
     "@codesandbox/sandpack-react": "^2.20.0",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
