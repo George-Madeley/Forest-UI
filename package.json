@@ -47,8 +47,8 @@
       "prettier --write --ignore-unknown"
     ]
   },
-  "main": "index.js",
   "name": "forest-ui",
+  "private": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/George-Madeley/Forest-UI.git"

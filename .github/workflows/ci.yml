@@ -24,24 +24,25 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 23
+          node-version: 24
+          cache: yarn
 
       - name: Install dependencies
-        run: npm install
+        run: yarn
 
       - name: Build
-        run: npm run build
+        run: yarn build
 
-      - name: Get version
-        run: |
-          npx ts-node ./scripts/get-version.ts
-          for key in version major minor patch commitHash; do
-            name=$(echo "$key" | sed -E 's/([A-Z])/_\1/g' | tr '[:lower:]' '[:upper:]')
-            echo "$name=$(node -p "require('./version.json').$key")" >> "$GITHUB_ENV"
-          done
+      # - name: Get version
+      #   run: |
+      #     npx ts-node ./scripts/get-version.ts
+      #     for key in version major minor patch commitHash; do
+      #       name=$(echo "$key" | sed -E 's/([A-Z])/_\1/g' | tr '[:lower:]' '[:upper:]')
+      #       echo "$name=$(node -p "require('./version.json').$key")" >> "$GITHUB_ENV"
+      #     done
 
-      - name: Release
-        if: github.event_name != 'pull_request'
-        run: npm run release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Release
+      #   if: github.event_name != 'pull_request'
+      #   run: npm run release
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

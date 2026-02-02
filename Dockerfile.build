@@ -1,0 +1,36 @@
+
+FROM node:24.13-alpine
+
+#  Prevent apt install from requiring user interaction
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Etc/UTC
+
+RUN apt update && apt install -y \
+    build-essential \
+    curl \
+    gawk \
+    git \
+    gpg \
+    p7zip-full \
+    rpm \
+    sed \
+    software-properties-common \
+    tar \
+    unzip \
+    wget \
+    zip
+    
+RUN corepack enable
+
+# ----------------------------------- chore ---------------------------------- #
+
+# Create matching user/group IDs for docker user so that build artifacts have same ownership/permissions
+ARG UNAME=build
+ARG GID=1000
+ARG UID=1000
+RUN groupadd -g $GID -o $UNAME
+RUN useradd -m -u $UID -g $GID -o -s /bin/bash $UNAME
+USER $UNAME
+ENV USER=$UNAME
+ENV HOME=/home/$UNAME
+WORKDIR $HOME
