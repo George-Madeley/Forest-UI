@@ -1,0 +1,45 @@
+# Contributing
+
+## Installation
+
+Once the project has been cloned, create a new branch off of release to isolate your changes. Then, you can install the project dependencies with `yarn`.
+
+Note, this repo is using Yarn v4.12.0. If you're stuck on Yarn v1.22.22, please run the following:
+
+```sh
+corepack enable
+yarn install
+```
+
+Any changes you make to the packages in `./packages/*` must be documented both inline in the source file and on the documentation website found in `./web`.
+
+## Website
+
+To start development on the website, please run the following commands:
+
+```sh
+# To launch in development mode with HMR
+yarn workspace web dev
+
+# To build
+yarn workspace web gen:lib
+yarn workspace web gen:deps
+yarn workspace web build
+
+# To launch the build
+yarn workspace web start
+```
+
+The website is built with Next.js so please ensure you have a good understanding of this before proceeding. However, if you CBA, please look at the pre-exiting pages to understand how items such as the contents page, bottom navigation, navigational sidebar, and dependency table work.
+
+## Commit Lint
+
+This repository uses commit linters on the commit messages. If your commit messages do not comply with the commit standard used, the commit will be rejected.
+
+**NOTE: VSCode's Source Control extension does not inform you of any commit message problems and will instead just display an error message. Use CLI to get more info about the linting error.**
+
+To read more about how to structure commit messages, please read [Conventional Commitlint Summary](https://www.conventionalcommits.org/en/v1.0.0/#summary)
+
+## Code Linting and Formatting
+
+When you commit your files, a lint and format checker will run to ensure your contributions adhere to our linting and formatting standard. If your code does not meet the standard, your contributions will not be committed and you will have to fix these issues.
