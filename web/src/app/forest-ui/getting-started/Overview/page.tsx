@@ -10,6 +10,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Section from "~/components/layout/Section";
 import TileButton from "~/components/TileButton";
+import { GITHUB_LINK } from "~/constants/link";
 import { NavigationItemExt } from "~/types/global";
 
 export default function Page() {
@@ -31,7 +32,7 @@ export default function Page() {
       title: "Source Code",
       description:
         "Investigate the source code and how the component are implemented.",
-      segment: "https://github.com/George-Madeley/Forest-UI",
+      segment: GITHUB_LINK,
       icon: <GitHubIcon />,
     },
   ];

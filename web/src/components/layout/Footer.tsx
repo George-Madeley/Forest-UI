@@ -14,6 +14,7 @@ import { CSSObject } from "@mui/material/styles";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
+import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/link";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
@@ -108,7 +109,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
           />
           <Button
             endIcon={<ArrowOutwardIcon />}
-            href="https://github.com/George-Madeley/Forest-UI"
+            href={GITHUB_LINK}
             sx={{
               textTransform: "none",
             }}
@@ -118,7 +119,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
         </Stack>
         <Stack alignItems="center" direction="row" gap={1}>
           <IconButton
-            href="https://www.george-madeley-portfolio.co.uk/"
+            href={PORTFOLIO_LINK}
             sx={{
               color: "text.secondary",
             }}
@@ -126,7 +127,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
             <LanguageIcon />
           </IconButton>
           <IconButton
-            href="https://github.com/George-Madeley/Forest-UI"
+            href={GITHUB_LINK}
             sx={{
               color: "text.secondary",
             }}

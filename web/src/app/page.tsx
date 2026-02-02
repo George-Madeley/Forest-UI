@@ -17,6 +17,11 @@ import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
 import { Route } from "next";
 import NextLink from "next/link";
 
+import {
+  FOREST_UI_REPO_ISSUES_LINK,
+  GITHUB_LINK,
+  PORTFOLIO_LINK,
+} from "~/constants/link";
 import branding from "~/styles/branding";
 
 import Feature from "./_components/Feature";
@@ -57,14 +62,14 @@ export default function Page() {
               <ThemeSwitcher key="theme-switcher" />,
               <IconButton
                 color="primary"
-                href="https://www.george-madeley-portfolio.co.uk/"
+                href={PORTFOLIO_LINK}
                 key="portfolio-button"
               >
                 <LanguageIcon />
               </IconButton>,
               <IconButton
                 color="primary"
-                href="https://www.george-madeley-portfolio.co.uk/"
+                href={GITHUB_LINK}
                 key="github-button"
               >
                 <GitHubIcon />
@@ -77,11 +82,11 @@ export default function Page() {
               },
               {
                 title: "Source Code",
-                segment: "https://github.com/George-Madeley/Forest-UI",
+                segment: GITHUB_LINK,
               },
               {
                 title: "Issues",
-                segment: "https://github.com/George-Madeley/Forest-UI/issues",
+                segment: FOREST_UI_REPO_ISSUES_LINK,
               },
             ]}
           />
@@ -197,7 +202,7 @@ export default function Page() {
           <Footer
             actions={[
               <IconButton
-                href="https://www.george-madeley-portfolio.co.uk/"
+                href={PORTFOLIO_LINK}
                 key="portfolio-action"
                 sx={{
                   color: "text.secondary",
@@ -206,7 +211,7 @@ export default function Page() {
                 <LanguageIcon />
               </IconButton>,
               <IconButton
-                href="https://github.com/George-Madeley/Forest-UI"
+                href={GITHUB_LINK}
                 key="github-action"
                 sx={{
                   color: "text.secondary",
@@ -232,12 +237,11 @@ export default function Page() {
                 links: [
                   {
                     title: "Source Code",
-                    segment: "https://github.com/George-Madeley/Forest-UI",
+                    segment: GITHUB_LINK,
                   },
                   {
                     title: "Issues",
-                    segment:
-                      "https://github.com/George-Madeley/Forest-UI/issues",
+                    segment: FOREST_UI_REPO_ISSUES_LINK,
                   },
                 ],
               },
