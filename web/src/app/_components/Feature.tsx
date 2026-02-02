@@ -91,8 +91,8 @@ export default function Feature({
           />
           <PlateButton
             color="primary"
+            icon={<GitHubIcon />}
             seed={0.35}
-            startIcon={<GitHubIcon />}
             sx={{
               width: "220px",
               position: "absolute",
