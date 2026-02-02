@@ -10,6 +10,7 @@ import { PropsWithChildren } from "react";
 import TocProvider from "~/providers/TocProvider";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
+import Wave from "../Wave";
 import Footer from "./Footer";
 import ScrollToTop from "./ScrollToTop";
 import Toc from "./Toc";
@@ -29,6 +30,9 @@ export default function DocumentContainer(props: DocumentContainerProps) {
           sx={{ overflow: "auto", height: "100%" }}
         >
           <PageContainer>
+            <Box sx={{ pb: 2 }}>
+              <Wave />
+            </Box>
             <Box sx={{ flex: 1 }}>{props.children}</Box>
             <Footer flatNavigation={props.routeNavigationMap} />
           </PageContainer>
