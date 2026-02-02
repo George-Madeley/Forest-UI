@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-import { Serializable } from "../types";
+import { Serializable } from "../types/serializable";
 
 /**
  * Allows a component to sync state with storage and persist after refresh.

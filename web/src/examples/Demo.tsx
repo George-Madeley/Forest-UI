@@ -20,6 +20,7 @@ export default function Demo(props: PropsWithChildren) {
           position: "relative",
           width: "100%",
           height: "100dvh",
+          px: 5,
         }}
       >
         <DarkModeToggle sx={{ position: "absolute", top: 0, right: 0 }} />

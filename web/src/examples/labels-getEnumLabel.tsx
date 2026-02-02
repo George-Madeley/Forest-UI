@@ -24,7 +24,7 @@ export default function App() {
         container
         justifyContent="space-between"
         spacing={1}
-        sx={{ width: "100%", maxWidth: "800px" }}
+        sx={{ width: "100%", maxWidth: "600px" }}
       >
         <Grid size={7}>
           <Typography>Key</Typography>

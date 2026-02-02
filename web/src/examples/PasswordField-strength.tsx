@@ -6,7 +6,7 @@ import Demo from "./Demo";
 export default function App() {
   return (
     <Demo>
-      <Box sx={{ width: "100%", maxWidth: "400px" }}>
+      <Box sx={{ width: "100%", maxWidth: "600px" }}>
         <PasswordField fullWidth showStrength />
       </Box>
     </Demo>

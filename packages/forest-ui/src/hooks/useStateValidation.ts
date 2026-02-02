@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 
-import { Serializable } from "../types";
+import { Serializable } from "../types/serializable";
 
 /**
  * Allows a component to keep track of a state value and validate the state

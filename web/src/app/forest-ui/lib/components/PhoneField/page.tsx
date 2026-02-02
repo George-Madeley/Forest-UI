@@ -31,28 +31,6 @@ export default async function Page() {
           <Code>TextField</Code> props but adds the ability to show a dropdown
           to select the country area code.
         </Typography>
-        <Alert severity="info">
-          <AlertTitle>Requirements</AlertTitle>
-          <Code>PhoneField</Code> relies on the{" "}
-          <Code>react-international-phone</Code> library. To install this
-          library with yarn, please use the following code:
-          <pre>
-            <code>yarn add react-international-phone</code>
-          </pre>
-          In addition, you will need to add{" "}
-          <Code>&quot;react-international-phone/style.css&quot;</Code> to you
-          imports:
-          <pre>
-            <code>import &quot;react-international-phone/style.css&quot;;</code>
-          </pre>
-          or to the <Code>&lt;link&gt;</Code> in you HTML file:
-          <pre>
-            <code>
-              &lt;link rel=&quot;stylesheet&quot;
-              href=&quot;react-international-phone/style.css&quot; /&gt;
-            </code>
-          </pre>
-        </Alert>
       </Stack>
       <Divider />
       <Section id={`${pageId}-api`} title="API">
@@ -75,6 +53,25 @@ export default async function Page() {
             showCode
             showPreview
           />
+          <Alert severity="info">
+            <AlertTitle>Requirements</AlertTitle>
+            To render the component correctly, you will need to add{" "}
+            <Code>&quot;react-international-phone/style.css&quot;</Code> to you
+            imports, which comes from the <Code>react-international-phone</Code>{" "}
+            library:
+            <pre>
+              <code>
+                import &quot;react-international-phone/style.css&quot;;
+              </code>
+            </pre>
+            or to the <Code>&lt;link&gt;</Code> in you HTML file:
+            <pre>
+              <code>
+                &lt;link rel=&quot;stylesheet&quot;
+                href=&quot;react-international-phone/style.css&quot; /&gt;
+              </code>
+            </pre>
+          </Alert>
         </Section>
         <Section
           id={`${pageId}-validation`}

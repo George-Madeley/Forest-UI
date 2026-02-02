@@ -2,10 +2,11 @@ import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
+import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
+import NextLink from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
@@ -48,7 +49,7 @@ export default async function Page() {
         </Box>
         <Alert severity="info">
           If you are unfamiliar with the Noti system, please learn more at{" "}
-          <Link
+          <NextLink
             href="/forest-ui/lib/modules/noti"
             style={{
               color: "inherit",
@@ -57,7 +58,7 @@ export default async function Page() {
             }}
           >
             /forest-ui/modules/Noti
-          </Link>
+          </NextLink>
         </Alert>
       </Stack>
       <Divider />
@@ -164,7 +165,7 @@ export default async function Page() {
             setup the Noti system and then use the <Code>InfoLabel</Code> as a
             child component of the <Code>NotiProvider</Code>. To learn how to
             set up the Noti system, please see:{" "}
-            <Link
+            <NextLink
               href="/forest-ui/lib/modules/noti"
               style={{
                 color: "inherit",
@@ -173,7 +174,7 @@ export default async function Page() {
               }}
             >
               /forest-ui/modules/Noti
-            </Link>
+            </NextLink>
           </Alert>
           <CodePreview
             customSetup={{
@@ -200,7 +201,6 @@ export default async function Page() {
           </Typography>
           <List dense>
             <BulletListItem>
-              Alert:
               <Link
                 href="https://mui.com/material-ui/api/alert/"
                 style={{
@@ -209,11 +209,10 @@ export default async function Page() {
                   fontWeight: 700,
                 }}
               >
-                https://mui.com/material-ui/api/alert/
+                Alert
               </Link>
             </BulletListItem>
             <BulletListItem>
-              Tooltip:
               <Link
                 href="https://mui.com/material-ui/api/tooltip/"
                 style={{
@@ -222,11 +221,10 @@ export default async function Page() {
                   fontWeight: 700,
                 }}
               >
-                https://mui.com/material-ui/api/tooltip/
+                Tooltip
               </Link>
             </BulletListItem>
             <BulletListItem>
-              Noti:
               <Link
                 href="/forest-ui/lib/modules/noti"
                 style={{
@@ -235,7 +233,7 @@ export default async function Page() {
                   fontWeight: 700,
                 }}
               >
-                /forest-ui/modules/Noti
+                Noti
               </Link>
             </BulletListItem>
           </List>

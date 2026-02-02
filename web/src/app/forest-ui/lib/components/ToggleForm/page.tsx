@@ -31,8 +31,7 @@ export default async function Page() {
       </Stack>
       <Divider />
       <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="USage">
-          <Typography variant="h5">Usage</Typography>
+        <Section id={`${pageId}-usage`} level={1} title="Usage">
           <Typography>
             <Code>ToggleForm</Code> extends Material UI&apos;s{" "}
             <Code>Stack</Code> props whilst allowing developers to hide the

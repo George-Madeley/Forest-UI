@@ -28,7 +28,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ width: "100%", maxWidth: "400px" }}>
+      <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
           <Controller
             control={control}

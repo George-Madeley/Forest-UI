@@ -136,7 +136,7 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
                   edge="end"
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
-                  {showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+                  {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
                 </IconButton>
               </InputAdornment>
             ),

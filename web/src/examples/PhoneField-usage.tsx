@@ -11,7 +11,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Box sx={{ width: "100%", maxWidth: "400px" }}>
+      <Box sx={{ width: "100%", maxWidth: "600px" }}>
         <PhoneField fullWidth onChange={setPhone} value={phone} />
       </Box>
     </Demo>

@@ -10,7 +10,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ width: "100%", maxWidth: "400px" }}>
+      <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
         <InfoLabel info="Decimal format" label="Decimal">
           <CoordinateField
             direction="lat"

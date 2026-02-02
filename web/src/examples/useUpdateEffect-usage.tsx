@@ -28,7 +28,7 @@ function Child() {
       alignItems="center"
       gap={1}
       justifyContent="center"
-      sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
+      sx={{ width: "100%", height: "100%", maxWidth: "600px" }}
     >
       <Typography>Count: {count}</Typography>
       <Button fullWidth onClick={() => setCount((prev) => prev + 1)}>

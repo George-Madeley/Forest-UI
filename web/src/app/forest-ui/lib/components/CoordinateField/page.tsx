@@ -51,6 +51,11 @@ export default async function Page() {
             files={{
               "/App.tsx": usageSample,
             }}
+            previewProps={{
+              style: {
+                height: "350px",
+              },
+            }}
             showCode
             showPreview
           />

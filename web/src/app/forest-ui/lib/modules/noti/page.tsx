@@ -126,14 +126,14 @@ export default async function Page() {
               <AlertTitle>
                 <Code>SnackbarProvider</Code> excluded props
               </AlertTitle>
-              <Typography>
+              <Typography color="inherit">
                 <Code>NotiProvider</Code> extends all the{" "}
                 <Code>SnackbarProvider</Code> props apart from <Code>ref</Code>{" "}
                 and <Code>components</Code>:
               </Typography>
               <List dense>
                 <BulletListItem>
-                  <Typography>
+                  <Typography color="inherit">
                     <Code>ref</Code>: The <Code>ref</Code> instance is used by
                     the <Code>NotiProvider</Code> component, however, the{" "}
                     <Code>ref</Code> can be accessed by the <Code>useNoti</Code>{" "}
@@ -141,7 +141,7 @@ export default async function Page() {
                   </Typography>
                 </BulletListItem>
                 <BulletListItem>
-                  <Typography>
+                  <Typography color="inherit">
                     <Code>components</Code>: <Code>NotiProvider</Code> uses the{" "}
                     <Code>components</Code> hook to replace the default
                     Notistack notification style with a Material UI{" "}

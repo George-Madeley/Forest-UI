@@ -12,7 +12,7 @@ import Typography from "@mui/material/Typography";
 import { useCallback } from "react";
 
 import { Noti } from "../contexts/notiContext";
-import { useNoti } from "../hooks";
+import useNoti from "../hooks/useNoti";
 
 /**
  * The default Noti Drawer to display the committed Noti.

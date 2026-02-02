@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/refs */
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 
-import { Serializable } from "../types";
+import { Serializable } from "../types/serializable";
 
 /**
  * Return type of the `useStateWithHistory` hook.

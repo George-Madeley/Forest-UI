@@ -14,7 +14,7 @@ export default function App() {
         alignItems="center"
         gap={1}
         justifyContent="center"
-        sx={{ width: "100%", height: "100%", maxWidth: "400px" }}
+        sx={{ width: "100%", height: "100%", maxWidth: "600px" }}
       >
         <Typography>{value.toString()}</Typography>
         <Button fullWidth onClick={toggleValue}>

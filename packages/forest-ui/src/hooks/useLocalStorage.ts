@@ -1,6 +1,6 @@
 "use client";
 
-import { Serializable } from "../types";
+import { Serializable } from "../types/serializable";
 import useStorage from "./useStorage";
 
 /**

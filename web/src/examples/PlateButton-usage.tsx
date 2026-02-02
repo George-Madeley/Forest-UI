@@ -12,17 +12,26 @@ export default function App() {
     <Demo>
       <Grid container spacing={2} sx={{ width: "60%", height: "100%" }}>
         <Grid size="grow">
-          <PlateButton Icon={UsbIcon}>
+          <PlateButton
+            icon={<UsbIcon />}
+            sx={{ width: "100%", height: "100%" }}
+          >
             <Typography variant="h4">USB</Typography>
           </PlateButton>
         </Grid>
         <Grid size="grow">
-          <PlateButton Icon={BluetoothIcon}>
+          <PlateButton
+            icon={<BluetoothIcon />}
+            sx={{ width: "100%", height: "100%" }}
+          >
             <Typography variant="h4">Bluetooth</Typography>
           </PlateButton>
         </Grid>
         <Grid size="grow">
-          <PlateButton Icon={WifiIcon}>
+          <PlateButton
+            icon={<WifiIcon />}
+            sx={{ width: "100%", height: "100%" }}
+          >
             <Typography variant="h4">Wi-Fi</Typography>
           </PlateButton>
         </Grid>

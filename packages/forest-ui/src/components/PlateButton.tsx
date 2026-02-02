@@ -7,37 +7,45 @@ import getMesh from "../styles/getMesh";
 /**
  * Plate button props
  */
-interface PlateButtonProps extends Omit<ButtonProps, "color"> {
+interface PlateButtonProps
+  extends Omit<ButtonProps, "color" | "startIcon" | "endIcon"> {
   /**
    * Seed for the background mesh. If undefined, the mesh will be random every
    * re-render. If set, the background mesh will be constant every re-render
    */
   seed?: number;
-  color: Exclude<ButtonProps["color"], "inherit">;
+  color?: Exclude<ButtonProps["color"], "inherit">;
+  icon?: ButtonProps["startIcon"];
 }
 
 export default function PlateButton(props: PlateButtonProps) {
-  // eslint-disable-next-line react-hooks/purity
-  const { seed = Math.random(), ...buttonProps } = props;
+  const {
+    // eslint-disable-next-line react-hooks/purity
+    seed = Math.random(),
+    icon,
+    color = "primary",
+    ...buttonProps
+  } = props;
 
   return (
     <Button
       {...buttonProps}
       loadingIndicator={<CircularProgress color="inherit" size={50} />}
+      startIcon={icon}
       sx={{
         position: "relative",
         aspectRatio: 3 / 2,
         overflow: "hidden",
         maxWidth: "100%",
         ...getMesh(
-          (theme) => theme.palette[props.color ?? "primary"].light,
+          (theme) => theme.palette[color].light,
           [
-            (theme) => theme.palette[props.color ?? "primary"].main,
-            (theme) => theme.palette[props.color ?? "primary"].dark,
+            (theme) => theme.palette[color].main,
+            (theme) => theme.palette[color].dark,
           ],
           seed
         ),
-        color: (theme) => theme.palette[props.color ?? "primary"].contrastText,
+        color: (theme) => theme.palette[color].contrastText,
         justifyContent: "start",
         fontSize: { xs: "140%", sm: "160%", md: "180%" },
         [`&.${buttonClasses.disabled}`]: {
@@ -49,23 +57,21 @@ export default function PlateButton(props: PlateButtonProps) {
         },
         [`&:hover`]: {
           ...getMesh(
-            (theme) => theme.palette[props.color ?? "primary"].main,
+            (theme) => theme.palette[color].main,
             [
-              (theme) => theme.palette[props.color ?? "primary"].main,
-              (theme) => theme.palette[props.color ?? "primary"].dark,
+              (theme) => theme.palette[color].main,
+              (theme) => theme.palette[color].dark,
             ],
             seed
           ),
-          color: (theme) =>
-            theme.palette[props.color ?? "primary"].contrastText,
+          color: (theme) => theme.palette[color].contrastText,
         },
         [`& .${buttonClasses.icon}`]: {
           position: "absolute",
           bottom: "-50%",
           right: "-10%",
           opacity: 0.2,
-          color: (theme) =>
-            theme.palette[props.color ?? "primary"].contrastText,
+          color: (theme) => theme.palette[color].contrastText,
           width: "90%",
           [`& .${svgIconClasses.root}, .svg-inline--fa`]: {
             width: "100%",

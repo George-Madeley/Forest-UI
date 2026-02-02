@@ -1,5 +1,3 @@
-import Alert from "@mui/material/Alert";
-import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -33,18 +31,6 @@ export default async function Page() {
           visibility of the password and show the strength of the entered
           password.
         </Typography>
-        <Alert severity="info">
-          <AlertTitle>Requirements</AlertTitle>
-          <Code>PasswordField</Code> relies on the <Code>zxcvbn</Code> library.
-          To install this library with yarn, please use the following code:
-          <pre>
-            <code>
-              yarn add zxcvbn
-              <br />
-              yarn add -D @types/zxcvbn
-            </code>
-          </pre>
-        </Alert>
       </Stack>
       <Divider />
       <Section id={`${pageId}-api`} title="API">
