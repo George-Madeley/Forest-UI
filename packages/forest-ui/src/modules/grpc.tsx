@@ -32,7 +32,7 @@ import {
   MethodRequestOut,
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
-import { createContext, PropsWithChildren, useContext, useState } from "react";
+import { createContext, PropsWithChildren, useContext, useMemo } from "react";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
@@ -204,14 +204,13 @@ export default function createGrpc<
   function GrpcProvider(
     props: PropsWithChildren<GrpcProviderOptions<Service, UseGrpcMetadata>>
   ) {
-    // eslint-disable-next-line react/hook-use-state
-    const [grpcClient] = useState<Client<Service>>(
-      createClient(
+    const grpcClient: Client<Service> = useMemo(() => {
+      return createClient(
         service,
         createChannel(props.url ?? "", props.transport),
         props.defaultCallOptions
-      )
-    );
+      );
+    }, [props]);
 
     return (
       <grpcContext.Provider
