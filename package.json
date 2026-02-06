@@ -26,7 +26,7 @@
     "eslint-plugin-storybook": "^9.0.14",
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
-    "jsdom": "^26.1.0",
+    "jsdom": "^28.0.0",
     "lint-staged": "^16.1.2",
     "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
@@ -34,10 +34,6 @@
     "typescript-eslint": "^8.47.0",
     "vite": "^7.0.0"
   },
-  "workspaces": [
-    "web",
-    "packages/*"
-  ],
   "license": "ISC",
   "lint-staged": {
     "*.{js, jsx,ts,tsx}": [
@@ -60,5 +56,9 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "workspaces": [
+    "web",
+    "packages/*"
+  ]
 }
