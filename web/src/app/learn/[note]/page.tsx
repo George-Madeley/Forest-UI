@@ -1,0 +1,65 @@
+import fs, { existsSync } from "fs";
+import { readdir } from "fs/promises";
+import { notFound } from "next/navigation";
+import { resolve } from "path";
+
+// Generate static params for all MDX files in /src/gen
+export async function generateStaticParams() {
+  const genDir = resolve(process.cwd(), "src", "gen", "learn");
+
+  try {
+    const files = await getAllMDXFiles(genDir);
+    const params: Awaited<PageProps<"/learn/[note]">["params"]>[] = files
+      .filter((file) => existsSync(file))
+      .map((file) => ({
+        note:
+          file
+            .replace(/\.(md|mdx)$/, "")
+            .split(/(\/|\\)/)
+            .pop() ?? "",
+      }))
+      .filter((param) => param.note !== "");
+    console.dir(params);
+    return params;
+  } catch {
+    return [];
+  }
+}
+
+// Helper to recursively get all MDX files
+async function getAllMDXFiles(
+  dir: string,
+  baseDir: string = dir
+): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const files = await Promise.all(
+    entries.map(async (entry) => {
+      const fullPath = resolve(dir, entry.name);
+      if (entry.isDirectory()) {
+        return getAllMDXFiles(fullPath, baseDir);
+      } else if (entry.name.endsWith(".mdx") || entry.name.endsWith(".md")) {
+        // Return relative path from gen directory
+        return fullPath.replace(baseDir + "/", "");
+      }
+      return [];
+    })
+  );
+  return files.flat();
+}
+
+export default async function Page({ params }: PageProps<"/learn/[note]">) {
+  const { note } = await params;
+  try {
+    const filePath =
+      resolve(process.cwd(), "src", "gen", "learn", note, note) + ".md";
+    console.log(filePath);
+    if (!fs.existsSync(filePath)) {
+      return null;
+    }
+    const MDXContent = await import(`~/gen/learn/${note}/${note}.md`);
+    const MdxComponent = MDXContent.default;
+    return <MdxComponent />;
+  } catch {
+    notFound();
+  }
+}

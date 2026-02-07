@@ -1,4 +1,5 @@
 import { readFileSync } from "fs";
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import { dirname, join, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -17,6 +18,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   output: "standalone",
+  // Add MDX to page extensions
+  pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   typescript: {
     tsconfigPath: isProd ? "tsconfig.build.json" : "tsconfig.json",
   },
@@ -45,4 +48,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Configure MDX with options
+const withMDX = createMDX({
+  extension: /\.(md|mdx)$/,
+  options: {
+    // Add remark and rehype plugins here if needed
+    // remarkPlugins: [],
+    // rehypePlugins: [],
+  },
+});
+
+// Wrap the config with MDX support
+export default withMDX(nextConfig);
