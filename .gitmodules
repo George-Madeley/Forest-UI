@@ -1,0 +1,3 @@
+[submodule "imports/notes"]
+	path = imports/notes
+	url = https://github.com/George-Madeley/Notes.git
