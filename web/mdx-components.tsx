@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 
@@ -41,6 +42,12 @@ const components: MDXComponents = {
       }}
       {...props}
     />
+  ),
+
+  img: (props) => (
+    <Stack direction="row" justifyContent="center" sx={{ width: "100%" }}>
+      <img {...props} />
+    </Stack>
   ),
 };
 
