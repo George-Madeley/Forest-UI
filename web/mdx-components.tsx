@@ -5,6 +5,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 
+import Equation from "~/components/Equation";
+
 const components: MDXComponents = {
   // Headings
   h1: (props) => <Typography gutterBottom variant="h1" {...props} />,
@@ -49,6 +51,13 @@ const components: MDXComponents = {
       <img {...props} />
     </Stack>
   ),
+
+  span: (props) => {
+    if (props.className?.includes("katex")) {
+      return <Equation {...props} />;
+    }
+    return <span {...props} />;
+  },
 };
 
 export function useMDXComponents(): MDXComponents {
