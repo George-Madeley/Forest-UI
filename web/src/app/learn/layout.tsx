@@ -3,14 +3,16 @@ import { drawerClasses } from "@mui/material/Drawer";
 import { listItemIconClasses } from "@mui/material/ListItemIcon";
 import { listSubheaderClasses } from "@mui/material/ListSubheader";
 import { DashboardLayout } from "@toolpad/core/DashboardLayout";
-import { PropsWithChildren } from "react";
 
 import DocumentContainer from "~/components/layout/DocumentContainer";
 
-export default function Layout(props: PropsWithChildren) {
+import { flatLearnNavItem, learnNavItem } from "./item";
+
+export default async function Layout({ children }: LayoutProps<"/learn">) {
   return (
     <DashboardLayout
       disableCollapsibleSidebar
+      navigation={learnNavItem}
       sidebarExpandedWidth={240}
       sx={{
         [`& .${drawerClasses.root}`]: {
@@ -28,8 +30,8 @@ export default function Layout(props: PropsWithChildren) {
         },
       }}
     >
-      <DocumentContainer routeNavigationMap={{}}>
-        {props.children}
+      <DocumentContainer routeNavigationMap={flatLearnNavItem}>
+        {children}
       </DocumentContainer>
     </DashboardLayout>
   );

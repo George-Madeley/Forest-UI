@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "fs";
 import { dirname, join } from "path";
+import prettier from "prettier";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -64,36 +65,61 @@ function processMarkdownImages(content: string, code: string): string {
   });
 }
 
-function copyMarkdown() {
+async function copyMarkdown() {
   const notes = readdirSync(docsDir);
-  notes
-    .filter((file) => statSync(join(docsDir, file)).isDirectory())
-    .forEach((noteDir) => {
-      const code = noteDir.slice(0, 7).toLowerCase();
-      const outDir = join(genDir, code);
+  const exports = await Promise.all(
+    notes
+      .filter((file) => statSync(join(docsDir, file)).isDirectory())
+      .map(async (noteDir) => {
+        const code = noteDir.slice(0, 7).toLowerCase();
+        const title = noteDir.slice(9).trim();
+        const outDir = join(genDir, code);
 
-      if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
-      mkdirSync(outDir, { recursive: true });
+        if (existsSync(outDir))
+          rmSync(outDir, { recursive: true, force: true });
+        mkdirSync(outDir, { recursive: true });
 
-      const mdFile = join(docsDir, noteDir, `${noteDir}.md`);
+        const mdFile = join(docsDir, noteDir, `${noteDir}.md`);
 
-      if (existsSync(mdFile)) {
-        // Copy images for this note
-        copyImages(noteDir, code);
+        if (existsSync(mdFile)) {
+          // Copy images for this note
+          copyImages(noteDir, code);
 
-        // Read markdown content
-        let content = readFileSync(mdFile, "utf-8");
+          // Read markdown content
+          let content = readFileSync(mdFile, "utf-8");
 
-        // Process image paths
-        content = processMarkdownImages(content, code);
+          // Process image paths
+          content = processMarkdownImages(content, code);
 
-        // Write processed markdown
-        const outputPath = join(outDir, `${code}.md`);
-        writeFileSync(outputPath, content, "utf-8");
+          // Write processed markdown
+          const outputPath = join(outDir, `${code}.md`);
+          writeFileSync(outputPath, content, "utf-8");
 
-        console.log(`Processed: ${noteDir} -> ${code}`);
-      }
-    });
+          const navItem = {
+            segment: `learn/${code}`,
+            title,
+            description: `A collection of learning resources for ${title.toLowerCase()}`,
+          };
+
+          const itemFileContents = await prettier.format(
+            `import { NavigationItemExt } from "~/types/global";\n\nexport const ${code}NavItem: NavigationItemExt = ${JSON.stringify(navItem)};`,
+            { parser: "babel-ts" }
+          );
+          writeFileSync(join(outDir, "item.tsx"), itemFileContents, "utf-8");
+
+          console.log(`Processed: ${noteDir} -> ${code}`);
+
+          return `export * from "./${code}/item";`;
+        }
+        return null;
+      })
+  );
+
+  const itemFileContents = await prettier.format(
+    exports.filter((item) => item !== null).join("\n"),
+    { parser: "babel-ts" }
+  );
+  writeFileSync(join(genDir, "index.ts"), itemFileContents, "utf-8");
 }
 
 createLearnDir();

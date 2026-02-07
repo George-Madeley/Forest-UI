@@ -6,15 +6,66 @@ import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 
 import Equation from "~/components/Equation";
+import Section from "~/components/layout/Section";
 
 const components: MDXComponents = {
   // Headings
-  h1: (props) => <Typography gutterBottom variant="h1" {...props} />,
-  h2: (props) => <Typography gutterBottom variant="h2" {...props} />,
-  h3: (props) => <Typography gutterBottom variant="h3" {...props} />,
-  h4: (props) => <Typography gutterBottom variant="h4" {...props} />,
-  h5: (props) => <Typography gutterBottom variant="h5" {...props} />,
-  h6: (props) => <Typography gutterBottom variant="subtitle1" {...props} />,
+  h1: () => null,
+  h2: ({ children }) => (
+    <Section
+      id={
+        typeof children === "string"
+          ? children.toLowerCase().replace(" ", "-")
+          : ""
+      }
+      level={0}
+      title={children}
+    />
+  ),
+  h3: ({ children }) => (
+    <Section
+      id={
+        typeof children === "string"
+          ? children.toLowerCase().replace(" ", "-")
+          : ""
+      }
+      level={1}
+      title={children}
+    />
+  ),
+  h4: ({ children }) => (
+    <Section
+      id={
+        typeof children === "string"
+          ? children.toLowerCase().replace(" ", "-")
+          : ""
+      }
+      level={2}
+      title={children}
+    />
+  ),
+  h5: ({ children }) => (
+    <Section
+      id={
+        typeof children === "string"
+          ? children.toLowerCase().replace(" ", "-")
+          : ""
+      }
+      level={3}
+      title={children}
+    />
+  ),
+  h6: ({ children }) => (
+    <Section
+      id={
+        typeof children === "string"
+          ? children.toLowerCase().replace(" ", "-")
+          : ""
+      }
+      level={4}
+      title={children}
+    />
+  ),
 
   // Text
   p: (props) => <Typography paragraph variant="body1" {...props} />,

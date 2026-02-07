@@ -20,7 +20,7 @@ import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
 interface FooterProps {
-  flatNavigation: RouteNavigationMap;
+  flatNavigation?: RouteNavigationMap;
 }
 
 /**
@@ -35,7 +35,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
    */
   const pathname = usePathname();
 
-  const { next, prev } = flatNavigation[pathname] ?? {
+  const { next, prev } = (flatNavigation ?? {})[pathname] ?? {
     next: undefined,
     prev: undefined,
   };

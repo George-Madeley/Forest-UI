@@ -8,7 +8,7 @@
     "@mui/material": "^7.3.4",
     "@mui/system": "^7.3.7",
     "@tanstack/react-query": "^5.90.6",
-    "@toolpad/core": "^0.16.0",
+    "@toolpad/core": "patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch",
     "@types/node": "^25.1.0",
     "@types/react": "^19.2.10",
     "@types/react-dom": "^19.2.3",

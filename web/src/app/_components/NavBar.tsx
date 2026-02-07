@@ -166,6 +166,7 @@ export default function Navbar(props: NavBarProps) {
                   <List sx={{ flex: 1 }}>
                     {props.items.map((item, index) => (
                       <ListItemButton
+                        href={item.segment ?? "/"}
                         key={index}
                         selected={currentPath === item.segment}
                         sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}

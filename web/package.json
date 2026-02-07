@@ -10,7 +10,7 @@
     "@mui/material": "^7.3.5",
     "@mui/material-nextjs": "^7.3.5",
     "@next/mdx": "^16.1.6",
-    "@toolpad/core": "^0.16.0",
+    "@toolpad/core": "patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch",
     "katex": "^0.16.28",
     "mdx": "^0.3.1",
     "motion": "^12.29.0",

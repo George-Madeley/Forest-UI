@@ -3,9 +3,8 @@
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
-import { PageContainer } from "@toolpad/core/PageContainer";
+import { PageContainer, PageContainerProps } from "@toolpad/core/PageContainer";
 import { usePathname } from "next/navigation";
-import { PropsWithChildren } from "react";
 
 import TocProvider from "~/providers/TocProvider";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
@@ -15,11 +14,15 @@ import Footer from "./Footer";
 import ScrollToTop from "./ScrollToTop";
 import Toc from "./Toc";
 
-interface DocumentContainerProps extends PropsWithChildren {
-  routeNavigationMap: RouteNavigationMap;
+interface DocumentContainerProps extends PageContainerProps {
+  routeNavigationMap?: RouteNavigationMap;
 }
 
-export default function DocumentContainer(props: DocumentContainerProps) {
+export default function DocumentContainer({
+  children,
+  routeNavigationMap,
+  ...pageContainerProps
+}: DocumentContainerProps) {
   const pathname = usePathname();
   return (
     <TocProvider key={pathname}>
@@ -29,12 +32,12 @@ export default function DocumentContainer(props: DocumentContainerProps) {
           size="grow"
           sx={{ overflow: "auto", height: "100%" }}
         >
-          <PageContainer>
+          <PageContainer {...pageContainerProps}>
             <Box sx={{ pb: 2 }}>
               <Wave />
             </Box>
-            <Box sx={{ flex: 1 }}>{props.children}</Box>
-            <Footer flatNavigation={props.routeNavigationMap} />
+            <Box sx={{ flex: 1 }}>{children}</Box>
+            <Footer flatNavigation={routeNavigationMap} />
           </PageContainer>
         </Grid>
         <Divider flexItem orientation="vertical" />

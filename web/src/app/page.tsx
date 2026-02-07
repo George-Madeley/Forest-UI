@@ -81,6 +81,10 @@ export default function Page() {
                 segment: "/forest-ui/lib" satisfies Route,
               },
               {
+                title: "Learn",
+                segment: "/learn" satisfies Route,
+              },
+              {
                 title: "Source Code",
                 segment: GITHUB_LINK,
               },

@@ -7,12 +7,13 @@ import { PropsWithChildren } from "react";
 
 import DocumentContainer from "~/components/layout/DocumentContainer";
 
-import { flatForestUiNavItem } from "./item";
+import { flatForestUiNavItem, forestUiNavItem } from "./item";
 
 export default function Layout(props: PropsWithChildren) {
   return (
     <DashboardLayout
       disableCollapsibleSidebar
+      navigation={forestUiNavItem}
       sidebarExpandedWidth={240}
       sx={{
         [`& .${drawerClasses.root}`]: {

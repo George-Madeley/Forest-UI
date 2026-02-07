@@ -1,0 +1,342 @@
+diff --git a/DashboardLayout/DashboardLayout.js b/DashboardLayout/DashboardLayout.js
+index 9e8f7c2a924158bcaf678695a8f4d9fff5f62b77..b70b35d4c12794f640e4d6f3f26421fd474df040 100644
+--- a/DashboardLayout/DashboardLayout.js
++++ b/DashboardLayout/DashboardLayout.js
+@@ -171,79 +171,95 @@ function DashboardLayout(props) {
+       }
+     };
+   }, [isNavigationExpanded, sidebarExpandedWidth]);
+-  return /*#__PURE__*/(0, _jsxRuntime.jsxs)(_Box.default, {
+-    sx: {
+-      position: 'relative',
+-      display: 'flex',
+-      overflow: 'hidden',
+-      height: '100vh',
+-      width: '100vw',
+-      ...sx
+-    },
+-    children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(HeaderSlot, {
+-      ...headerSlotProps
+-    }), !hideNavigation ? /*#__PURE__*/(0, _jsxRuntime.jsxs)(React.Fragment, {
+-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_Drawer.default, {
+-        container: appWindowContext?.document.body,
+-        variant: "temporary",
+-        open: isMobileNavigationExpanded,
+-        onClose: handleSetNavigationExpanded(false),
+-        ModalProps: {
+-          keepMounted: true // Better open performance on mobile.
+-        },
+-        sx: {
+-          display: {
+-            xs: 'block',
+-            sm: disableCollapsibleSidebar ? 'block' : 'none',
+-            md: 'none'
+-          },
+-          ...getDrawerSharedSx(false, true)
+-        },
+-        children: getDrawerContent(false, 'phone')
+-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Drawer.default, {
+-        variant: "permanent",
+-        sx: {
+-          display: {
+-            xs: 'none',
+-            sm: disableCollapsibleSidebar ? 'none' : 'block',
+-            md: 'none'
+-          },
+-          ...getDrawerSharedSx(isMobileMini, false)
+-        },
+-        children: getDrawerContent(isMobileMini, 'tablet')
+-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Drawer.default, {
+-        variant: "permanent",
+-        sx: {
+-          display: {
+-            xs: 'none',
+-            md: 'block'
+-          },
+-          ...getDrawerSharedSx(isDesktopMini, false)
+-        },
+-        children: getDrawerContent(isDesktopMini, 'desktop')
+-      })]
+-    }) : null, /*#__PURE__*/(0, _jsxRuntime.jsxs)(_Box.default, {
++  return (0, _jsxRuntime.jsx)(_context.NavigationContext.Provider, {
++    value: navigation,
++    children: (0, _jsxRuntime.jsxs)(_Box.default, {
+       sx: {
+-        display: 'flex',
+-        flexDirection: 'column',
+-        flex: 1,
+-        minWidth: 0
++        position: "relative",
++        display: "flex",
++        overflow: "hidden",
++        height: "100vh",
++        width: "100vw",
++        ...sx,
+       },
+-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_Toolbar2.default, {
+-        sx: {
+-          displayPrint: 'none'
+-        }
+-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Box.default, {
+-        component: "main",
+-        sx: {
+-          display: 'flex',
+-          flexDirection: 'column',
+-          flex: 1,
+-          overflow: 'auto'
+-        },
+-        children: children
+-      })]
+-    })]
++      children: [
++        /*#__PURE__*/ (0, _jsxRuntime.jsx)(HeaderSlot, {
++          ...headerSlotProps,
++        }),
++        !hideNavigation
++          ? /*#__PURE__*/ (0, _jsxRuntime.jsxs)(React.Fragment, {
++              children: [
++                /*#__PURE__*/ (0, _jsxRuntime.jsx)(_Drawer.default, {
++                  container: appWindowContext?.document.body,
++                  variant: "temporary",
++                  open: isMobileNavigationExpanded,
++                  onClose: handleSetNavigationExpanded(false),
++                  ModalProps: {
++                    keepMounted: true, // Better open performance on mobile.
++                  },
++                  sx: {
++                    display: {
++                      xs: "block",
++                      sm: disableCollapsibleSidebar ? "block" : "none",
++                      md: "none",
++                    },
++                    ...getDrawerSharedSx(false, true),
++                  },
++                  children: getDrawerContent(false, "phone"),
++                }),
++                /*#__PURE__*/ (0, _jsxRuntime.jsx)(_Drawer.default, {
++                  variant: "permanent",
++                  sx: {
++                    display: {
++                      xs: "none",
++                      sm: disableCollapsibleSidebar ? "none" : "block",
++                      md: "none",
++                    },
++                    ...getDrawerSharedSx(isMobileMini, false),
++                  },
++                  children: getDrawerContent(isMobileMini, "tablet"),
++                }),
++                /*#__PURE__*/ (0, _jsxRuntime.jsx)(_Drawer.default, {
++                  variant: "permanent",
++                  sx: {
++                    display: {
++                      xs: "none",
++                      md: "block",
++                    },
++                    ...getDrawerSharedSx(isDesktopMini, false),
++                  },
++                  children: getDrawerContent(isDesktopMini, "desktop"),
++                }),
++              ],
++            })
++          : null,
++        /*#__PURE__*/ (0, _jsxRuntime.jsxs)(_Box.default, {
++          sx: {
++            display: "flex",
++            flexDirection: "column",
++            flex: 1,
++            minWidth: 0,
++          },
++          children: [
++            /*#__PURE__*/ (0, _jsxRuntime.jsx)(_Toolbar2.default, {
++              sx: {
++                displayPrint: "none",
++              },
++            }),
++            /*#__PURE__*/ (0, _jsxRuntime.jsx)(_Box.default, {
++              component: "main",
++              sx: {
++                display: "flex",
++                flexDirection: "column",
++                flex: 1,
++                overflow: "auto",
++              },
++              children: children,
++            }),
++          ],
++        }),
++      ],
++    }),
+   });
+ }
+ process.env.NODE_ENV !== "production" ? DashboardLayout.propTypes /* remove-proptypes */ = {
+diff --git a/esm/DashboardLayout/DashboardLayout.js b/esm/DashboardLayout/DashboardLayout.js
+index 0f033253f4fda3e2b9449a5cb05e8e1f609119b7..ea45bcffab30cfd4daa93ac36705185bd8cf1d15 100644
+--- a/esm/DashboardLayout/DashboardLayout.js
++++ b/esm/DashboardLayout/DashboardLayout.js
+@@ -166,79 +166,95 @@ function DashboardLayout(props) {
+       }
+     };
+   }, [isNavigationExpanded, sidebarExpandedWidth]);
+-  return /*#__PURE__*/_jsxs(Box, {
+-    sx: {
+-      position: 'relative',
+-      display: 'flex',
+-      overflow: 'hidden',
+-      height: '100vh',
+-      width: '100vw',
+-      ...sx
+-    },
+-    children: [/*#__PURE__*/_jsx(HeaderSlot, {
+-      ...headerSlotProps
+-    }), !hideNavigation ? /*#__PURE__*/_jsxs(React.Fragment, {
+-      children: [/*#__PURE__*/_jsx(Drawer, {
+-        container: appWindowContext?.document.body,
+-        variant: "temporary",
+-        open: isMobileNavigationExpanded,
+-        onClose: handleSetNavigationExpanded(false),
+-        ModalProps: {
+-          keepMounted: true // Better open performance on mobile.
+-        },
+-        sx: {
+-          display: {
+-            xs: 'block',
+-            sm: disableCollapsibleSidebar ? 'block' : 'none',
+-            md: 'none'
+-          },
+-          ...getDrawerSharedSx(false, true)
+-        },
+-        children: getDrawerContent(false, 'phone')
+-      }), /*#__PURE__*/_jsx(Drawer, {
+-        variant: "permanent",
+-        sx: {
+-          display: {
+-            xs: 'none',
+-            sm: disableCollapsibleSidebar ? 'none' : 'block',
+-            md: 'none'
+-          },
+-          ...getDrawerSharedSx(isMobileMini, false)
+-        },
+-        children: getDrawerContent(isMobileMini, 'tablet')
+-      }), /*#__PURE__*/_jsx(Drawer, {
+-        variant: "permanent",
+-        sx: {
+-          display: {
+-            xs: 'none',
+-            md: 'block'
+-          },
+-          ...getDrawerSharedSx(isDesktopMini, false)
+-        },
+-        children: getDrawerContent(isDesktopMini, 'desktop')
+-      })]
+-    }) : null, /*#__PURE__*/_jsxs(Box, {
++  return _jsx(NavigationContext.Provider, {
++    value: navigation,
++    children: _jsxs(Box, {
+       sx: {
+-        display: 'flex',
+-        flexDirection: 'column',
+-        flex: 1,
+-        minWidth: 0
++        position: "relative",
++        display: "flex",
++        overflow: "hidden",
++        height: "100vh",
++        width: "100vw",
++        ...sx,
+       },
+-      children: [/*#__PURE__*/_jsx(Toolbar, {
+-        sx: {
+-          displayPrint: 'none'
+-        }
+-      }), /*#__PURE__*/_jsx(Box, {
+-        component: "main",
+-        sx: {
+-          display: 'flex',
+-          flexDirection: 'column',
+-          flex: 1,
+-          overflow: 'auto'
+-        },
+-        children: children
+-      })]
+-    })]
++      children: [
++        /*#__PURE__*/ _jsx(HeaderSlot, {
++          ...headerSlotProps,
++        }),
++        !hideNavigation
++          ? /*#__PURE__*/ _jsxs(React.Fragment, {
++              children: [
++                /*#__PURE__*/ _jsx(Drawer, {
++                  container: appWindowContext?.document.body,
++                  variant: "temporary",
++                  open: isMobileNavigationExpanded,
++                  onClose: handleSetNavigationExpanded(false),
++                  ModalProps: {
++                    keepMounted: true, // Better open performance on mobile.
++                  },
++                  sx: {
++                    display: {
++                      xs: "block",
++                      sm: disableCollapsibleSidebar ? "block" : "none",
++                      md: "none",
++                    },
++                    ...getDrawerSharedSx(false, true),
++                  },
++                  children: getDrawerContent(false, "phone"),
++                }),
++                /*#__PURE__*/ _jsx(Drawer, {
++                  variant: "permanent",
++                  sx: {
++                    display: {
++                      xs: "none",
++                      sm: disableCollapsibleSidebar ? "none" : "block",
++                      md: "none",
++                    },
++                    ...getDrawerSharedSx(isMobileMini, false),
++                  },
++                  children: getDrawerContent(isMobileMini, "tablet"),
++                }),
++                /*#__PURE__*/ _jsx(Drawer, {
++                  variant: "permanent",
++                  sx: {
++                    display: {
++                      xs: "none",
++                      md: "block",
++                    },
++                    ...getDrawerSharedSx(isDesktopMini, false),
++                  },
++                  children: getDrawerContent(isDesktopMini, "desktop"),
++                }),
++              ],
++            })
++          : null,
++        /*#__PURE__*/ _jsxs(Box, {
++          sx: {
++            display: "flex",
++            flexDirection: "column",
++            flex: 1,
++            minWidth: 0,
++          },
++          children: [
++            /*#__PURE__*/ _jsx(Toolbar, {
++              sx: {
++                displayPrint: "none",
++              },
++            }),
++            /*#__PURE__*/ _jsx(Box, {
++              component: "main",
++              sx: {
++                display: "flex",
++                flexDirection: "column",
++                flex: 1,
++                overflow: "auto",
++              },
++              children: children,
++            }),
++          ],
++        }),
++      ],
++    }),
+   });
+ }
+ process.env.NODE_ENV !== "production" ? DashboardLayout.propTypes /* remove-proptypes */ = {

@@ -19,7 +19,6 @@ export async function generateStaticParams() {
             .pop() ?? "",
       }))
       .filter((param) => param.note !== "");
-    console.dir(params);
     return params;
   } catch {
     return [];
@@ -59,7 +58,9 @@ export default async function Page({ params }: PageProps<"/learn/[note]">) {
     const MDXContent = await import(`~/gen/learn/${note}/${note}.md`);
     const MdxComponent = MDXContent.default;
     return <MdxComponent />;
-  } catch {
+  } catch (error) {
+    console.warn(`Could not find ${note}`);
+    console.error(error);
     notFound();
   }
 }

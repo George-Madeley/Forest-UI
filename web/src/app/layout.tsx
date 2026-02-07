@@ -7,10 +7,9 @@ import { NextAppProvider } from "@toolpad/core/nextjs";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { navigation } from "~/routes";
 import branding from "~/styles/branding";
 import theme from "~/styles/theme";
-
-import { forestUiNavItem } from "./forest-ui/item";
 
 export const metadata: Metadata = {
   title: "Forest-UI",
@@ -44,7 +43,7 @@ export default function Layout({
           <Suspense fallback={<LinearProgress />}>
             <NextAppProvider
               branding={branding}
-              navigation={forestUiNavItem}
+              navigation={navigation}
               theme={theme}
             >
               {children}
