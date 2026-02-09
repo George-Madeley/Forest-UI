@@ -46,7 +46,6 @@ export default function DocumentContainer({
           sx={{
             display: { xs: "none", md: "flex" },
             width: 250,
-            px: 2,
             py: 3,
             height: "100%",
             backgroundColor: (theme) => theme.vars?.palette.background.paper,

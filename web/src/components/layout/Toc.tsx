@@ -94,10 +94,15 @@ export default function Toc() {
     <List
       component="aside"
       dense
-      subheader={<Typography variant="caption">Table of contents</Typography>}
+      subheader={
+        <Typography sx={{ pl: 1 }} variant="caption">
+          Table of contents
+        </Typography>
+      }
       sx={{
         width: 250,
         bgcolor: "background.paper",
+        overflowY: "auto",
       }}
     >
       {sortedHeadings.map((heading) => (
@@ -106,6 +111,8 @@ export default function Toc() {
           onClick={() => setActiveId(heading.id)}
           selected={heading.id === activeId}
           sx={{
+            pr: 1,
+            pl: 2,
             "&.Mui-selected": {
               "&::before": {
                 content: "''",
