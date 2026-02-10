@@ -1,13 +1,19 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useState } from "react";
+import { PropsWithChildren, RefObject, useCallback, useState } from "react";
 
 import { Heading } from "~/contexts/tocContext";
 
 import tocContext from "../contexts/tocContext";
 
-export default function TocProvider(props: PropsWithChildren) {
+interface TocProviderProps extends PropsWithChildren {
+  rootRef?: RefObject<HTMLDivElement | null>;
+}
+
+export default function TocProvider({ rootRef, children }: TocProviderProps) {
   const [headings, setHeadings] = useState<Required<Heading>[]>([]);
+
+  const [visible, setVisible] = useState<IntersectionObserverEntry[]>([]);
 
   const registerHeading = useCallback((heading: Required<Heading>) => {
     setHeadings((prev) => {
@@ -17,8 +23,10 @@ export default function TocProvider(props: PropsWithChildren) {
   }, []);
 
   return (
-    <tocContext.Provider value={{ headings, registerHeading }}>
-      {props.children}
+    <tocContext.Provider
+      value={{ headings, registerHeading, visible, setVisible, rootRef }}
+    >
+      {children}
     </tocContext.Provider>
   );
 }

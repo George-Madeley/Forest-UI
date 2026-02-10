@@ -12,7 +12,7 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import formatSample from "~/examples/CoordinateField-format?raw";
 import splitSample from "~/examples/CoordinateField-split?raw";
 import usageSample from "~/examples/CoordinateField-usage?raw";
@@ -37,8 +37,12 @@ export default async function Page() {
         or Degree Minutes Second format.
       </Typography>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             To use the <Code>CoordinateField</Code>, one must provide a{" "}
             <Code>direction</Code> prop (either <Code>lat</Code> or{" "}
@@ -64,8 +68,11 @@ export default async function Page() {
             The <Code>CoordinateField</Code> is exclusively controlled only. You
             need to provide a value and an <Code>onChange</Code> handler.
           </Alert>
-        </Section>
-        <Section id={`${pageId}-format`} level={1} title="Format">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-format`} level={1}>
+            Format
+          </SectionHeading>
           <Typography>
             To specify a coordinate format, pass in the desired format into the{" "}
             <Code>format</Code> prop. Whn entering a value in DDM or DMS format,
@@ -91,8 +98,11 @@ export default async function Page() {
             It should be noted that for the user to type in a °, they should use
             an *.
           </Typography>
-        </Section>
-        <Section id={`${pageId}-split`} level={1} title="Split">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-split`} level={1}>
+            Split
+          </SectionHeading>
           <Typography>
             It may be difficult for the user to use this interface for entering
             coordinates especially in Degrees Decimal Minutes and Degrees
@@ -120,8 +130,11 @@ export default async function Page() {
             <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which
             can be used to adjust the gap between each of the split fields.
           </Typography>
-        </Section>
-        <Section id={`${pageId}-utilities`} level={1} title="Utilities">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-utilities`} level={1}>
+            Utilities
+          </SectionHeading>
           <Typography>
             The <Code>CoordinateField</Code> is built on top of a series of
             custom utilities that are used to convert between the three formats
@@ -376,11 +389,14 @@ export default async function Page() {
               </TableRow>
             </TableBody>
           </TableContainer>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/CoordinateField.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

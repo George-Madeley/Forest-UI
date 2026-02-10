@@ -1,6 +1,7 @@
 import Grid from "@mui/material/Grid";
+import Stack from "@mui/material/Stack";
 
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
 import getPageId from "~/utils/getPageId";
 
@@ -9,7 +10,8 @@ import { utilsNavItem } from "./item";
 export default async function Page() {
   const pageId = await getPageId(__filename);
   return (
-    <Section id={pageId} title="Utilities">
+    <Stack gap={2}>
+      <SectionHeading id={pageId}>Utilities</SectionHeading>
       <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {utilsNavItem.children
           ?.map((item, index) => {
@@ -32,6 +34,6 @@ export default async function Page() {
           })
           .filter((item) => item !== null)}
       </Grid>
-    </Section>
+    </Stack>
   );
 }

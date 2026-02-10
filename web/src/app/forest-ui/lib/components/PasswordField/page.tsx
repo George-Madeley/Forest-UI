@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import strengthSample from "~/examples/PasswordField-strength?raw";
 import usageSample from "~/examples/PasswordField-usage?raw";
 import validationSample from "~/examples/PasswordField-validation?raw";
@@ -33,8 +33,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             Rendering the <Code>PasswordField</Code> shows a{" "}
             <Code>TextField</Code> component with an <Code>IconButton</Code> as
@@ -58,9 +62,12 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
+        </Stack>
         <Divider />
-        <Section id={`${pageId}-strength`} level={1} title="Show Strength">
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-strength`} level={1}>
+            Show Strength
+          </SectionHeading>
           <Typography>
             The <Code>PasswordField</Code> contains a a{" "}
             <Code>showStrength</Code> prop which when set, the component will
@@ -77,13 +84,12 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
+        </Stack>
         <Divider />
-        <Section
-          id={`${pageId}-validation`}
-          level={1}
-          title="Validate Strength"
-        >
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-validation`} level={1}>
+            Validate Strength
+          </SectionHeading>
           <Typography>
             <Code>zxcvbn</Code> provides a function that can be used to check
             the strength of the entered password. This can be combined with a
@@ -103,11 +109,14 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/PasswordField.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

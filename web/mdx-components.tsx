@@ -6,65 +6,70 @@ import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 
 import Equation from "~/components/Equation";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 
 const components: MDXComponents = {
   // Headings
   h1: () => null,
   h2: ({ children }) => (
-    <Section
+    <SectionHeading
       id={
         typeof children === "string"
           ? children.toLowerCase().replace(" ", "-")
           : ""
       }
       level={0}
-      title={children}
-    />
+    >
+      {children}
+    </SectionHeading>
   ),
   h3: ({ children }) => (
-    <Section
+    <SectionHeading
       id={
         typeof children === "string"
           ? children.toLowerCase().replace(" ", "-")
           : ""
       }
       level={1}
-      title={children}
-    />
+    >
+      {children}
+    </SectionHeading>
   ),
   h4: ({ children }) => (
-    <Section
+    <SectionHeading
       id={
         typeof children === "string"
           ? children.toLowerCase().replace(" ", "-")
           : ""
       }
       level={2}
-      title={children}
-    />
+    >
+      {children}
+    </SectionHeading>
   ),
   h5: ({ children }) => (
-    <Section
+    <SectionHeading
       id={
         typeof children === "string"
           ? children.toLowerCase().replace(" ", "-")
           : ""
       }
       level={3}
-      title={children}
-    />
+    >
+      {children}
+    </SectionHeading>
   ),
   h6: ({ children }) => (
-    <Section
+    <SectionHeading
       id={
         typeof children === "string"
           ? children.toLowerCase().replace(" ", "-")
           : ""
       }
       level={4}
-      title={children}
-    />
+    >
+      {children}
+    </SectionHeading>
   ),
 
   // Text

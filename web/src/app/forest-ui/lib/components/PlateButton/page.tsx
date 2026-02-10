@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import colorSample from "~/examples/PlateButton-color?raw";
 import usageSample from "~/examples/PlateButton-usage?raw";
 import getPageId from "~/utils/getPageId";
@@ -29,8 +29,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The <Code>PlateButton</Code> extends the <Code>CardActionArea</Code>{" "}
             props but requires the developer to provide an <Code>Icon</Code>{" "}
@@ -46,10 +50,11 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-      </Section>
+        </Stack>
+      </Stack>
       <Divider />
-      <Section id={`${pageId}-colors`} title="Colors">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-colors`}>Colors</SectionHeading>
         <Typography>
           The <Code>PlateButton</Code> provides a <Code>color</Code> prop
           allowing the developer to change the background color. This limited to
@@ -72,10 +77,13 @@ export default async function Page() {
           placement of the colors is dependent on this <Code>seed</Code>,
           therefore changing it changes the color placement.
         </Typography>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/PlateButton.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

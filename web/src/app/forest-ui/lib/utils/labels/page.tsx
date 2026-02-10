@@ -7,7 +7,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import getEnumLabelExample from "~/examples/labels-getEnumLabel?raw";
 import selectExample from "~/examples/labels-select?raw";
 import toLabelExample from "~/examples/labels-toLabel?raw";
@@ -35,12 +35,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section
-          id={`${pageId}-label`}
-          level={1}
-          title={<Code>createFormatLabel</Code>}
-        >
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-label`} level={1}>
+            <Code>createFormatLabel</Code>
+          </SectionHeading>
           <Typography>
             To setup these functions, you must first call the
             `createFormatLabel()` function. This will return an object
@@ -67,12 +67,11 @@ export default async function Page() {
               </BulletListItem>
             </List>
           </Typography>
-        </Section>
-        <Section
-          id={`${pageId}-to-label`}
-          level={1}
-          title={<Code>toLabel</Code>}
-        >
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-to-label`} level={1}>
+            <Code>toLabel</Code>
+          </SectionHeading>
           <Typography>
             <Code>toLabel</Code> is the most basic function that{" "}
             <Code>createFormatLabel</Code> returns. At its core,{" "}
@@ -138,12 +137,11 @@ export default async function Page() {
               </Typography>
             </BulletListItem>
           </List>
-        </Section>
-        <Section
-          id={`${pageId}-get-enum-label`}
-          level={1}
-          title={<Code>getEnumLabel</Code>}
-        >
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-get-enum-label`} level={1}>
+            <Code>getEnumLabel</Code>
+          </SectionHeading>
           <Typography>
             <Code>getEnumLabel</Code> is another method returned by{" "}
             <Code>createFormatLabel</Code>. This takes in an object (where the
@@ -198,11 +196,14 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="utils/labels.ts" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

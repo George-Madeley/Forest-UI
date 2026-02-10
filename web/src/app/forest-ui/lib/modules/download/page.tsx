@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import getPageId from "~/utils/getPageId";
 
 export default async function Page() {
@@ -22,8 +22,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             In a standard React CSR app, if a developer wanted to
             programmatically download a given piece of data to the file system,
@@ -71,13 +75,16 @@ export default async function Page() {
             The <Code>handleDownload()</Code> function will return false if the
             provider fails to download the file from the given link.
           </Typography>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable
           file={["hooks/useDownload.ts", "providers/DownloadProvider.tsx"]}
         />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

@@ -10,7 +10,7 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import createGrpcExample from "~/examples/grpc-createGrpc?raw";
 import providerExample from "~/examples/grpc-provider?raw";
 import tsProtoExample from "~/examples/grpc-tsProto.sh?raw";
@@ -31,8 +31,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The system works by creating a context-provider-hook system. A
             provider component is created storing your client stub (no more
@@ -40,7 +44,10 @@ export default async function Page() {
             that either give you access to the client stub or allow you to make
             quick gRPC calls.
           </Typography>
-          <Section id={`${pageId}-compiling`} level={2} title="Compiling">
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-compiling`} level={2}>
+              Compiling
+            </SectionHeading>
             <Typography>
               To begin, you must first compile your protobuf files into
               TypeScript using `ts-proto` and `nice-grpc`. I recommend using the
@@ -105,8 +112,11 @@ export default async function Page() {
               definition that will be used by this system to create your type
               sage gRPC system.
             </Typography>
-          </Section>
-          <Section id={`${pageId}-integration`} level={2} title="Integration">
+          </Stack>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-integration`} level={2}>
+              Integration
+            </SectionHeading>
             <Typography>
               To get access to these providers and hooks, you must first create
               them by running the `createGrpc` method and pass in your RPC
@@ -134,9 +144,12 @@ export default async function Page() {
               Now you can use the returned hooks throughout your app in child
               components of the <Code>GrpcProvider</Code>.
             </Typography>
-          </Section>
-        </Section>
-        <Section id={`${pageId}-provider`} level={1} title="Provider">
+          </Stack>
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-provider`} level={1}>
+            Provider
+          </SectionHeading>
           <Typography>
             The <Code>GrpcProvider</Code> stores the gRPC client stub and
             providers and allows the developer to specify the endpoint. However,
@@ -180,17 +193,19 @@ export default async function Page() {
               </Typography>
             </BulletListItem>
           </List>
-        </Section>
-        <Section id={`${pageId}-hooks`} level={1} title="Hooks">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-hooks`} level={1}>
+            Hooks
+          </SectionHeading>
           <Typography>
             <Code>createGrpc</Code> returns multiple hooks to allow you to make
             quick and responsive gRPC calls.
           </Typography>
-          <Section
-            id={`${pageId}-use-grpc`}
-            level={2}
-            title={<Code>useGrpc</Code>}
-          >
+          <Stack>
+            <SectionHeading id={`${pageId}-use-grpc`} level={2}>
+              <Code>useGrpc</Code>
+            </SectionHeading>
             <Typography>
               <Code>useGrpc</Code> is the most usage hook you can use to make
               gRPC calls. All you need to do is pass in a string of the name of
@@ -242,12 +257,11 @@ export default async function Page() {
               <Code>defaultCallOptions</Code> from the <Code>GrpcProvider</Code>
               .
             </Alert>
-          </Section>
-          <Section
-            id={`${pageId}-use-grpc-query`}
-            level={2}
-            title={<Code>useGrpcQuery</Code>}
-          >
+          </Stack>
+          <Stack>
+            <SectionHeading id={`${pageId}-use-grpc-query`} level={2}>
+              <Code>useGrpcQuery</Code>
+            </SectionHeading>
             <Typography>
               <Code>useGrpcQuery</Code> is very similar to the{" "}
               <Code>useGrpc</Code> hook but instead of he request eing wrapped
@@ -297,24 +311,22 @@ export default async function Page() {
               its data state and the caught error is re-thrown once the{" "}
               <Code>onError</Code> callback has run.
             </Typography>
-          </Section>
-          <Section
-            id={`${pageId}-use-grpc-client`}
-            level={2}
-            title={<Code>useGrpcClient</Code>}
-          >
+          </Stack>
+          <Stack>
+            <SectionHeading id={`${pageId}-use-grpc-client`} level={2}>
+              <Code>useGrpcClient</Code>
+            </SectionHeading>
             <Typography>
               This hook just simply gives you direct access to the gRPC client
               created by the provider. Great if you want more direct control
               over the client instance.
             </Typography>
-          </Section>
-        </Section>
-        <Section
-          id={`${pageId}-multiple-services`}
-          level={1}
-          title="Multiple RPC Services"
-        >
+          </Stack>
+        </Stack>
+        <Stack>
+          <SectionHeading id={`${pageId}-multiple-services`} level={1}>
+            Multiple RPC Services
+          </SectionHeading>
           <Typography>
             Because each call to <Code>createGrpc</Code> creates its own
             context, provider, and hooks, you can therefore use this system to
@@ -323,11 +335,14 @@ export default async function Page() {
             provides so a developer will not get confused over which
             provider/hook is connected to what gRPC service.
           </Typography>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="modules/grpc.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

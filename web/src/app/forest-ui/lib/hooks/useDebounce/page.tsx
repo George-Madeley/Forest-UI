@@ -7,7 +7,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import usageSample from "~/examples/useDebounce-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -30,8 +30,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The hook uses a built-in <Code>useEffect</Code> hook and the{" "}
             <Code>useTimeout</Code> hook. <Code>useDebounce</Code> takes in
@@ -76,11 +80,14 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="hooks/useDebounce.ts" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

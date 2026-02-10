@@ -8,7 +8,7 @@ import Link from "next/link";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import usageSample from "~/examples/InfoButton-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -49,8 +49,12 @@ export default async function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The <Code>InfoButton</Code> component takes in an <Code>info</Code>{" "}
             prop. This is what is displayed when the user clicks on the{" "}
@@ -74,11 +78,14 @@ export default async function Page() {
             however, you do not get the ability to change the Noti variant; this
             is fixed to <Code>&quot;info&quot;</Code>
           </Typography>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/InfoButton.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

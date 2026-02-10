@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, ReactNode } from "react";
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  RefObject,
+  SetStateAction,
+} from "react";
 
 export interface Heading {
   id: string;
@@ -11,6 +17,9 @@ export interface Heading {
 interface TocContext {
   headings: Required<Heading>[];
   registerHeading: (heading: Required<Heading>) => void;
+  rootRef?: RefObject<HTMLDivElement | null>;
+  visible: IntersectionObserverEntry[];
+  setVisible: Dispatch<SetStateAction<IntersectionObserverEntry[]>>;
 }
 
 const tocContext = createContext<TocContext | undefined>(undefined);

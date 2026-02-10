@@ -1222,7 +1222,7 @@ __metadata:
     "@mui/material": "npm:^7.3.4"
     "@mui/system": "npm:^7.3.7"
     "@tanstack/react-query": "npm:^5.90.6"
-    "@toolpad/core": "npm:^0.16.0"
+    "@toolpad/core": "patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch"
     "@types/node": "npm:^25.1.0"
     "@types/react": "npm:^19.2.10"
     "@types/react-dom": "npm:^19.2.3"
@@ -3120,7 +3120,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@toolpad/core@npm:^0.16.0":
+"@toolpad/core@npm:0.16.0":
   version: 0.16.0
   resolution: "@toolpad/core@npm:0.16.0"
   dependencies:
@@ -3152,6 +3152,41 @@ __metadata:
     react-router:
       optional: true
   checksum: 10c0/40a6537688f380feb09cc972f816b6a1354a8de4b1d27fd3a62c24c3555e96305a22b9313a0470619e6cd9258601eef6fa93dd02cb7949ac73ba4e6822672587
+  languageName: node
+  linkType: hard
+
+"@toolpad/core@patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch":
+  version: 0.16.0
+  resolution: "@toolpad/core@patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch::version=0.16.0&hash=8e0774"
+  dependencies:
+    "@babel/runtime": "npm:^7.27.6"
+    "@mui/utils": "npm:^7.1.1"
+    "@mui/x-data-grid": "npm:^8.5.0"
+    "@mui/x-date-pickers": "npm:^8.5.0"
+    "@toolpad/utils": "npm:0.16.0"
+    client-only: "npm:^0.0.1"
+    dayjs: "npm:1.11.13"
+    invariant: "npm:2.2.4"
+    path-to-regexp: "npm:6.3.0"
+    prop-types: "npm:15.8.1"
+  peerDependencies:
+    "@emotion/cache": ^11
+    "@emotion/react": ^11
+    "@mui/icons-material": ^7.0.0-beta || ^7.0.0
+    "@mui/material": ^7.0.0-beta || ^7.0.0
+    "@tanstack/react-router": ^1
+    next: ^14 || ^15
+    react: ^18 || ^19
+    react-dom: ^18 || ^19
+    react-router: ^7
+  peerDependenciesMeta:
+    "@tanstack/react-router":
+      optional: true
+    next:
+      optional: true
+    react-router:
+      optional: true
+  checksum: 10c0/a5132f41289657d69bf4aa6821497d683dc4c7bba87ffe313260ff4efa2e5fefc85151f8e32bb54ba11cb0a4d010e0fc9c0f406c8c3939a28201076f390dc201
   languageName: node
   linkType: hard
 
@@ -11366,6 +11401,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-intersection-observer@npm:^10.0.2":
+  version: 10.0.2
+  resolution: "react-intersection-observer@npm:10.0.2"
+  peerDependencies:
+    react: ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    react-dom:
+      optional: true
+  checksum: 10c0/6a71956dcad43699a3d3ea9e9d311c85525de88074d2b7869b4315a7778cd0edfda41cdb63733711a17fd30094a8effae7ab2932728448b4e56eed0b51a3c4d3
+  languageName: node
+  linkType: hard
+
 "react-is@npm:^16.13.1, react-is@npm:^16.7.0":
   version: 16.13.1
   resolution: "react-is@npm:16.13.1"
@@ -14059,7 +14107,7 @@ __metadata:
     "@mui/material": "npm:^7.3.5"
     "@mui/material-nextjs": "npm:^7.3.5"
     "@next/mdx": "npm:^16.1.6"
-    "@toolpad/core": "npm:^0.16.0"
+    "@toolpad/core": "patch:@toolpad/core@npm%3A0.16.0#~/.yarn/patches/@toolpad-core-npm-0.16.0-e48f0d3f65.patch"
     "@types/mdx": "npm:^2.0.13"
     "@types/node": "npm:^20"
     "@types/react": "npm:^19"
@@ -14079,6 +14127,7 @@ __metadata:
     react: "npm:19.2.0"
     react-dom: "npm:19.2.0"
     react-international-phone: "npm:^4.7.0"
+    react-intersection-observer: "npm:^10.0.2"
     react-slick: "npm:^0.31.0"
     rehype-katex: "npm:^7.0.1"
     remark-math: "npm:^6.0.0"

@@ -9,7 +9,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import addExample from "~/examples/Noti-add?raw";
 import addErrorExample from "~/examples/Noti-addError?raw";
 import closeExample from "~/examples/Noti-close?raw";
@@ -36,8 +36,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-setup`} level={1} title="Setup">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-setup`} level={1}>
+            Setup
+          </SectionHeading>
           <Typography>
             The Noti system extends NotiStacks system by creating two areas: the
             staging area and the committed area. When a notification is fired,
@@ -76,17 +80,15 @@ export default async function Page() {
             hook, a runtime error will occur, therefore, it is recommend to
             place the <Code>NotiProvider</Code> at the root of your app.
           </Typography>
-        </Section>
-        <Section
-          id={`${pageId}-provider`}
-          level={1}
-          title={<Code>NotiProvider</Code>}
-        >
-          <Section
-            id={`${pageId}-provider-drawer`}
-            level={2}
-            title="Noti Drawer"
-          >
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-provider`} level={1}>
+            <Code>NotiProvider</Code>
+          </SectionHeading>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-provider-drawer`} level={2}>
+              Noti Drawer
+            </SectionHeading>
             <Typography>
               On top of holding the Noti state, the <Code>NotiProvider</Code>{" "}
               also provides an in-built Noti drawer to house all of the
@@ -108,12 +110,11 @@ export default async function Page() {
               showCode
               showPreview
             />
-          </Section>
-          <Section
-            id={`${pageId}-provider-notistack`}
-            level={2}
-            title="Notistack"
-          >
+          </Stack>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-provider-notistack`} level={2}>
+              Notistack
+            </SectionHeading>
             <Typography>
               This component wraps around Notistacks{" "}
               <Code>SnackbarProvider</Code> and also extends its props,
@@ -182,10 +183,16 @@ export default async function Page() {
                 </Typography>
               </BulletListItem>
             </List>
-          </Section>
-        </Section>
-        <Section id={`${pageId}-hook`} level={1} title={<Code>useNoti</Code>}>
-          <Section id={`${pageId}-add-noti`} level={2} title="Add Notification">
+          </Stack>
+        </Stack>
+        <Stack>
+          <SectionHeading id={`${pageId}-hook`} level={1}>
+            <Code>useNoti</Code>
+          </SectionHeading>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-add-noti`} level={2}>
+              Add Notification
+            </SectionHeading>
             <Typography>
               <Code>useNoti</Code> returns an object consisting of multiple
               different methods and variables. One such method is{" "}
@@ -234,12 +241,11 @@ export default async function Page() {
                 </Typography>
               </BulletListItem>
             </List>
-          </Section>
-          <Section
-            id={`${pageId}-add-error-noti`}
-            level={2}
-            title="Add Error Notification"
-          >
+          </Stack>
+          <Stack>
+            <SectionHeading id={`${pageId}-add-error-noti`} level={2}>
+              Add Error Notification
+            </SectionHeading>
             <Typography>
               There are sometimes instances where you may want to display an
               error notification produces by catching an error. This can be
@@ -263,12 +269,11 @@ export default async function Page() {
               showCode
               showPreview
             />
-          </Section>
-          <Section
-            id={`${pageId}-close-noti`}
-            level={2}
-            title="Close Notification"
-          >
+          </Stack>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-close-noti`} level={2}>
+              Close Notification
+            </SectionHeading>
             <Typography>
               Both <Code>addNoti()</Code> and <Code>addErrorNoti()</Code> return
               a unique identifier to the added Noti. This id can be passed to{" "}
@@ -294,12 +299,11 @@ export default async function Page() {
               showCode
               showPreview
             />
-          </Section>
-          <Section
-            id={`${pageId}-remove-noti`}
-            level={2}
-            title="Remove Notification"
-          >
+          </Stack>
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-remove-noti`} level={2}>
+              Remove Notification
+            </SectionHeading>
             <Typography>
               To remove a noti from the committed area, the id returned by
               either <Code>addNoti()</Code> or <Code>addErrorNoti()</Code> can
@@ -309,14 +313,17 @@ export default async function Page() {
             {
               // todo: add code example
             }
-          </Section>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+          </Stack>
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable
           file={["providers/NotiProvider.tsx", "hooks/useNoti.ts"]}
         />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

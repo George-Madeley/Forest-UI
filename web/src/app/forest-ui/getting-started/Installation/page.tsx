@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import viteConfig from "~/examples/viteConfig-install?raw";
 
 export default function Page() {
@@ -20,7 +20,8 @@ export default function Page() {
         library as a node package via <Code>npm</Code>, <Code>yarn</Code>, or
         the package manager of your choosing.
       </Alert>
-      <Section id="submodules" title="Submodules">
+      <Stack gap={2}>
+        <SectionHeading id="submodules">Submodules</SectionHeading>
         <Stack gap={1}>
           <Typography>
             To add Forest-UI as a submodule, run the following command in the
@@ -78,8 +79,8 @@ export default function Page() {
           <Typography>In your Vite config, add the following:</Typography>
           <Alert severity="warning">
             <AlertTitle>Not using Vite</AlertTitle>
-            If your not using Vite and are instead using webpack, I advise you
-            to switch to Vite as webpack is deprecated and no longer the
+            If you are not using Vite and are instead using webpack, I advise
+            you to switch to Vite as webpack is deprecated and no longer the
             recommended approach to build CSR SPA in React.
           </Alert>
           <Box
@@ -101,7 +102,7 @@ export default function Page() {
           If you have any linters or formatters, its recommended to ignore the
           forest-ui submodule o prevent any unwanted changes.
         </Typography>
-      </Section>
+      </Stack>
     </Stack>
   );
 }

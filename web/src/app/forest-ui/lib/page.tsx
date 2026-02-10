@@ -2,7 +2,7 @@ import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
 
 import { componentsNavItem } from "./components/item";
@@ -25,12 +25,10 @@ export default function Page() {
         .map((parent, parentIndex) => {
           if (parent.children?.length)
             return (
-              <Section
-                id={parent.title ?? ""}
-                key={parentIndex}
-                level={1}
-                title={parent.title}
-              >
+              <Stack gap={2} key={parentIndex}>
+                <SectionHeading id={parent.title ?? ""} level={1}>
+                  {parent.title}
+                </SectionHeading>
                 <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
                   {parent.children
                     ?.map((child, childIndex) => {
@@ -52,7 +50,7 @@ export default function Page() {
                     })
                     .filter((child) => child !== null)}
                 </Grid>
-              </Section>
+              </Stack>
             );
           else
             return (

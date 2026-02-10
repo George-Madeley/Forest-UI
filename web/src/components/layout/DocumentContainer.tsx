@@ -5,6 +5,7 @@ import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import { PageContainer, PageContainerProps } from "@toolpad/core/PageContainer";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 
 import TocProvider from "~/providers/TocProvider";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
@@ -24,11 +25,13 @@ export default function DocumentContainer({
   ...pageContainerProps
 }: DocumentContainerProps) {
   const pathname = usePathname();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   return (
-    <TocProvider key={pathname}>
+    <TocProvider key={pathname} rootRef={rootRef}>
       <Grid container direction="row" sx={{ flex: 1, overflow: "hidden" }}>
         <Grid
           component="section"
+          ref={rootRef}
           size="grow"
           sx={{ overflow: "auto", height: "100%" }}
         >
@@ -46,7 +49,6 @@ export default function DocumentContainer({
           sx={{
             display: { xs: "none", md: "flex" },
             width: 250,
-            py: 3,
             height: "100%",
             backgroundColor: (theme) => theme.vars?.palette.background.paper,
           }}

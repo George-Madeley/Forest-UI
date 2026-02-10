@@ -19,6 +19,26 @@ const genDir = join(__dirname, "..", "src", "gen", "learn");
 const docsDir = join(__dirname, "..", "..", "imports", "notes", "docs");
 const pubDir = join(__dirname, "..", "public", "gen");
 
+const filesToCopy: string[] = [
+  "GM01601 - HTML",
+  "GM01602 - CSS",
+  "GM01603 - Sass",
+  "GM01604 - Website Design Theory",
+  "GM01611 - JavaScript",
+  "GM01612 - TypeScript",
+  "GM01613 - React",
+  "GM01614 - Redux",
+  "GM01615 - jQuery",
+  "GM01616 - Vue",
+  "GM01621 - Node",
+  "GM01622 - Express",
+  "GM01623 - Deploy a Server",
+  "GM01624 - Security Infrastructure and Scalability",
+  "GM01631 - DevOps",
+  "GM01651 - SQL",
+  "GM01701 - React Native",
+];
+
 function createLearnDir() {
   if (existsSync(genDir)) rmSync(genDir, { recursive: true, force: true });
   mkdirSync(genDir, { recursive: true });
@@ -69,7 +89,11 @@ async function copyMarkdown() {
   const notes = readdirSync(docsDir);
   const exports = await Promise.all(
     notes
-      .filter((file) => statSync(join(docsDir, file)).isDirectory())
+      .filter(
+        (file) =>
+          statSync(join(docsDir, file)).isDirectory() &&
+          filesToCopy.find((f) => f === file)
+      )
       .map(async (noteDir) => {
         const code = noteDir.slice(0, 7).toLowerCase();
         const title = noteDir.slice(9).trim();

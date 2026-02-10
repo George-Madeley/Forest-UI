@@ -12,7 +12,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
 import labelSample from "~/examples/InfoLabel-label?raw";
 import nestedSample from "~/examples/InfoLabel-nested?raw";
@@ -62,8 +62,12 @@ export default async function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The <Code>InfoLabel</Code> component wraps a given child with a info
             button only requiring the info message to display.
@@ -92,9 +96,12 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
+        </Stack>
         <Divider />
-        <Section id={`${pageId}-sizes`} level={1} title="Sizes">
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-sizes`} level={1}>
+            Sizes
+          </SectionHeading>
           <Typography>
             The <Code>InfoLabel</Code> contains a <Code>size</Code> props with
             two sizes; <Code>&quot;medium&quot;</Code> and{" "}
@@ -118,9 +125,12 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
+        </Stack>
         <Divider />
-        <Section id={`${pageId}-nesting`} level={1} title="Nesting">
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-nesting`} level={1}>
+            Nesting
+          </SectionHeading>
           <Typography>
             The <Code>InfoLabel</Code> contains a <Code>nested</Code> which
             allows the user to modify the left padding of the component whilst
@@ -148,9 +158,12 @@ export default async function Page() {
             inline with neighboring <Code>InfoLabel</Code> with different
             nesting
           </Typography>
-        </Section>
+        </Stack>
         <Divider />
-        <Section id={`${pageId}-variants`} level={1} title="Variants">
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-variants`} level={1}>
+            Variants
+          </SectionHeading>
           <Typography>
             The <Code>InfoLabel</Code> contains a <Code>variant</Code> prop
             which allows the user to modify how the info message is displayed.
@@ -257,11 +270,10 @@ export default async function Page() {
             showCode
             showPreview
           />
-          <Section
-            id={`${pageId}-alert-positions`}
-            level={2}
-            title="Alert Position"
-          >
+          <Stack gap={2}>
+            <SectionHeading id={`${pageId}-alert-positions`} level={2}>
+              Alert Position
+            </SectionHeading>
             <Typography>
               The exposed <Code>Alert</Code> API contains an additional prop
               unique to this variant which is not apart of the standard Material
@@ -284,12 +296,15 @@ export default async function Page() {
               showCode
               showPreview
             />
-          </Section>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+          </Stack>
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/InfoLabel.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

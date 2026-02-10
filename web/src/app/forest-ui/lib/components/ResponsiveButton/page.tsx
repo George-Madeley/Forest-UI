@@ -7,7 +7,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import usageSample from "~/examples/ResponsiveButton-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -30,8 +30,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            usage
+          </SectionHeading>
           <Typography>
             The <Code>ResponsiveButton</Code> extends the the common props
             between Material UI&apos;s <Code>Button</Code> and{" "}
@@ -76,11 +80,14 @@ export default async function Page() {
             <Code>tooltipProps</Code> prop which allows the developer to pass
             props to the <Code>Tooltip</Code> component.
           </Typography>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/ResponsiveButton.tsx" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

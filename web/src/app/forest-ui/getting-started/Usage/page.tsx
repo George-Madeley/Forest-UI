@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import basicSample from "~/examples/InfoLabel-usage?raw";
 
 export default function Page() {
@@ -24,7 +24,8 @@ export default function Page() {
         Learn how to use Forest-UI library within your web apps and how to
         optimize your usage to minimize your bundle size.
       </Typography>
-      <Section id="quickstart" title="Quickstart">
+      <Stack gap={2}>
+        <SectionHeading id="quickstart">Quickstart</SectionHeading>
         <Typography>
           After installation, you can import any Forest-UI component and start
           playing around. For example, you can try importing the{" "}
@@ -45,8 +46,9 @@ export default function Page() {
           Please ensure you are using the <Code>@forest/ui</Code> alias when
           importing components and functions into your project.
         </Typography>
-      </Section>
-      <Section id="optimizations" title="Optimizations">
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id="optimizations">Optimizations</SectionHeading>
         <Typography variant="h5">Optimizations</Typography>
         <Typography>
           You may have noticed that you get dependency errors if you import
@@ -74,7 +76,10 @@ export default function Page() {
           </Link>
           .
         </Typography>
-        <Section id="auto-import" level={1} title="Configure Auto Import">
+        <Stack gap={2}>
+          <SectionHeading id="auto-import" level={1}>
+            Configure Auto Import
+          </SectionHeading>
           <Typography>
             This can cause issues with TypeScript auto imports as they will
             attempt to use the global import rather than the default import.
@@ -131,8 +136,8 @@ export default function Page() {
             It is recommended that you do the same for other libraries such as
             MUI and toolpad/core if you have not already.
           </Alert>
-        </Section>
-      </Section>
+        </Stack>
+      </Stack>
     </Stack>
   );
 }

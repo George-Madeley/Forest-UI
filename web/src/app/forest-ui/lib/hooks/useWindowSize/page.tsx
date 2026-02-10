@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import usageSample from "~/examples/useWindowSize-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -28,8 +28,12 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The hook creates an object called <Code>windowSize</Code> that
             contains the width and height of the browser window and sets the
@@ -61,11 +65,14 @@ export default async function Page() {
             responsive design and adapt the layout or behavior of a component
             based on the size of the browser window.
           </Typography>
-        </Section>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+        </Stack>
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="hooks/useWindowSize.ts" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }

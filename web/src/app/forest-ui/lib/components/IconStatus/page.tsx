@@ -15,7 +15,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
-import Section from "~/components/layout/Section";
+import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import disabledSample from "~/examples/IconStatus-disabled?raw";
 import iconPositionSample from "~/examples/IconStatus-iconPosition?raw";
@@ -109,8 +109,12 @@ export default async function Page() {
         match the given color and organises the layout of the component.
       </Typography>
       <Divider />
-      <Section id={`${pageId}-api`} title="API">
-        <Section id={`${pageId}-usage`} level={1} title="Usage">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
           <Typography>
             The usage way to use <Code>IconStatus</Code> is to provide the four
             required props:
@@ -158,8 +162,11 @@ export default async function Page() {
             process/operation is currently not supported, use the{" "}
             <Code>disabled</Code> prop.
           </Alert>
-        </Section>
-        <Section id={`${pageId}-disabled`} level={2} title="Disabled">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-disabled`} level={2}>
+            Disabled
+          </SectionHeading>
           <Typography>
             You can pass in a <Code>disabled</Code> flag which will style not
             just the icon but the text to show that the <Code>IconStatus</Code>{" "}
@@ -175,8 +182,11 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-        <Section id={`${pageId}-size`} level={2} title="Size">
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-size`} level={2}>
+            Size
+          </SectionHeading>
           <Typography>
             As the screen size changes, so does the layout of the{" "}
             <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
@@ -192,12 +202,11 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-        <Section
-          id={`${pageId}-position`}
-          level={2}
-          title="Icon Position and Size"
-        >
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-position`} level={2}>
+            Icon Position and Size
+          </SectionHeading>
           <Typography>
             You can also change the position of the icon. By default, it is
             positioned at the start but it can be position in the center or at
@@ -237,10 +246,13 @@ export default async function Page() {
             showCode
             showPreview
           />
-        </Section>
-      </Section>
+        </Stack>
+      </Stack>
       <Divider flexItem />
-      <Section id={`${pageId}-css-classes`} title="CSS Classes">
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-css-classes`}>
+          CSS Classes
+        </SectionHeading>
         <TableContainer>
           <TableHead>
             <TableRow>
@@ -268,10 +280,13 @@ export default async function Page() {
             ))}
           </TableBody>
         </TableContainer>
-      </Section>
-      <Section id={`${pageId}-dependencies`} title="Dependencies">
+      </Stack>
+      <Stack gap={2}>
+        <SectionHeading id={`${pageId}-dependencies`}>
+          Dependencies
+        </SectionHeading>
         <DependencyTable file="components/IconStatus/index.ts" />
-      </Section>
+      </Stack>
     </Stack>
   );
 }
