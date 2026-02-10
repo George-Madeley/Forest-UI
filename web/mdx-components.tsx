@@ -4,6 +4,7 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
+import Image from "next/image";
 
 import Equation from "~/components/Equation";
 import SectionHeading from "~/components/layout/SectionHeading";
@@ -104,8 +105,25 @@ const components: MDXComponents = {
 
   img: (props) => (
     <Stack direction="row" justifyContent="center" sx={{ width: "100%" }}>
-      <img {...props} />
+      <Image
+        alt="Not alt"
+        height={1000}
+        width={1000}
+        {...props}
+        style={{
+          width: "100%",
+          maxWidth: "100%",
+          height: "auto",
+          objectFit: "contain",
+        }}
+      />
     </Stack>
+  ),
+
+  pre: (props) => (
+    <pre {...props} style={{ overflowX: "auto", maxWidth: "100%" }}>
+      {props.children}
+    </pre>
   ),
 
   span: (props) => {
