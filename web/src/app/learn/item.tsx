@@ -22,26 +22,23 @@ import {
 import flattenNavigation from "~/utils/flattenNavigation";
 
 export const learnNavItem: Navigation = [
-  { kind: "header", title: "Learn" },
-  ...[
-    gm01601NavItem,
-    gm01602NavItem,
-    gm01603NavItem,
-    gm01604NavItem,
-    gm01611NavItem,
-    gm01612NavItem,
-    gm01613NavItem,
-    gm01614NavItem,
-    gm01615NavItem,
-    gm01616NavItem,
-    gm01621NavItem,
-    gm01622NavItem,
-    gm01623NavItem,
-    gm01624NavItem,
-    gm01631NavItem,
-    gm01651NavItem,
-    gm01701NavItem,
-  ],
+  ...gm01601NavItem,
+  ...gm01602NavItem,
+  ...gm01603NavItem,
+  ...gm01604NavItem,
+  ...gm01611NavItem,
+  ...gm01612NavItem,
+  ...gm01613NavItem,
+  ...gm01614NavItem,
+  ...gm01615NavItem,
+  ...gm01616NavItem,
+  ...gm01621NavItem,
+  ...gm01622NavItem,
+  ...gm01623NavItem,
+  ...gm01624NavItem,
+  ...gm01631NavItem,
+  ...gm01651NavItem,
+  ...gm01701NavItem,
 ];
 
 export const flatLearnNavItem = flattenNavigation(learnNavItem);

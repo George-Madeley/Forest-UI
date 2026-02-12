@@ -85,6 +85,91 @@ function processMarkdownImages(content: string, code: string): string {
   });
 }
 
+function removeWidthHeight(text: string) {
+  return text.replaceAll(/\{width=".*in"\s*height=".*in"\}/gi, "");
+}
+
+function toSnakeCase(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "") // Remove special characters except spaces and hyphens
+    .replace(/[\s-]+/g, "_") // Replace spaces and hyphens with underscores
+    .replace(/^_+|_+$/g, ""); // Remove leading/trailing underscores
+}
+
+function adjustHeadingLevels(content: string): string {
+  const lines = content.split("\n");
+  return lines
+    .map((line) => {
+      // Match heading lines (starting with one or more #)
+      const headingMatch = line.match(/^(#{1,6})\s+(.*)/);
+      if (headingMatch) {
+        const hashes = headingMatch[1];
+        const headingText = headingMatch[2];
+
+        // Reduce heading level by 1 (remove one #)
+        // H2 (##) becomes H1 (#), H3 (###) becomes H2 (##), etc.
+        const newLine =
+          hashes.length > 1 ? `${hashes.slice(1)} ${headingText}` : line;
+        return newLine;
+      }
+      return line;
+    })
+    .join("\n");
+}
+
+interface MarkdownSection {
+  heading: string;
+  content: string;
+}
+
+function splitMarkdownByH2(content: string): MarkdownSection[] {
+  const lines = content.split("\n");
+  const sections: MarkdownSection[] = [];
+  let currentSection: MarkdownSection | null = null;
+  const preamble: string[] = [];
+
+  for (const line of lines) {
+    // Check if line is an H2 heading
+    if (line.trim().startsWith("## ") && !line.trim().startsWith("### ")) {
+      // Save previous section if it exists
+      if (currentSection) {
+        sections.push(currentSection);
+      }
+
+      // Start new section
+      const heading = line.replace(/^##\s+/, "").trim();
+      currentSection = {
+        heading,
+        content: line + "\n",
+      };
+    } else {
+      // Add line to current section or preamble
+      if (currentSection) {
+        currentSection.content += line + "\n";
+      } else {
+        preamble.push(line);
+      }
+    }
+  }
+
+  // Add the last section
+  if (currentSection) {
+    sections.push(currentSection);
+  }
+
+  // If there's a preamble (content before first H2), add it as first section
+  if (preamble.length > 0 && preamble.some((line) => line.trim() !== "")) {
+    sections.unshift({
+      heading: "Introduction",
+      content: preamble.join("\n"),
+    });
+  }
+
+  return sections;
+}
+
 async function copyMarkdown() {
   const notes = readdirSync(docsDir);
   const exports = await Promise.all(
@@ -115,23 +200,52 @@ async function copyMarkdown() {
           // Process image paths
           content = processMarkdownImages(content, code);
 
-          // Write processed markdown
-          const outputPath = join(outDir, `${code}.md`);
-          writeFileSync(outputPath, content, "utf-8");
+          // Split markdown by H2 headings
+          const sections = splitMarkdownByH2(content);
 
-          const navItem = {
-            segment: `learn/${code}`,
-            title,
-            description: `A collection of learning resources for ${title.toLowerCase()}`,
-          };
+          // Write each section to a separate file
+          if (sections.length === 0) {
+            // No H2 sections found, write as single file
+            const outputPath = join(outDir, `${code}.md`);
+            writeFileSync(outputPath, content, "utf-8");
+            console.log(`Processed (no H2 sections): ${noteDir} -> ${code}.md`);
+          } else {
+            sections.forEach((section) => {
+              // Adjust heading levels (H2 -> H1, H3 -> H2, etc.)
+              let adjustedContent = adjustHeadingLevels(section.content);
+              adjustedContent = removeWidthHeight(adjustedContent);
+
+              const sectionName = toSnakeCase(section.heading);
+              const filename = `${code}.${sectionName}.md`;
+              const outputPath = join(outDir, filename);
+              writeFileSync(outputPath, adjustedContent.trim() + "\n", "utf-8");
+              console.log(`Processed section: ${noteDir} -> ${filename}`);
+            });
+          }
+
+          const navItem = [
+            {
+              kind: "header",
+              title,
+            },
+            ...sections
+              .filter((section) => section.heading !== "Introduction")
+              .map((section) => {
+                const sectionName = toSnakeCase(section.heading);
+                return {
+                  segment: `learn/${code}/${sectionName}`,
+                  title: section.heading,
+                };
+              }),
+          ];
 
           const itemFileContents = await prettier.format(
-            `import { NavigationItemExt } from "~/types/global";\n\nexport const ${code}NavItem: NavigationItemExt = ${JSON.stringify(navItem)};`,
+            `import { Navigation } from "@toolpad/core/AppProvider";\n\nexport const ${code}NavItem: Navigation = ${JSON.stringify(navItem)};`,
             { parser: "babel-ts" }
           );
           writeFileSync(join(outDir, "item.tsx"), itemFileContents, "utf-8");
 
-          console.log(`Processed: ${noteDir} -> ${code}`);
+          console.log(`✅ Completed: ${noteDir} -> ${code}`);
 
           return `export * from "./${code}/item";`;
         }

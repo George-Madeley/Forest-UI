@@ -9,16 +9,17 @@ export async function generateStaticParams() {
 
   try {
     const files = await getAllMDXFiles(genDir);
-    const params: Awaited<PageProps<"/learn/[note]">["params"]>[] = files
+    const params: Awaited<PageProps<"/learn/[...note]">["params"]>[] = files
       .filter((file) => existsSync(file))
       .map((file) => ({
         note:
           file
             .replace(/\.(md|mdx)$/, "")
             .split(/(\/|\\)/)
-            .pop() ?? "",
+            .pop()
+            ?.split(".") ?? [],
       }))
-      .filter((param) => param.note !== "");
+      .filter((param) => param.note.length > 0);
     return params;
   } catch {
     return [];
@@ -46,16 +47,24 @@ async function getAllMDXFiles(
   return files.flat();
 }
 
-export default async function Page({ params }: PageProps<"/learn/[note]">) {
+export default async function Page({ params }: PageProps<"/learn/[...note]">) {
   const { note } = await params;
   try {
-    const filePath =
-      resolve(process.cwd(), "src", "gen", "learn", note, note) + ".md";
+    const basename = note?.at(0) ?? "";
+    const filename = note.join(".") + ".md";
+    const filePath = resolve(
+      process.cwd(),
+      "src",
+      "gen",
+      "learn",
+      basename,
+      filename
+    );
     console.log(filePath);
     if (!fs.existsSync(filePath)) {
-      return null;
+      throw new Error();
     }
-    const MDXContent = await import(`~/gen/learn/${note}/${note}.md`);
+    const MDXContent = await import(`~/gen/learn/${basename}/${filename}`);
     const MdxComponent = MDXContent.default;
     return <MdxComponent />;
   } catch (error) {

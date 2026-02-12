@@ -13,16 +13,28 @@ const components: MDXComponents = {
   // Headings
   h1: () => null,
   h2: ({ children }) => (
-    <SectionHeading
-      id={
-        typeof children === "string"
-          ? children.toLowerCase().replace(" ", "-")
-          : ""
-      }
-      level={0}
-    >
-      {children}
-    </SectionHeading>
+    <>
+      <Divider
+        flexItem
+        sx={{
+          mt: 3,
+          "&:first-child": {
+            display: "none",
+          },
+        }}
+      />
+      <SectionHeading
+        id={
+          typeof children === "string"
+            ? children.toLowerCase().replace(" ", "-")
+            : ""
+        }
+        level={0}
+        sx={{ mt: 4 }}
+      >
+        {children}
+      </SectionHeading>
+    </>
   ),
   h3: ({ children }) => (
     <SectionHeading
@@ -32,6 +44,7 @@ const components: MDXComponents = {
           : ""
       }
       level={1}
+      sx={{ mt: 4 }}
     >
       {children}
     </SectionHeading>
@@ -44,6 +57,7 @@ const components: MDXComponents = {
           : ""
       }
       level={2}
+      sx={{ mt: 3 }}
     >
       {children}
     </SectionHeading>
@@ -111,7 +125,7 @@ const components: MDXComponents = {
         width={1000}
         {...props}
         style={{
-          width: "100%",
+          width: "40vw",
           maxWidth: "100%",
           height: "auto",
           objectFit: "contain",
