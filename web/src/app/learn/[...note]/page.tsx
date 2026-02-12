@@ -50,8 +50,8 @@ async function getAllMDXFiles(
 export default async function Page({ params }: PageProps<"/learn/[...note]">) {
   const { note } = await params;
   try {
-    const basename = note?.at(0) ?? "";
-    const filename = note.join(".") + ".md";
+    const [basename = "", subname = "introduction"] = note;
+    const filename = [basename, subname].join(".") + ".md";
     const filePath = resolve(
       process.cwd(),
       "src",

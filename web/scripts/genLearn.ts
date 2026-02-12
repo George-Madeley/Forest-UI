@@ -223,24 +223,31 @@ async function copyMarkdown() {
             });
           }
 
-          const navItem = [
-            {
-              kind: "header",
-              title,
-            },
-            ...sections
-              .filter((section) => section.heading !== "Introduction")
-              .map((section) => {
-                const sectionName = toSnakeCase(section.heading);
-                return {
-                  segment: `learn/${code}/${sectionName}`,
-                  title: section.heading,
+          const sectionsNoIntro = sections.filter(
+            (section) => section.heading !== "Introduction"
+          );
+          const firstSection = sectionsNoIntro.at(0);
+
+          const navItem =
+            sectionsNoIntro.length <= 1 && firstSection
+              ? {
+                  segment: `learn/${code}/${toSnakeCase(firstSection.heading)}`,
+                  title,
+                }
+              : {
+                  segment: `learn/${code}`,
+                  title,
+                  children: sectionsNoIntro.map((section) => {
+                    const sectionName = toSnakeCase(section.heading);
+                    return {
+                      segment: sectionName,
+                      title: section.heading,
+                    };
+                  }),
                 };
-              }),
-          ];
 
           const itemFileContents = await prettier.format(
-            `import { Navigation } from "@toolpad/core/AppProvider";\n\nexport const ${code}NavItem: Navigation = ${JSON.stringify(navItem)};`,
+            `import { NavigationItem } from "@toolpad/core/AppProvider";\n\nexport const ${code}NavItem: NavigationItem = ${JSON.stringify(navItem)};`,
             { parser: "babel-ts" }
           );
           writeFileSync(join(outDir, "item.tsx"), itemFileContents, "utf-8");
