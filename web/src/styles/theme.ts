@@ -1,6 +1,7 @@
 "use client";
 
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
+import NextLink from "next/link";
 
 const lightTheme: ColorSystemOptions = {
   palette: {
@@ -86,6 +87,11 @@ const theme = createTheme(initialTheme, {
     MuiCode: {
       defaultProps: {
         variant: "outlined",
+      },
+    },
+    MuiLink: {
+      defaultProps: {
+        component: NextLink,
       },
     },
   },

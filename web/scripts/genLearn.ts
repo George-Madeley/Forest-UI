@@ -16,7 +16,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const genDir = join(__dirname, "..", "src", "gen", "learn");
-const docsDir = join(__dirname, "..", "..", "imports", "notes", "docs");
+const notesDir = join(__dirname, "..", "..", "imports", "notes");
+const docsDir = join(notesDir, "docs");
 const pubDir = join(__dirname, "..", "public", "gen");
 
 const filesToCopy: string[] = [
@@ -47,6 +48,13 @@ function createLearnDir() {
 function createPublicImagesDir() {
   if (!existsSync(pubDir)) {
     mkdirSync(pubDir, { recursive: true });
+  }
+}
+
+function copyLicense() {
+  const licensePath = join(notesDir, "LICENSE.CC-BY-4.0");
+  if (existsSync(licensePath)) {
+    cpSync(licensePath, join(genDir, "LICENSE.CC-BY-4.0"));
   }
 }
 
@@ -270,5 +278,6 @@ async function copyMarkdown() {
 createLearnDir();
 createPublicImagesDir();
 copyMarkdown();
+copyLicense();
 
 console.log("✅ Notes and images copied successfully!");

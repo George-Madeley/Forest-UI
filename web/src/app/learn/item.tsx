@@ -21,7 +21,19 @@ import {
 } from "~/gen/learn";
 import flattenNavigation from "~/utils/flattenNavigation";
 
+import { licensesNavItem } from "./getting-started/licenses/item";
+import { overviewNavItem } from "./getting-started/overview/item";
+
 export const learnNavItem: Navigation = [
+  {
+    kind: "header",
+    title: "Getting Started",
+  },
+  overviewNavItem,
+  licensesNavItem,
+  {
+    kind: "divider",
+  },
   { kind: "header", title: "Frontend" },
   gm01601NavItem,
   gm01602NavItem,
