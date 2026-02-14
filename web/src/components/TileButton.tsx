@@ -30,7 +30,7 @@ export default function TileButton(props: TileButtonProps) {
               gap={2}
               sx={{
                 height: "100%",
-                [`& .${svgIconClasses.root}`]: {
+                [`& .${svgIconClasses.root}, .svg-inline--fa`]: {
                   boxSizing: "content-box",
                   border: "1px solid var(--mui-palette-primary-main)",
                   color: "var(--mui-palette-primary-main)",
