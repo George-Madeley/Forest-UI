@@ -138,40 +138,48 @@ export default function Footer({
               {menus &&
                 menus.map((menu, index) => (
                   <Fragment key={index}>
+                    {index !== 0 && (
+                      <Divider
+                        flexItem
+                        orientation="vertical"
+                        sx={{
+                          display: { xs: "none", sm: "flex" },
+                        }}
+                      />
+                    )}
                     <Grid size="auto">
                       <Stack alignItems="flex-start" gap={1}>
                         <Typography variant="h6">{menu.title}</Typography>
                         <MenuList>
                           {menu?.links &&
-                            menu?.links.map((link, i) => (
-                              <MenuItem
-                                aria-label={link.title}
-                                disableRipple
-                                href={link.segment ?? "/"}
-                                key={i}
-                                sx={{
-                                  typography: "caption2",
-                                  fontWeight: 400,
-                                  borderRadius: (theme) =>
-                                    theme.vars?.shape.borderRadius,
-                                }}
-                                tabIndex={0}
-                              >
-                                {link.title}
-                              </MenuItem>
-                            ))}
+                            menu?.links.map((link, i) => {
+                              console.log(link.segment);
+                              return (
+                                <Link
+                                  color="inherit"
+                                  href={`/${link.segment ?? ""}`}
+                                  key={i}
+                                  underline="none"
+                                >
+                                  <MenuItem
+                                    aria-label={link.title}
+                                    disableRipple
+                                    sx={{
+                                      typography: "caption2",
+                                      fontWeight: 400,
+                                      borderRadius: (theme) =>
+                                        theme.vars?.shape.borderRadius,
+                                    }}
+                                    tabIndex={0}
+                                  >
+                                    {link.title}
+                                  </MenuItem>
+                                </Link>
+                              );
+                            })}
                         </MenuList>
                       </Stack>
                     </Grid>
-                    <Divider
-                      flexItem
-                      orientation="vertical"
-                      sx={{
-                        display: { xs: "none", sm: "flex" },
-                        visibility:
-                          index < menus.length - 1 ? "visible" : "hidden",
-                      }}
-                    />
                   </Fragment>
                 ))}
             </Grid>

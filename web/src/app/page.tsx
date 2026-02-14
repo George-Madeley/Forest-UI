@@ -22,6 +22,7 @@ import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import { NavigationPageItem } from "@toolpad/core/AppProvider";
 import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
 import { Route } from "next";
 import NextLink from "next/link";
@@ -33,6 +34,12 @@ import {
   GITHUB_LINK,
   PORTFOLIO_LINK,
 } from "~/constants/link";
+import {
+  gm01601NavItem,
+  gm01602NavItem,
+  gm01612NavItem,
+  gm01613NavItem,
+} from "~/gen/learn";
 import branding from "~/styles/branding";
 
 import Courses from "./_components/Courses";
@@ -357,6 +364,15 @@ export default function Page() {
                   modulesNavItem,
                   stylesNavItem,
                   utilsNavItem,
+                ],
+              },
+              {
+                title: "Learn",
+                links: [
+                  gm01601NavItem as NavigationPageItem,
+                  gm01602NavItem as NavigationPageItem,
+                  gm01612NavItem as NavigationPageItem,
+                  gm01613NavItem as NavigationPageItem,
                 ],
               },
               {
