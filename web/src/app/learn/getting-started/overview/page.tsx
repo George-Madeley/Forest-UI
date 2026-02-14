@@ -102,7 +102,7 @@ export default function Page() {
         </List>
         <List>
           <SectionHeading id="mobile" level={1}>
-            Mobile
+            Fullstack
           </SectionHeading>
           <BulletListItem>
             <Typography>

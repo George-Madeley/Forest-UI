@@ -57,7 +57,7 @@ export const learnNavItem: Navigation = [
   gm01651NavItem,
   {
     kind: "header",
-    title: "Mobile",
+    title: "Fullstack",
   },
   gm01701NavItem,
 ];
