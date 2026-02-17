@@ -12,8 +12,8 @@ const lightTheme: ColorSystemOptions = {
       main: "#8fbfa9",
     },
     background: {
-      default: "#eef6f1",
-      paper: "#f5faf7",
+      default: "hsl(140, 30%, 99%)",
+      paper: "hsl(140, 30%, 99%)",
     },
   },
 };

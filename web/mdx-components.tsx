@@ -5,7 +5,10 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
+import { isValidElement } from "react";
 
+import Code from "~/components/Code";
+import CodeBlock from "~/components/CodeBlock";
 import Equation from "~/components/Equation";
 import SectionHeading from "~/components/layout/SectionHeading";
 
@@ -133,13 +136,49 @@ const components: MDXComponents = {
       />
     </Stack>
   ),
+  pre: (props) => {
+    // Type guard to check if children is a valid React element with props
+    const isCodeElement = (
+      child: unknown
+    ): child is React.ReactElement<{
+      className?: string;
+      children?: React.ReactNode;
+    }> => {
+      return (
+        isValidElement(child) &&
+        typeof child === "object" &&
+        child !== null &&
+        "props" in child
+      );
+    };
 
-  pre: (props) => (
-    <pre {...props} style={{ overflowX: "auto", maxWidth: "100%" }}>
-      {props.children}
-    </pre>
-  ),
+    const codeChild = props.children;
 
+    if (isCodeElement(codeChild) && codeChild.props.className) {
+      // Extract language from className (e.g., "language-css" -> "css")
+      const match = codeChild.props.className.match(/language-(\w+)/);
+      const language = match ? match[1] : "text";
+
+      // Get the actual code content
+      const code =
+        typeof codeChild.props.children === "string"
+          ? codeChild.props.children.trim()
+          : "";
+
+      return <CodeBlock language={language}>{code}</CodeBlock>;
+    }
+
+    // Fallback for pre blocks without code highlighting
+    return (
+      <pre {...props} style={{ overflowX: "auto", maxWidth: "100%" }}>
+        {props.children}
+      </pre>
+    );
+  },
+
+  // This handles inline code (not in a pre block)
+  // The pre component above handles code blocks
+  code: (props) => <Code {...props} />,
   span: (props) => {
     if (props.className?.includes("katex")) {
       return <Equation {...props} />;
