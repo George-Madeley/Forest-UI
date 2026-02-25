@@ -7,8 +7,10 @@ import getMesh from "../styles/getMesh";
 /**
  * Plate button props
  */
-interface PlateButtonProps
-  extends Omit<ButtonProps, "color" | "startIcon" | "endIcon"> {
+interface PlateButtonProps extends Omit<
+  ButtonProps,
+  "color" | "startIcon" | "endIcon"
+> {
   /**
    * Seed for the background mesh. If undefined, the mesh will be random every
    * re-render. If set, the background mesh will be constant every re-render
