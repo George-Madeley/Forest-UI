@@ -80,12 +80,11 @@ function copyImages(noteDir: string, code: string) {
     if (stat.isFile()) {
       // Copy image to public/images/[code]/
       cpSync(filePath, join(targetImagesDir, file));
-      console.log(`Copied image: ${file} -> /public/gen/${code}/${file}`);
     }
   });
 }
 
-function processMarkdownImages(content: string, code: string): string {
+function renameMarkdownImages(content: string, code: string): string {
   const imageRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
   return content.replace(imageRegex, (_, altText, imagePath) => {
     const filename = imagePath.split("/").pop();
@@ -93,6 +92,11 @@ function processMarkdownImages(content: string, code: string): string {
   });
 }
 
+/**
+ * Remove the width and height image sizes from the markdown files
+ * @param text - The markdown content
+ * @returns The markdown content without the image width and height tags
+ */
 function removeWidthHeight(text: string) {
   return text.replaceAll(/\{width=".*in"\s*height=".*in"\}/gi, "");
 }
@@ -138,8 +142,21 @@ function splitMarkdownByH2(content: string): MarkdownSection[] {
   let currentSection: MarkdownSection | null = null;
   const preamble: string[] = [];
 
+  let inTableOfContents = false;
+
   for (const line of lines) {
     // Check if line is an H2 heading
+    if (
+      line.trim().startsWith("#") &&
+      line.trim().toLowerCase() !== "### contents"
+    ) {
+      inTableOfContents = false;
+    } else if (line.trim().toLowerCase() === "### contents") {
+      inTableOfContents = true;
+    }
+
+    if (inTableOfContents) continue;
+
     if (line.trim().startsWith("## ") && !line.trim().startsWith("### ")) {
       // Save previous section if it exists
       if (currentSection) {
@@ -206,7 +223,7 @@ async function copyMarkdown() {
           let content = readFileSync(mdFile, "utf-8");
 
           // Process image paths
-          content = processMarkdownImages(content, code);
+          content = renameMarkdownImages(content, code);
 
           // Split markdown by H2 headings
           const sections = splitMarkdownByH2(content);
@@ -216,7 +233,6 @@ async function copyMarkdown() {
             // No H2 sections found, write as single file
             const outputPath = join(outDir, `${code}.md`);
             writeFileSync(outputPath, content, "utf-8");
-            console.log(`Processed (no H2 sections): ${noteDir} -> ${code}.md`);
           } else {
             sections.forEach((section) => {
               // Adjust heading levels (H2 -> H1, H3 -> H2, etc.)
@@ -227,7 +243,6 @@ async function copyMarkdown() {
               const filename = `${code}.${sectionName}.md`;
               const outputPath = join(outDir, filename);
               writeFileSync(outputPath, adjustedContent.trim() + "\n", "utf-8");
-              console.log(`Processed section: ${noteDir} -> ${filename}`);
             });
           }
 
