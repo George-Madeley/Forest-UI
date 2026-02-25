@@ -98,7 +98,7 @@ export default function Footer({
                       sx={{ maxWidth: { sm: 280 }, mb: { xs: -1, sm: -2.5 } }}
                       variant="h6"
                     >
-                      {process.env.NEXT_PUBLIC_VERSION ?? "0.0.0"}
+                      v{process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"}
                     </Typography>
                     <Typography sx={{ maxWidth: { sm: 280 } }} variant="body2">
                       Explore the what {branding.title} offers.

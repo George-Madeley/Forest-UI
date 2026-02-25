@@ -30,19 +30,17 @@ jobs:
       - name: Install dependencies
         run: yarn
 
+      - name: Lint
+        run: yarn lint
+
       - name: Build
-        run: yarn build
+        run: |
+          yarn workspace web gen:lib
+          yarn workspace web gen:deps
+          yarn workspaces foreach -Apt run build
 
-      # - name: Get version
-      #   run: |
-      #     npx ts-node ./scripts/get-version.ts
-      #     for key in version major minor patch commitHash; do
-      #       name=$(echo "$key" | sed -E 's/([A-Z])/_\1/g' | tr '[:lower:]' '[:upper:]')
-      #       echo "$name=$(node -p "require('./version.json').$key")" >> "$GITHUB_ENV"
-      #     done
-
-      # - name: Release
-      #   if: github.event_name != 'pull_request'
-      #   run: npm run release
-      #   env:
-      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Release
+        if: github.event_name != 'pull_request'
+        run: yarn release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

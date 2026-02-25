@@ -1,7 +1,17 @@
+import { readFileSync } from "fs";
 import type { NextConfig } from "next";
-import { resolve } from "path";
+import { dirname, join, resolve } from "path";
+import { fileURLToPath } from "url";
 
 const isProd = process.env.NODE_ENV === "production";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const rootPkg = JSON.parse(
+  readFileSync(join(resolve(__dirname, ".."), "package.json"), "utf8")
+);
+const appVersion = rootPkg.version ?? "0.0.0";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -9,6 +19,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   typescript: {
     tsconfigPath: isProd ? "tsconfig.build.json" : "tsconfig.json",
+  },
+  env: {
+    NEXT_PUBLIC_APP_VERSION: appVersion,
   },
   webpack: (config) => {
     for (const [index, rule] of config.module.rules.entries()) {

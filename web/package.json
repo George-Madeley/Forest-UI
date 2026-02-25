@@ -1,19 +1,4 @@
 {
-  "name": "web",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev -p 4000",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "clean": "rm -rf .next",
-    "gen:deps": "ts-node ./scripts/genDeps.ts ../packages/forest-ui/src",
-    "gen:lib": "ts-node ./scripts/genForestUi.ts"
-  },
-  "resolutions": {
-    "intersection-observer": "npm:noop-package@^1.0.0"
-  },
   "dependencies": {
     "@codesandbox/sandpack-react": "^2.20.0",
     "@emotion/cache": "^11.14.0",
@@ -47,6 +32,20 @@
     "ts-node": "^10.9.2",
     "tsup": "^8.5.1",
     "typescript": "^5"
+  },
+  "name": "web",
+  "private": true,
+  "resolutions": {
+    "intersection-observer": "npm:noop-package@^1.0.0"
+  },
+  "scripts": {
+    "build": "next build",
+    "clean": "rm -rf .next",
+    "dev": "next dev -p 4000",
+    "gen:deps": "ts-node ./scripts/genDeps.ts ../packages/forest-ui/src",
+    "gen:lib": "ts-node ./scripts/genForestUi.ts",
+    "lint": "eslint",
+    "start": "next start"
   },
   "type": "module"
 }

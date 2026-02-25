@@ -11,6 +11,7 @@ import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { CSSObject } from "@mui/material/styles";
+import Typography from "@mui/material/Typography";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -134,6 +135,9 @@ export default function Footer({ flatNavigation }: FooterProps) {
           >
             <GitHubIcon />
           </IconButton>
+          <Typography sx={{ p: 1 }}>
+            v{process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"}
+          </Typography>
         </Stack>
       </Stack>
     </Stack>
