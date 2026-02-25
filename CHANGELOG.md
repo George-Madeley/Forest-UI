@@ -1,0 +1,88 @@
+## 1.0.0 (2026-02-25)
+
+### Features
+
+* added ability to extend gRPC mutation key ([3a707ae](https://github.com/George-Madeley/Forest-UI/commit/3a707ae4d5b78287b2620c0c70d73637294fc0c8))
+* added coordinate field components ([196d5d1](https://github.com/George-Madeley/Forest-UI/commit/196d5d1fbe8528d019ebf42cdb2490a6acd06e93))
+* added coordinate utility functions ([eafcd5f](https://github.com/George-Madeley/Forest-UI/commit/eafcd5f50b781fa7db73df7a0613ca3703b5edf4))
+* added documentation website ([7726065](https://github.com/George-Madeley/Forest-UI/commit/7726065ea14aedbbd0c9c0174c95ff86190d7150))
+* added dynamic and typesafe dependency list mechanism ([53a94b8](https://github.com/George-Madeley/Forest-UI/commit/53a94b8f2dab737448323a4d740f6b8c92e997d3))
+* added ExpandableCard component ([90daa9b](https://github.com/George-Madeley/Forest-UI/commit/90daa9ba758bf5988a245f1d0e3bb39e12e55c41))
+* added file download system for react-router framework applications ([7669e92](https://github.com/George-Madeley/Forest-UI/commit/7669e92f0d7dcd68fa875e4676c64d4808694383))
+* added format label utility functions ([81255ad](https://github.com/George-Madeley/Forest-UI/commit/81255ad7c559700a8aaaafda3a52ef19f704eab6))
+* added generic gRPC service provider ([0abda88](https://github.com/George-Madeley/Forest-UI/commit/0abda885b0f28d21e412414dabb810bec195d8da))
+* added InfoButton ([7e69ef4](https://github.com/George-Madeley/Forest-UI/commit/7e69ef4a553d14390f26dcac416c52c2d766ba8c))
+* added InfoLabel ([26192d7](https://github.com/George-Madeley/Forest-UI/commit/26192d73f1605f77dc9094319716e5d58e2fa9aa))
+* added MUI toolpad/core react router framework app provider ([97b524a](https://github.com/George-Madeley/Forest-UI/commit/97b524a5612956d467b2b6eac18a1773dc3a0e05))
+* added nesting to info label ([681a15f](https://github.com/George-Madeley/Forest-UI/commit/681a15f22f358cf522bbf86ab70fc1a86fccfa59))
+* added NotiDrawer component ([eef3674](https://github.com/George-Madeley/Forest-UI/commit/eef367431aac6e5f101046892f9ca79b168fb49f))
+* added Notification system ([0fbe842](https://github.com/George-Madeley/Forest-UI/commit/0fbe842e87a9a5bc6682daa7dace4aeda29ed422))
+* added PasswordField ([238453f](https://github.com/George-Madeley/Forest-UI/commit/238453f5bc1413a27529f30335d2722977f4dc0c))
+* added phone field component ([42780da](https://github.com/George-Madeley/Forest-UI/commit/42780daaf5cc9718f0094921f613b230536a205e))
+* added PlateButton component ([1247e9c](https://github.com/George-Madeley/Forest-UI/commit/1247e9cdd2221cee38b42c006fc05b13434d4bbc))
+* added Responsive Button component ([90c6eaf](https://github.com/George-Madeley/Forest-UI/commit/90c6eafc18dcff483e0d5eeac2870823ac88c0b3))
+* added retryAsync utility function ([e581817](https://github.com/George-Madeley/Forest-UI/commit/e581817992fbae43ed1de84818bbabcf6d7b0c72))
+* added ToggleForm component ([de6d9ab](https://github.com/George-Madeley/Forest-UI/commit/de6d9ab16d7bf91a2ed0f07257949715d0688e4c))
+* added useArray hook ([d1a6ad7](https://github.com/George-Madeley/Forest-UI/commit/d1a6ad7dd1b76e5279bbc1488fd8ddf4a503269b))
+* added useDebounce hook ([4c3cd75](https://github.com/George-Madeley/Forest-UI/commit/4c3cd759cead1bc0024d51cea51a73432d6d7b1b))
+* added useEventListener hook ([3ddc13f](https://github.com/George-Madeley/Forest-UI/commit/3ddc13f00529697ad7d9c5a74d1ec07384517fb1))
+* added usePrevious hook ([c530f2f](https://github.com/George-Madeley/Forest-UI/commit/c530f2f0977b6f445c2a2c0fb162f54e47d4cc93))
+* added useSize hook ([6a1c3bb](https://github.com/George-Madeley/Forest-UI/commit/6a1c3bb5e5f27d3badd60ecd49d2d4bc3892cb94))
+* added useStateValidation hook ([67fde16](https://github.com/George-Madeley/Forest-UI/commit/67fde168d7985c60f8f18dd8d21c6fe75d758dc5))
+* added useStateWithHistory hook ([84cf209](https://github.com/George-Madeley/Forest-UI/commit/84cf20900b41321e5ceec890d1944b4511f330cd))
+* added useStorage hook ([dbe18fc](https://github.com/George-Madeley/Forest-UI/commit/dbe18fc19cb3c0aec27674c3458b5d2bb37729b5))
+* added useTimeout hook ([978dbb7](https://github.com/George-Madeley/Forest-UI/commit/978dbb70c6c4404d6d593ff765e38d51dada8345))
+* added useToggle Hook ([646db61](https://github.com/George-Madeley/Forest-UI/commit/646db61e45248aedb52d192bedcef3246ad63c8b))
+* added useUpdateEffect hook ([336a17f](https://github.com/George-Madeley/Forest-UI/commit/336a17fd897295f69b0a59c8971e919ab524df96))
+* added useWindowSize hook ([60d4a8d](https://github.com/George-Madeley/Forest-UI/commit/60d4a8d05f9dccad1b55189136a8483c858f27f1))
+* added variants of the InfoLabel ([78c7a50](https://github.com/George-Madeley/Forest-UI/commit/78c7a5066bc5283f3d693487579cc1fc5cd007c2))
+* label generator now supports RegEx for removes and overwrites ([a0a1cdb](https://github.com/George-Madeley/Forest-UI/commit/a0a1cdbccd79ce66300760dca7084150ec0616df))
+* useNoti() not provided committed notifications ([3c044b9](https://github.com/George-Madeley/Forest-UI/commit/3c044b91efba2bcb4b2c813e53e5d00260b78771))
+* **web:** added dynamic table of contents to lib route ([3100f53](https://github.com/George-Madeley/Forest-UI/commit/3100f53cd40deff6edb62a1e7571035e64858e5a))
+
+### Fixes
+
+* **forest-ui:** gRPC Provider now updates client instance when props change ([57861ea](https://github.com/George-Madeley/Forest-UI/commit/57861ea163f0264bbd5aecbbe7ebfc4cadadcfad))
+* css issues with getMesh ([3505333](https://github.com/George-Madeley/Forest-UI/commit/3505333894ab4cac79f5b0e800b4eeaf8c5b5697))
+* disabled color for password field ([1a73cc3](https://github.com/George-Madeley/Forest-UI/commit/1a73cc377817cf30cc9c82b60ce719dcba503148))
+* general website fixes ([4501899](https://github.com/George-Madeley/Forest-UI/commit/450189955d34e0fae842415e2400f2525701bc95))
+* gRPC Provider and hook merge and override ([318453d](https://github.com/George-Madeley/Forest-UI/commit/318453d5bf097e327d21074268fb7f2eb2fa5b4d))
+* **web:** updated links ([2c3aa42](https://github.com/George-Madeley/Forest-UI/commit/2c3aa4249727dc1dd46751d1945cefdc0aab8475))
+
+### Documentation
+
+* added GitHub issue template ([08adc19](https://github.com/George-Madeley/Forest-UI/commit/08adc19062f5d3f40fc7a7f0722247d742203c8b))
+* updated readme and contributing markdowns ([4f0659c](https://github.com/George-Madeley/Forest-UI/commit/4f0659c858e4a1511c108259eedbe7dbf3776be2))
+
+### Styles
+
+* added linters and formatters ([97b00a2](https://github.com/George-Madeley/Forest-UI/commit/97b00a231b4cf9b4a685b15a8019bbb00133a8c8))
+* changed end of line to lf ([33081f8](https://github.com/George-Madeley/Forest-UI/commit/33081f842808c9375c1d200b577e4231f11259af))
+* linted project files ([f60aef6](https://github.com/George-Madeley/Forest-UI/commit/f60aef6ad93943cee2ff24de25785f9d2b440d94))
+* updated ESLint and Prettier config ([5b7be49](https://github.com/George-Madeley/Forest-UI/commit/5b7be49389b4a087375e98b21479a07975fe0ee6))
+* **web:** added wave to every page in docs ([fa17705](https://github.com/George-Madeley/Forest-UI/commit/fa17705c6a590b26a0eacd23f94373745a6c3242))
+* **web:** updated brand icon ([3415ba0](https://github.com/George-Madeley/Forest-UI/commit/3415ba0b7bd6826b19158f2c269e76b8bfbb8b06))
+
+### Chores
+
+* added assets ([8ac349b](https://github.com/George-Madeley/Forest-UI/commit/8ac349b8c7016c4978c4494d03fd0c028fc46b64))
+* init repo ([1601a86](https://github.com/George-Madeley/Forest-UI/commit/1601a8663c7f506558b49f3b2b5ae231e8d11da1))
+* updated website metadata ([75b2f26](https://github.com/George-Madeley/Forest-UI/commit/75b2f26ee87ae78fc7545eac18ad4d4056290d2c))
+* **web:** added loading, error, and not-found handlers ([8c5e555](https://github.com/George-Madeley/Forest-UI/commit/8c5e5555f766f6d358f6247e0e5580a270131980))
+
+### Refactors
+
+* renamed lib directory to src ([e160ec1](https://github.com/George-Madeley/Forest-UI/commit/e160ec15aaa021974ced4809c28e5d303a8d65a4))
+
+### Build
+
+* added docker deployment scripts for the website ([3233bb5](https://github.com/George-Madeley/Forest-UI/commit/3233bb5c50cf1a7ab8e6a163e6cd302db29ef00f))
+* added lerna for multi-package support ([d5cc000](https://github.com/George-Madeley/Forest-UI/commit/d5cc00013b67499050b5aa7a3e5aa9ce67e673eb))
+* fixed audit issues ([617d462](https://github.com/George-Madeley/Forest-UI/commit/617d4620361f0f7c2f3ec50aee1c15f43ecf57ff))
+* switched from tsup to Vite and switched from Lerna to Yarn Workspaces ([2136435](https://github.com/George-Madeley/Forest-UI/commit/2136435628c289018dae703d47b3d90d115fcafb))
+* updated index files ([fbb7ffe](https://github.com/George-Madeley/Forest-UI/commit/fbb7ffe5684668014f3c954324ad7ce5777e7b5c))
+
+### CI/CD
+
+* added CI workflow ([09b6cb6](https://github.com/George-Madeley/Forest-UI/commit/09b6cb6b244e8694c30b20d8f3727a1c1e27a000))
+* updated build system to support automatic versioning ([ada63ab](https://github.com/George-Madeley/Forest-UI/commit/ada63ab9803cd8b16ad234437a50c63573686b9e))
