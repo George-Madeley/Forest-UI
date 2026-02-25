@@ -30,7 +30,11 @@ export interface IconStatusProps {
   /**
    * Caption to render
    */
-  caption?: string | string[];
+  caption?: ReactNode;
+  /**
+   * If true, disables the inbuilt caption styling
+   */
+  disableCaptionStyling?: boolean;
   /**
    * Icon to render.
    * @requires the `color` prop to be undefined for the given `color` prop to be
@@ -228,17 +232,21 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
             ownerState={ownerState}
             size={isMedium ? "grow" : 12}
           >
-            {caption.map((line, index) => (
-              <Typography
-                color={props.disabled ? "textDisabled" : "textSecondary"}
-                fontSize="0.875rem"
-                fontWeight="light"
-                key={index}
-                sx={{ userSelect: "all" }}
-              >
-                {line}
-              </Typography>
-            ))}
+            {caption.map((line, index) =>
+              props.disableCaptionStyling ? (
+                <Typography
+                  color={props.disabled ? "textDisabled" : "textSecondary"}
+                  fontSize="0.875rem"
+                  fontWeight="light"
+                  key={index}
+                  sx={{ userSelect: "all" }}
+                >
+                  {line}
+                </Typography>
+              ) : (
+                line
+              )
+            )}
           </IconStatusCaption>
         </IconStatusContent>
       </IconStatusRoot>
