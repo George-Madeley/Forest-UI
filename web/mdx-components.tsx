@@ -1,9 +1,7 @@
-import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
-import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
+import { defaultMdxComponents } from "mui-markdown";
 import Image from "next/image";
 import { isValidElement } from "react";
 
@@ -13,6 +11,7 @@ import Equation from "~/components/Equation";
 import SectionHeading from "~/components/layout/SectionHeading";
 
 const components: MDXComponents = {
+  ...defaultMdxComponents,
   // Headings
   h1: () => null,
   h2: ({ children }) => (
@@ -88,36 +87,6 @@ const components: MDXComponents = {
     >
       {children}
     </SectionHeading>
-  ),
-
-  // Text
-  p: (props) => <Typography paragraph variant="body1" {...props} />,
-
-  // Links
-  a: (props) => <Link {...props} />,
-
-  // Horizontal rule
-  hr: (props) => <Divider sx={{ my: 2 }} {...props} />,
-
-  // Lists
-  ul: (props) => <Box component="ul" sx={{ pl: 2 }} {...props} />,
-  ol: (props) => <Box component="ol" sx={{ pl: 2 }} {...props} />,
-  li: (props) => <Typography component="li" variant="body1" {...props} />,
-
-  // Blockquote
-  blockquote: (props) => (
-    <Box
-      component="blockquote"
-      sx={{
-        borderLeft: 4,
-        borderColor: "primary.main",
-        pl: 2,
-        ml: 0,
-        fontStyle: "italic",
-        color: "text.secondary",
-      }}
-      {...props}
-    />
   ),
 
   img: (props) => (
