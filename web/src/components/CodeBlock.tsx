@@ -11,7 +11,7 @@ import {
 } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 export default function CodeBlock(props: SyntaxHighlighterProps) {
-  const { mode } = useColorScheme();
+  const { colorScheme } = useColorScheme();
 
   return (
     <SyntaxHighlighter
@@ -22,7 +22,7 @@ export default function CodeBlock(props: SyntaxHighlighterProps) {
         maxWidth: "100%",
         overflowX: "auto",
       }}
-      style={mode === "dark" ? vscDarkPlus : vs}
+      style={colorScheme === "dark" ? vscDarkPlus : vs}
     />
   );
 }
