@@ -3,6 +3,8 @@
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent } from "react";
 
+import { Cardinal, Decimal, isCardinalNegative } from "../../utils/coordinates";
+
 interface CoordinateDecimalFieldProps
   extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
@@ -12,12 +14,12 @@ interface CoordinateDecimalFieldProps
   /**
    * The controlled value
    */
-  value: number;
+  value: Decimal;
   /**
    * The callback to the onchange event
    * @param value - The newly entered value
    */
-  onChange: (value: number) => void;
+  onChange: (value: Decimal) => void;
 }
 
 /**
@@ -26,21 +28,33 @@ interface CoordinateDecimalFieldProps
 export function CoordinateDecimalField(props: CoordinateDecimalFieldProps) {
   const { value, onChange, direction, ...textFieldProps } = props;
 
+  const minus = isCardinalNegative(value.cardinal) ? "-" : "";
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    console.log(`target: ${event.target.value}`);
+    const isNegative = event.target.value.startsWith("-");
+    const cardinal: Cardinal =
+      direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E";
+    let degrees = Number(event.target.value);
+    degrees = Math.abs(Number.isNaN(degrees) ? 0 : degrees);
+    const maxDegrees = direction === "lat" ? 90 : 180;
+    if (degrees > maxDegrees) {
+      return;
+    }
+    onChange({
+      cardinal,
+      degrees,
+    });
+  };
+
   return (
     <TextField
       {...textFieldProps}
-      onChange={(
-        event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-      ) => {
-        const value = Number(event.target.value);
-        if (
-          (direction === "lat" && value <= 90 && value >= -90) ||
-          (direction === "lng" && value <= 180 && value >= -180)
-        )
-          onChange(value);
-      }}
+      onChange={handleChange}
       type="number"
-      value={String(value)}
+      value={minus + String(value.degrees || "")}
     />
   );
 }

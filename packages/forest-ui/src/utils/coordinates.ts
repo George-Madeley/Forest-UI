@@ -10,32 +10,28 @@ export const coordinateFormat = ["decimal", "DDM", "DMS"] as const;
 export type CoordinateFormat = (typeof coordinateFormat)[number];
 
 /**
+ * Latitude cardinals
+ */
+export type LatitudeCardinal = "N" | "S";
+
+/**
+ * Longitude cardinals
+ */
+export type LongitudeCardinal = "E" | "W";
+
+/**
  * Coordinate cardinal value
  */
-export type Cardinal = "N" | "E" | "S" | "W";
+export type Cardinal = LatitudeCardinal | LongitudeCardinal;
 
 /**
- * The available units of measurement for DMS
+ * Coordinate format in Decimals
  */
-export type DmsUnits = "°" | "'" | '"';
-
-/**
- * The available units of measurement for DDM
- */
-export type DdmUnits = ExplicitExclude<DmsUnits, '"'>;
-
-/**
- * Latitude format in Degrees and Decimal Minutes
- */
-export interface DDM {
+export interface Decimal {
   /**
    * Coordinates degrees
    */
   degrees: number;
-  /**
-   * Coordinates minutes
-   */
-  minutes: number;
   /**
    * Cardinal direction
    */
@@ -43,7 +39,17 @@ export interface DDM {
 }
 
 /**
- * Latitude format in Degrees, Minutes, and Seconds
+ * Coordinate format in Degrees and Decimal Minutes
+ */
+export interface DDM extends Decimal {
+  /**
+   * Coordinates minutes
+   */
+  minutes: number;
+}
+
+/**
+ * Coordinate format in Degrees, Minutes, and Seconds
  */
 export interface DMS extends DDM {
   /**
@@ -52,12 +58,88 @@ export interface DMS extends DDM {
   seconds: number;
 }
 
+/**
+ * Mapping from format name -> corresponding TypeScript type.
+ * Add new formats here to automatically update CoordinateFormatType.
+ */
+export interface CoordinateFormatMap {
+  decimal: Decimal;
+  DDM: DDM;
+  DMS: DMS;
+}
+
+/**
+ * Given a format string, resolve the corresponding coordinate type.
+ */
+export type CoordinateFormatType<T extends CoordinateFormat = "decimal"> =
+  CoordinateFormatMap[T];
+
+/**
+ * Check if a given cardinal corresponds to a negative direction
+ *
+ * @param cardinal - THe cardinal to check
+ * @returns True if the cardinal corresponds to a negative direction, false
+ * otherwise
+ */
+export const isCardinalNegative = (cardinal: Cardinal) =>
+  cardinal === "S" || cardinal === "W";
+
+/* ========================================================================== */
+/*                                   DECIMAL                                  */
+/* ========================================================================== */
+
+/**
+ * Converts number to decimal coordinate format
+ *
+ * @param coordinate - the value to convert
+ * @param direction - Whether the coordinate is latitude or longitude
+ * @returns The decimal format of the coordinate
+ */
+export const toDecimal = (
+  coordinate: number,
+  direction: Direction
+): Decimal => {
+  const degrees = Math.abs(coordinate);
+  const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
+  const negCardinal: Cardinal = direction === "lat" ? "S" : "W";
+  return {
+    degrees,
+    cardinal: coordinate >= 0 ? posCardinal : negCardinal,
+  };
+};
+
+/**
+ * Serialize the decimal format
+ *
+ * @param coordinate - The decimal coordinate to serialize
+ * @param decimalPlaces - The number of decimal places
+ * @returns The serialized coordinate
+ */
+export const serializeDecimal = (coordinate: Decimal, decimalPlaces = 4) =>
+  `${coordinate.degrees.toFixed(decimalPlaces)} ${coordinate.cardinal}`;
+
+/**
+ * Check of the given coordinate is of type Decimal
+ *
+ * @param coordinate - The coordinate to check the type of
+ * @returns True if Decimal, false otherwise
+ */
+export const isDecimal = (
+  coordinate: Decimal | DDM | DMS
+): coordinate is Decimal => {
+  return (
+    typeof coordinate === "object" &&
+    "degrees" in coordinate &&
+    "cardinal" in coordinate
+  );
+};
+
 /* ========================================================================== */
 /*                                     DDM                                    */
 /* ========================================================================== */
 
 /**
- * Converts a decimal coordinate value to Degrees and Decimal Minutes
+ * Converts a number to Degrees and Decimal Minutes
  *
  * @param coordinate - The converted DMS coordinate
  * @param direction - Whether the coordinate is latitude or longitude
@@ -86,8 +168,11 @@ export const toDDM = (coordinate: number, direction: Direction): DDM => {
  * @param coordinate - The DDM coordinate to serialize
  * @returns The serialize DDM value
  */
-export const serializeDDM = (coordinate: DDM): string => {
-  const minutes = coordinate.minutes.toFixed(2).toString().padStart(5, "0");
+export const serializeDDM = (coordinate: DDM, decimalPlaces = 4): string => {
+  const minutes = coordinate.minutes
+    .toFixed(decimalPlaces)
+    .toString()
+    .padStart(5, "0");
   return `${coordinate.degrees}°${minutes}'${coordinate.cardinal}`;
 };
 
@@ -97,7 +182,7 @@ export const serializeDDM = (coordinate: DDM): string => {
  * @param coordinate - The coordinate to check the type of
  * @returns True if DDM, false otherwise
  */
-const isDDM = (coordinate: DDM | DMS | number): coordinate is DDM => {
+export const isDDM = (coordinate: Decimal | DDM | DMS): coordinate is DDM => {
   return (
     typeof coordinate === "object" &&
     "degrees" in coordinate &&
@@ -153,7 +238,7 @@ export const serializeDMS = (coordinate: DMS): string => {
  * @param coordinate - The coordinate to check the type of
  * @returns True if DMS, false otherwise
  */
-const isDMS = (coordinate: DDM | DMS | number): coordinate is DMS => {
+export const isDMS = (coordinate: Decimal | DDM | DMS): coordinate is DMS => {
   return (
     typeof coordinate === "object" &&
     "degrees" in coordinate &&
@@ -164,32 +249,26 @@ const isDMS = (coordinate: DDM | DMS | number): coordinate is DMS => {
 };
 
 /* ========================================================================== */
-/*                                   DECIMAL                                  */
+/*                                  ABSTRACT                                  */
 /* ========================================================================== */
 
 /**
- * Converts DDM or DMS to decimal coordinate
+ * Converts Decimal, DDM, or DMS to number
  *
- * @param coordinate - The coordinate to convert to decimal
- * @returns The decimal coordinate or NN if error
+ * @param coordinate - The coordinate to convert to a number
+ * @returns The number of NaN if error
  */
-export const toDecimal = (coordinate: DDM | DMS): number => {
-  let decimalCoordinate = NaN;
+export const toNumber = (coordinate: Decimal | DDM | DMS): number => {
+  let value = NaN;
   if (isDMS(coordinate)) {
-    const value =
+    value =
       coordinate.degrees + coordinate.minutes / 60 + coordinate.seconds / 3600;
-    decimalCoordinate =
-      coordinate.cardinal === "S" || coordinate.cardinal === "W"
-        ? -value
-        : value;
+  } else if (isDDM(coordinate)) {
+    value = coordinate.degrees + coordinate.minutes / 60;
   } else {
-    const value = coordinate.degrees + coordinate.minutes / 60;
-    decimalCoordinate =
-      coordinate.cardinal === "S" || coordinate.cardinal === "W"
-        ? -value
-        : value;
+    value = coordinate.degrees;
   }
-  return decimalCoordinate;
+  return isCardinalNegative(coordinate.cardinal) ? value * -1 : value;
 };
 
 /**
@@ -203,10 +282,10 @@ export const format = (
   coordinate: number,
   direction: Direction,
   format: CoordinateFormat
-): DDM | DMS | number => {
+): DDM | DMS | Decimal => {
   switch (format) {
     case "decimal":
-      return coordinate;
+      return toDecimal(coordinate, direction);
       break;
     case "DDM":
       return toDDM(coordinate, direction);
@@ -225,16 +304,16 @@ export const format = (
  * @returns The serialized coordinate
  */
 export const serialize = (
-  coordinate: DMS | DDM | number,
+  coordinate: Decimal | DMS | DDM,
   decimalPlaces = 4
 ): string => {
   let serializedValue = "";
   if (isDMS(coordinate)) {
     serializedValue = serializeDMS(coordinate);
   } else if (isDDM(coordinate)) {
-    serializedValue = serializeDDM(coordinate);
+    serializedValue = serializeDDM(coordinate, decimalPlaces);
   } else {
-    serializedValue = `${coordinate.toFixed(decimalPlaces)}°`;
+    serializedValue = serializeDecimal(coordinate, decimalPlaces);
   }
   return serializedValue;
 };

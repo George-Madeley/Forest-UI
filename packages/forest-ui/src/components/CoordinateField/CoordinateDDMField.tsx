@@ -6,7 +6,7 @@ import Stack, { StackProps } from "@mui/material/Stack";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent } from "react";
 
-import { DDM } from "../../utils/coordinates";
+import { Cardinal, DDM, isCardinalNegative } from "../../utils/coordinates";
 
 /**
  * Coordinate DDM Field Props
@@ -46,16 +46,23 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
   const numberDecimals = 4;
   const multiplier = Math.pow(10, numberDecimals);
 
+  const minus = isCardinalNegative(value.cardinal) ? "-" : "";
+
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    const isNegative = event.target.value.startsWith("-");
+    const cardinal: Cardinal =
+      direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E";
+    let degrees = Math.floor(Number(event.target.value));
+    degrees = Math.abs(Number.isNaN(degrees) ? 0 : degrees);
     const maxDegrees = direction === "lat" ? 90 : 180;
-    const degrees = Math.floor(Number(event.target.value));
     if (degrees > maxDegrees) {
       return;
     }
     onChange({
       ...value,
+      cardinal,
       degrees,
     });
   };
@@ -65,6 +72,7 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
   ) => {
     const maxDegrees = direction === "lat" ? 90 : 180;
     let minutes = Number(event.target.value);
+    minutes = Math.abs(Number.isNaN(minutes) ? 0 : minutes);
     minutes = Math.floor(minutes * multiplier) / multiplier;
     if (minutes >= 60 || value.degrees >= maxDegrees) {
       return;
@@ -90,7 +98,7 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.degrees)}
+          value={minus + String(Math.floor(value.degrees) || "")}
         />
         <TextField
           {...textFieldProps}
@@ -105,7 +113,9 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
           type="number"
-          value={String(Math.floor(value.minutes * multiplier) / multiplier)}
+          value={String(
+            Math.floor(value.minutes * multiplier) / multiplier || ""
+          )}
         />
       </Stack>
       {props.helperText && (

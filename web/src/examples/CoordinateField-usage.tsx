@@ -1,13 +1,20 @@
 import CoordinateField from "@forest/ui/components/CoordinateField";
 import InfoLabel from "@forest/ui/components/InfoLabel";
+import { Decimal } from "@forest/ui/utils/coordinates";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 
 import Demo from "./Demo";
 
 export default function App() {
-  const [latitude, setLatitude] = useState<number>(0);
-  const [longitude, setLongitude] = useState<number>(0);
+  const [latitude, setLatitude] = useState<Decimal>({
+    degrees: 0,
+    cardinal: "N",
+  });
+  const [longitude, setLongitude] = useState<Decimal>({
+    degrees: 0,
+    cardinal: "E",
+  });
 
   return (
     <Demo>

@@ -6,7 +6,8 @@ import Stack, { StackProps } from "@mui/material/Stack";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent } from "react";
 
-import { DMS } from "../../utils/coordinates";
+import { Cardinal } from "../../../../../web/src/gen/forest-ui/esm/utils/coordinates";
+import { DMS, isCardinalNegative } from "../../utils/coordinates";
 
 /**
  * Coordinate DMS Field Props
@@ -43,16 +44,24 @@ interface CoordinateDmsFieldProps
 export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
   const { direction, value, onChange, gap, ...textFieldProps } = props;
 
+  const minus = isCardinalNegative(value.cardinal) ? "-" : "";
+
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    const isNegative = event.target.value.startsWith("-");
+    const cardinal: Cardinal =
+      direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E";
+    let degrees = Math.floor(Number(event.target.value));
+    degrees = Number.isNaN(degrees) ? 0 : degrees;
+    degrees *= isNegative ? -1 : 1;
     const maxDegrees = direction === "lat" ? 90 : 180;
-    const degrees = Math.floor(Number(event.target.value));
     if (degrees > maxDegrees) {
       return;
     }
     onChange({
       ...value,
+      cardinal,
       degrees,
     });
   };
@@ -61,7 +70,8 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const maxDegrees = direction === "lat" ? 90 : 180;
-    const minutes = Math.floor(Number(event.target.value));
+    let minutes = Number(event.target.value);
+    minutes = Math.floor(Math.abs(Number.isNaN(minutes) ? 0 : minutes));
     if (minutes >= 60 || value.degrees >= maxDegrees) {
       return;
     }
@@ -75,7 +85,8 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const maxDegrees = direction === "lat" ? 90 : 180;
-    const seconds = Math.floor(Number(event.target.value));
+    let seconds = Number(event.target.value);
+    seconds = Math.floor(Math.abs(Number.isNaN(seconds) ? 0 : seconds));
     if (seconds >= 60 || value.minutes >= 60 || value.degrees >= maxDegrees) {
       return;
     }
@@ -100,7 +111,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.degrees)}
+          value={minus + String(Math.floor(value.degrees) || "")}
         />
         <TextField
           {...textFieldProps}
@@ -114,7 +125,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.minutes)}
+          value={Math.floor(value.minutes) || ""}
         />
         <TextField
           {...textFieldProps}
@@ -128,7 +139,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.seconds)}
+          value={Math.floor(value.seconds) || ""}
         />
       </Stack>
       {props.helperText && (
