@@ -1,6 +1,7 @@
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
+import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import TableBody from "@mui/material/TableBody";
@@ -97,11 +98,11 @@ export default async function Page() {
             </BulletListItem>
           </List>
           <Typography>
-            When entering a value in DDM or DMS format, the value received in
-            the <Code>onChange</Code> handler has automatically been converted
-            to decimal format. However, if you would rater keep the degrees,
-            minutes, and second values separate, you can use the API listed
-            below to convert between the different formats.
+            When changing the format, the <Code>value</Code> and{" "}
+            <Code>onChange</Code> props automatically detect the coordinate
+            format type and update the types they require creating a type-safe
+            API. If you need to convert the values to a pure number, the
+            coordinate API offers a <Code>toNumber()</Code> function.
           </Typography>
           <CodePreview
             customSetup={{
@@ -118,6 +119,22 @@ export default async function Page() {
             showCode
             showPreview
           />
+          <Alert severity="warning">
+            <AlertTitle>All values are absolute</AlertTitle>
+            <Typography color="inherit">
+              Despite entering a negative value, this only changes the
+              coordinates cardinal field; all the other fields will remain
+              positive until converted to a number with <Code>toNumber()</Code>.
+            </Typography>
+            <Typography color="inherit">
+              It is also recommended to store one of the given coordinate types
+              in state instead of the number variant as the number variant can
+              cause issues with negatives numbers. (Typing in a &quot;-&quot; to
+              start a negative numbers gets converted to a &quot;-0&quot; then
+              &quot;0&quot; by JavaScript as negative zero does not exist. The
+              cardinal field in the coordinate interfaces reoslves this issue.)
+            </Typography>
+          </Alert>
           <Typography>
             <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which
             can be used to adjust the gap between each of the split fields.
@@ -139,6 +156,28 @@ export default async function Page() {
               </Typography>
             </BulletListItem>
           </List>
+          <Alert severity="warning">
+            <AlertTitle>Strange behaviours</AlertTitle>
+            <Typography color="inherit">
+              To get the <Code>CoordinateField</Code> to work with decimals and
+              negative numbers, a lot of the functionality was offloaded to the
+              native HTML. As a result, if a user types in an invalid character,
+              HTML wont block it and will instead still visualize it. However,
+              the HTML will not pass the value to the <Code>onChange</Code>{" "}
+              callback preventing us from making changes to it.
+            </Typography>
+            <Typography color="inherit">
+              Please read{" "}
+              <Link
+                color="inherit"
+                href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/number"
+                target="_blank"
+              >
+                MDN Docs
+              </Link>{" "}
+              for more information
+            </Typography>
+          </Alert>
         </Stack>
         <Stack gap={2}>
           <SectionHeading id={`${pageId}-format`} level={1}>
@@ -185,16 +224,47 @@ export default async function Page() {
               </TableRow>
               <TableRow>
                 <TableCell>
+                  <Code>LatitudeCardinal</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>&quot;N&quot; | &quot;S&quot;</Code>
+                </TableCell>
+                <TableCell>
+                  The cardinal direction of the latitude value.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>LongitudeCardinal</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>&quot;E&quot; | &quot;W&quot;</Code>
+                </TableCell>
+                <TableCell>
+                  The cardinal direction of the longitude value.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
                   <Code>Cardinal</Code>
                 </TableCell>
                 <TableCell>
-                  <Code>
-                    &quot;N&quot; | &quot;E&quot; | &quot;S&quot; |
-                    &quot;W&quot;
-                  </Code>
+                  <Code>LatitudeCardinal | LongitudeCardinal</Code>
                 </TableCell>
                 <TableCell>
                   The cardinal direction of the latitude/longitude value.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>isCardinalNegative</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>Function</Code>
+                </TableCell>
+                <TableCell>
+                  Returns True if the cardinal corresponds to a negative
+                  direction, false otherwise
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -206,6 +276,67 @@ export default async function Page() {
                 </TableCell>
                 <TableCell>
                   The units used in the Degrees Decimal Minutes format.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>Decimal</Code>
+                </TableCell>
+                <TableCell>
+                  <pre>
+                    <Code>
+                      export interface Decimal &#123;
+                      <br />
+                      &nbsp;&nbsp;degrees: number;
+                      <br />
+                      &nbsp;&nbsp;cardinal: Cardinal;
+                      <br />
+                      &#125;
+                    </Code>
+                  </pre>
+                </TableCell>
+                <TableCell>
+                  The interface to a Decimal format include the cardinal
+                  direction.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>toDecimal</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>Function</Code>
+                </TableCell>
+                <TableCell>
+                  Converts a number value to Decimal format. Takes in a value (
+                  <Code>number</Code>) coordinate and a direction (
+                  <Code>Direction</Code>) and returns the corresponding Decimal
+                  format.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>serializeDecimal</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>Function</Code>
+                </TableCell>
+                <TableCell>
+                  Serializes the given <Code>Decimal</Code> value. Takes in a
+                  coordinate (<Code>Decimal</Code>), formats and returns the
+                  result as a <Code>string</Code>.
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>
+                  <Code>isDecimal</Code>
+                </TableCell>
+                <TableCell>
+                  <Code>Function</Code>
+                </TableCell>
+                <TableCell>
+                  A type narrowing function which returns true if the given
+                  coordinate is of type <Code>Decimal</Code>.
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -357,15 +488,16 @@ export default async function Page() {
               </TableRow>
               <TableRow>
                 <TableCell>
-                  <Code>toDecimal</Code>
+                  <Code>toNumber</Code>
                 </TableCell>
                 <TableCell>
                   <Code>Function</Code>
                 </TableCell>
                 <TableCell>
-                  Converts a decimal coordinate value to decimal. Takes in a
-                  decimal (<Code>DDM</Code> or <Code>DMS</Code>) coordinate and
-                  returns the corresponding Decimal format.
+                  Converts a decimal coordinate value to a number. Takes in a
+                  coordinate (<Code>Decimal</Code>, <Code>DDM</Code>, or{" "}
+                  <Code>DMS</Code>) and returns the corresponding numerical
+                  format.
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -379,7 +511,7 @@ export default async function Page() {
                   Formats the given coordinate (<Code>number</Code>) and
                   direction (<Code>Direction</Code>) into the specified
                   coordinate format (<Code>DDM</Code>, <Code>DMS</Code>, or{" "}
-                  <Code>number</Code>).
+                  <Code>Decimal</Code>).
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -391,7 +523,7 @@ export default async function Page() {
                 </TableCell>
                 <TableCell>
                   Serializes the given coordinate (<Code>DDM</Code>,{" "}
-                  <Code>DMS</Code>, or <Code>number</Code>). Infers the
+                  <Code>DMS</Code>, or <Code>Decimal</Code>). Infers the
                   coordinate format and calls its corresponding serialization
                   function.
                 </TableCell>
