@@ -1,6 +1,7 @@
 import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -9,12 +10,12 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
+import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import formatSample from "~/examples/CoordinateField-format?raw";
-import splitSample from "~/examples/CoordinateField-split?raw";
 import usageSample from "~/examples/CoordinateField-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -75,9 +76,32 @@ export default async function Page() {
           </SectionHeading>
           <Typography>
             To specify a coordinate format, pass in the desired format into the{" "}
-            <Code>format</Code> prop. Whn entering a value in DDM or DMS format,
-            the value received in the <Code>onChange</Code> handler has
-            automatically been converted to decimal format.
+            <Code>format</Code> prop. The <Code>CoordinateField</Code> supports
+            three formats:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;Decimal&quot;</Code> (default)
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;DDM&quot;</Code> Degrees Decimal Minutes
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;DMS&quot;</Code> Degrees Minutes Seconds
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            When entering a value in DDM or DMS format, the value received in
+            the <Code>onChange</Code> handler has automatically been converted
+            to decimal format. However, if you would rater keep the degrees,
+            minutes, and second values separate, you can use the API listed
+            below to convert between the different formats.
           </Typography>
           <CodePreview
             customSetup={{
@@ -95,44 +119,29 @@ export default async function Page() {
             showPreview
           />
           <Typography>
-            It should be noted that for the user to type in a °, they should use
-            an *.
-          </Typography>
-        </Stack>
-        <Stack gap={2}>
-          <SectionHeading id={`${pageId}-split`} level={1}>
-            Split
-          </SectionHeading>
-          <Typography>
-            It may be difficult for the user to use this interface for entering
-            coordinates especially in Degrees Decimal Minutes and Degrees
-            Minutes Seconds. To solve this, the <Code>CoordinateField</Code>{" "}
-            contains a <Code>split</Code> prop which when set, splits the{" "}
-            <Code>TextField</Code> into multiple <Code>TextField</Code>&apos;s
-            depending on the format.
-          </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": splitSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
-          <Typography>
             <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which
             can be used to adjust the gap between each of the split fields.
           </Typography>
+          <Typography>
+            The entered values are automatically validated to ensure the user
+            cannot enter an invalid input. These rules differ for each input:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <b>Degrees</b> - limited between -90 and +90 if latitude, -180
+                and +180 if longitude
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <b>Minutes / Seconds</b> - Limited to between 0 and 60
+              </Typography>
+            </BulletListItem>
+          </List>
         </Stack>
         <Stack gap={2}>
-          <SectionHeading id={`${pageId}-utilities`} level={1}>
+          <SectionHeading id={`${pageId}-format`} level={1}>
             Utilities
           </SectionHeading>
           <Typography>

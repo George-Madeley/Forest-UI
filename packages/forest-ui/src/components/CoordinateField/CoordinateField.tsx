@@ -10,7 +10,7 @@ import {
   toDDM,
   toDecimal,
   toDMS,
-} from "../utils/coordinates";
+} from "../../utils/coordinates";
 import { CoordinateDDMField } from "./CoordinateDDMField";
 import { CoordinateDecimalField } from "./CoordinateDecimalField";
 import { CoordinateDmsField } from "./CoordinateDMSField";
@@ -18,10 +18,8 @@ import { CoordinateDmsField } from "./CoordinateDMSField";
 /**
  * Coordinate Field Props
  */
-interface CoordinateFieldProps extends Omit<
-  TextFieldProps,
-  "onChange" | "value"
-> {
+interface CoordinateFieldProps
+  extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
    * The coordinate format to use
    */
@@ -40,11 +38,6 @@ interface CoordinateFieldProps extends Omit<
    */
   onChange: (value: number) => void;
   /**
-   * Split the field into three separate fields. One for Degrees, one for
-   * minutes, and the other for seconds
-   */
-  split?: boolean;
-  /**
    * The gap between the TextFields and HelperText when `split` is true
    */
   gap?: StackProps["gap"];
@@ -62,7 +55,6 @@ export default function CoordinateField(props: CoordinateFieldProps) {
     direction,
     value,
     onChange,
-    split,
     gap,
     ...textFieldProps
   } = props;
@@ -85,7 +77,19 @@ export default function CoordinateField(props: CoordinateFieldProps) {
       return (
         <CoordinateDecimalField
           {...textFieldProps}
+          direction={direction}
           onChange={onChange}
+          sx={{
+            "& input[type=number]::-webkit-outer-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            "& input[type=number]::-webkit-inner-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            ...textFieldProps.sx,
+          }}
           value={value}
         />
       );
@@ -97,7 +101,17 @@ export default function CoordinateField(props: CoordinateFieldProps) {
           direction={direction}
           gap={gap}
           onChange={handleDdmChange}
-          split={split}
+          sx={{
+            "& input[type=number]::-webkit-outer-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            "& input[type=number]::-webkit-inner-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            ...textFieldProps.sx,
+          }}
           value={toDDM(value, direction)}
         />
       );
@@ -109,7 +123,17 @@ export default function CoordinateField(props: CoordinateFieldProps) {
           direction={props.direction}
           gap={gap}
           onChange={handleDmsChange}
-          split={split}
+          sx={{
+            "& input[type=number]::-webkit-outer-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            "& input[type=number]::-webkit-inner-spin-button": {
+              "-webkit-appearance": "none",
+              margin: 0,
+            },
+            ...textFieldProps.sx,
+          }}
           value={toDMS(value, direction)}
         />
       );

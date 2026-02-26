@@ -1,0 +1,116 @@
+"use client";
+
+import FormHelperText from "@mui/material/FormHelperText";
+import InputAdornment from "@mui/material/InputAdornment";
+import Stack, { StackProps } from "@mui/material/Stack";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { ChangeEvent } from "react";
+
+import { DDM } from "../../utils/coordinates";
+
+/**
+ * Coordinate DDM Field Props
+ */
+interface CoordinateDDMFieldProps
+  extends Omit<TextFieldProps, "onChange" | "value"> {
+  /**
+   * Direction (i.e., latitude or longitude)
+   */
+  direction: "lat" | "lng";
+  /**
+   * The controlled value
+   */
+  value: DDM;
+  /**
+   * The callback to the onchange event
+   * @param value - The newly entered value
+   */
+  onChange: (value: DDM) => void;
+  /**
+   * Split the field into two separate fields. One for Degrees and the other for
+   * decimal minutes
+   */
+  split?: boolean;
+  /**
+   * The gap between the TextFields and HelperText when `split` is true
+   */
+  gap?: StackProps["gap"];
+}
+
+/**
+ * Coordinate DDM field component
+ */
+export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
+  const { direction, value, onChange, gap, ...textFieldProps } = props;
+
+  const numberDecimals = 4;
+  const multiplier = Math.pow(10, numberDecimals);
+
+  const handleDegreeChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const maxDegrees = direction === "lat" ? 90 : 180;
+    const degrees = Math.floor(Number(event.target.value));
+    if (degrees > maxDegrees) {
+      return;
+    }
+    onChange({
+      ...value,
+      degrees,
+    });
+  };
+
+  const handleMinutesChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const maxDegrees = direction === "lat" ? 90 : 180;
+    let minutes = Number(event.target.value);
+    minutes = Math.floor(minutes * multiplier) / multiplier;
+    if (minutes >= 60 || value.degrees >= maxDegrees) {
+      return;
+    }
+    onChange({
+      ...value,
+      minutes,
+    });
+  };
+
+  return (
+    <Stack gap={gap}>
+      <Stack direction={{ xs: "column", md: "row" }} gap={gap}>
+        <TextField
+          {...textFieldProps}
+          label="Degrees"
+          onChange={handleDegreeChange}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">&deg;</InputAdornment>
+              ),
+            },
+          }}
+          sx={{ flex: 1, ...textFieldProps.sx }}
+          value={Math.floor(value.degrees)}
+        />
+        <TextField
+          {...textFieldProps}
+          label="Decimal Minutes"
+          onChange={handleMinutesChange}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">&prime;</InputAdornment>
+              ),
+            },
+          }}
+          sx={{ flex: 1, ...textFieldProps.sx }}
+          type="number"
+          value={String(Math.floor(value.minutes * multiplier) / multiplier)}
+        />
+      </Stack>
+      {props.helperText && (
+        <FormHelperText error={props.error}>{props.helperText}</FormHelperText>
+      )}
+    </Stack>
+  );
+}

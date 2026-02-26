@@ -122,7 +122,7 @@ export const toDMS = (coordinate: number, direction: Direction): DMS => {
   const degrees = Math.floor(absolute);
   const minutesNotTruncated = (absolute - degrees) * 60;
   const minutes = Math.floor(minutesNotTruncated);
-  const seconds = Math.round((minutesNotTruncated - minutes) * 60);
+  const seconds = Math.floor((minutesNotTruncated - minutes) * 60);
 
   const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
   const negCardinal: Cardinal = direction === "lat" ? "S" : "W";
