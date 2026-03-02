@@ -1,4 +1,4 @@
-import { faCss3Alt } from "@fortawesome/free-brands-svg-icons/faCss3alt";
+import { faCss3Alt } from "@fortawesome/free-brands-svg-icons/faCss3Alt";
 import { faDev } from "@fortawesome/free-brands-svg-icons/faDev";
 import { faHtml5 } from "@fortawesome/free-brands-svg-icons/faHtml5";
 import { faNode } from "@fortawesome/free-brands-svg-icons/faNode";

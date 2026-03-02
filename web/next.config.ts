@@ -1,10 +1,10 @@
-import { readFileSync } from "fs";
 import createMDX from "@next/mdx";
+import { readFileSync } from "fs";
 import type { NextConfig } from "next";
 import { dirname, join, resolve } from "path";
-import { fileURLToPath } from "url";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
+import { fileURLToPath } from "url";
 
 const isProd = process.env.NODE_ENV === "production";
 
