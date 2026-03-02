@@ -5,7 +5,7 @@ import TabList from "@mui/lab/TabList";
 import TabPanel from "@mui/lab/TabPanel";
 import Box from "@mui/material/Box";
 import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
-import Card, { cardClasses } from "@mui/material/Card";
+import Card from "@mui/material/Card";
 import CardMedia from "@mui/material/CardMedia";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
@@ -41,14 +41,7 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
   };
 
   return (
-    <Stack
-      gap={{ xs: 3, sm: 4 }}
-      sx={{
-        [`& .${cardClasses.root}`]: {
-          borderRadius: "1.5rem",
-        },
-      }}
-    >
+    <Stack gap={{ xs: 3, sm: 4 }}>
       <Stack
         alignItems="center"
         gap={{ xs: 1, sm: 1.5 }}
