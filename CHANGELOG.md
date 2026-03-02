@@ -2,43 +2,43 @@
 
 ### Features
 
-* added code block formatting and styling ([56dce0d](https://github.com/George-Madeley/Forest-UI/commit/56dce0d2bfcabf793f993c8fb8c144a522c6f2f1))
-* added courses feature to home page ([8e7b42b](https://github.com/George-Madeley/Forest-UI/commit/8e7b42bffa6cb98271ca1f5f68834e1545670f08))
-* added learning contents page ([0aaf1f7](https://github.com/George-Madeley/Forest-UI/commit/0aaf1f76b8901eba81cfc121e7ffd8990d70a411))
-* added learning links to home page footer ([fae7d2b](https://github.com/George-Madeley/Forest-UI/commit/fae7d2bbd5f6689a38c443a1733d703846843266))
-* added overview and license page to learn routes ([37a071c](https://github.com/George-Madeley/Forest-UI/commit/37a071c5f491fbd424f1ea3ee8a431d5bf1f4206))
-* rendering all markdown documents ([e0d0e48](https://github.com/George-Madeley/Forest-UI/commit/e0d0e480431ea33aa629740cd71207ee0210fdf7))
+- added code block formatting and styling ([56dce0d](https://github.com/George-Madeley/Forest-UI/commit/56dce0d2bfcabf793f993c8fb8c144a522c6f2f1))
+- added courses feature to home page ([8e7b42b](https://github.com/George-Madeley/Forest-UI/commit/8e7b42bffa6cb98271ca1f5f68834e1545670f08))
+- added learning contents page ([0aaf1f7](https://github.com/George-Madeley/Forest-UI/commit/0aaf1f76b8901eba81cfc121e7ffd8990d70a411))
+- added learning links to home page footer ([fae7d2b](https://github.com/George-Madeley/Forest-UI/commit/fae7d2bbd5f6689a38c443a1733d703846843266))
+- added overview and license page to learn routes ([37a071c](https://github.com/George-Madeley/Forest-UI/commit/37a071c5f491fbd424f1ea3ee8a431d5bf1f4206))
+- rendering all markdown documents ([e0d0e48](https://github.com/George-Madeley/Forest-UI/commit/e0d0e480431ea33aa629740cd71207ee0210fdf7))
 
 ### Fixes
 
-* added vertical scroll to the table of contents ([b9e9a14](https://github.com/George-Madeley/Forest-UI/commit/b9e9a146012b4c976f07a71dc401291976d21123))
-* code blocks startup color no matching user preferred color scheme ([141e802](https://github.com/George-Madeley/Forest-UI/commit/141e802ce9579c10f84531035c06fbc8022beb8c))
-* image and code horizontal overflow ([40608f1](https://github.com/George-Madeley/Forest-UI/commit/40608f177f3ea56d5f620d12c82cbc6255c0af3a))
-* images now load correctly ([f6aa766](https://github.com/George-Madeley/Forest-UI/commit/f6aa76618b249b8f8286e6eccf801d8a314f61cb))
-* markdown equations now render correctly ([ea88d1c](https://github.com/George-Madeley/Forest-UI/commit/ea88d1c42c9cd9ffec2c7f3dce717cd3b639db6d))
-* navigation sidebar in the `/learn/*` routes ([e77f9f8](https://github.com/George-Madeley/Forest-UI/commit/e77f9f8461676c1c5d0ef8ac321491ea61b3736d))
-* removed markdown contents section from generated pages ([08bcd95](https://github.com/George-Madeley/Forest-UI/commit/08bcd95da80f8dec43cca815f92186cdbfcdc69f))
-* table of contents highlighting and ordering on markdown pages ([a63aa34](https://github.com/George-Madeley/Forest-UI/commit/a63aa345054cfea460ad60d68f34c03f81e503b1))
+- added vertical scroll to the table of contents ([b9e9a14](https://github.com/George-Madeley/Forest-UI/commit/b9e9a146012b4c976f07a71dc401291976d21123))
+- code blocks startup color no matching user preferred color scheme ([141e802](https://github.com/George-Madeley/Forest-UI/commit/141e802ce9579c10f84531035c06fbc8022beb8c))
+- image and code horizontal overflow ([40608f1](https://github.com/George-Madeley/Forest-UI/commit/40608f177f3ea56d5f620d12c82cbc6255c0af3a))
+- images now load correctly ([f6aa766](https://github.com/George-Madeley/Forest-UI/commit/f6aa76618b249b8f8286e6eccf801d8a314f61cb))
+- markdown equations now render correctly ([ea88d1c](https://github.com/George-Madeley/Forest-UI/commit/ea88d1c42c9cd9ffec2c7f3dce717cd3b639db6d))
+- navigation sidebar in the `/learn/*` routes ([e77f9f8](https://github.com/George-Madeley/Forest-UI/commit/e77f9f8461676c1c5d0ef8ac321491ea61b3736d))
+- removed markdown contents section from generated pages ([08bcd95](https://github.com/George-Madeley/Forest-UI/commit/08bcd95da80f8dec43cca815f92186cdbfcdc69f))
+- table of contents highlighting and ordering on markdown pages ([a63aa34](https://github.com/George-Madeley/Forest-UI/commit/a63aa345054cfea460ad60d68f34c03f81e503b1))
 
 ### Styles
 
-* fixed linting and formatting issues ([5650ca3](https://github.com/George-Madeley/Forest-UI/commit/5650ca362d114f3f8d1d4ec06e725b3bd2b591a0))
+- fixed linting and formatting issues ([5650ca3](https://github.com/George-Madeley/Forest-UI/commit/5650ca362d114f3f8d1d4ec06e725b3bd2b591a0))
 
 ### Refactors
 
-* grouped note navigation items via dropdown menus ([a1b3dc7](https://github.com/George-Madeley/Forest-UI/commit/a1b3dc781c8c8b5d8cdf33b326b79b31d03b5e71))
-* removed border radius from courses section on homepage ([7f8a857](https://github.com/George-Madeley/Forest-UI/commit/7f8a85738f2ed53ceaacf8856ff533f53b004f04))
-* split markdown files into separate smaller files ([cc1a4c7](https://github.com/George-Madeley/Forest-UI/commit/cc1a4c772922cac0b739e9f6bd45e03cd92203fe))
-* switched to library for markdown to MUI components ([125cb6a](https://github.com/George-Madeley/Forest-UI/commit/125cb6af59d2688d100e500795bc5056c653f738))
+- grouped note navigation items via dropdown menus ([a1b3dc7](https://github.com/George-Madeley/Forest-UI/commit/a1b3dc781c8c8b5d8cdf33b326b79b31d03b5e71))
+- removed border radius from courses section on homepage ([7f8a857](https://github.com/George-Madeley/Forest-UI/commit/7f8a85738f2ed53ceaacf8856ff533f53b004f04))
+- split markdown files into separate smaller files ([cc1a4c7](https://github.com/George-Madeley/Forest-UI/commit/cc1a4c772922cac0b739e9f6bd45e03cd92203fe))
+- switched to library for markdown to MUI components ([125cb6a](https://github.com/George-Madeley/Forest-UI/commit/125cb6af59d2688d100e500795bc5056c653f738))
 
 ### Build
 
-* added notes submodule ([63e0621](https://github.com/George-Madeley/Forest-UI/commit/63e06216e8cccd4a0cc91406750c7a952d052eb3))
-* updated dependencies ([fe76a27](https://github.com/George-Madeley/Forest-UI/commit/fe76a277ff049625f0328254a019861238adfcaa))
+- added notes submodule ([63e0621](https://github.com/George-Madeley/Forest-UI/commit/63e06216e8cccd4a0cc91406750c7a952d052eb3))
+- updated dependencies ([fe76a27](https://github.com/George-Madeley/Forest-UI/commit/fe76a277ff049625f0328254a019861238adfcaa))
 
 ### CI/CD
 
-* updated build scripts ([127366f](https://github.com/George-Madeley/Forest-UI/commit/127366f21988a2e0b4d3bccfb83c97af8c7bf8e1))
+- updated build scripts ([127366f](https://github.com/George-Madeley/Forest-UI/commit/127366f21988a2e0b4d3bccfb83c97af8c7bf8e1))
 
 ## 1.0.0 (2026-02-25)
 

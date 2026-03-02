@@ -536,7 +536,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/CoordinateField.tsx" />
+        <DependencyTable file="components/CoordinateField/CoordinateField.tsx" />
       </Stack>
     </Stack>
   );

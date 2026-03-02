@@ -5,8 +5,10 @@ import { ChangeEvent } from "react";
 
 import { Cardinal, Decimal, isCardinalNegative } from "../../utils/coordinates";
 
-interface CoordinateDecimalFieldProps
-  extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateDecimalFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
    * Direction (i.e., latitude or longitude)
    */

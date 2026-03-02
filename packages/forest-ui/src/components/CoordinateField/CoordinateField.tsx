@@ -20,8 +20,9 @@ import { CoordinateDmsField } from "./CoordinateDMSField";
 /**
  * Coordinate Field Props
  */
-interface CoordinateFieldProps<Format extends CoordinateFormat = "decimal">
-  extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateFieldProps<
+  Format extends CoordinateFormat = "decimal",
+> extends Omit<TextFieldProps, "onChange" | "value"> {
   /**
    * The coordinate format to use
    */

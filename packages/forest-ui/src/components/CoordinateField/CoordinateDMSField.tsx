@@ -6,14 +6,15 @@ import Stack, { StackProps } from "@mui/material/Stack";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent } from "react";
 
-import { Cardinal } from "../../../../../web/src/gen/forest-ui/esm/utils/coordinates";
-import { DMS, isCardinalNegative } from "../../utils/coordinates";
+import { Cardinal, DMS, isCardinalNegative } from "../../utils/coordinates";
 
 /**
  * Coordinate DMS Field Props
  */
-interface CoordinateDmsFieldProps
-  extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateDmsFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
    * Direction (i.e., latitude or longitude)
    */
