@@ -40,6 +40,7 @@ COPY . .
 WORKDIR /app/web
 RUN yarn gen:lib
 RUN yarn gen:deps
+RUN yarn gen:learn
 RUN yarn build
 
 # Production image, copy all the files and run next

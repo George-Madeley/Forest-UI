@@ -37,6 +37,7 @@ jobs:
         run: |
           yarn workspace web gen:lib
           yarn workspace web gen:deps
+          yarn workspace web gen:learn
           yarn workspaces foreach -Apt run build
 
       - name: Release
