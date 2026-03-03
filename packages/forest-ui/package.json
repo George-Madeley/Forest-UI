@@ -97,5 +97,8 @@
   },
   "type": "module",
   "types": "./dist/types/index.d.ts",
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "dependencies": {
+    "dompurify": "^3.3.1"
+  }
 }

@@ -4,6 +4,8 @@ import { useSnackbar } from "notistack";
 import { ReactNode, useCallback, useContext, useMemo } from "react";
 
 import notiContext, { Noti, NotiContentOptions } from "../contexts/notiContext";
+import isHtml from "../utils/isHtml";
+import toHTML from "../utils/toHtml";
 
 interface UseNotiReturn {
   /**
@@ -120,6 +122,11 @@ export default function useNoti(): UseNotiReturn {
     (notification: Noti) => {
       let body: ReactNode | null = null;
       if (
+        typeof notification.message === "string" &&
+        isHtml(notification.message)
+      ) {
+        body = toHTML(notification.message);
+      } else if (
         typeof notification.message === "string" ||
         typeof notification.message === "number" ||
         typeof notification.message === "boolean"
