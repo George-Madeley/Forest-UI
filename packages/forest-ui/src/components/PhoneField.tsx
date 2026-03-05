@@ -50,11 +50,16 @@ export default function PhoneField(props: PhoneFieldProps) {
       value: value,
       countries: defaultCountries,
       onChange: (data) => {
-        // CHeck if the input value is empty without the country code
+        // Check if the input value is empty without the country code
         const phoneValue = data.phone
           .replace(`+${data.country.dialCode}`, "")
           .trim();
-        onChange(phoneValue ? data.phone : "");
+        // Remove the "+" character. It's a wasted character for embedded
+        // systems and therefore not needed when applied.
+        // In addition, if `PhoneField` is given a phone number without a "+"
+        // character, it will automatically add one resulting in an
+        // unintentional _dirty_ field if controlled by `react-hook-form`
+        onChange(phoneValue ? data.phone.replace("+", "") : "");
       },
     });
 
