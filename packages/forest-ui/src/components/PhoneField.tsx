@@ -36,13 +36,17 @@ interface PhoneFieldProps extends Omit<TextFieldProps, "onChange" | "value"> {
    * Teh default selected country. Default "us"
    */
   defaultCountry?: CountryIso2;
+  /**
+   * The custom source file location for the flags
+   */
+  src?: string;
 }
 
 /**
  * Phone number field component
  */
 export default function PhoneField(props: PhoneFieldProps) {
-  const { value, onChange, ...textFieldProps } = props;
+  const { value, onChange, src, ...textFieldProps } = props;
 
   const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } =
     usePhoneInput({
@@ -128,6 +132,7 @@ export default function PhoneField(props: PhoneFieldProps) {
                       <FlagImage
                         iso2={country.iso2}
                         style={{ marginRight: "8px" }}
+                        src={src ? `${src}/${country.iso2}.svg` : undefined}
                       />
                       <Typography marginRight="8px">{country.name}</Typography>
                       <Typography color="gray">+{country.dialCode}</Typography>
