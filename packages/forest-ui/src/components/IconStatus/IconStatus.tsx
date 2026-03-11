@@ -129,9 +129,11 @@ const IconStatusIcon = styled(Grid, {
 const IconStatusContent = styled(Grid, {
   name: iconStatusName,
   slot: "content",
-})<{ ownerState: IconStatusOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: IconStatusOwnerState }>(({ ownerState, theme }) => ({
   alignItems: ownerState.isMedium ? "center" : "start",
   flexDirection: ownerState.isMedium ? "row" : "column",
+  fontSize: "0.9rem",
+  color: theme.palette.text.secondary,
 }));
 
 /**
@@ -172,7 +174,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
 
     const ownerState = { ...props, isMedium };
 
-    const iconContainer = (
+    const iconContainer = props.icon ? (
       <IconStatusIcon
         container
         ownerState={ownerState}
@@ -180,7 +182,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
       >
         {props.icon}
       </IconStatusIcon>
-    );
+    ) : null;
 
     return (
       <IconStatusRoot
