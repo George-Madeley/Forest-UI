@@ -132,6 +132,12 @@ interface InfoLabelOwnerState {
    * False if `info` is set to `null`
    */
   hasInfo?: boolean;
+  /**
+   * The position to place the alert relative to the info item
+   */
+  position?: NonNullable<
+    NonNullable<InfoLabelLayoutProps["slotProps"]>["alert"]
+  >["position"];
 }
 
 /**
@@ -148,8 +154,15 @@ const InfoLabelStack = styled(Stack, {
 const InfoLabelAlert = styled(Alert, {
   name: infoLabelName,
   slot: "alert" satisfies InfoLabelClassKey,
-})(() => ({
+})<{ ownerState: InfoLabelOwnerState }>(({ ownerState }) => ({
   width: "100%",
+  ...(ownerState.position === "below"
+    ? {
+        marginTop: "0.3rem",
+      }
+    : {
+        marginBottom: "0.3rem",
+      }),
 }));
 
 /**
@@ -267,7 +280,11 @@ const AlertWrapper = forwardRef<
       direction={position === "above" ? "column" : "column-reverse"}
     >
       <Collapse in={open} sx={{ ml: 1 * nested }}>
-        <InfoLabelAlert {...alertProps} severity="info">
+        <InfoLabelAlert
+          {...alertProps}
+          ownerState={{ position }}
+          severity="info"
+        >
           {props.info}
         </InfoLabelAlert>
       </Collapse>
