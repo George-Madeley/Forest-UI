@@ -1,3 +1,5 @@
+export { default as AwesomeIcon } from "./AwesomeIcon";
+export * from "./AwesomeIcon";
 export { default as CoordinateField } from "./CoordinateField";
 export * from "./CoordinateField";
 export { default as ExpandableCard } from "./ExpandableCard";
