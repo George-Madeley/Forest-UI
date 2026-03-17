@@ -184,7 +184,7 @@ const InfoLabelText = styled(Grid, {
   name: infoLabelName,
   slot: "label" satisfies InfoLabelClassKey,
 })<{ ownerState: InfoLabelOwnerState }>(({ ownerState, theme }) => ({
-  pl: ownerState.nested ?? 0,
+  paddingLeft: theme.spacing(ownerState.nested ?? 0),
   color: ownerState.disabled
     ? theme.palette.text.disabled
     : theme.palette.text.primary,
@@ -214,8 +214,8 @@ const InfoLabelIconButton = styled(IconButton, {
 const InfoLabelChild = styled(Grid, {
   name: infoLabelName,
   slot: "child" satisfies InfoLabelClassKey,
-})<{ ownerState: InfoLabelOwnerState }>(({ ownerState }) => ({
-  pl: ownerState.nested ?? 0,
+})<{ ownerState: InfoLabelOwnerState }>(({ ownerState, theme }) => ({
+  paddingLeft: theme.spacing(ownerState.nested ?? 0),
 }));
 
 /* ========================================================================== */
@@ -279,7 +279,7 @@ const AlertWrapper = forwardRef<
     <InfoLabelStack
       direction={position === "above" ? "column" : "column-reverse"}
     >
-      <Collapse in={open} sx={{ ml: 1 * nested }}>
+      <Collapse in={open} sx={{ ml: nested }}>
         <InfoLabelAlert
           {...alertProps}
           ownerState={{ position }}
@@ -380,7 +380,10 @@ const InfoLabelLayout = forwardRef<
       {size === "small" && props.label && (
         <>
           <InfoLabelRoot container size={12}>
-            <InfoLabelText ownerState={{ disabled: true, nested }} size="grow">
+            <InfoLabelText
+              ownerState={{ disabled: props.disabled, nested }}
+              size="grow"
+            >
               {props.label}
             </InfoLabelText>
             {props.info && (
@@ -409,7 +412,10 @@ const InfoLabelLayout = forwardRef<
       {size === "medium" && (
         <>
           {props.label && (
-            <InfoLabelText ownerState={{ nested }} size={{ xs: 9, md: 3 }}>
+            <InfoLabelText
+              ownerState={{ disabled: props.disabled, nested }}
+              size={{ xs: 9, md: 3 }}
+            >
               {props.label}
             </InfoLabelText>
           )}
