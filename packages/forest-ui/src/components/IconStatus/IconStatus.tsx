@@ -130,7 +130,7 @@ const IconStatusContent = styled(Grid, {
   name: iconStatusName,
   slot: "content",
 })<{ ownerState: IconStatusOwnerState }>(({ ownerState, theme }) => ({
-  alignItems: ownerState.isMedium ? "center" : "start",
+  alignItems: "start",
   flexDirection: ownerState.isMedium ? "row" : "column",
   fontSize: "0.9rem",
   color: theme.palette.text.secondary,
@@ -150,7 +150,10 @@ const IconStatusHeading = styled(Grid, {
 const IconStatusCaption = styled(Grid, {
   name: iconStatusName,
   slot: "caption",
-})<{ ownerState: IconStatusOwnerState }>(() => ({}));
+})<{ ownerState: IconStatusOwnerState }>(() => ({
+  display: "flex",
+  flexDirection: "column",
+}));
 
 /**
  * Renders a status element with an accommodating icon and caption
@@ -236,6 +239,8 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           >
             {caption.map((line, index) =>
               props.disableCaptionStyling ? (
+                line
+              ) : (
                 <Typography
                   color={props.disabled ? "textDisabled" : "textSecondary"}
                   fontSize="0.875rem"
@@ -245,8 +250,6 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
                 >
                   {line}
                 </Typography>
-              ) : (
-                line
               )
             )}
           </IconStatusCaption>
