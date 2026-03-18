@@ -1,7 +1,10 @@
 "use client";
 
 import CancelIcon from "@mui/icons-material/Cancel";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ErrorIcon from "@mui/icons-material/Error";
 import InfoIcon from "@mui/icons-material/Info";
+import WarningIcon from "@mui/icons-material/Warning";
 import Alert, { AlertProps } from "@mui/material/Alert";
 import Collapse from "@mui/material/Collapse";
 import Grid from "@mui/material/Grid";
@@ -11,9 +14,10 @@ import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { ProviderContext } from "notistack";
-import React, {
+import {
   forwardRef,
   PropsWithChildren,
+  ReactNode,
   useCallback,
   useState,
 } from "react";
@@ -35,11 +39,16 @@ export interface InfoLabelProps {
   /**
    * The info message to fire
    */
-  info: React.ReactNode;
+  info: ReactNode;
   /**
    * The label of the contained item
    */
-  label?: React.ReactNode;
+  label?: ReactNode;
+  /**
+   * The severity of the info message
+   * @default "info"
+   */
+  severity?: AlertProps["severity"];
   /**
    * Adds a left margin to the label. The margin is multiplied by the given
    * number
@@ -218,6 +227,38 @@ const InfoLabelChild = styled(Grid, {
   paddingLeft: theme.spacing(ownerState.nested ?? 0),
 }));
 
+/**
+ * Icon props
+ */
+type IconProps = Pick<InfoLabelProps, "severity"> & { cancel?: boolean };
+
+/**
+ * Icon for the different severities
+ */
+function Icon(props: IconProps) {
+  let ActiveIcon = InfoIcon;
+  if (!props.cancel) {
+    switch (props.severity) {
+      case "error":
+        ActiveIcon = ErrorIcon;
+        break;
+      case "warning":
+        ActiveIcon = WarningIcon;
+        break;
+      case "success":
+        ActiveIcon = CheckCircleIcon;
+        break;
+      case "info":
+      default:
+        ActiveIcon = InfoIcon;
+        break;
+    }
+  } else {
+    ActiveIcon = CancelIcon;
+  }
+  return <ActiveIcon color={props.severity ?? "info"} />;
+}
+
 /* ========================================================================== */
 /*                                   WRAPPER                                  */
 /* ========================================================================== */
@@ -230,14 +271,18 @@ const NotiWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function NotiWrapper(props, ref) {
+  const { info, severity, slotProps } = props;
   const { addNoti } = useNoti();
 
   /**
    * Add info notification when clicking notification button
    */
   const handleClick = useCallback(() => {
-    addNoti(props.info ?? "", { ...props.slotProps?.noti, variant: "info" });
-  }, [addNoti, props.info, props.slotProps?.noti]);
+    addNoti(info ?? "", {
+      ...slotProps?.noti,
+      variant: severity ?? "info",
+    });
+  }, [addNoti, info, severity, slotProps?.noti]);
 
   return (
     <InfoLabelLayout
@@ -249,7 +294,7 @@ const NotiWrapper = forwardRef<
           ownerState={{ hasInfo: !!props.info }}
           tabIndex={-1}
         >
-          <InfoIcon color="info" />
+          <Icon severity={props.severity} />
         </InfoLabelIconButton>
       }
     />
@@ -283,7 +328,7 @@ const AlertWrapper = forwardRef<
         <InfoLabelAlert
           {...alertProps}
           ownerState={{ position }}
-          severity="info"
+          severity={props.severity ?? "info"}
         >
           {props.info}
         </InfoLabelAlert>
@@ -297,7 +342,7 @@ const AlertWrapper = forwardRef<
             ownerState={{ hasInfo: !!props.info }}
             tabIndex={-1}
           >
-            {open ? <CancelIcon color="info" /> : <InfoIcon color="info" />}
+            <Icon cancel={open} severity={props.severity} />
           </InfoLabelIconButton>
         }
       />
@@ -324,13 +369,28 @@ const TooltipWrapper = forwardRef<
       ref={ref}
       {...props}
       infoButton={
-        <Tooltip open={open} title={props.info} {...props.slotProps?.tooltip}>
+        <Tooltip
+          open={open}
+          title={props.info}
+          {...props.slotProps?.tooltip}
+          slotProps={{
+            tooltip: {
+              ...props.slotProps?.tooltip?.slotProps,
+              sx: {
+                backgroundColor: (theme) =>
+                  theme.palette[props.severity ?? "info"].main,
+                color: (theme) =>
+                  theme.palette[props.severity ?? "info"].contrastText,
+              },
+            },
+          }}
+        >
           <InfoLabelIconButton
             onClick={handleClick}
             ownerState={{ hasInfo: !!props.info }}
             tabIndex={-1}
           >
-            {open ? <CancelIcon color="info" /> : <InfoIcon color="info" />}
+            <Icon cancel={open} severity={props.severity} />
           </InfoLabelIconButton>
         </Tooltip>
       }
@@ -349,7 +409,7 @@ interface InfoLabelLayoutProps extends InfoLabelProps {
   /**
    * THe info button to advertise to the user
    */
-  infoButton: React.ReactNode;
+  infoButton: ReactNode;
 }
 
 /**
