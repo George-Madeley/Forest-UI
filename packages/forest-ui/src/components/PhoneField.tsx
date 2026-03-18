@@ -58,12 +58,7 @@ export default function PhoneField(props: PhoneFieldProps) {
         const phoneValue = data.phone
           .replace(`+${data.country.dialCode}`, "")
           .trim();
-        // Remove the "+" character. It's a wasted character for embedded
-        // systems and therefore not needed when applied.
-        // In addition, if `PhoneField` is given a phone number without a "+"
-        // character, it will automatically add one resulting in an
-        // unintentional _dirty_ field if controlled by `react-hook-form`
-        onChange(phoneValue ? data.phone.replace("+", "") : "");
+        onChange(phoneValue ? data.phone : "");
       },
     });
 
@@ -131,8 +126,8 @@ export default function PhoneField(props: PhoneFieldProps) {
                     <MenuItem key={country.iso2} value={country.iso2}>
                       <FlagImage
                         iso2={country.iso2}
-                        style={{ marginRight: "8px" }}
                         src={src ? `${src}/${country.iso2}.svg` : undefined}
+                        style={{ marginRight: "8px" }}
                       />
                       <Typography marginRight="8px">{country.name}</Typography>
                       <Typography color="gray">+{country.dialCode}</Typography>
