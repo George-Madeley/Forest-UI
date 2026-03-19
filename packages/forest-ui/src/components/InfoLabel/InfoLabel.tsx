@@ -195,8 +195,8 @@ const InfoLabelText = styled(Grid, {
 })<{ ownerState: InfoLabelOwnerState }>(({ ownerState, theme }) => ({
   paddingLeft: theme.spacing(ownerState.nested ?? 0),
   color: ownerState.disabled
-    ? theme.palette.text.disabled
-    : theme.palette.text.primary,
+    ? theme.vars?.palette.text.disabled
+    : theme.vars?.palette.text.primary,
 }));
 
 /**
@@ -378,9 +378,9 @@ const TooltipWrapper = forwardRef<
               ...props.slotProps?.tooltip?.slotProps,
               sx: {
                 backgroundColor: (theme) =>
-                  theme.palette[props.severity ?? "info"].main,
+                  theme.vars?.palette[props.severity ?? "info"].main,
                 color: (theme) =>
-                  theme.palette[props.severity ?? "info"].contrastText,
+                  theme.vars?.palette[props.severity ?? "info"].contrastText,
               },
             },
           }}
