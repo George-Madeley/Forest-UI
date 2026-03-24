@@ -1,5 +1,5 @@
-import { ReactNode } from "react";
 import DOMPurify from "dompurify";
+import { ReactNode } from "react";
 
 /**
  * Render stringified HTML

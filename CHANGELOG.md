@@ -2,16 +2,16 @@
 
 ### Fixes
 
-* decimal point issue on coordinate field component ([dcf73bf](https://github.com/George-Madeley/Forest-UI/commit/dcf73bf0032c51e967dbffa6e294c3ca22b2b6ee))
-* negative coordinate issue ([0b05f50](https://github.com/George-Madeley/Forest-UI/commit/0b05f503d9fb2aff85a76b6a1b3030712a9101fc))
+- decimal point issue on coordinate field component ([dcf73bf](https://github.com/George-Madeley/Forest-UI/commit/dcf73bf0032c51e967dbffa6e294c3ca22b2b6ee))
+- negative coordinate issue ([0b05f50](https://github.com/George-Madeley/Forest-UI/commit/0b05f503d9fb2aff85a76b6a1b3030712a9101fc))
 
 ### Documentation
 
-* updated CoordinateField docs to reflect recent changes ([b038ece](https://github.com/George-Madeley/Forest-UI/commit/b038ece2c9092ced92a310a21c78ef710c04c9ac))
+- updated CoordinateField docs to reflect recent changes ([b038ece](https://github.com/George-Madeley/Forest-UI/commit/b038ece2c9092ced92a310a21c78ef710c04c9ac))
 
 ### Styles
 
-* fixed linting and formatting issues ([1d17aff](https://github.com/George-Madeley/Forest-UI/commit/1d17aff9a0f4bc3c19401e9e5e5c7c4bb566a7b1))
+- fixed linting and formatting issues ([1d17aff](https://github.com/George-Madeley/Forest-UI/commit/1d17aff9a0f4bc3c19401e9e5e5c7c4bb566a7b1))
 
 ## [1.1.0](https://github.com/George-Madeley/Forest-UI/compare/v1.0.0...v1.1.0) (2026-03-03)
 
