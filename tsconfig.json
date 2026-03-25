@@ -18,10 +18,14 @@
       "@forest/ui": ["./packages/forest-ui/src"]
     },
     "strict": true,
-    // aligning with Node18 recommendation: https://www.npmjs.com/package/@tsconfig/node18
     "target": "es2022",
-    // Otherwise we get react-native typings which conflict with dom.lib.
     "types": ["node", "react"]
   },
-  "exclude": ["**/.*/", "**/build", "**/node_modules", "docs/export"]
+  "exclude": [
+    "**/.*/",
+    "**/build",
+    "**/node_modules",
+    "docs/export",
+    "./packages/forest-ui/src"
+  ]
 }
