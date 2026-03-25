@@ -25,6 +25,11 @@ type PasswordFieldProps = TextFieldProps & {
    * as text
    */
   initialVisibility?: boolean;
+  /**
+   * On change event fired when visibility is changed
+   * @param visibility - THe new visibility of the password field
+   */
+  onVisibilityChange?: (visibility: boolean) => void;
 };
 
 /**
@@ -33,8 +38,13 @@ type PasswordFieldProps = TextFieldProps & {
  */
 const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordFieldRef(props, ref) {
-    const { showStrength, helperText, initialVisibility, ...textFieldProps } =
-      props;
+    const {
+      showStrength,
+      helperText,
+      initialVisibility,
+      onVisibilityChange,
+      ...textFieldProps
+    } = props;
 
     /**
      * toggle the password visibility
@@ -61,6 +71,16 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       if (props.onChange) {
         props.onChange(event);
       }
+    };
+
+    /**
+     * handles visibility change
+     */
+    const handleVisibilityChange = () => {
+      setShowPassword((prev) => {
+        onVisibilityChange?.(!prev);
+        return !prev;
+      });
     };
 
     /**
@@ -132,10 +152,7 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           input: {
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton
-                  edge="end"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                >
+                <IconButton edge="end" onClick={handleVisibilityChange}>
                   {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
                 </IconButton>
               </InputAdornment>
