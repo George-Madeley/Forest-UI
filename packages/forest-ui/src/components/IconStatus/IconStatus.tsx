@@ -179,6 +179,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
 
     const iconContainer = props.icon ? (
       <IconStatusIcon
+        className={iconStatusClasses.icon}
         container
         ownerState={ownerState}
         size={props.iconSize ?? "auto"}
@@ -190,6 +191,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
     return (
       <IconStatusRoot
         className={[
+          iconStatusClasses.root,
           props.disabled ? iconStatusClasses.disabled : "",
           isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
         ].join(" ")}
@@ -200,12 +202,14 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
       >
         {(props.iconPosition !== "center" || !isMedium) && iconContainer}
         <IconStatusContent
+          className={iconStatusClasses.content}
           columns={12}
           container
           ownerState={ownerState}
           size="grow"
         >
           <IconStatusHeading
+            className={iconStatusClasses.heading}
             ownerState={ownerState}
             size={{ xs: isMedium ? 6 : 12, sm: 6, lg: 4 }}
           >
@@ -234,6 +238,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           </IconStatusHeading>
           {props.iconPosition === "center" && isMedium && iconContainer}
           <IconStatusCaption
+            className={iconStatusClasses.caption}
             ownerState={ownerState}
             size={isMedium ? "grow" : 12}
           >
