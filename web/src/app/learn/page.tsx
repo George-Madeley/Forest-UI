@@ -1,26 +1,25 @@
-import { faCss3Alt } from "@fortawesome/free-brands-svg-icons/faCss3Alt";
-import { faDev } from "@fortawesome/free-brands-svg-icons/faDev";
-import { faHtml5 } from "@fortawesome/free-brands-svg-icons/faHtml5";
-import { faJs } from "@fortawesome/free-brands-svg-icons/faJs";
-import { faNode } from "@fortawesome/free-brands-svg-icons/faNode";
-import { faReact } from "@fortawesome/free-brands-svg-icons/faReact";
-import { faSass } from "@fortawesome/free-brands-svg-icons/faSass";
-import { faTypescript } from "@fortawesome/free-brands-svg-icons/faTypescript";
-import { faVuejs } from "@fortawesome/free-brands-svg-icons/faVuejs";
-import { faDatabase } from "@fortawesome/free-solid-svg-icons/faDatabase";
-import { faServer } from "@fortawesome/free-solid-svg-icons/faServer";
-import { faShieldHalved } from "@fortawesome/free-solid-svg-icons/faShieldHalved";
-import { faSwatchbook } from "@fortawesome/free-solid-svg-icons/faSwatchbook";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { Navigation } from "@toolpad/core/AppProvider";
 
+import CssIcon from "~/components/icons/CssIcon";
+import DatabaseIcon from "~/components/icons/DatabaseIcon";
+import DevIcon from "~/components/icons/DevIcon";
 import ExpressJsIcon from "~/components/icons/ExpressIcon";
+import HtmlIcon from "~/components/icons/HtmlIcon";
+import JavaScriptIcon from "~/components/icons/JavaScriptIcon";
 import JQueryIcon from "~/components/icons/JQueryIcon";
-import MuiAwesomeIcon from "~/components/icons/MuiAwesomeIcon";
+import NodeIcon from "~/components/icons/NodeIcon";
+import ReactIcon from "~/components/icons/ReactIcon";
 import ReduxIcon from "~/components/icons/ReduxIcon";
+import SassIcon from "~/components/icons/SassIcon";
+import ServerIcon from "~/components/icons/ServerIcon";
+import ShieldHalvedIcon from "~/components/icons/ShieldHalvedIcon";
+import SwatchbookIcon from "~/components/icons/SwatchbookIcon";
+import TypeScriptIcon from "~/components/icons/TypeScriptIcon";
+import VueJsIcon from "~/components/icons/VueJsIcon";
 import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
 import {
@@ -51,43 +50,43 @@ export default function Page() {
       children: [
         {
           ...gm01601NavItem,
-          icon: <MuiAwesomeIcon icon={faHtml5} />,
+          icon: <HtmlIcon />,
           description:
             "The foundational markup language of the web that structures content using elements and tags",
         },
         {
           ...gm01602NavItem,
-          icon: <MuiAwesomeIcon icon={faCss3Alt} />,
+          icon: <CssIcon />,
           description:
             "The styling language that controls the visual presentation of HTML elements",
         },
         {
           ...gm01603NavItem,
-          icon: <MuiAwesomeIcon icon={faSass} />,
+          icon: <SassIcon />,
           description:
             "A CSS preprocessor that extends CSS with powerful features like variables, nesting, mixins, and functions",
         },
         {
           ...gm01604NavItem,
-          icon: <MuiAwesomeIcon icon={faSwatchbook} />,
+          icon: <SwatchbookIcon />,
           description:
             " The principles and practices that guide effective user interface and user experience design",
         },
         {
           ...gm01611NavItem,
-          icon: <MuiAwesomeIcon icon={faJs} />,
+          icon: <JavaScriptIcon />,
           description:
             "The programming language of the web that enables interactive and dynamic functionality in browsers",
         },
         {
           ...gm01612NavItem,
-          icon: <MuiAwesomeIcon icon={faTypescript} />,
+          icon: <TypeScriptIcon />,
           description:
             "A strongly-typed superset of JavaScript developed by Microsoft that adds static type checking and enhanced IDE support",
         },
         {
           ...gm01613NavItem,
-          icon: <MuiAwesomeIcon icon={faReact} />,
+          icon: <ReactIcon />,
           description:
             "A declarative JavaScript library for building user interfaces through reusable components",
         },
@@ -105,7 +104,7 @@ export default function Page() {
         },
         {
           ...gm01616NavItem,
-          icon: <MuiAwesomeIcon icon={faVuejs} />,
+          icon: <VueJsIcon />,
           description:
             "A progressive JavaScript framework for building user interfaces with an approachable, flexible architecture",
         },
@@ -116,7 +115,7 @@ export default function Page() {
       children: [
         {
           ...gm01621NavItem,
-          icon: <MuiAwesomeIcon icon={faNode} />,
+          icon: <NodeIcon />,
           description:
             "A JavaScript runtime built on Chrome's V8 engine that enables server-side JavaScript execution",
         },
@@ -128,25 +127,25 @@ export default function Page() {
         },
         {
           ...gm01623NavItem,
-          icon: <MuiAwesomeIcon icon={faServer} />,
+          icon: <ServerIcon />,
           description:
             "The process and practices for publishing applications to production environments",
         },
         {
           ...gm01624NavItem,
-          icon: <MuiAwesomeIcon icon={faShieldHalved} />,
+          icon: <ShieldHalvedIcon />,
           description:
             "The strategies and techniques for protecting server infrastructure and applications from threats",
         },
         {
           ...gm01631NavItem,
-          icon: <MuiAwesomeIcon icon={faDev} />,
+          icon: <DevIcon />,
           description:
             "A culture and set of practices that combines software development and IT operations to shorten development cycles and provide continuous delivery",
         },
         {
           ...gm01651NavItem,
-          icon: <MuiAwesomeIcon icon={faDatabase} />,
+          icon: <DatabaseIcon />,
           description:
             "The standard language for managing and querying relational databases",
         },
@@ -157,7 +156,7 @@ export default function Page() {
       children: [
         {
           ...gm01701NavItem,
-          icon: <MuiAwesomeIcon icon={faReact} />,
+          icon: <ReactIcon />,
           description:
             "A framework for building native mobile applications using React and JavaScript",
         },

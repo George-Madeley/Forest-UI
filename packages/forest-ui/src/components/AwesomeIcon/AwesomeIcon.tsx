@@ -1,3 +1,5 @@
+"use client";
+
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import {
   FontAwesomeIcon,

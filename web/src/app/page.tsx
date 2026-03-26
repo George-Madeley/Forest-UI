@@ -1,10 +1,3 @@
-import { faCss3Alt } from "@fortawesome/free-brands-svg-icons/faCss3Alt";
-import { faDev } from "@fortawesome/free-brands-svg-icons/faDev";
-import { faHtml5 } from "@fortawesome/free-brands-svg-icons/faHtml5";
-import { faNode } from "@fortawesome/free-brands-svg-icons/faNode";
-import { faReact } from "@fortawesome/free-brands-svg-icons/faReact";
-import { faTypescript } from "@fortawesome/free-brands-svg-icons/faTypescript";
-import { faDatabase } from "@fortawesome/free-solid-svg-icons/faDatabase";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
@@ -27,8 +20,14 @@ import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
 import { Route } from "next";
 import NextLink from "next/link";
 
+import CssIcon from "~/components/icons/CssIcon";
+import DatabaseIcon from "~/components/icons/DatabaseIcon";
+import DevIcon from "~/components/icons/DevIcon";
 import ExpressJsIcon from "~/components/icons/ExpressIcon";
-import MuiAwesomeIcon from "~/components/icons/MuiAwesomeIcon";
+import HtmlIcon from "~/components/icons/HtmlIcon";
+import NodeIcon from "~/components/icons/NodeIcon";
+import ReactIcon from "~/components/icons/ReactIcon";
+import TypeScriptIcon from "~/components/icons/TypeScriptIcon";
 import {
   FOREST_UI_REPO_ISSUES_LINK,
   GITHUB_LINK,
@@ -235,22 +234,22 @@ export default function Page() {
                 image: "/images/code-feature.svg",
                 labels: [
                   {
-                    startIcon: <MuiAwesomeIcon icon={faHtml5} />,
+                    startIcon: <HtmlIcon />,
                     children: "HTML",
                     href: "/learn/gm01601",
                   },
                   {
-                    startIcon: <MuiAwesomeIcon icon={faCss3Alt} />,
+                    startIcon: <CssIcon />,
                     children: "CSS",
                     href: "/learn/gm01602",
                   },
                   {
-                    startIcon: <MuiAwesomeIcon icon={faTypescript} />,
+                    startIcon: <TypeScriptIcon />,
                     children: "TypeScript",
                     href: "/learn/gm01612",
                   },
                   {
-                    startIcon: <MuiAwesomeIcon icon={faReact} />,
+                    startIcon: <ReactIcon />,
                     children: "React",
                     href: "/learn/gm01613",
                   },
@@ -275,7 +274,7 @@ export default function Page() {
                 image: "/images/server-feature.svg",
                 labels: [
                   {
-                    startIcon: <MuiAwesomeIcon icon={faNode} />,
+                    startIcon: <NodeIcon />,
                     children: "Node.js",
                     href: "/learn/gm01621",
                   },
@@ -285,12 +284,12 @@ export default function Page() {
                     href: "/learn/gm01622",
                   },
                   {
-                    startIcon: <MuiAwesomeIcon icon={faDev} />,
+                    startIcon: <DevIcon />,
                     children: "DevOps",
                     href: "/learn/gm01612",
                   },
                   {
-                    startIcon: <MuiAwesomeIcon icon={faDatabase} />,
+                    startIcon: <DatabaseIcon />,
                     children: "SQL",
                     href: "/learn/gm01651",
                   },
@@ -315,7 +314,7 @@ export default function Page() {
                 image: "/images/wireframe-feature.svg",
                 labels: [
                   {
-                    startIcon: <MuiAwesomeIcon icon={faReact} />,
+                    startIcon: <ReactIcon />,
                     children: "React Native",
                     href: "/learn/gm01701",
                   },
