@@ -1287,7 +1287,6 @@ __metadata:
     "@types/react-dom": "npm:^19.2.3"
     "@types/zxcvbn": "npm:^4.4.5"
     "@vitejs/plugin-react": "npm:^5.1.2"
-    dompurify: "npm:^3.3.1"
     glob: "npm:^13.0.0"
     nice-grpc-common: "npm:^2.0.2"
     nice-grpc-web: "npm:^3.3.8"
@@ -1306,11 +1305,14 @@ __metadata:
   peerDependencies:
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
+    "@fortawesome/fontawesome-svg-core": 1.2.36
+    "@fortawesome/react-fontawesome": 0.2.6
     "@mui/icons-material": ^7.3.4
     "@mui/material": ^7.3.4
     "@mui/system": ^7.3.7
     "@tanstack/react-query": ^5.90.6
     "@toolpad/core": ^0.16.0
+    dompurify: ^3.3.1
     nice-grpc-common: ^2.0.2
     nice-grpc-web: ^3.3.8
     notistack: ^3.0.2
@@ -6580,18 +6582,6 @@ __metadata:
     "@types/trusted-types":
       optional: true
   checksum: 10c0/fa0a8c55a436ba0d54389195e3d2337e311f56de709a2fc9efc98dbbc7746fa53bb4b74b6ac043b77a279a8f2ebd8685f0ebaa6e58c9e32e92051d529bc0baf8
-  languageName: node
-  linkType: hard
-
-"dompurify@npm:^3.3.1":
-  version: 3.3.3
-  resolution: "dompurify@npm:3.3.3"
-  dependencies:
-    "@types/trusted-types": "npm:^2.0.7"
-  dependenciesMeta:
-    "@types/trusted-types":
-      optional: true
-  checksum: 10c0/097c14a21a3f6cb95beded9ecd255f7c3512c42767b048390c747b0fe35736f6a71e02320fc50a9ac2be645834b463e4760915d595d502a56452daf339d0ea9c
   languageName: node
   linkType: hard
 

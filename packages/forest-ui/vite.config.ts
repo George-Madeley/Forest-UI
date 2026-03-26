@@ -21,6 +21,7 @@ const peerDeps = [
 ];
 
 const dtsPluginOptions: DtsPluginOptions = {
+  tsconfigPath: "./tsconfig.app.json",
   insertTypesEntry: true,
   include: ["src/**/*"],
   exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx"],
@@ -110,7 +111,7 @@ export default defineConfig({
         },
       ],
     },
-    sourcemap: false,
+    sourcemap: true,
     emptyOutDir: true,
     minify: false,
   },
