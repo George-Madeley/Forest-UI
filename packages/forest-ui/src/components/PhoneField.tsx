@@ -67,7 +67,11 @@ export default function PhoneField(props: PhoneFieldProps) {
   };
 
   const handleRender = (value: CountryIso2 | undefined) => (
-    <FlagImage iso2={value} style={{ display: "flex" }} />
+    <FlagImage
+      iso2={value}
+      src={src ? `${src}/${country.iso2}.svg` : undefined}
+      style={{ display: "flex" }}
+    />
   );
 
   return (
