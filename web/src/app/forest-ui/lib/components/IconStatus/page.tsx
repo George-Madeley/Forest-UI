@@ -3,17 +3,14 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { ReactNode } from "react";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import CssClassesTable, {
+  CssClassDescriptor,
+} from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
@@ -23,11 +20,6 @@ import iconSizeSample from "~/examples/IconStatus-iconSize?raw";
 import sizeSample from "~/examples/IconStatus-size?raw";
 import usageSample from "~/examples/IconStatus-usage?raw";
 import getPageId from "~/utils/getPageId";
-
-interface CssClasses {
-  name: string;
-  description: ReactNode;
-}
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
@@ -39,7 +31,7 @@ export default async function Page() {
     "@emotion/react": "latest",
   };
 
-  const cssClasses: CssClasses[] = [
+  const cssClasses: CssClassDescriptor[] = [
     {
       name: "root",
       description: "Styles applied to the root component.",
@@ -249,38 +241,11 @@ export default async function Page() {
         </Stack>
       </Stack>
       <Divider flexItem />
-      <Stack gap={2}>
-        <SectionHeading id={`${pageId}-css-classes`}>
-          CSS Classes
-        </SectionHeading>
-        <TableContainer>
-          <TableHead>
-            <TableRow>
-              <TableCell>Class name</TableCell>
-              <TableCell>Rule name</TableCell>
-              <TableCell>Description</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {cssClasses.map((cssClass) => (
-              <TableRow key={cssClass.name}>
-                <TableCell
-                  sx={{
-                    fontWeight: 700,
-                    color: "var(--mui-palette-primary-light)",
-                  }}
-                >
-                  <Code>.ForestIconStatus-{cssClass.name}</Code>
-                </TableCell>
-                <TableCell>
-                  <Code>{cssClass.name}</Code>
-                </TableCell>
-                <TableCell>{cssClass.description}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </TableContainer>
-      </Stack>
+      <CssClassesTable
+        componentName="ForestIconStatus#"
+        cssClasses={cssClasses}
+        id={`${pageId}-css-classes`}
+      />
       <Stack gap={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies

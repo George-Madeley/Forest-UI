@@ -1,5 +1,6 @@
 import { NavigationItemExt } from "~/types/global";
 
+import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { iconStatusNavItem } from "./IconStatus/item";
 import { infoButtonNavItem } from "./InfoButton/item";
@@ -15,6 +16,7 @@ export const componentsNavItem: NavigationItemExt = {
   title: "Components",
   description: "A collection of Forest-UI components.",
   children: [
+    awesomeIconNavItem,
     coordinateFieldNavItem,
     iconStatusNavItem,
     infoButtonNavItem,

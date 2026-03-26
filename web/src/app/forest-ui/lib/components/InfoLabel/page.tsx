@@ -11,11 +11,16 @@ import NextLink from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import CssClassesTable, {
+  CssClassDescriptor,
+} from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
 import labelSample from "~/examples/InfoLabel-label?raw";
 import nestedSample from "~/examples/InfoLabel-nested?raw";
+import severitySample from "~/examples/InfoLabel-severity?raw";
 import sizeSample from "~/examples/InfoLabel-size?raw";
 import slotPropsSample from "~/examples/InfoLabel-slotProps?raw";
 import usageSample from "~/examples/InfoLabel-usage?raw";
@@ -32,8 +37,84 @@ export default async function Page() {
     "@emotion/react": "latest",
     notistack: "latest",
   };
+
+  const cssClasses: CssClassDescriptor[] = [
+    {
+      name: "root",
+      description: (
+        <>
+          The root of the <Code>InfoLabel</Code> component
+        </>
+      ),
+    },
+    {
+      name: "label",
+      description: (
+        <>
+          The container of the <Code>InfoLabel</Code> label
+        </>
+      ),
+    },
+    {
+      name: "info",
+      description: (
+        <>
+          The container of the <Code>InfoLabel</Code> info button
+        </>
+      ),
+    },
+    { name: "button", description: <>The info button</> },
+    {
+      name: "stack",
+      description: <>The Stack component that wraps the Alert variant</>,
+    },
+    {
+      name: "alert",
+      description: <>The alert component rendered in the alert variant</>,
+    },
+    {
+      name: "child",
+      description: (
+        <>
+          The container of the <Code>InfoLabel</Code> child
+        </>
+      ),
+    },
+    {
+      name: "disabled",
+      description: (
+        <>
+          The root of the <Code>InfoLabel</Code> component if the{" "}
+          <Code>disabled</Code> prop is set
+        </>
+      ),
+    },
+    {
+      name: "small",
+      description: (
+        <>
+          The root of the <Code>InfoLabel</Code> component if the{" "}
+          <Code>size</Code> is small
+        </>
+      ),
+    },
+    {
+      name: "medium",
+      description: (
+        <>
+          The root of the <Code>InfoLabel</Code> component if the{" "}
+          <Code>size</Code> is medium
+        </>
+      ),
+    },
+  ];
+
   return (
     <Stack gap={4}>
+      <MuiEnhancedChip
+        componentName="InfoLabel"
+        overridePath="/components/InfoLabel/infoLabelOverrides"
+      />
       <Stack gap={2}>
         <Box>
           <Typography variant="subtitle1">
@@ -157,6 +238,37 @@ export default async function Page() {
             <Code>nested</Code> ensures the other wrapped child component stays
             inline with neighboring <Code>InfoLabel</Code> with different
             nesting
+          </Typography>
+        </Stack>
+        <Divider />
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-severity`} level={1}>
+            Severity
+          </SectionHeading>
+          <Typography>
+            The <Code>InfoLabel</Code>, despite have &quot;info&quot; in its
+            name, supports different severities such as{" "}
+            <Code>&quot;info&quot;</Code> (default),{" "}
+            <Code>&quot;success&quot;</Code>, <Code>&quot;warning&quot;</Code>,
+            and <Code>&quot;error&quot;</Code>:
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": severitySample,
+            }}
+            previewProps={{
+              style: {
+                height: "350px",
+              },
+            }}
+            showCode
+            showPreview
+          />
+          <Typography>
+            Again, the severity styling can be modified using the MUI theme.
           </Typography>
         </Stack>
         <Divider />
@@ -299,11 +411,17 @@ export default async function Page() {
           </Stack>
         </Stack>
       </Stack>
+      <Divider flexItem />
+      <CssClassesTable
+        componentName="ForestInfoLabel"
+        cssClasses={cssClasses}
+        id={`${pageId}-css-classes`}
+      />
       <Stack gap={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/InfoLabel.tsx" />
+        <DependencyTable file="components/InfoLabel/index.ts" />
       </Stack>
     </Stack>
   );

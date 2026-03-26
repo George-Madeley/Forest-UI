@@ -241,6 +241,13 @@ export default async function Page() {
                 </Typography>
               </BulletListItem>
             </List>
+            <Typography>
+              The <Code>Noti</Code> rendering system has the ability to render
+              stringified HTML messages. Meaning if you were to receive an error
+              message in the form of a HTML document from some API (i.e.,
+              NGINX), <Code>Noti</Code> will be able to render that document
+              correctly. This is done with the library <Code>dompurify</Code>.
+            </Typography>
           </Stack>
           <Stack>
             <SectionHeading id={`${pageId}-add-error-noti`} level={2}>

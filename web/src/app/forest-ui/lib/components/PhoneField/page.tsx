@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/Code";
+import CodeBlock from "~/components/CodeBlock";
 import CodePreview from "~/components/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
@@ -101,6 +102,34 @@ export default async function Page() {
             showCode
             showPreview
           />
+        </Stack>
+        <Stack gap={2}>
+          <SectionHeading id={`${pageId}-serve-locally`} level={1}>
+            Serve Maps Locally
+          </SectionHeading>
+          <Typography>
+            The <Code>react-international-phone</Code> library fetches the maps
+            from an external API. This can cause issues when the web app is
+            hosted behind a reverse proxy. To remediate this issue,{" "}
+            <Code>PhoneField</Code> provides a <Code>src</Code> prop to specify
+            an alternative URL source to fetch the flags from. This can be set
+            to the <Code>%PUBLIC%</Code> folder URL relative to your project.
+          </Typography>
+          <Typography>
+            To serve the maps from the <Code>%PUBLIC%</Code> folder, you will
+            need to download all the maps first. <Code>Forest-UI</Code> provides
+            a script in the <Code>./scripts</Code> directory called{" "}
+            <Code>downloadFlags.ts</Code> which, when run, will download all the
+            required flags to a specified output directory:
+          </Typography>
+          <CodeBlock language="bash">
+            ts-node downloadFlags.ts -o %PUBLIC%/images
+          </CodeBlock>
+          <Typography>
+            In the example above, the svg maps are then downloaded to the{" "}
+            <Code>%PUBLIC%/images</Code> directory. In this case, you would set
+            the <Code>src</Code> prop to <Code>/images</Code>.
+          </Typography>
         </Stack>
       </Stack>
       <Stack gap={2}>

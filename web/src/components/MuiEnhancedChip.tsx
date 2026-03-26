@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import { DialogProps, useDialogs } from "@toolpad/core/useDialogs";
 
 import Code from "./Code";
+import CodeBlock from "./CodeBlock";
 
 interface MuiEnhancedDialogProps {
   overridePath: string;
@@ -39,13 +40,16 @@ function MuiEnhancedDialog({
             associated props. All you need to do is import the following type in
             the same file as you have defined your theme.
           </Typography>
-          <pre>
-            <Code>
-              import type &#123;&#125; from &quot;@forest/ui
-              {overridePath}
-              &quot;;
-            </Code>
-          </pre>
+          <CodeBlock language="typescript">
+            {`import type {} from "@forest/ui${overridePath}";`}
+          </CodeBlock>
+          <Typography>
+            or if you want all component theme augmentations:
+          </Typography>
+          <CodeBlock language="typescript">
+            import type &#123;&#125; from
+            &quot;@forest/ui/themeCssVarsAugmentation&quot;;
+          </CodeBlock>
           <Typography>
             Now, you can override the default values of the
             {componentName}&apos;s props as outlined in the{" "}
