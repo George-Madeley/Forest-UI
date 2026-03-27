@@ -2,47 +2,47 @@
 
 ### Features
 
-* added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
-* added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
-* added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
-* added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))
-* added wrapper for FontAwesome Icon to adhere to MUI standards ([d08dcee](https://github.com/George-Madeley/Forest-UI/commit/d08dceea2a7fa7d573a7e44d5cb5d387e9005d00))
-* migrated InfoLabel component to MUI theme ([8c8517d](https://github.com/George-Madeley/Forest-UI/commit/8c8517d158f4c8fc739872c35f5c586d672baa77))
-* noti system now checks for serialized HTML in messages ([a4d2ae8](https://github.com/George-Madeley/Forest-UI/commit/a4d2ae88e47c2d29b54a52ccc26f995549a6d48f))
+- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
+- added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
+- added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))
+- added wrapper for FontAwesome Icon to adhere to MUI standards ([d08dcee](https://github.com/George-Madeley/Forest-UI/commit/d08dceea2a7fa7d573a7e44d5cb5d387e9005d00))
+- migrated InfoLabel component to MUI theme ([8c8517d](https://github.com/George-Madeley/Forest-UI/commit/8c8517d158f4c8fc739872c35f5c586d672baa77))
+- noti system now checks for serialized HTML in messages ([a4d2ae8](https://github.com/George-Madeley/Forest-UI/commit/a4d2ae88e47c2d29b54a52ccc26f995549a6d48f))
 
 ### Fixes
 
-* browser code accessing node types ([08341b1](https://github.com/George-Madeley/Forest-UI/commit/08341b1736b802f3faa61620c8bc5ab284b05d9d))
-* icon status caption styling not applying correctly ([e0aa81d](https://github.com/George-Madeley/Forest-UI/commit/e0aa81d37dd90395b0599fa9d078848b85468a7d))
-* iconStatus missing classes ([7bdf128](https://github.com/George-Madeley/Forest-UI/commit/7bdf12886951e41e0bfad99ab3fe88f3e8b74789))
-* info label text colour ([d8d6904](https://github.com/George-Madeley/Forest-UI/commit/d8d6904e883097af8e11d7c2c2ece3f891f18485))
-* nesting and disabled state for InfoLabel ([c3aadc9](https://github.com/George-Madeley/Forest-UI/commit/c3aadc9e682bb0114ceefa91198cbde344b8d376))
-* phone field not using provided src for the selected flag ([ae65eb4](https://github.com/George-Madeley/Forest-UI/commit/ae65eb4e8836733c9cb3e249c6a0a79ed8af2294))
-* prevented PhoneField from prepending a "+" character on mount ([09214eb](https://github.com/George-Madeley/Forest-UI/commit/09214eb3f627d71ac203615a23051ae3639a9682))
-* web build issue with parsing FontAwesome icons from server- to client-side code ([3ad4987](https://github.com/George-Madeley/Forest-UI/commit/3ad49873ebf957d574b1f7cf33e7927ba8c728ca))
+- browser code accessing node types ([08341b1](https://github.com/George-Madeley/Forest-UI/commit/08341b1736b802f3faa61620c8bc5ab284b05d9d))
+- icon status caption styling not applying correctly ([e0aa81d](https://github.com/George-Madeley/Forest-UI/commit/e0aa81d37dd90395b0599fa9d078848b85468a7d))
+- iconStatus missing classes ([7bdf128](https://github.com/George-Madeley/Forest-UI/commit/7bdf12886951e41e0bfad99ab3fe88f3e8b74789))
+- info label text colour ([d8d6904](https://github.com/George-Madeley/Forest-UI/commit/d8d6904e883097af8e11d7c2c2ece3f891f18485))
+- nesting and disabled state for InfoLabel ([c3aadc9](https://github.com/George-Madeley/Forest-UI/commit/c3aadc9e682bb0114ceefa91198cbde344b8d376))
+- phone field not using provided src for the selected flag ([ae65eb4](https://github.com/George-Madeley/Forest-UI/commit/ae65eb4e8836733c9cb3e249c6a0a79ed8af2294))
+- prevented PhoneField from prepending a "+" character on mount ([09214eb](https://github.com/George-Madeley/Forest-UI/commit/09214eb3f627d71ac203615a23051ae3639a9682))
+- web build issue with parsing FontAwesome icons from server- to client-side code ([3ad4987](https://github.com/George-Madeley/Forest-UI/commit/3ad49873ebf957d574b1f7cf33e7927ba8c728ca))
 
 ### Reverts
 
-* the prefixed + char on phone numbers is now no longer removed automatically ([56d61ca](https://github.com/George-Madeley/Forest-UI/commit/56d61ca6ed334e2fd90ddb4d369f45d8ff51be31))
+- the prefixed + char on phone numbers is now no longer removed automatically ([56d61ca](https://github.com/George-Madeley/Forest-UI/commit/56d61ca6ed334e2fd90ddb4d369f45d8ff51be31))
 
 ### Documentation
 
-* added documentation for changes ([a21e3b6](https://github.com/George-Madeley/Forest-UI/commit/a21e3b65935273ba6964a546a1c8b6cf0713870b))
+- added documentation for changes ([a21e3b6](https://github.com/George-Madeley/Forest-UI/commit/a21e3b65935273ba6964a546a1c8b6cf0713870b))
 
 ### Styles
 
-* fixed linting issue ([8a7272f](https://github.com/George-Madeley/Forest-UI/commit/8a7272f58000cc9b45c05898f8b1471e2faeebb7))
+- fixed linting issue ([8a7272f](https://github.com/George-Madeley/Forest-UI/commit/8a7272f58000cc9b45c05898f8b1471e2faeebb7))
 
 ### Refactors
 
-* adjusted spacing between alert and info label ([667a9f0](https://github.com/George-Madeley/Forest-UI/commit/667a9f0ec93bce886f3fe92301851fe698da7a19))
-* changed the type of caption in IconStatus and provided a means to bypas the caption from being wrapped in a Typography ([9497e31](https://github.com/George-Madeley/Forest-UI/commit/9497e31f5855de24328a66584aad37d7fd9805b8))
-* no longer render icon container in IconStatus if a given icon is falsy ([bc6e021](https://github.com/George-Madeley/Forest-UI/commit/bc6e021292b01fff853e2600a0968b2409d49ecf))
+- adjusted spacing between alert and info label ([667a9f0](https://github.com/George-Madeley/Forest-UI/commit/667a9f0ec93bce886f3fe92301851fe698da7a19))
+- changed the type of caption in IconStatus and provided a means to bypas the caption from being wrapped in a Typography ([9497e31](https://github.com/George-Madeley/Forest-UI/commit/9497e31f5855de24328a66584aad37d7fd9805b8))
+- no longer render icon container in IconStatus if a given icon is falsy ([bc6e021](https://github.com/George-Madeley/Forest-UI/commit/bc6e021292b01fff853e2600a0968b2409d49ecf))
 
 ### Build
 
-* fix deployment system ([3e5c201](https://github.com/George-Madeley/Forest-UI/commit/3e5c201eae792ba2d59362d2ad465cdbcd3be33d))
-* fix package build script ([1fe3b5a](https://github.com/George-Madeley/Forest-UI/commit/1fe3b5a9ee67a14ccbc204e94ab8643a6de7ecca))
+- fix deployment system ([3e5c201](https://github.com/George-Madeley/Forest-UI/commit/3e5c201eae792ba2d59362d2ad465cdbcd3be33d))
+- fix package build script ([1fe3b5a](https://github.com/George-Madeley/Forest-UI/commit/1fe3b5a9ee67a14ccbc204e94ab8643a6de7ecca))
 
 ## [1.1.1](https://github.com/George-Madeley/Forest-UI/compare/v1.1.0...v1.1.1) (2026-03-03)
 

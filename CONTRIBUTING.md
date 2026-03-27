@@ -17,20 +17,65 @@ Any changes you make to the packages in `./packages/*` must be documented both i
 
 To start development on the website, please run the following commands:
 
+### Development
+
 ```sh
+# Retrieve the Git Submodules
+git submodule init
+git submodule update --init --recursive
+
+# Generate code
+yarn workspace web gen:lib
+yarn workspace web gen:deps
+yarn workspace web gen:learn
+
 # To launch in development mode with HMR
 yarn workspace web dev
 
 # To build
-yarn workspace web gen:lib
-yarn workspace web gen:deps
 yarn workspace web build
-
 # To launch the build
 yarn workspace web start
 ```
 
+### Build
+
+To build the website, please run the following commands:
+
+```sh
+# Retrieve the Git Submodules
+git submodule init
+git submodule update --init --recursive
+
+# Generate code
+yarn workspace web gen:lib
+yarn workspace web gen:deps
+yarn workspace web gen:learn
+
+# Build the website
+yarn workspace web build
+
+# To preview the build
+yarn workspace web start
+```
+
 The website is built with Next.js so please ensure you have a good understanding of this before proceeding. However, if you CBA, please look at the pre-exiting pages to understand how items such as the contents page, bottom navigation, navigational sidebar, and dependency table work.
+
+### Deployment
+
+To deploy the website:
+
+```sh
+# Retrieve the Git Submodules
+git submodule init
+git submodule update --init --recursive
+
+# build the Docker image
+docker build -f Dockerfile.deploy -t forest/ui:latest .
+
+# Launch the docker container
+docker compose up
+```
 
 ## Commit Lint
 
@@ -43,3 +88,27 @@ To read more about how to structure commit messages, please read [Conventional C
 ## Code Linting and Formatting
 
 When you commit your files, a lint and format checker will run to ensure your contributions adhere to our linting and formatting standard. If your code does not meet the standard, your contributions will not be committed and you will have to fix these issues.
+
+## Auditing
+
+To audit the repo, please run the following:
+
+```sh
+yarn npm audit --all --recursive
+```
+
+More CLI arguments can be found in the [Yarn v4 Docs](https://yarnpkg.com/cli/npm/audit).
+
+This only displays the audit; it does not fix. There is a pacakge called [`yarn-audit-fix`](https://www.npmjs.com/package/yarn-audit-fix) but according to experience at this [issue](https://github.com/antongolub/yarn-audit-fix/issues/360), this package does not work on Yarn v4. Therefore, all fixes must be done manually.
+
+### NPM
+
+You can also use the following command to perform the audit and fix with npm bust this has also caused errors:
+
+```sh
+npm i --package-lock-only
+rm -rf yarn.lock
+npm audit fix
+yarn import
+rm -rf package-lock.json
+```
