@@ -40,6 +40,22 @@ export interface IconStatusClasses {
    * The root of the `IconStatus` component if the `size` is medium
    */
   medium: string;
+  /**
+   * The root of the `IconStatus` component when color is set to success
+   */
+  colorSuccess: string;
+  /**
+   * The root of the `IconStatus` component when color is set to warning
+   */
+  colorWarning: string;
+  /**
+   * The root of the `IconStatus` component when color is set to error
+   */
+  colorError: string;
+  /**
+   * The root of the `IconStatus` component when color is set to disabled
+   */
+  colorDisabled: string;
 }
 
 export type IconStatusClassKey = keyof IconStatusClasses;
@@ -59,6 +75,10 @@ const iconStatusClasses: IconStatusClasses = generateUtilityClasses(
     "disabled",
     "small",
     "medium",
+    "colorSuccess",
+    "colorWarning",
+    "colorError",
+    "colorDisabled",
   ] satisfies IconStatusClassKey[]
 );
 

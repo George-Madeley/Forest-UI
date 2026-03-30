@@ -194,6 +194,14 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           iconStatusClasses.root,
           props.disabled ? iconStatusClasses.disabled : "",
           isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
+          (
+            {
+              success: iconStatusClasses.colorSuccess,
+              warning: iconStatusClasses.colorWarning,
+              error: iconStatusClasses.colorError,
+              disabled: iconStatusClasses.colorDisabled,
+            } as Record<IconStatusProps["color"], string>
+          )[props.color],
         ].join(" ")}
         container
         ownerState={ownerState}

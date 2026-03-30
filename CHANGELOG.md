@@ -2,13 +2,13 @@
 
 ### Documentation
 
-* updated docs to include build and deployment guidelines ([6730134](https://github.com/George-Madeley/Forest-UI/commit/673013452c9961077730200877d181f6e3945fe8))
+- updated docs to include build and deployment guidelines ([6730134](https://github.com/George-Madeley/Forest-UI/commit/673013452c9961077730200877d181f6e3945fe8))
 
 ## [1.2.0](https://github.com/George-Madeley/Forest-UI/compare/v1.1.1...v1.2.0) (2026-03-26)
 
 ### Features
 
-- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))

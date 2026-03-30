@@ -87,6 +87,42 @@ export default async function Page() {
         </>
       ),
     },
+    {
+      name: "colorSuccess",
+      description: (
+        <>
+          The root of the <Code>IconStatus</Code> component when the{" "}
+          <Code>color</Code> props is set to success.
+        </>
+      ),
+    },
+    {
+      name: "colorWarning",
+      description: (
+        <>
+          The root of the <Code>IconStatus</Code> component when the{" "}
+          <Code>color</Code> props is set to warning.
+        </>
+      ),
+    },
+    {
+      name: "colorError",
+      description: (
+        <>
+          The root of the <Code>IconStatus</Code> component when the{" "}
+          <Code>color</Code> props is set to error.
+        </>
+      ),
+    },
+    {
+      name: "colorDisabled",
+      description: (
+        <>
+          The root of the <Code>IconStatus</Code> component when the{" "}
+          <Code>color</Code> props is set to disabled.
+        </>
+      ),
+    },
   ];
 
   return (
