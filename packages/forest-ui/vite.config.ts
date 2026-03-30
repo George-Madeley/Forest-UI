@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "fs";
 import { glob } from "glob";
 import { resolve } from "path";
+import preserveDirectives from "rollup-preserve-directives";
 import { fileURLToPath } from "url";
 import { defineConfig } from "vite";
 import dts, { PluginOptions as DtsPluginOptions } from "vite-plugin-dts";
@@ -29,6 +30,7 @@ const dtsPluginOptions: DtsPluginOptions = {
 
 export default defineConfig({
   plugins: [
+    preserveDirectives(),
     react({
       jsxRuntime: "automatic",
     }),

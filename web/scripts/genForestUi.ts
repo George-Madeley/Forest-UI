@@ -9,7 +9,6 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
-  readFileSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -53,7 +52,6 @@ try {
   cpSync(join(forestUiDir, "package.json"), join(genDir, "package.json"));
 
   const sourceFiles: string[] = [];
-  const reactImport = `import React from "react";\n`;
   const jsExts = [".js", ".cjs", ".mjs"];
 
   async function walk(currentDir: string) {
@@ -86,13 +84,6 @@ try {
       } else {
         jsExts.forEach((jsExt) => {
           if (fullPath.endsWith(jsExt) && !fullPath.endsWith(`.d${jsExt}`)) {
-            // we add the `React` import to each source file as Sandpack requires
-            // it (despite other builders like Vite not requiring it)
-            let sourceContent = readFileSync(fullPath, "utf-8");
-            sourceContent = sourceContent.startsWith(reactImport)
-              ? sourceContent
-              : reactImport + sourceContent;
-            writeFileSync(fullPath, sourceContent, "utf-8");
             sourceFiles.push(relativePath);
           }
         });
