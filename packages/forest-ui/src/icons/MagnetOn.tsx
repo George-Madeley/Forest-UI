@@ -2,7 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
-const MagnetOn = createSvgIcon(
+const MagnetOnIcon = createSvgIcon(
   <svg
     fill="currentColor"
     height="24"
@@ -17,4 +17,4 @@ const MagnetOn = createSvgIcon(
   "MagnetOn"
 );
 
-export default MagnetOn;
+export default MagnetOnIcon;

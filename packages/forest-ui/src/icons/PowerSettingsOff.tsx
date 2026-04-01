@@ -2,7 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
-const PowerSettingsOff = createSvgIcon(
+const PowerSettingsOffIcon = createSvgIcon(
   <svg
     fill="currentColor"
     height="24"
@@ -17,4 +17,4 @@ const PowerSettingsOff = createSvgIcon(
   "PowerSettingsOff"
 );
 
-export default PowerSettingsOff;
+export default PowerSettingsOffIcon;

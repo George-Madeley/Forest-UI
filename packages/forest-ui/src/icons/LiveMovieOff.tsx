@@ -2,7 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
-const LiveMovieOff = createSvgIcon(
+const LiveMovieOffIcon = createSvgIcon(
   <svg
     fill="currentColor"
     height="24"
@@ -17,4 +17,4 @@ const LiveMovieOff = createSvgIcon(
   "LiveMovieOff"
 );
 
-export default LiveMovieOff;
+export default LiveMovieOffIcon;

@@ -1,4 +1,4 @@
-import ExpressJsIcon from "@forest/ui/icons/ExpressJsIcon";
+import ExpressJsIcon from "@forest/ui/icons/ExpressJs";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
