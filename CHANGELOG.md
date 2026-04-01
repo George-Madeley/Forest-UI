@@ -1,3 +1,32 @@
+## [1.4.0](https://github.com/George-Madeley/Forest-UI/compare/v1.3.0...v1.4.0) (2026-04-01)
+
+### Features
+
+* added custom icons ([ed2f44a](https://github.com/George-Madeley/Forest-UI/commit/ed2f44a0130bca39acdc1f36f4641fc54a56c1f8))
+
+### Fixes
+
+* icon file name miss-spellings ([628beb7](https://github.com/George-Madeley/Forest-UI/commit/628beb7a83bc3f3f46787fbbd5b27802a252894e))
+
+### Documentation
+
+* added dialog explaining icon usage ([4b18709](https://github.com/George-Madeley/Forest-UI/commit/4b187091354b0e86c46ad2f1c25dfa824f1a38d4))
+* added icons page to web ([a2c9f41](https://github.com/George-Madeley/Forest-UI/commit/a2c9f4173d255dc691a095dad6f7d0c977704acc))
+* added search bar for list of icons ([403bd14](https://github.com/George-Madeley/Forest-UI/commit/403bd14c923beaa555a93e7a371304d47799661c))
+* added tutorial on how to create your own MUI icons ([16eb48e](https://github.com/George-Madeley/Forest-UI/commit/16eb48ebd1d4056cfef4e0497b183a7ea424a517))
+
+### Styles
+
+* fixed linting issues ([442b224](https://github.com/George-Madeley/Forest-UI/commit/442b224c80e273601f712294017861e058bd7c17))
+
+### Chores
+
+* added workspace file ([fb62eff](https://github.com/George-Madeley/Forest-UI/commit/fb62eff45e85f91c33a0a8d99b635055293f60e5))
+
+### Refactors
+
+* split IconList and IconDialog into two separate components ([80c602e](https://github.com/George-Madeley/Forest-UI/commit/80c602eeda2b4ac01735bce22519fa451b2bb638))
+
 ## [1.3.0](https://github.com/George-Madeley/Forest-UI/compare/v1.2.1...v1.3.0) (2026-03-30)
 
 ### Features
@@ -14,7 +43,7 @@
 
 ### Features
 
-- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))
