@@ -94,6 +94,13 @@ const theme = createTheme(initialTheme, {
         component: NextLink,
       },
     },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          backgroundImage: "unset",
+        },
+      },
+    },
   },
 });
 
