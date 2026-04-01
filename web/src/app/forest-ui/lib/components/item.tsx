@@ -2,6 +2,7 @@ import { NavigationItemExt } from "~/types/global";
 
 import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
+import { iconsNavItem } from "./Icons/item";
 import { iconStatusNavItem } from "./IconStatus/item";
 import { infoButtonNavItem } from "./InfoButton/item";
 import { infoLabelNavItem } from "./InfoLabel/item";
@@ -18,6 +19,7 @@ export const componentsNavItem: NavigationItemExt = {
   children: [
     awesomeIconNavItem,
     coordinateFieldNavItem,
+    iconsNavItem,
     iconStatusNavItem,
     infoButtonNavItem,
     infoLabelNavItem,
