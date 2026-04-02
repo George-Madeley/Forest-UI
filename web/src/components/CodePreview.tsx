@@ -2,6 +2,7 @@ import {
   CodeEditorProps,
   PreviewProps,
   SandpackCodeEditor,
+  SandpackConsole,
   SandpackPreview,
   SandpackProvider,
   SandpackProviderProps,
@@ -113,6 +114,7 @@ export default function CodePreview(props: CodePreviewProps) {
             </AccordionDetails>
           </Accordion>
         )}
+        {process.env.NODE_ENV === "development" ? <SandpackConsole /> : null}
       </Stack>
     </SandpackProvider>
   );
