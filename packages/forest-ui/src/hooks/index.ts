@@ -1,7 +1,5 @@
 export { default as useArray } from "./useArray";
 export * from "./useArray";
-export { default as useDebounce } from "./useDebounce";
-export * from "./useDebounce";
 export { default as useDownload } from "./useDownload";
 export * from "./useDownload";
 export { default as useEventListener } from "./useEventListener";
@@ -12,6 +10,10 @@ export { default as useLocalStorage } from "./useLocalStorage";
 export * from "./useLocalStorage";
 export { default as useNoti } from "./useNoti";
 export * from "./useNoti";
+export { default as usePostDebounce } from "./usePostDebounce";
+export * from "./usePostDebounce";
+export { default as usePreDebounce } from "./usePreDebounce";
+export * from "./usePreDebounce";
 export { default as usePrevious } from "./usePrevious";
 export * from "./usePrevious";
 export { default as useSessionStorage } from "./useSessionStorage";

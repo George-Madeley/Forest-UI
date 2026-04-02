@@ -1,4 +1,4 @@
-import useDebounce from "@forest/ui/hooks/useDebounce";
+import usePostDebounce from "@forest/ui/hooks/usePostDebounce";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -9,7 +9,7 @@ import Demo from "./Demo";
 export default function App() {
   const [count, setCount] = useState(10);
   const [debounceCount, setDebounceCount] = useState(10);
-  useDebounce(() => setDebounceCount(count), 1000, [count]);
+  usePostDebounce(() => setDebounceCount(count), 1000, [count]);
 
   return (
     <Demo>

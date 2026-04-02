@@ -1,9 +1,10 @@
 import { NavigationItemExt } from "~/types/global";
 
 import { useArrayNavItem } from "./useArray/item";
-import { useDebounceNavItem } from "./useDebounce/item";
 import { useEventListenerNavItem } from "./useEventListener/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
+import { usePostDebounceNavItem } from "./usePostDebounce/item";
+import { usePreDebounceNavItem } from "./usePreDebounce/item";
 import { usePreviousNavItem } from "./usePrevious/item";
 import { useSessionStorageNavItem } from "./useSessionStorage/item";
 import { useSizeNavItem } from "./useSize/item";
@@ -20,7 +21,8 @@ export const hooksNavItem: NavigationItemExt = {
   description: "A collection of Forest-UI hooks.",
   children: [
     useArrayNavItem,
-    useDebounceNavItem,
+    usePostDebounceNavItem,
+    usePreDebounceNavItem,
     useEventListenerNavItem,
     useLocalStorageNavItem,
     usePreviousNavItem,
