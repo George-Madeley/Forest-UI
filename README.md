@@ -1,6 +1,7 @@
-<h1 style="font-size: 100px; display:flex;line-height:1.33;color:#27732c;gap:20px;font-family:Arial;font-weight:200;width:100%;justify-content:center">
-  <img src="./assets/forest-ui.png" alt="Logo" width="110px" height="110px" />
-</h1>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/forest-ui-logo-dark.png" />
+  <img src="./assets/forest-ui-logo.png" alt="Forest UI" width="100%" />
+</picture>
 
 ## Introduction
 
