@@ -66,10 +66,6 @@ The website is built with Next.js so please ensure you have a good understanding
 To deploy the website:
 
 ```sh
-# Retrieve the Git Submodules
-git submodule init
-git submodule update --init --recursive
-
 # build the Docker image
 docker build -f Dockerfile.deploy -t forest/ui:latest .
 
