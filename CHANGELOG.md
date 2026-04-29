@@ -2,7 +2,7 @@
 
 ### Build
 
-* improved docker image build times for deployment image ([17a73a7](https://github.com/George-Madeley/Forest-UI/commit/17a73a7c33cddc7e4b8d60637ac0e90457aca066))
+- improved docker image build times for deployment image ([17a73a7](https://github.com/George-Madeley/Forest-UI/commit/17a73a7c33cddc7e4b8d60637ac0e90457aca066))
 
 ## [1.5.0](https://github.com/George-Madeley/Forest-UI/compare/v1.4.0...v1.5.0) (2026-04-29)
 
@@ -63,7 +63,7 @@
 
 ### Features
 
-- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))

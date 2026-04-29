@@ -60,6 +60,7 @@
     "flatted": "^3.4.2"
   },
   "scripts": {
+    "submodule": "ts-node scripts/cloneSubmodules.ts --recursive",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "release": "semantic-release",
