@@ -1,3 +1,17 @@
+## [1.5.0](https://github.com/George-Madeley/Forest-UI/compare/v1.4.0...v1.5.0) (2026-04-29)
+
+### Features
+
+* added a usePreDebounce hook ([7cff4f7](https://github.com/George-Madeley/Forest-UI/commit/7cff4f7f68e198d4473a799bd1bf936484af7c51))
+
+### Documentation
+
+* fixed logo on README file ([ef63d6e](https://github.com/George-Madeley/Forest-UI/commit/ef63d6e8a967d91706a90c369010a109811b94c4))
+
+### Build
+
+* audited packages ([9409b66](https://github.com/George-Madeley/Forest-UI/commit/9409b66732b85bd2d3f84cb31974f49143ff8e1e))
+
 ## [1.4.0](https://github.com/George-Madeley/Forest-UI/compare/v1.3.0...v1.4.0) (2026-04-01)
 
 ### Features
@@ -43,7 +57,7 @@
 
 ### Features
 
-- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))
