@@ -3,6 +3,7 @@ import { NavigationItemExt } from "~/types/global";
 import { useArrayNavItem } from "./useArray/item";
 import { useEventListenerNavItem } from "./useEventListener/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
+import { useOnMountNavItem } from "./useOnMount/item";
 import { usePostDebounceNavItem } from "./usePostDebounce/item";
 import { usePreDebounceNavItem } from "./usePreDebounce/item";
 import { usePreviousNavItem } from "./usePrevious/item";
@@ -25,6 +26,7 @@ export const hooksNavItem: NavigationItemExt = {
     usePreDebounceNavItem,
     useEventListenerNavItem,
     useLocalStorageNavItem,
+    useOnMountNavItem,
     usePreviousNavItem,
     useSessionStorageNavItem,
     useSizeNavItem,

@@ -21,7 +21,9 @@ export default function App() {
 function Child() {
   const { addNoti } = useNoti();
   const [count, setCount] = useState(10);
-  useUpdateEffect(() => addNoti(count), [count]);
+  useUpdateEffect(() => {
+    addNoti(count);
+  }, [count]);
 
   return (
     <Stack
