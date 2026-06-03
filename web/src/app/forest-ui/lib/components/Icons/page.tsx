@@ -1,3 +1,5 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
@@ -7,6 +9,7 @@ import Code from "~/components/Code";
 import CodeBlock from "~/components/CodeBlock";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import tauriSample from "~/examples/Icons-tauri.sh?raw";
 import tutorialSample from "~/examples/Icons-tutorial?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -109,6 +112,26 @@ export default async function Page() {
               one very long <Code>d</Code> element.
             </Typography>
           </Stack>
+          <SectionHeading id={`${pageId}-tauri`} level={2}>
+            Tauri Icons
+          </SectionHeading>
+          <Typography>
+            You can generate all the icons Tauri requires from the icon you
+            designed in InkScape using the following command:
+          </Typography>
+          <CodeBlock language="bash">{tauriSample}</CodeBlock>
+          <Typography>
+            More information about this command can be found on the{" "}
+            <Link href="https://v2.tauri.app/reference/cli/#icon">
+              Tauri Website
+            </Link>
+          </Typography>
+          <Alert severity="info">
+            <AlertTitle>Tauri generates .ico</AlertTitle>
+            The <Code>yarn tauri icon</Code> command generates a series of
+            different images. One such image is an .ico used by the web to
+            render a tab icon.
+          </Alert>
         </Stack>
       </Stack>
       <Divider flexItem />
