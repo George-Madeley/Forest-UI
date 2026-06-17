@@ -38,13 +38,13 @@ export default function Page() {
   ];
 
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <Typography variant="subtitle1">
         Forest-UI is a React component library that extends MUI. It&apos;s well
         documented, flexible, and can be easily integrated into pre-existing
         projects.
       </Typography>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="introduction">Introduction</SectionHeading>
         <Typography>
           Forest UI is a React component library that extends{" "}
@@ -65,7 +65,7 @@ export default function Page() {
           suite of customization suite.
         </Typography>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="advantages">Advantages of Forest-UI</SectionHeading>
         <List dense sx={{ p: 0 }}>
           <BulletListItem>
@@ -99,7 +99,7 @@ export default function Page() {
           </BulletListItem>
         </List>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="start">Start now</SectionHeading>
         <Typography>
           Get started with Forest-UI today through some of these useful

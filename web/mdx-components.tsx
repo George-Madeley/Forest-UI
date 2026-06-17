@@ -90,7 +90,7 @@ const components: MDXComponents = {
   ),
 
   img: (props) => (
-    <Stack direction="row" justifyContent="center" sx={{ width: "100%" }}>
+    <Stack direction="row" sx={{ width: "100%", justifyContent: "center" }}>
       <Image
         alt="Not alt"
         height={1000}

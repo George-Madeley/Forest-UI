@@ -22,8 +22,8 @@ export default async function Page() {
     zxcvbn: "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>PasswordField</Code> is an expansion upon the Material UI{" "}
           <Code>TextField</Code>. <Code>PasswordField</Code> extends all of the{" "}
@@ -33,9 +33,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -64,7 +64,7 @@ export default async function Page() {
           />
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-strength`} level={1}>
             Show Strength
           </SectionHeading>
@@ -86,7 +86,7 @@ export default async function Page() {
           />
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-validation`} level={1}>
             Validate Strength
           </SectionHeading>
@@ -111,7 +111,7 @@ export default async function Page() {
           />
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

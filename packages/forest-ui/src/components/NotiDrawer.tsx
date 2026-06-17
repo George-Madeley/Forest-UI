@@ -47,18 +47,26 @@ export default function NotiDrawer(props: DrawerProps) {
   return (
     <Drawer {...props}>
       <Stack
-        gap={1}
-        justifyContent="space-between"
-        sx={{ width: "100%", height: "100%", p: 1, overflow: "hidden" }}
+        spacing={1}
+        sx={{
+          width: "100%",
+          height: "100%",
+          p: 1,
+          overflow: "hidden",
+          justifyContent: "space-between",
+        }}
       >
-        <Stack alignItems="center" direction="row" justifyContent="center">
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "center" }}
+        >
           <IconButton
             onClick={() => toggleDrawerOpen(false)}
             sx={{ alignSelf: "start" }}
           >
             <CloseIcon />
           </IconButton>
-          <Typography sx={{ width: "100%" }} textAlign="center" variant="h6">
+          <Typography sx={{ width: "100%", textAlign: "center" }} variant="h6">
             Notifications
           </Typography>
           {/**
@@ -71,7 +79,7 @@ export default function NotiDrawer(props: DrawerProps) {
         </Stack>
         <Divider />
         <Stack
-          gap={1}
+          spacing={1}
           sx={{
             flexGrow: 1,
             overflowY: "auto",
@@ -99,7 +107,7 @@ export default function NotiDrawer(props: DrawerProps) {
             .map((noti) => (
               <Alert
                 action={
-                  <Stack direction="row" gap={1}>
+                  <Stack direction="row" spacing={1}>
                     {typeof noti.action === "function"
                       ? noti.action(noti.key)
                       : noti.action}

@@ -34,16 +34,16 @@ interface CoordinateDDMFieldProps extends Omit<
    */
   split?: boolean;
   /**
-   * The gap between the TextFields and HelperText when `split` is true
+   * The spacing between the TextFields and HelperText when `split` is true
    */
-  gap?: StackProps["gap"];
+  spacing?: StackProps["spacing"];
 }
 
 /**
  * Coordinate DDM field component
  */
 export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
-  const { direction, value, onChange, gap, ...textFieldProps } = props;
+  const { direction, value, onChange, spacing, ...textFieldProps } = props;
 
   const numberDecimals = 4;
   const multiplier = Math.pow(10, numberDecimals);
@@ -86,8 +86,8 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
   };
 
   return (
-    <Stack gap={gap}>
-      <Stack direction={{ xs: "column", md: "row" }} gap={gap}>
+    <Stack spacing={spacing}>
+      <Stack direction={{ xs: "column", md: "row" }} spacing={spacing}>
         <TextField
           {...textFieldProps}
           label="Degrees"

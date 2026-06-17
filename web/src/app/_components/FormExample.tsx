@@ -17,7 +17,7 @@ export default function FormExample(props: CardProps) {
   return (
     <Card {...props}>
       <CardContent>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <Typography variant="h5">Form</Typography>
           <InfoLabel
             info="Password field"

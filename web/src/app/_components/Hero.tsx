@@ -37,7 +37,11 @@ export default function Hero({
 }: HeroProps) {
   const theme = useTheme();
   return (
-    <Stack alignItems="center" gap={2} {...stackProps}>
+    <Stack
+      spacing={2}
+      sx={{ alignItems: "center", ...stackProps.sx }}
+      {...stackProps}
+    >
       <motion.div
         animate={{
           boxShadow: [
@@ -110,7 +114,7 @@ export default function Hero({
       </motion.div>
       <Stack
         direction="row"
-        sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center" }}
+        sx={{ spacing: 1, flexWrap: "wrap", justifyContent: "center" }}
       >
         {techLabels.map((item, index) => (
           <motion.div

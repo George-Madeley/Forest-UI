@@ -23,8 +23,8 @@ export default async function Page() {
     "@emotion/react": "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>useLocalStorage</Code> is a hook that keeps a serializable
           state value in sync with local storage.
@@ -45,9 +45,9 @@ export default async function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -92,7 +92,7 @@ export default async function Page() {
           />
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

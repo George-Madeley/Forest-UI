@@ -8,7 +8,7 @@ import Demo from "./Demo";
 export default function App() {
   return (
     <Demo>
-      <Stack gap={1}>
+      <Stack spacing={1}>
         <InfoLabel
           info={<Typography>This has 0 nesting</Typography>}
           label="Nested level 0"

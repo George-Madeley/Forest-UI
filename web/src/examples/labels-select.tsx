@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ height: "100%" }}>
+      <Stack spacing={1} sx={{ height: "100%" }}>
         <Typography>
           Selected Vehicle Type: {vehicleTypeLabels[vehicleType].label}
         </Typography>

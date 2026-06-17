@@ -27,8 +27,8 @@ export default async function Page() {
     notistack: "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           Noti (the prefix of notification) is a notification system designed on
           top of Notistack provided the ability the <i>cache</i> already seen
@@ -36,9 +36,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-setup`} level={1}>
             Setup
           </SectionHeading>
@@ -81,11 +81,11 @@ export default async function Page() {
             place the <Code>NotiProvider</Code> at the root of your app.
           </Typography>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-provider`} level={1}>
             <Code>NotiProvider</Code>
           </SectionHeading>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-provider-drawer`} level={2}>
               Noti Drawer
             </SectionHeading>
@@ -111,7 +111,7 @@ export default async function Page() {
               showPreview
             />
           </Stack>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-provider-notistack`} level={2}>
               Notistack
             </SectionHeading>
@@ -189,7 +189,7 @@ export default async function Page() {
           <SectionHeading id={`${pageId}-hook`} level={1}>
             <Code>useNoti</Code>
           </SectionHeading>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-add-noti`} level={2}>
               Add Notification
             </SectionHeading>
@@ -277,7 +277,7 @@ export default async function Page() {
               showPreview
             />
           </Stack>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-close-noti`} level={2}>
               Close Notification
             </SectionHeading>
@@ -307,7 +307,7 @@ export default async function Page() {
               showPreview
             />
           </Stack>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-remove-noti`} level={2}>
               Remove Notification
             </SectionHeading>
@@ -323,7 +323,7 @@ export default async function Page() {
           </Stack>
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

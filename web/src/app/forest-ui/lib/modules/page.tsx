@@ -10,7 +10,7 @@ import { modulesNavItem } from "./item";
 export default async function Page() {
   const pageId = await getPageId(__filename);
   return (
-    <Stack gap={2}>
+    <Stack spacing={2}>
       <SectionHeading id={pageId}>Modules</SectionHeading>
       <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {modulesNavItem.children

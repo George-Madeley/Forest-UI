@@ -33,7 +33,7 @@ function MuiEnhancedDialog({
         <Code>{componentName}</Code> is MUI Theme Enhanced!
       </DialogTitle>
       <DialogContent>
-        <Stack gap={1}>
+        <Stack spacing={1}>
           <Typography>
             You can use this component within the MUI <Code>createTheme()</Code>{" "}
             function allowing you to define default values for the components

@@ -24,8 +24,8 @@ export default async function Page() {
     notistack: "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The labels utility is a utility function designed to create and format
           labels for given TypeScript objects. Most helpful with the enum
@@ -35,9 +35,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-label`} level={1}>
             <Code>createFormatLabel</Code>
           </SectionHeading>
@@ -68,7 +68,7 @@ export default async function Page() {
             </List>
           </Typography>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-to-label`} level={1}>
             <Code>toLabel</Code>
           </SectionHeading>
@@ -138,7 +138,7 @@ export default async function Page() {
             </BulletListItem>
           </List>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-get-enum-label`} level={1}>
             <Code>getEnumLabel</Code>
           </SectionHeading>
@@ -198,7 +198,7 @@ export default async function Page() {
           />
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

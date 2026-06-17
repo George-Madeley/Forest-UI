@@ -12,8 +12,8 @@ import getPageId from "~/utils/getPageId";
 export default async function Page() {
   const pageId = await getPageId(__filename);
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           <Code>retryAsync()</Code> retries the given asynchronous function
           multiple times until the promise is fulfilled or until the number of
@@ -21,9 +21,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -53,7 +53,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

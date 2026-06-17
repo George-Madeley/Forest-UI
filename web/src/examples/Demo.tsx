@@ -14,9 +14,9 @@ export default function Demo(props: PropsWithChildren) {
     <ThemeProvider defaultMode="dark" theme={theme}>
       <CssBaseline />
       <Stack
-        alignItems="center"
-        justifyContent="center"
         sx={{
+          alignItems: "center",
+          justifyContent: "center",
           position: "relative",
           width: "100%",
           height: "100dvh",

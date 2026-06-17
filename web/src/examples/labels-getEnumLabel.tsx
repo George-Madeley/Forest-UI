@@ -20,17 +20,20 @@ export default function App() {
   return (
     <Demo>
       <Grid
-        alignItems="start"
         container
-        justifyContent="space-between"
         spacing={1}
-        sx={{ width: "100%", maxWidth: "600px" }}
+        sx={{
+          width: "100%",
+          maxWidth: "600px",
+          alignItems: "start",
+          justifyContent: "space-between",
+        }}
       >
         <Grid size={7}>
           <Typography>Key</Typography>
         </Grid>
         <Grid size={1}>
-          <Typography textAlign="center">Value</Typography>
+          <Typography sx={{ textAlign: "center" }}>Value</Typography>
         </Grid>
         <Grid size={4}>
           <Typography>Label</Typography>
@@ -41,7 +44,7 @@ export default function App() {
               <Typography>{key}</Typography>
             </Grid>
             <Grid key={`${key}-value`} size={1}>
-              <Typography textAlign="center">{value}</Typography>
+              <Typography sx={{ textAlign: "center" }}>{value}</Typography>
             </Grid>
             <Grid key={`${key}-label`} size={4}>
               <Typography>{label}</Typography>

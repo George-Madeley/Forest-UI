@@ -256,10 +256,12 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
               ) : (
                 <Typography
                   color={props.disabled ? "textDisabled" : "textSecondary"}
-                  fontSize="0.875rem"
-                  fontWeight="light"
                   key={index}
-                  sx={{ userSelect: "all" }}
+                  sx={{
+                    userSelect: "all",
+                    fontSize: "0.875rem",
+                    fontWeight: "light",
+                  }}
                 >
                   {line}
                 </Typography>

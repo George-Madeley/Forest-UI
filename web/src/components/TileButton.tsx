@@ -27,7 +27,7 @@ export default function TileButton(props: TileButtonProps) {
         <CardActionArea sx={{ height: "100%" }}>
           <CardContent sx={{ height: "100%" }}>
             <Stack
-              gap={2}
+              spacing={2}
               sx={{
                 height: "100%",
                 [`& .${svgIconClasses.root}, .svg-inline--fa`]: {
@@ -44,7 +44,7 @@ export default function TileButton(props: TileButtonProps) {
               }}
             >
               {item.icon}
-              <Stack flex={1} gap={1} sx={{ overflow: "hidden" }}>
+              <Stack sx={{ flex: 1, overflow: "hidden" }}>
                 <Typography>
                   <b>{item.title}</b>
                 </Typography>

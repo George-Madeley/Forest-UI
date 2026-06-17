@@ -40,12 +40,12 @@ export default async function Page() {
   ];
 
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <MuiEnhancedChip
         componentName="AwesomeIcon"
         overridePath="/components/AwesomeIcon/awesomeIconOverrides"
       />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           <Code>AwesomeIcon</Code> is a Material UI wrapper around FontAwesome
           icons ensuring these third-party icons adhere to the Material UI
@@ -68,9 +68,9 @@ export default async function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -102,7 +102,7 @@ export default async function Page() {
         cssClasses={cssClasses}
         id={`${pageId}-css-classes`}
       />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

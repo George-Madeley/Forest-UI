@@ -133,7 +133,7 @@ export default function PhoneField(props: PhoneFieldProps) {
                         src={src ? `${src}/${country.iso2}.svg` : undefined}
                         style={{ marginRight: "8px" }}
                       />
-                      <Typography marginRight="8px">{country.name}</Typography>
+                      <Typography sx={{ mr: "8px" }}>{country.name}</Typography>
                       <Typography color="gray">+{country.dialCode}</Typography>
                     </MenuItem>
                   );

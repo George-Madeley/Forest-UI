@@ -8,7 +8,7 @@ export default function App() {
   return (
     <Demo>
       <Stack
-        gap={1}
+        spacing={1}
         sx={{
           width: "400px",
         }}

@@ -19,17 +19,17 @@ export default async function Page() {
     "@emotion/react": "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>useSize</Code> is a hook that allows a component to track
           the size of an element, passed as a reference.
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -69,7 +69,7 @@ export default async function Page() {
           />
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

@@ -19,17 +19,17 @@ export default async function Page() {
   const pageId = await getPageId(__filename);
 
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           Icons is a collection of custom made icons that adhere to the Material
           UI standard. They work just like any other MUI icon!
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-icons`} level={1}>
             Search Forest-UI Icons
           </SectionHeading>
@@ -38,7 +38,7 @@ export default async function Page() {
           </Typography>
           <IconList />
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-tutorial`} level={1}>
             Tutorial
           </SectionHeading>
@@ -84,7 +84,7 @@ export default async function Page() {
             Common Issues
           </SectionHeading>
           <Stack>
-            <Typography fontWeight="bold" variant="subtitle1">
+            <Typography sx={{ fontWeight: "bold" }} variant="subtitle1">
               Icon is bigger than other MUI icons
             </Typography>
             <Typography>
@@ -100,7 +100,7 @@ export default async function Page() {
             </Typography>
           </Stack>
           <Stack>
-            <Typography fontWeight="bold" variant="subtitle1">
+            <Typography sx={{ fontWeight: "bold" }} variant="subtitle1">
               Icon is not rendering correctly with multiple paths
             </Typography>
             <Typography>
@@ -135,7 +135,7 @@ export default async function Page() {
         </Stack>
       </Stack>
       <Divider flexItem />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

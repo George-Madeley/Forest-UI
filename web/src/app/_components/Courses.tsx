@@ -41,15 +41,15 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
   };
 
   return (
-    <Stack gap={{ xs: 3, sm: 4 }}>
+    <Stack spacing={{ xs: 3, sm: 4 }}>
       <Stack
-        alignItems="center"
-        gap={{ xs: 1, sm: 1.5 }}
+        spacing={{ xs: 1, sm: 1.5 }}
         sx={{
           maxWidth: { sm: 470, md: 615 },
           mx: "auto",
+          alignItems: "center",
+          textAlign: "center",
         }}
-        textAlign="center"
       >
         <Typography variant="h2">{heading}</Typography>
         {caption && (
@@ -58,7 +58,7 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
           </Typography>
         )}
       </Stack>
-      <Stack alignItems="center" gap={1.5}>
+      <Stack spacing={1.5} sx={{ alignItems: "center" }}>
         <TabContext value={value}>
           <Card sx={{ width: { xs: 1, sm: "unset" } }}>
             <Box sx={{ p: 0.25 }}>
@@ -107,8 +107,8 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
                       whileInView={{ opacity: 1, x: 0, y: 0 }}
                     >
                       <Stack
-                        alignItems="center"
                         sx={{
+                          alignItems: "center",
                           height: "100% ",
                         }}
                       >
@@ -128,9 +128,9 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
                 <Grid size={{ xs: 12, md: 7 }} sx={{ display: "flex" }}>
                   <Card sx={{ width: "100%" }}>
                     <Stack
-                      gap={5}
-                      justifyContent="space-between"
+                      spacing={5}
                       sx={{
+                        justifyContent: "space-between",
                         height: {
                           sm: "calc(100% - 98px)",
                           md: "calc(100%  - 114px)",
@@ -160,8 +160,8 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
                           </Typography>
                         </Stack>
                       </motion.div>
-                      <Stack gap={{ xs: 2, md: 3 }} sx={{ pb: boxPadding }}>
-                        <Stack gap={0.5}>
+                      <Stack spacing={{ xs: 2, md: 3 }} sx={{ pb: boxPadding }}>
+                        <Stack spacing={0.5}>
                           <Typography variant="h4">{item.subtitle}</Typography>
                           {item.description && (
                             <Typography sx={{ color: "text.secondary" }}>

@@ -5,7 +5,7 @@ const { GrpcProvider } = createGrpc(WebRpcDefinition);
 
 export default function root() {
   return (
-    <GrpcProvider proxyUrl="192.168.0.1:8082">
+    <GrpcProvider url="192.168.0.1:8082">
       <Outlet />
     </GrpcProvider>
   );

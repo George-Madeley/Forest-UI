@@ -110,12 +110,12 @@ export default async function Page() {
   ];
 
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <MuiEnhancedChip
         componentName="InfoLabel"
         overridePath="/components/InfoLabel/infoLabelOverrides"
       />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <Box>
           <Typography variant="subtitle1">
             InfoLabel allows the user to wrap any component with an
@@ -143,9 +143,9 @@ export default async function Page() {
         </Alert>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -179,7 +179,7 @@ export default async function Page() {
           />
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-sizes`} level={1}>
             Sizes
           </SectionHeading>
@@ -208,7 +208,7 @@ export default async function Page() {
           />
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-nesting`} level={1}>
             Nesting
           </SectionHeading>
@@ -241,7 +241,7 @@ export default async function Page() {
           </Typography>
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-severity`} level={1}>
             Severity
           </SectionHeading>
@@ -272,7 +272,7 @@ export default async function Page() {
           </Typography>
         </Stack>
         <Divider />
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-variants`} level={1}>
             Variants
           </SectionHeading>
@@ -382,7 +382,7 @@ export default async function Page() {
             showCode
             showPreview
           />
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-alert-positions`} level={2}>
               Alert Position
             </SectionHeading>
@@ -417,7 +417,7 @@ export default async function Page() {
         cssClasses={cssClasses}
         id={`${pageId}-css-classes`}
       />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

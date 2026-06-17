@@ -10,7 +10,7 @@ import viteConfig from "~/examples/viteConfig-install?raw";
 
 export default function Page() {
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <Typography variant="subtitle1">
         Install Forest-UI into your web app projects!
       </Typography>
@@ -20,9 +20,9 @@ export default function Page() {
         library as a node package via <Code>npm</Code>, <Code>yarn</Code>, or
         the package manager of your choosing.
       </Alert>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="submodules">Submodules</SectionHeading>
-        <Stack gap={1}>
+        <Stack spacing={1}>
           <Typography>
             To add Forest-UI as a submodule, run the following command in the
             root of you repo:
@@ -32,7 +32,7 @@ export default function Page() {
             /path/to/imports/forest-ui
           </CodeBlock>
         </Stack>
-        <Stack gap={1}>
+        <Stack spacing={1}>
           <Typography>
             You now need to link Forest-UI to you application to TypeScript by
             adding the following fields to your <Code>tsconfig.json</Code>:
@@ -54,7 +54,7 @@ export default function Page() {
             )}
           </CodeBlock>
         </Stack>
-        <Stack gap={1}>
+        <Stack spacing={1}>
           <Typography>In your Vite config, add the following:</Typography>
           <Alert severity="warning">
             <AlertTitle>Not using Vite</AlertTitle>

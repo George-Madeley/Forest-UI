@@ -26,7 +26,7 @@ const NotiAlert = forwardRef<HTMLDivElement, CustomContentProps>(
       <SnackbarContent ref={ref} style={{ width: "20rem" }}>
         <Alert
           action={
-            <Stack direction="row" gap={1}>
+            <Stack direction="row" spacing={1}>
               {typeof props.action === "function"
                 ? props.action(props.id)
                 : props.action}

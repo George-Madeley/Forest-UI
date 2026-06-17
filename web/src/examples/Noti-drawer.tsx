@@ -21,7 +21,7 @@ function Child() {
   const { addNoti, toggleDrawerOpen } = useNoti();
 
   return (
-    <Stack gap={2}>
+    <Stack spacing={2}>
       <Button
         onClick={() => {
           addNoti(`Noti ${num}`, { commit: true });

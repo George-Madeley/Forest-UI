@@ -9,7 +9,7 @@ import Demo from "./Demo";
 export default function App() {
   return (
     <Demo>
-      <Stack gap={1}>
+      <Stack spacing={1}>
         <InfoLabel
           info={<Typography>This is the Alert variant</Typography>}
           label="Alert"

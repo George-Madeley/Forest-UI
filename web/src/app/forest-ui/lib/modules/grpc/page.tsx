@@ -19,8 +19,8 @@ import getPageId from "~/utils/getPageId";
 export default async function Page() {
   const pageId = await getPageId(__filename);
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           gRPC is a modern open source high performance Remote Procedure Call
           (RPC) framework that can run in any environment. gRPC is commonly used
@@ -31,9 +31,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -44,7 +44,7 @@ export default async function Page() {
             that either give you access to the client stub or allow you to make
             quick gRPC calls.
           </Typography>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-compiling`} level={2}>
               Compiling
             </SectionHeading>
@@ -113,7 +113,7 @@ export default async function Page() {
               sage gRPC system.
             </Typography>
           </Stack>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-integration`} level={2}>
               Integration
             </SectionHeading>
@@ -146,7 +146,7 @@ export default async function Page() {
             </Typography>
           </Stack>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-provider`} level={1}>
             Provider
           </SectionHeading>
@@ -194,7 +194,7 @@ export default async function Page() {
             </BulletListItem>
           </List>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-hooks`} level={1}>
             Hooks
           </SectionHeading>
@@ -337,7 +337,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

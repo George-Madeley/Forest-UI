@@ -9,12 +9,12 @@ import { GITHUB_LINK } from "~/constants/link";
 
 export default function Page() {
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <Typography variant="subtitle1">
         Forest-UI provides educational material on how to go from zero-to-hero
         in web development.
       </Typography>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="introduction">Introduction</SectionHeading>
         <Typography>
           The Forest-UI website is not just a home for documenting the libraries
@@ -29,7 +29,7 @@ export default function Page() {
           server-side rendering with Next.js and beyond.
         </Typography>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="where-to-start">Where to start?</SectionHeading>
         <SectionHeading id="frontend" level={1}>
           Frontend
@@ -114,7 +114,7 @@ export default function Page() {
           </BulletListItem>
         </List>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="start">Start now</SectionHeading>
         <Typography>
           Get started with Forest-UI today through some of these useful

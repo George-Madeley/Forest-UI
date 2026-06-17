@@ -20,12 +20,12 @@ export default function Page() {
     utilsNavItem,
   ];
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       {librarySections
         .map((parent, parentIndex) => {
           if (parent.children?.length)
             return (
-              <Stack gap={2} key={parentIndex}>
+              <Stack key={parentIndex} spacing={2}>
                 <SectionHeading id={parent.title ?? ""} level={1}>
                   {parent.title}
                 </SectionHeading>
@@ -55,10 +55,12 @@ export default function Page() {
           else
             return (
               <Stack
-                alignItems="center"
-                direction="row"
-                gap={1}
                 key={parentIndex}
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                  direction: "row",
+                }}
               >
                 {parent.icon}
                 <Link

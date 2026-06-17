@@ -165,7 +165,7 @@ export default function Page() {
   ];
 
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       {noteSections
         .map((parent, parentIndex) => {
           if (
@@ -173,7 +173,7 @@ export default function Page() {
             parent.children?.length
           ) {
             return (
-              <Stack gap={2} key={parentIndex}>
+              <Stack key={parentIndex} spacing={2}>
                 {parentIndex !== 0 && <Divider flexItem />}
                 <SectionHeading id={parent.title ?? ""} level={1}>
                   {parent.title}

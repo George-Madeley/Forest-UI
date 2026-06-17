@@ -20,8 +20,8 @@ export default async function Page() {
     "@emotion/react": "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>PlateButton</Code> is an enlarged button with a mesh
           background and icon suitable when displaying a series of options to a
@@ -29,9 +29,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -53,7 +53,7 @@ export default async function Page() {
         </Stack>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-colors`}>Colors</SectionHeading>
         <Typography>
           The <Code>PlateButton</Code> provides a <Code>color</Code> prop
@@ -78,7 +78,7 @@ export default async function Page() {
           therefore changing it changes the color placement.
         </Typography>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

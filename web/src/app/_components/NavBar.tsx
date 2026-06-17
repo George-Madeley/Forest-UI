@@ -64,9 +64,11 @@ export default function Navbar(props: NavBarProps) {
       <StyledToolbar>
         <Container>
           <Stack
-            alignItems="center"
             direction="row"
-            justifyContent="space-between"
+            sx={{
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
             <NextLink
               href={(props.branding?.homeUrl ?? "/") as Route}
@@ -76,7 +78,13 @@ export default function Navbar(props: NavBarProps) {
                 color: "var(--mui-palette-primary)",
               }}
             >
-              <Stack alignItems="center" direction="row" gap={1}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  alignItems: "center",
+                }}
+              >
                 {props.branding?.logo}
                 {props.branding?.title}
               </Stack>
@@ -101,7 +109,10 @@ export default function Navbar(props: NavBarProps) {
                       typography: "caption2",
                       pl: { md: 2.25, lg: 3 },
                       pr: { md: 2.25, lg: 3 },
-                      ...(item.icon && { justifyContent: "center", gap: 0.75 }),
+                      ...(item.icon && {
+                        justifyContent: "center",
+                        spacing: 0.75,
+                      }),
                       ...(item.segment &&
                         currentPath === item.segment && {
                           color: "primary.main",
@@ -116,15 +127,17 @@ export default function Navbar(props: NavBarProps) {
               </Card>
             )}
             <Stack
-              alignItems="center"
               direction="row"
-              flex={1}
-              gap={1}
-              justifyContent="flex-end"
+              spacing={1}
+              sx={{
+                flex: 1,
+                justifyContent: "flex-end",
+                alignItems: "center",
+              }}
             >
               <Stack
                 direction="row"
-                gap={1}
+                spacing={1}
                 sx={{ display: { xs: "none", sm: "flex" } }}
               >
                 {props.buttons}
@@ -158,7 +171,7 @@ export default function Navbar(props: NavBarProps) {
                     pr: (theme) => theme.spacing(3),
                   }}
                 >
-                  <Stack direction="row" justifyContent="flex-end">
+                  <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
                     <IconButton onClick={() => setOpen((prev) => !prev)}>
                       <MenuOpenIcon sx={{ translate: "scaleX(-1)" }} />
                     </IconButton>
@@ -175,7 +188,7 @@ export default function Navbar(props: NavBarProps) {
                       </ListItemButton>
                     ))}
                   </List>
-                  <Stack direction="row" gap={1}>
+                  <Stack direction="row" spacing={1}>
                     {props.buttons}
                   </Stack>
                 </Stack>

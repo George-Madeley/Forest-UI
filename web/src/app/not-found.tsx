@@ -11,26 +11,26 @@ export default function NotFound() {
   return (
     <Container>
       <Stack
-        alignItems="center"
-        justifyContent="center"
         sx={{
+          alignItems: "center",
+          justifyContent: "center",
           width: 1,
           height: "100vh",
           minHeight: { xs: 450, sm: 600, md: 800 },
         }}
       >
         <Stack
-          gap={{ xs: 4, sm: 1 }}
-          justifyContent="center"
-          sx={{ height: 1, width: "100%" }}
+          spacing={{ xs: 4, sm: 1 }}
+          sx={{ height: 1, width: "100%", justifyContent: "center" }}
         >
           <Error404 />
           <Stack
-            alignItems="center"
-            gap={2.25}
-            sx={{ mt: { sm: -5, lg: -6.25 } }}
+            spacing={2.25}
+            sx={{ mt: { sm: -5, lg: -6.25 }, alignItems: "center" }}
           >
-            <Typography sx={{ width: { xs: 210, sm: 300 } }} textAlign="center">
+            <Typography
+              sx={{ width: { xs: 210, sm: 300 }, textAlign: "center" }}
+            >
               Looks like you&apos;ve taken a wrong turn. Lets get you back on
               track!
             </Typography>

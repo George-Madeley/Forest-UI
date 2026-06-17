@@ -34,16 +34,16 @@ interface CoordinateDmsFieldProps extends Omit<
    */
   split?: boolean;
   /**
-   * The gap between the TextFields and HelperText when `split` is true
+   * The spacing between the TextFields and HelperText when `split` is true
    */
-  gap?: StackProps["gap"];
+  spacing?: StackProps["spacing"];
 }
 
 /**
  * Coordinate DMS Field component
  */
 export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
-  const { direction, value, onChange, gap, ...textFieldProps } = props;
+  const { direction, value, onChange, spacing, ...textFieldProps } = props;
 
   const minus = isCardinalNegative(value.cardinal) ? "-" : "";
 
@@ -99,7 +99,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
 
   return (
     <Stack>
-      <Stack direction={{ xs: "column", md: "row" }} gap={gap}>
+      <Stack direction={{ xs: "column", md: "row" }} spacing={spacing}>
         <TextField
           {...textFieldProps}
           label="Degrees"

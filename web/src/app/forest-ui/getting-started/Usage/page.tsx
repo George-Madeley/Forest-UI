@@ -19,12 +19,12 @@ export default function Page() {
     notistack: "latest",
   };
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <Typography variant="subtitle1">
         Learn how to use Forest-UI library within your web apps and how to
         optimize your usage to minimize your bundle size.
       </Typography>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="quickstart">Quickstart</SectionHeading>
         <Typography>
           After installation, you can import any Forest-UI component and start
@@ -47,7 +47,7 @@ export default function Page() {
           importing components and functions into your project.
         </Typography>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="optimizations">Optimizations</SectionHeading>
         <Typography variant="h5">Optimizations</Typography>
         <Typography>
@@ -76,7 +76,7 @@ export default function Page() {
           </Link>
           .
         </Typography>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id="auto-import" level={1}>
             Configure Auto Import
           </SectionHeading>

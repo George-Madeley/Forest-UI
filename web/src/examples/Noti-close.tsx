@@ -23,7 +23,7 @@ function Child() {
   const { addNoti, closeNoti } = useNoti();
 
   return (
-    <Stack gap={2}>
+    <Stack spacing={2}>
       <Button
         onClick={() => {
           const key = addNoti(`Noti ${num}`);

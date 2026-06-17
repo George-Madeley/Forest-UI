@@ -59,19 +59,21 @@ export default function IconDialog({
             {`import ${selectedIcon.name}Icon from "@forest/ui/icons/${selectedIcon.name.replace("Icon", "")}";`}
           </CodeBlock>
           <Grid
-            alignItems="center"
             columns={5}
             container
-            px={4}
-            py={2}
             spacing={3}
+            sx={{
+              px: 4,
+              py: 2,
+              alignItems: "center",
+            }}
           >
             <Grid
-              alignItems="center"
               container
-              justifyContent="center"
               size={3}
               sx={{
+                alignItems: "center",
+                justifyContent: "center",
                 borderRadius: (theme) => theme.shape.borderRadius,
                 background: (theme) =>
                   `repeating-conic-gradient(rgba(${theme.vars?.palette.text.primaryChannel} / 0.3) 0 25%, rgba(${theme.vars?.palette.text.primaryChannel} / 0.1) 0 50%) 50% / 20px 20px`,
@@ -86,13 +88,15 @@ export default function IconDialog({
                 }}
               />
             </Grid>
-            <Grid columns={1} container height="80%" size={2}>
+            <Grid columns={1} container size={2} sx={{ height: "80%" }}>
               <Grid size={1}>
                 <Stack
-                  alignItems="center"
                   direction="row"
-                  gap={3}
-                  justifyContent="center"
+                  spacing={3}
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
                 >
                   <selectedIcon.icon fontSize="small" />
                   <selectedIcon.icon fontSize="medium" />
@@ -101,11 +105,11 @@ export default function IconDialog({
               </Grid>
               {palettes.map(({ foreground, background }, index) => (
                 <Grid columns={2} container key={index} size={1} spacing={0}>
-                  <Grid container justifyContent="end" size={1}>
+                  <Grid container size={1} sx={{ justifyContent: "end" }}>
                     <Stack
-                      alignItems="center"
-                      justifyContent="center"
                       sx={{
+                        alignItems: "center",
+                        justifyContent: "center",
                         py: 1,
                         px: 2,
                         borderRadius: (theme) => theme.shape.borderRadius,
@@ -118,11 +122,11 @@ export default function IconDialog({
                       />
                     </Stack>
                   </Grid>
-                  <Grid container justifyContent="start" size={1}>
+                  <Grid container size={1} sx={{ justifyContent: "start" }}>
                     <Stack
-                      alignItems="center"
-                      justifyContent="center"
                       sx={{
+                        alignItems: "center",
+                        justifyContent: "center",
                         py: 1,
                         px: 2,
                         borderRadius: (theme) => theme.shape.borderRadius,

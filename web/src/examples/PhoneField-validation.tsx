@@ -17,7 +17,7 @@ const phoneUtil = PhoneNumberUtil.getInstance();
 export default function App() {
   const { control, handleSubmit, formState, reset } = useForm<PhoneForm>({
     defaultValues: {
-      password: "",
+      phoneNumber: "",
     },
   });
 
@@ -28,7 +28,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
+      <Stack spacing={1} sx={{ width: "100%", maxWidth: "600px" }}>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
           <Controller
             control={control}
@@ -41,7 +41,6 @@ export default function App() {
                 helperText={args.fieldState.error?.message}
                 label="Phone Number"
                 required
-                showStrength
               />
             )}
             rules={{

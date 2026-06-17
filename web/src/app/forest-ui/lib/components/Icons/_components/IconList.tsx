@@ -32,7 +32,7 @@ export default function IconList() {
   return (
     <Card>
       <CardContent>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <InfoLabel
             info="Enter the name of the icon you wish to search for."
             label="Search"
@@ -69,7 +69,7 @@ export default function IconList() {
               columns={{ xs: 6, sm: 8, md: 6, lg: 8, xl: 12 }}
               container
               spacing={1}
-              width="100%"
+              sx={{ width: "100%" }}
             >
               {components.length ? (
                 components.map(([file, Component]) => (
@@ -82,19 +82,23 @@ export default function IconList() {
                       value={file}
                     >
                       <Stack
-                        alignItems="center"
-                        gap={1}
-                        justifyContent="center"
-                        width="100%"
+                        spacing={1}
+                        sx={{
+                          justifyContent: "center",
+                          width: "100%",
+                          alignItems: "center",
+                        }}
                       >
                         <Component {...{ fontSize: "large" }} />
                         <Typography
                           noWrap
-                          textAlign="center"
-                          textOverflow="ellipsis"
-                          textTransform="none"
+                          sx={{
+                            width: "100%",
+                            textTransform: "none",
+                            textOverflow: "ellipsis",
+                            textAlign: "center",
+                          }}
                           variant="caption"
-                          width="100%"
                         >
                           {toLabel(file.replace("Icon", "")).label}
                         </Typography>
@@ -105,8 +109,7 @@ export default function IconList() {
               ) : (
                 <Typography
                   color="textSecondary"
-                  textAlign="center"
-                  width="100%"
+                  sx={{ width: "100%", textAlign: "center" }}
                 >
                   No components match your search
                 </Typography>

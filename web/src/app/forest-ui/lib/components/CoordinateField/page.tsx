@@ -31,7 +31,7 @@ export default async function Page() {
     notistack: "latest",
   };
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <Typography variant="subtitle1">
         <Code>CoordinateField</Code> is a field that extends MUIs{" "}
         <Code>TextField</Code> to provide the user the ability to enter at
@@ -39,9 +39,9 @@ export default async function Page() {
         or Degree Minutes Second format.
       </Typography>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -71,7 +71,7 @@ export default async function Page() {
             need to provide a value and an <Code>onChange</Code> handler.
           </Alert>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-format`} level={1}>
             Format
           </SectionHeading>
@@ -136,8 +136,9 @@ export default async function Page() {
             </Typography>
           </Alert>
           <Typography>
-            <Code>CoordinateField</Code> provides a <Code>gap</Code> prop which
-            can be used to adjust the gap between each of the split fields.
+            <Code>CoordinateField</Code> provides a <Code>spacing</Code> prop
+            which can be used to adjust the spacing between each of the split
+            fields.
           </Typography>
           <Typography>
             The entered values are automatically validated to ensure the user
@@ -179,7 +180,7 @@ export default async function Page() {
             </Typography>
           </Alert>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-format`} level={1}>
             Utilities
           </SectionHeading>
@@ -532,7 +533,7 @@ export default async function Page() {
           </TableContainer>
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

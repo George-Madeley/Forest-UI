@@ -58,7 +58,7 @@ export default function Toc() {
           </ListItemButton>
         ))
       ) : (
-        <Stack gap={1} sx={{ px: 1 }}>
+        <Stack spacing={1} sx={{ px: 1 }}>
           {Array(3)
             .fill(0)
             .map((_, index) => (

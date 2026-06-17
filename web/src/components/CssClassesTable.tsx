@@ -56,7 +56,7 @@ export default function CssClassesTable({
   ...tableContainerProps
 }: CssClassesTableProps) {
   return (
-    <Stack gap={2}>
+    <Stack spacing={2}>
       <SectionHeading id={id}>CSS Classes</SectionHeading>
       <Typography>
         A list of classes applied to the component (and its child components)

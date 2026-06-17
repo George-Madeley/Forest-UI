@@ -14,10 +14,14 @@ export default function App() {
   return (
     <Demo>
       <Stack
-        alignItems="center"
-        gap={1}
-        justifyContent="center"
-        sx={{ width: "100%", height: "100%", maxWidth: "600px" }}
+        spacing={1}
+        sx={{
+          width: "100%",
+          height: "100%",
+          maxWidth: "600px",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
       >
         <Typography>Valid: {isValid.toString()}</Typography>
         <TextField

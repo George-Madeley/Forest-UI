@@ -18,7 +18,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
+      <Stack spacing={1} sx={{ width: "100%", maxWidth: "600px" }}>
         <InfoLabel info="Latitude in decimal format" label="Latitude">
           <CoordinateField
             direction="lat"

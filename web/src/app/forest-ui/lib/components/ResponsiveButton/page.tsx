@@ -21,8 +21,8 @@ export default async function Page() {
     "@emotion/react": "latest",
   };
   return (
-    <Stack gap={4}>
-      <Stack gap={2}>
+    <Stack spacing={4}>
+      <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>ResponsiveButton</Code> is a button that adapts between a
           Material UI <Code>Button</Code> and a <Code>IconButton</Code> based on
@@ -30,9 +30,9 @@ export default async function Page() {
         </Typography>
       </Stack>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             usage
           </SectionHeading>
@@ -82,7 +82,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

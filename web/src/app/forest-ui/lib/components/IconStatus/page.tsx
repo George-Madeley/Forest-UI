@@ -126,7 +126,7 @@ export default async function Page() {
   ];
 
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <MuiEnhancedChip
         componentName="IconStatus"
         overridePath="/components/IconStatus/iconStatusOverrides"
@@ -137,9 +137,9 @@ export default async function Page() {
         match the given color and organises the layout of the component.
       </Typography>
       <Divider />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-usage`} level={1}>
             Usage
           </SectionHeading>
@@ -191,7 +191,7 @@ export default async function Page() {
             <Code>disabled</Code> prop.
           </Alert>
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-disabled`} level={2}>
             Disabled
           </SectionHeading>
@@ -211,7 +211,7 @@ export default async function Page() {
             showPreview
           />
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-size`} level={2}>
             Size
           </SectionHeading>
@@ -231,7 +231,7 @@ export default async function Page() {
             showPreview
           />
         </Stack>
-        <Stack gap={2}>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-position`} level={2}>
             Icon Position and Size
           </SectionHeading>
@@ -282,7 +282,7 @@ export default async function Page() {
         cssClasses={cssClasses}
         id={`${pageId}-css-classes`}
       />
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>

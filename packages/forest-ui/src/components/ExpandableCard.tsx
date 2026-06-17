@@ -60,12 +60,14 @@ export default function ExpandableCard(props: ExpandableCardProps) {
       >
         <AccordionSummary expandIcon={<ExpandMoreIcon />}>
           <Grid
-            alignItems="center"
-            columnGap={1}
             container
-            justifyContent="space-between"
-            paddingRight={2}
-            sx={{ width: "100%" }}
+            sx={{
+              width: "100%",
+              justifyContent: "space-between",
+              pr: 2,
+              alignItems: "center",
+              columnGap: 1,
+            }}
           >
             <Grid
               size="grow"

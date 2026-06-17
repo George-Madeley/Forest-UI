@@ -46,7 +46,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack gap={1} sx={{ width: "100%", maxWidth: "600px" }}>
+      <Stack spacing={1} sx={{ width: "100%", maxWidth: "600px" }}>
         <CoordinateField
           direction="lat"
           fullWidth
@@ -57,16 +57,16 @@ export default function App() {
           direction="lat"
           format="DDM"
           fullWidth
-          gap={1}
           onChange={handleDdmChange}
+          spacing={1}
           value={ddm}
         />
         <CoordinateField
           direction="lat"
           format="DMS"
           fullWidth
-          gap={1}
           onChange={handleDmsChange}
+          spacing={1}
           value={dms}
         />
       </Stack>

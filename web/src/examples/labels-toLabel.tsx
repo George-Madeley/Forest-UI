@@ -20,11 +20,14 @@ export default function App() {
   return (
     <Demo>
       <Grid
-        alignItems="start"
         container
-        justifyContent="space-between"
         spacing={1}
-        sx={{ width: "100%", maxWidth: "600px" }}
+        sx={{
+          width: "100%",
+          maxWidth: "600px",
+          alignItems: "start",
+          justifyContent: "space-between",
+        }}
       >
         {cases.map((c) => (
           <>
@@ -32,7 +35,9 @@ export default function App() {
               <Typography>&quot;{c}&quot;:</Typography>
             </Grid>
             <Grid key={`${c}-value`} size={6}>
-              <Typography textAlign="end">{toLabel(c).label}</Typography>
+              <Typography sx={{ textAlign: "end" }}>
+                {toLabel(c).label}
+              </Typography>
             </Grid>
           </>
         ))}

@@ -10,7 +10,7 @@ import license from "~/gen/learn/LICENSE.CC-BY-4.0?raw";
 
 export default async function Page() {
   return (
-    <Stack gap={4}>
+    <Stack spacing={4}>
       <SectionHeading id="explanation">Explanation</SectionHeading>
       <Typography>
         These learning resources are developed, maintained and provided by
@@ -27,7 +27,7 @@ export default async function Page() {
         visit the{" "}
         <Link href="https://github.com/George-Madeley/Notes">repository</Link>.
       </Typography>
-      <Stack gap={2}>
+      <Stack spacing={2}>
         <SectionHeading id="creative-commons-license">
           Creative Commons License
         </SectionHeading>

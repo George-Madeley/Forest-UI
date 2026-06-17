@@ -41,9 +41,9 @@ interface CoordinateFieldProps<
    */
   onChange: (value: CoordinateFormatType<Format>) => void;
   /**
-   * The gap between the TextFields and HelperText when `split` is true
+   * The spacing between the TextFields and HelperText when `split` is true
    */
-  gap?: StackProps["gap"];
+  spacing?: StackProps["spacing"];
 }
 
 /**
@@ -60,7 +60,7 @@ export default function CoordinateField<
     direction,
     value,
     onChange,
-    gap,
+    spacing,
     ...textFieldProps
   } = props;
 
@@ -70,8 +70,8 @@ export default function CoordinateField<
         {...textFieldProps}
         autoComplete="off"
         direction={direction}
-        gap={gap}
         onChange={onChange as (value: DDM) => void}
+        spacing={spacing}
         sx={{
           "& input[type=number]::-webkit-outer-spin-button": {
             "-webkit-appearance": "none",
@@ -92,8 +92,8 @@ export default function CoordinateField<
         {...textFieldProps}
         autoComplete="off"
         direction={props.direction}
-        gap={gap}
         onChange={onChange as (value: DMS) => void}
+        spacing={spacing}
         sx={{
           "& input[type=number]::-webkit-outer-spin-button": {
             "-webkit-appearance": "none",

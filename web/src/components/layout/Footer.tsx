@@ -47,14 +47,16 @@ export default function Footer({ flatNavigation }: FooterProps) {
   else if (prev && !next) justifyContent = "flex-start";
 
   return (
-    <Stack gap={1} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
+    <Stack spacing={1} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
       {(next || prev) && (
         <>
           <Divider flexItem />
           <Stack
-            alignItems="center"
             direction="row"
-            justifyContent={justifyContent}
+            sx={{
+              alignItems: "center",
+              justifyContent,
+            }}
           >
             {prev && (
               <Button
@@ -88,8 +90,11 @@ export default function Footer({ flatNavigation }: FooterProps) {
         </>
       )}
       <Divider flexItem />
-      <Stack alignItems="center" direction="row" justifyContent="space-between">
-        <Stack direction="row" gap={1}>
+      <Stack
+        direction="row"
+        sx={{ alignItems: "center", justifyContent: "space-between" }}
+      >
+        <Stack direction="row" spacing={1}>
           <Button
             component={NextLink}
             href="/"
@@ -118,7 +123,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
             Repo
           </Button>
         </Stack>
-        <Stack alignItems="center" direction="row" gap={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <IconButton
             href={PORTFOLIO_LINK}
             sx={{

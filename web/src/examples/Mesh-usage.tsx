@@ -8,9 +8,9 @@ export default function App() {
   return (
     <Demo>
       <Stack
-        alignItems="center"
-        justifyContent="center"
         sx={{
+          alignItems: "center",
+          justifyContent: "center",
           width: "50%",
           height: "50%",
           ...getMesh(
@@ -24,7 +24,7 @@ export default function App() {
           ),
         }}
       >
-        <Typography fontWeight={700} variant="h3">
+        <Typography sx={{ fontWeight: 700 }} variant="h3">
           MESH
         </Typography>
       </Stack>
