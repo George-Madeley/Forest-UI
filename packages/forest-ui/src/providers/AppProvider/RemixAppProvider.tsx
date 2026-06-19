@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  AppProvider,
-  AppProviderProps,
-  Navigate,
-  Router,
-} from "@toolpad/core/AppProvider";
-import { mapProperties } from "@toolpad/utils/collections";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
 
-import Link from "../components/Link";
-import forestAppContext from "../contexts/forestAppContext";
+import Link from "../../components/Link";
+import { Navigate, Router } from "../../types/router";
+import { mapProperties } from "../../utils/collections";
+import AppProvider, { AppProviderProps } from "./AppProvider";
 
 /**
  * A custom MUI toolpad/core App Provider for the React Router Framework application.
@@ -19,18 +14,9 @@ import forestAppContext from "../contexts/forestAppContext";
  * toolpad/core provides.
  * @extends AppProvider
  */
-export default function ForestAppProvider({
-  theme,
-  navigation,
-  ...appProviderProps
-}: AppProviderProps) {
+export default function RemixAppProvider(props: AppProviderProps) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-
-  const [themeState, setThemeState] =
-    useState<AppProviderProps["theme"]>(theme);
-  const [navigationState, setNavigationState] =
-    useState<AppProviderProps["navigation"]>(navigation);
 
   /**
    * Url search params for the custom router
@@ -78,16 +64,5 @@ export default function ForestAppProvider({
     [navigateImpl, pathname, searchParams]
   );
 
-  return (
-    <forestAppContext.Provider
-      value={{ setTheme: setThemeState, setNavigation: setNavigationState }}
-    >
-      <AppProvider
-        router={routerImpl}
-        {...appProviderProps}
-        navigation={navigationState}
-        theme={themeState}
-      />
-    </forestAppContext.Provider>
-  );
+  return <AppProvider router={routerImpl} {...props} />;
 }

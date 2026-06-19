@@ -30,5 +30,5 @@
     "useDefineForClassFields": true
   },
   "exclude": ["./vite.config.ts", "react-router.config.ts"],
-  "include": ["./app/**/*", "./types/**/*.d.ts"]
+  "include": ["./app/**/*", "./types/**/*.d.ts", ".react-router/types/**/*"]
 }

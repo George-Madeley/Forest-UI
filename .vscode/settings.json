@@ -1,5 +1,12 @@
 {
-  "cSpell.words": ["Noti", "Notis", "Sandpack", "toolpad"],
+  "cSpell.words": [
+    "Brandcrumbs",
+    "dialogs",
+    "Noti",
+    "Notis",
+    "Sandpack",
+    "toolpad"
+  ],
   "typescript.preferences.autoImportSpecifierExcludeRegexes": [
     "^@mui/[^/]+$",
     "^@toolpad/[^/]+$"

@@ -3,7 +3,11 @@ import type {} from "./components/CoordinateDdmField/coordinateDdmFieldOverrides
 import type {} from "./components/CoordinateDecimalField/coordinateDecimalFieldOverrides";
 import type {} from "./components/CoordinateDmsField/coordinateDmsFieldOverrides";
 import type {} from "./components/CoordinateField/coordinateFieldOverrides";
+import type {} from "./components/DashboardItem/dashboardItemOverrides";
+import type {} from "./components/DashboardLayout/dashboardLayoutOverrides";
+import type {} from "./components/DashboardList/dashboardListOverrides";
 import type {} from "./components/IconStatus/iconStatusOverrides";
 import type {} from "./components/InfoLabel/infoLabelOverrides";
+import type {} from "./components/PageContainer/pageContainerOverrides";
 import type {} from "./components/ResponsiveButton/responsiveButtonOverrides";
 import type {} from "./components/ToggleForm/toggleFormOverrides";

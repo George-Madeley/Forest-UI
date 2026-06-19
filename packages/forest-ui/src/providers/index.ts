@@ -1,8 +1,10 @@
+export { default as AppProvider } from "./AppProvider";
+export * from "./AppProvider";
 export { default as BlockerProvider } from "./BlockerProvider";
 export * from "./BlockerProvider";
+export { default as DialogsProvider } from "./DialogsProvider";
+export * from "./DialogsProvider";
 export { default as DownloadProvider } from "./DownloadProvider";
 export * from "./DownloadProvider";
-export { default as ForestAppProvider } from "./ForestAppProvider";
-export * from "./ForestAppProvider";
 export { default as NotiProvider } from "./NotiProvider";
 export * from "./NotiProvider";

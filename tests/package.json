@@ -6,7 +6,7 @@
     "build": "react-router build",
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
-    "typecheck": "react-router typegen && tsc"
+    "gen:types": "react-router typegen"
   },
   "dependencies": {
     "@react-router/fs-routes": "^8.3.1",
@@ -24,6 +24,8 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "typescript": "^5.9.3",
-    "vite": "^8.0.3"
+    "vite": "^8.0.3",
+    "vite-plugin-devtools-json": "^1.1.0",
+    "vite-tsconfig-paths": "^6.1.1"
   }
 }

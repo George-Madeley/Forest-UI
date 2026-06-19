@@ -7,10 +7,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
-import { navigation } from "./navigation";
-
-import RemixAppProvider from "@forest/ui/providers/RemixAppProvider";
-import BugReportIcon from "@mui/icons-material/BugReport";
+import RemixAppProvider from "@forest/ui/providers/AppProvider/RemixAppProvider";
 
 import type { Route } from "./+types/root";
 import theme from "./styles/theme";
@@ -48,15 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <RemixAppProvider
-      navigation={navigation}
-      theme={theme}
-      branding={{
-        title: "Test App",
-        homeUrl: "/",
-        logo: <BugReportIcon />,
-      }}
-    >
+    <RemixAppProvider theme={theme}>
       <Outlet />
     </RemixAppProvider>
   );

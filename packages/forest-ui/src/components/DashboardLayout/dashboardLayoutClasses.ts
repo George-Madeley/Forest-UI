@@ -1,0 +1,129 @@
+import generateUtilityClass from "@mui/utils/generateUtilityClass";
+import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
+
+/**
+ * Component name used as the utility-class prefix for dashboard layout slots.
+ *
+ * Example generated class: `ForestDashboardLayout-root`.
+ */
+export const dashboardLayoutName = "ForestDashboardLayout" as const;
+
+/**
+ * CSS utility-class contract for `DashboardLayout` slots and state modifiers.
+ */
+export interface DashboardLayoutClasses {
+  /**
+   * Root layout container class.
+   */
+  root: string;
+  /**
+   * Top app bar class.
+   */
+  appBar: string;
+  /**
+   * Toolbar class inside app bar.
+   */
+  toolbar: string;
+  /**
+   * Title container class.
+   */
+  titleArea: string;
+  /**
+   * Title anchor/link class.
+   */
+  titleLink: string;
+  /**
+   * Title logo wrapper class.
+   */
+  titleLogo: string;
+  /**
+   * Title text class.
+   */
+  titleText: string;
+  /**
+   * Right-side actions container class.
+   */
+  actions: string;
+  /**
+   * Navigation drawer class.
+   */
+  navigationDrawer: string;
+  /**
+   * Navigation `<nav>` container class.
+   */
+  navigationNav: string;
+  /**
+   * Main content area class.
+   */
+  main: string;
+  /**
+   * Menu toggle button class.
+   */
+  menuButton: string;
+  /**
+   * Drawer open state class.
+   */
+  drawerOpen: string;
+  /**
+   * Drawer closed state class.
+   */
+  drawerClosed: string;
+  /**
+   * Desktop viewport modifier class.
+   */
+  viewportDesktop: string;
+  /**
+   * Tablet viewport modifier class.
+   */
+  viewportTablet: string;
+  /**
+   * Mobile viewport modifier class.
+   */
+  viewportMobile: string;
+}
+
+/**
+ * Valid slot/state keys for dashboard layout utility classes.
+ */
+export type DashboardLayoutClassKey = keyof DashboardLayoutClasses;
+
+/**
+ * Returns a utility class name for a given dashboard-layout slot/state key.
+ *
+ * @param slot - Slot/state name (e.g. `"root"` or `"viewportDesktop"`).
+ * @returns Fully qualified utility class name.
+ */
+export function getDashboardLayoutUtilityClass(slot: string): string {
+  return generateUtilityClass(dashboardLayoutName, slot);
+}
+
+/**
+ * Pre-generated utility class map for `DashboardLayout`.
+ */
+const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
+  dashboardLayoutName,
+  [
+    "root",
+    "appBar",
+    "toolbar",
+    "titleArea",
+    "titleLink",
+    "titleLogo",
+    "titleText",
+    "actions",
+    "navigationDrawer",
+    "navigationNav",
+    "main",
+    "menuButton",
+    "drawerOpen",
+    "drawerClosed",
+    "viewportDesktop",
+    "viewportTablet",
+    "viewportMobile",
+  ] satisfies DashboardLayoutClassKey[]
+);
+
+/**
+ * Default exported utility classes for dashboard layout.
+ */
+export default dashboardLayoutClasses;

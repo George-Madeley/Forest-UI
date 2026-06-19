@@ -5,6 +5,7 @@ import type {} from "@forest/ui/themeCssVarsAugmentation";
 
 const lightTheme: ColorSystemOptions = {
   palette: {
+    mode: "light",
     primary: {
       main: "#27732c",
     },
@@ -20,6 +21,7 @@ const lightTheme: ColorSystemOptions = {
 
 const darkTheme: ColorSystemOptions = {
   palette: {
+    mode: "dark",
     primary: {
       main: "#8fbfa9",
     },
