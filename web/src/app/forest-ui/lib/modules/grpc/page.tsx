@@ -202,7 +202,7 @@ export default async function Page() {
             <Code>createGrpc</Code> returns multiple hooks to allow you to make
             quick and responsive gRPC calls.
           </Typography>
-          <Stack>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-use-grpc`} level={2}>
               <Code>useGrpc</Code>
             </SectionHeading>
@@ -258,7 +258,7 @@ export default async function Page() {
               .
             </Alert>
           </Stack>
-          <Stack>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-use-grpc-query`} level={2}>
               <Code>useGrpcQuery</Code>
             </SectionHeading>
@@ -312,7 +312,51 @@ export default async function Page() {
               <Code>onError</Code> callback has run.
             </Typography>
           </Stack>
-          <Stack>
+          <Stack spacing={2}>
+            <SectionHeading id={`${pageId}-use-grpc-method`} level={2}>
+              <Code>useGrpcMethod</Code>
+            </SectionHeading>
+            <Typography>
+              If you do not like all of the shenanigans of{" "}
+              <Code>@tanstack/query</Code> that the previous hooks/methods come
+              with, <Code>useGrpcMethod</Code> is what you want.{" "}
+              <Code>useGrpcMethod</Code> returns a function to call the
+              specified method (unary or streaming) without the tanstack query
+              wrappers. Simply specify the method you wish to call, then pass in
+              the request argument and metadata to the returned function to make
+              the gRPC call.
+            </Typography>
+            <Alert severity="warning">
+              <AlertTitle>
+                <Code>@tanstack/query</Code> API still required
+              </AlertTitle>
+              Despite <Code>useGrpcMethod</Code> not wrapping its returned
+              function in either a <Code>useMutation</Code> or{" "}
+              <Code>useQuery</Code>, using this gRPC module still requires you
+              to install <Code>@tanstack/query</Code>.
+              <Link
+                href="https://tanstack.com/query/latest/docs/framework/react/reference/useMutation"
+                style={{
+                  color: "inherit",
+                  textDecoration: "none",
+                  fontWeight: 700,
+                }}
+              >
+                tanstack.com
+              </Link>
+            </Alert>
+            <Typography>
+              Because <Code>useGrpcMethod</Code> does not use{" "}
+              <Code>@tanstack/query</Code>, you do not get any inbuilt loading
+              or error state. In addition, if you are using the{" "}
+              <Code>queryClient</Code> to manage your mutation s and queries,
+              using <Code>useGrpcMethod</Code> will mitigate that management.
+              i.e., if your <Code>queryClient</Code> to intercept all
+              query/mutation errors, the errors from <Code>useGrpcMethod</Code>{" "}
+              would <i>not</i> be intercepted.
+            </Typography>
+          </Stack>
+          <Stack spacing={2}>
             <SectionHeading id={`${pageId}-use-grpc-client`} level={2}>
               <Code>useGrpcClient</Code>
             </SectionHeading>
@@ -323,7 +367,7 @@ export default async function Page() {
             </Typography>
           </Stack>
         </Stack>
-        <Stack>
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-multiple-services`} level={1}>
             Multiple RPC Services
           </SectionHeading>
