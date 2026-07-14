@@ -32,7 +32,13 @@ import {
   MethodRequestOut,
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes";
-import { createContext, PropsWithChildren, useContext, useMemo } from "react";
+import {
+  createContext,
+  PropsWithChildren,
+  useCallback,
+  useContext,
+  useMemo,
+} from "react";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
@@ -54,6 +60,34 @@ type EmptyServiceMethods<
 }[keyof Service];
 
 /**
+ * Returns a union of keys of all the RPC methods in the service which are unary
+ * requests.
+ */
+type UnaryServiceMethods<
+  Service extends NormalizedServiceDefinition<CompatServiceDefinition>,
+> = {
+  [Method in keyof Service]: Service[Method] extends AnyMethodDefinition
+    ? Service[Method]["responseStream"] extends false
+      ? Method
+      : never
+    : never;
+}[keyof Service];
+
+/**
+ * Wraps the `Response` type in a `Promise<T>` or a `AsyncIterable<T>` depending
+ * on the response type of the specified method form specified service.
+ */
+export type MethodReturnType<
+  Service extends NormalizedServiceDefinition<CompatServiceDefinition>,
+  Method extends keyof Service,
+  Response,
+> = Service[Method] extends AnyMethodDefinition
+  ? Service[Method]["responseStream"] extends true
+    ? AsyncIterable<Response>
+    : Promise<Response>
+  : never;
+
+/**
  * Options that can be applied globally via the `GrpcProvider` or individually
  * via the `useGrpc()` hook
  */
@@ -65,10 +99,6 @@ export interface GrpcProviderOptions<
    * The URL of the endpoint to make the gRPC request to
    */
   url: string;
-  /**
-   * To send data to a REST backend/proxy instead of gRPC
-   */
-  useRest?: boolean;
   /**
    * Metadata to pass to the request
    */
@@ -110,9 +140,7 @@ export interface UseGrpcOptions<
   GrpcMetadata extends Record<string, string | undefined>,
   Request = void,
   Response = unknown,
->
-  extends
-    ExplicitOmit<
+> extends ExplicitOmit<
       UseMutationOptions<Response, Error, Request, unknown>,
       "mutationFn"
     >,
@@ -129,9 +157,7 @@ export interface UseGrpcQueryOptions<
   Service extends CompatServiceDefinition,
   GrpcMetadata extends Record<string, string | undefined>,
   Response = unknown,
->
-  extends
-    ExplicitOmit<
+> extends ExplicitOmit<
       UseQueryOptions<unknown, Error, Response, QueryKey>,
       "queryFn"
     >,
@@ -239,6 +265,56 @@ export default function createGrpc<
   }
 
   /**
+   * Provides access to the specified gRPC method without the @tanstack/query wrappers
+   * @param methodName - The name of the RPC to create the mutation for
+   * @param options - Options to pass to the metadata
+   * @returns The gRPC RPC Method
+   */
+  function useGrpcMethod<
+    Method extends keyof Service,
+    Request extends MethodRequestOut<Service[Method]>,
+    Response extends MethodResponseOut<Service[Method]>,
+  >(
+    methodName: Method,
+    options?: Partial<
+      ExplicitOmit<
+        GrpcProviderOptions<Service, UseGrpcMetadata>,
+        "defaultCallOptions" | "transport"
+      >
+    >
+  ) {
+    const context = useContext(grpcContext);
+
+    if (context === undefined) {
+      throw new Error(
+        "`useGrpcMethod()` can only be used in child components of the `<GrpcProvider>` component"
+      );
+    }
+
+    const client = context.client;
+    const { metadata: defaultMetadata } = Object.merge(context, options ?? {});
+
+    const makeUnary = useCallback(
+      (
+        request: Request,
+        grpcMetadata?: UseGrpcMetadata
+      ): MethodReturnType<Service, Method, Response> => {
+        const key = methodName as keyof Client<Service>;
+        const method = client[key];
+        const metadata = new Metadata({
+          ...defaultMetadata,
+          ...grpcMetadata,
+        } as Record<string, string>);
+        const response = method(request, { metadata });
+        return response as Response;
+      },
+      [client, defaultMetadata, methodName]
+    );
+
+    return makeUnary;
+  }
+
+  /**
    * gRPC hook to access the specified method.
    * @param methodName - The name of the RPC to create the mutation for
    * @param options - Options to pass to the mutation
@@ -247,7 +323,7 @@ export default function createGrpc<
    * endpoint
    */
   function useGrpc<
-    Method extends keyof Service,
+    Method extends UnaryServiceMethods<Service>,
     Request extends MethodRequestOut<Service[Method]>,
     Response extends MethodResponseOut<Service[Method]>,
   >(
@@ -270,12 +346,10 @@ export default function createGrpc<
     }
 
     const client = context.client;
-    const {
-      useRest,
-      url = context.url,
-      metadata: defaultMetadata,
-      ...useMutationOptions
-    } = Object.merge(context, options ?? {});
+    const { metadata: defaultMetadata, ...useMutationOptions } = Object.merge(
+      context,
+      options ?? {}
+    );
 
     return useMutation({
       ...useMutationOptions,
@@ -292,29 +366,13 @@ export default function createGrpc<
         }
 
         const key = methodName as keyof Client<Service>;
-        if (!useRest) {
-          const method = client[key];
-          const metadata = new Metadata({
-            ...defaultMetadata,
-            ...grpcMetadata,
-          } as Record<string, string>);
-          const response = await method(request, { metadata });
-          return response as Response;
-        } else {
-          const response = await fetch(url, {
-            method: "POST",
-            headers: {
-              ...defaultMetadata,
-              ...grpcMetadata,
-              "Content-Type": "application/octet-stream",
-            },
-            body: service[key]["requestSerialize"](
-              request
-            ) as Uint8Array<ArrayBuffer>,
-          });
-          const parsed = await response.arrayBuffer();
-          return service[key]["responseDeserialize"](new Uint8Array(parsed));
-        }
+        const method = client[key];
+        const metadata = new Metadata({
+          ...defaultMetadata,
+          ...grpcMetadata,
+        } as Record<string, string>);
+        const response = await method(request, { metadata });
+        return response as Response;
       },
     });
   }
@@ -330,7 +388,10 @@ export default function createGrpc<
    * endpoint
    */
   function useGrpcQuery<
-    Method extends EmptyServiceMethods<Service>,
+    Method extends Extract<
+      UnaryServiceMethods<Service>,
+      EmptyServiceMethods<Service>
+    >,
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
@@ -346,8 +407,6 @@ export default function createGrpc<
 
     const client = context.client;
     const {
-      useRest,
-      url = context.url,
       metadata: defaultMetadata,
       onSuccess,
       onError,
@@ -360,34 +419,16 @@ export default function createGrpc<
       queryFn: async (): Promise<Response> => {
         try {
           const key = methodName as keyof Client<Service>;
-          let response: Response;
-          if (!useRest) {
-            const method = client[key];
-            const metadata = new Metadata({
-              ...defaultMetadata,
-            } as Record<string, string>);
-            response = (await method(
-              {} as MethodRequestIn<
-                NormalizedServiceDefinition<Service>[keyof NormalizedServiceDefinition<Service>]
-              >,
-              { metadata }
-            )) as Response;
-          } else {
-            const res = await fetch(url, {
-              method: "POST",
-              headers: {
-                ...defaultMetadata,
-                "Content-Type": "application/octet-stream",
-              },
-              body: service[key]["requestSerialize"](
-                {}
-              ) as Uint8Array<ArrayBuffer>,
-            });
-            const parsed = await res.arrayBuffer();
-            response = service[key]["responseDeserialize"](
-              new Uint8Array(parsed)
-            );
-          }
+          const method = client[key];
+          const metadata = new Metadata({
+            ...defaultMetadata,
+          } as Record<string, string>);
+          const response = (await method(
+            {} as MethodRequestIn<
+              NormalizedServiceDefinition<Service>[keyof NormalizedServiceDefinition<Service>]
+            >,
+            { metadata }
+          )) as Response;
           if (onSuccess) onSuccess(response);
           return response;
         } catch (err) {
@@ -403,5 +444,6 @@ export default function createGrpc<
     useGrpcClient,
     useGrpc,
     useGrpcQuery,
+    useGrpcMethod,
   } as const;
 }
