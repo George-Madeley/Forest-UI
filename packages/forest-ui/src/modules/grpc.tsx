@@ -140,7 +140,9 @@ export interface UseGrpcOptions<
   GrpcMetadata extends Record<string, string | undefined>,
   Request = void,
   Response = unknown,
-> extends ExplicitOmit<
+>
+  extends
+    ExplicitOmit<
       UseMutationOptions<Response, Error, Request, unknown>,
       "mutationFn"
     >,
@@ -157,7 +159,9 @@ export interface UseGrpcQueryOptions<
   Service extends CompatServiceDefinition,
   GrpcMetadata extends Record<string, string | undefined>,
   Response = unknown,
-> extends ExplicitOmit<
+>
+  extends
+    ExplicitOmit<
       UseQueryOptions<unknown, Error, Response, QueryKey>,
       "queryFn"
     >,
