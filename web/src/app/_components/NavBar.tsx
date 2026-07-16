@@ -80,8 +80,8 @@ export default function Navbar(props: NavBarProps) {
             >
               <Stack
                 direction="row"
-                spacing={1}
                 sx={{
+                  gap: 1,
                   alignItems: "center",
                 }}
               >
@@ -111,7 +111,7 @@ export default function Navbar(props: NavBarProps) {
                       pr: { md: 2.25, lg: 3 },
                       ...(item.icon && {
                         justifyContent: "center",
-                        spacing: 0.75,
+                        gap: 0.75,
                       }),
                       ...(item.segment &&
                         currentPath === item.segment && {
@@ -128,8 +128,8 @@ export default function Navbar(props: NavBarProps) {
             )}
             <Stack
               direction="row"
-              spacing={1}
               sx={{
+                gap: 1,
                 flex: 1,
                 justifyContent: "flex-end",
                 alignItems: "center",
@@ -137,8 +137,7 @@ export default function Navbar(props: NavBarProps) {
             >
               <Stack
                 direction="row"
-                spacing={1}
-                sx={{ display: { xs: "none", sm: "flex" } }}
+                sx={{ gap: 1, display: { xs: "none", sm: "flex" } }}
               >
                 {props.buttons}
               </Stack>
@@ -188,7 +187,7 @@ export default function Navbar(props: NavBarProps) {
                       </ListItemButton>
                     ))}
                   </List>
-                  <Stack direction="row" spacing={1}>
+                  <Stack direction="row" sx={{ gap: 1 }}>
                     {props.buttons}
                   </Stack>
                 </Stack>

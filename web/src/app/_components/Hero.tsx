@@ -38,9 +38,8 @@ export default function Hero({
   const theme = useTheme();
   return (
     <Stack
-      spacing={2}
-      sx={{ alignItems: "center", ...stackProps.sx }}
       {...stackProps}
+      sx={{ gap: 2, alignItems: "center", ...stackProps.sx }}
     >
       <motion.div
         animate={{
@@ -114,7 +113,7 @@ export default function Hero({
       </motion.div>
       <Stack
         direction="row"
-        sx={{ spacing: 1, flexWrap: "wrap", justifyContent: "center" }}
+        sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center" }}
       >
         {techLabels.map((item, index) => (
           <motion.div

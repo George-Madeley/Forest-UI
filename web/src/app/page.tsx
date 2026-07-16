@@ -73,7 +73,7 @@ export default function Page() {
       }}
     >
       <Container>
-        <Stack spacing={20}>
+        <Stack sx={{ gap: 20 }}>
           <Navbar
             branding={branding}
             buttons={[
@@ -126,8 +126,8 @@ export default function Page() {
             }
             captionLine="A developer-first React component library for web apps"
             chip={
-              <Stack direction="row" sx={{ alignItems: "center" }}>
-                Over 20+{" "}
+              <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
+                Over 20+
                 <Chip
                   color="primary"
                   icon={<AutoAwesomeIcon />}
@@ -136,7 +136,7 @@ export default function Page() {
               </Stack>
             }
             headLine="Forest UI"
-            sx={{ height: "50vh", justifyContent: "center" }}
+            sx={{ height: "40vh", justifyContent: "center" }}
             techLabels={[
               {
                 label: "React",

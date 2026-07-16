@@ -41,7 +41,7 @@ export default function Feature({
   } satisfies GridProps["size"];
 
   return (
-    <Stack sx={{ spacing: { xs: 3, sm: 4, md: 5 } }}>
+    <Stack sx={{ gap: { xs: 3, sm: 4, md: 5 } }}>
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         transition={{
@@ -53,7 +53,7 @@ export default function Feature({
       >
         <Stack
           sx={{
-            spacing: { xs: 1, sm: 1.5 },
+            gap: { xs: 1, sm: 1.5 },
             maxWidth: { md: 500 },
           }}
         >
@@ -124,7 +124,7 @@ export default function Feature({
                   <Card sx={{ height: "100%" }}>
                     <Stack
                       sx={{
-                        spacing: { xs: 3, sm: 4 },
+                        gap: { xs: 3, sm: 4 },
                         height: 1,
                         py: { xs: 1.5, sm: 3, md: 4 },
                         px: { xs: 0, sm: 3, md: 4 },
@@ -149,7 +149,7 @@ export default function Feature({
                       >
                         {item.icon}
                       </motion.div>
-                      <Stack sx={{ spacing: { xs: 0.5, md: 1 } }}>
+                      <Stack sx={{ gap: { xs: 0.5, md: 1 } }}>
                         <motion.div
                           initial={{ opacity: 0, y: 25 }}
                           transition={{ duration: 0.5, delay: index * 0.2 }}
@@ -180,7 +180,7 @@ export default function Feature({
           </Grid>
         </Box>
       </motion.div>
-      <Stack sx={{ alignItems: "center", spacing: 3 }}>
+      <Stack sx={{ alignItems: "center", gap: 3 }}>
         <Typography
           sx={{
             color: "text.secondary",
@@ -215,7 +215,7 @@ export default function Feature({
             sx={{
               alignItems: "center",
               justifyContent: "center",
-              spacing: 1.5,
+              gap: 1.5,
             }}
           >
             {secondaryBtn && (

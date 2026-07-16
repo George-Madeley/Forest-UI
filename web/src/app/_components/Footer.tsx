@@ -54,7 +54,7 @@ export default function Footer({
           <Stack
             rel="noopener noreferrer"
             role="contentinfo"
-            sx={{ spacing: { xs: 3, sm: 4, md: 5 } }}
+            sx={{ gap: { xs: 3, sm: 4, md: 5 } }}
           >
             <Grid
               container
@@ -68,13 +68,12 @@ export default function Footer({
               <Grid size={{ xs: 12, sm: 4 }}>
                 <Stack
                   direction={{ sm: "row", md: "column" }}
-                  spacing={1}
-                  sx={{ height: 1, justifyContent: "space-between" }}
+                  sx={{ gap: 1, height: 1, justifyContent: "space-between" }}
                 >
                   <Stack
                     sx={{
                       alignItems: "flex-start",
-                      spacing: { xs: 1.5, sm: 3 },
+                      gap: { xs: 1.5, sm: 3 },
                     }}
                   >
                     <NextLink
@@ -87,8 +86,8 @@ export default function Footer({
                     >
                       <Stack
                         direction="row"
-                        spacing={1}
                         sx={{
+                          gap: 1,
                           textDecoration: "none",
                           color: "primary.main",
                           justifyContent: "center",
@@ -109,13 +108,13 @@ export default function Footer({
                       Explore the what {branding.title} offers.
                     </Typography>
                   </Stack>
-                  <Stack sx={{ spacing: { xs: 2, sm: 2.5, md: 3 } }}>
+                  <Stack sx={{ gap: { xs: 2, sm: 2.5, md: 3 } }}>
                     {links &&
                       links.map((item, index) => (
                         <Stack
                           direction="row"
                           key={index}
-                          sx={{ spacing: 1, alignItems: "center" }}
+                          sx={{ gap: 1, alignItems: "center" }}
                         >
                           {item.icon}
                           <Link
@@ -153,7 +152,7 @@ export default function Footer({
                       />
                     )}
                     <Grid size="auto">
-                      <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
+                      <Stack sx={{ gap: 1, alignItems: "flex-start" }}>
                         <Typography variant="h6">{menu.title}</Typography>
                         <MenuList>
                           {menu?.links &&
@@ -194,7 +193,7 @@ export default function Footer({
                 sx={{
                   alignItems: "center",
                   justifyContent: "flex-end",
-                  spacing: 1.5,
+                  gap: 1.5,
                   py: { xs: 2, sm: 1.5 },
                   px: { xs: 2, sm: 3 },
                 }}
