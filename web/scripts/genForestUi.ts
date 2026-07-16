@@ -3,7 +3,6 @@
  * performs some tweaks/fixes to ensure that React is imported correctly.
  */
 
-import { execSync } from "child_process";
 import {
   cpSync,
   existsSync,
@@ -34,8 +33,8 @@ try {
   const forestUiDir = join(__dirname, "..", "..", "packages", "forest-ui");
   process.chdir(forestUiDir);
 
-  console.log("Building");
-  execSync("yarn build", { stdio: "inherit" });
+  // console.log("Building");
+  // execSync("yarn build", { stdio: "inherit" });
 
   console.log("Changing directory to web");
   const webDir = join(__dirname, "..");
@@ -46,13 +45,13 @@ try {
   mkdirSync(genDir, { recursive: true });
 
   console.log("Copying build files");
-  cpSync(join(forestUiDir, "dist"), genDir, { recursive: true });
+  cpSync(join(forestUiDir, "src"), genDir, { recursive: true });
 
   console.log("Copying package.json");
   cpSync(join(forestUiDir, "package.json"), join(genDir, "package.json"));
 
   const sourceFiles: string[] = [];
-  const jsExts = [".js", ".cjs", ".mjs"];
+  const srcExts = [".ts", ".tsx"];
 
   async function walk(currentDir: string) {
     console.log(`walking ${currentDir}...`);
@@ -82,7 +81,7 @@ try {
         sourceFiles.push(join(relativePath, "package.json"));
         await walk(fullPath);
       } else {
-        jsExts.forEach((jsExt) => {
+        srcExts.forEach((jsExt) => {
           if (fullPath.endsWith(jsExt) && !fullPath.endsWith(`.d${jsExt}`)) {
             sourceFiles.push(relativePath);
           }
