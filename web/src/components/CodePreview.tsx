@@ -23,6 +23,10 @@ import { sandpackImports } from "~/gen/forest-ui/package";
  */
 interface CodePreviewProps extends SandpackProviderProps {
   /**
+   * If the code pane should be forced open, closed, or auto
+   */
+  openCode?: boolean;
+  /**
    * Show the code editor pane
    */
   showCode?: boolean;
@@ -46,6 +50,7 @@ interface CodePreviewProps extends SandpackProviderProps {
  */
 export default function CodePreview(props: CodePreviewProps) {
   const {
+    openCode,
     showCode,
     showPreview,
     previewProps,
@@ -99,7 +104,7 @@ export default function CodePreview(props: CodePreviewProps) {
       >
         {showPreview && <SandpackPreview {...previewProps} />}
         {showCode && (
-          <Accordion disableGutters elevation={0}>
+          <Accordion disableGutters elevation={0} expanded={openCode}>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Chip label="Show code" />
             </AccordionSummary>
