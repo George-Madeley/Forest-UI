@@ -29,6 +29,7 @@ export default async function Page() {
     "@emotion/styled": "latest",
     "@emotion/react": "latest",
     notistack: "latest",
+    dompurify: "latest",
   };
   return (
     <Stack spacing={4}>

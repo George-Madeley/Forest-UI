@@ -21,6 +21,7 @@ export default async function Page() {
 
   const dependencies = {
     "@mui/material": "latest",
+    "mui/icons-material": "latest",
     "@emotion/styled": "latest",
     "@emotion/react": "latest",
     "@fortawesome/fontawesome-svg-core": "latest",

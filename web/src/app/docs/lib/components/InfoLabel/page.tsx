@@ -36,6 +36,7 @@ export default async function Page() {
     "@emotion/styled": "latest",
     "@emotion/react": "latest",
     notistack: "latest",
+    dompurify: "latest",
   };
 
   const cssClasses: CssClassDescriptor[] = [
