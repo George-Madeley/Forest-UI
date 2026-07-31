@@ -1,5 +1,7 @@
 export { default as useArray } from "./useArray";
 export * from "./useArray";
+export { default as useBlocker } from "./useBlocker";
+export * from "./useBlocker";
 export { default as useDownload } from "./useDownload";
 export * from "./useDownload";
 export { default as useEventListener } from "./useEventListener";
