@@ -46,11 +46,11 @@ import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
 import Hero from "./_components/Hero";
 import Navbar from "./_components/NavBar";
-import { componentsNavItem } from "./forest-ui/lib/components/item";
-import { hooksNavItem } from "./forest-ui/lib/hooks/item";
-import { modulesNavItem } from "./forest-ui/lib/modules/item";
-import { stylesNavItem } from "./forest-ui/lib/styles/item";
-import { utilsNavItem } from "./forest-ui/lib/utils/item";
+import { componentsNavItem } from "./docs/lib/components/item";
+import { hooksNavItem } from "./docs/lib/hooks/item";
+import { modulesNavItem } from "./docs/lib/modules/item";
+import { stylesNavItem } from "./docs/lib/styles/item";
+import { utilsNavItem } from "./docs/lib/utils/item";
 
 const getBackgroundDots = (fill?: string, dotSize = 2, spacing = 30) => {
   return {
@@ -96,7 +96,7 @@ export default function Page() {
             items={[
               {
                 title: "Docs",
-                segment: "/forest-ui/lib" satisfies Route,
+                segment: "/docs/lib" satisfies Route,
               },
               {
                 title: "Learn",
@@ -117,7 +117,7 @@ export default function Page() {
               <Button
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
-                href={"/forest-ui/getting-started/Overview" satisfies Route}
+                href={"/docs/getting-started/Overview" satisfies Route}
                 sx={{ mt: 5 }}
                 variant="contained"
               >
@@ -175,7 +175,7 @@ export default function Page() {
               <Button
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
-                href={"/forest-ui" satisfies Route}
+                href={"/docs" satisfies Route}
                 variant="contained"
               >
                 Explore all Features

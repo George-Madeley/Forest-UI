@@ -1,6 +1,6 @@
 import { Navigation } from "@toolpad/core/AppProvider";
 
-import { forestUiNavItem } from "./app/forest-ui/item";
+import { forestUiNavItem } from "./app/docs/item";
 import { learnNavItem } from "./app/learn/item";
 
 export const navigation: Navigation = [

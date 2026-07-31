@@ -20,7 +20,7 @@
     ],
     "paths": {
       "~/*": ["./src/*"],
-      "@forest/ui/*": ["./src/gen/forest-ui/esm/*"]
+      "@forest/ui/*": ["./src/gen/forest-ui/*"]
     }
   },
   "include": [
