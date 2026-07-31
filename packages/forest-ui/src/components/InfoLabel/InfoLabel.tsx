@@ -23,6 +23,7 @@ import {
 } from "react";
 
 import useNoti from "../../hooks/useNoti";
+import { ExplicitOmit } from "../../types/utility";
 import infoLabelClasses, {
   InfoLabelClassKey,
   infoLabelName,

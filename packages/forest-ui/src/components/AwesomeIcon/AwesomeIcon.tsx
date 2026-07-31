@@ -9,6 +9,7 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
 import { forwardRef } from "react";
 
+import { ExplicitOmit } from "../../types/utility";
 import { AwesomeIconClassKey, awesomeIconName } from "./awesomeIconClasses";
 
 /**

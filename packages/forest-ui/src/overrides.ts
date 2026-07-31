@@ -1,3 +1,5 @@
+import { Entry } from "./types/utility";
+
 declare global {
   interface Number {
     toFixedDown(digits: number): number;

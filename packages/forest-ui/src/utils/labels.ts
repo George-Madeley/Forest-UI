@@ -1,5 +1,7 @@
 import "../overrides";
 
+import { Entry } from "../types/utility";
+
 /**
  * Overwrite interface
  */

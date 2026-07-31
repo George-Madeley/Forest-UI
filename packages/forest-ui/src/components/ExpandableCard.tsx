@@ -9,6 +9,7 @@ import Grid from "@mui/material/Grid";
 import { ReactNode } from "react";
 
 import useToggle from "../hooks/useToggle";
+import { ExplicitOmit } from "../types/utility";
 
 /**
  * Expandable Card Props

@@ -9,6 +9,7 @@ import styled from "@mui/system/styled";
 import useMediaQuery from "@mui/system/useMediaQuery";
 import { forwardRef, ReactNode } from "react";
 
+import { ExplicitExtract } from "../../types/utility";
 import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
 
 /**
