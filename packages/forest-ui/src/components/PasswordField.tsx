@@ -150,6 +150,8 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         onChange={handleChange}
         slotProps={{
           input: {
+            autoComplete: "new-password",
+            role: "presentation",
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton edge="end" onClick={handleVisibilityChange}>
