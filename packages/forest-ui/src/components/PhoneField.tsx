@@ -70,7 +70,7 @@ export default function PhoneField(props: PhoneFieldProps) {
     <FlagImage
       iso2={value}
       src={src ? `${src}/${country.iso2}.svg` : undefined}
-      style={{ display: "flex" }}
+      style={{ display: "flex", width: "25px" }}
     />
   );
 
@@ -131,7 +131,7 @@ export default function PhoneField(props: PhoneFieldProps) {
                       <FlagImage
                         iso2={country.iso2}
                         src={src ? `${src}/${country.iso2}.svg` : undefined}
-                        style={{ marginRight: "8px" }}
+                        style={{ marginRight: "8px", width: "25px" }}
                       />
                       <Typography sx={{ mr: "8px" }}>{country.name}</Typography>
                       <Typography color="gray">+{country.dialCode}</Typography>
