@@ -34,36 +34,37 @@
   },
   "license": "ISC",
   "lint-staged": {
-    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
-      "eslint --quiet --fix"
-    ],
     "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,html}": [
       "prettier --write --ignore-unknown"
+    ],
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+      "eslint --quiet --fix"
     ]
   },
   "name": "forest-ui",
+  "packageManager": "yarn@4.12.0",
   "private": true,
   "repository": {
     "type": "git",
     "url": "https://github.com/George-Madeley/Forest-UI.git"
   },
   "resolutions": {
-    "undici": "^7.24.0",
-    "minimatch": "^9.0.7",
-    "lodash-es": "^4.18.1",
-    "lodash": "^4.18.1",
-    "handlebars": "^4.7.9",
-    "yaml": "^2.8.3",
     "@semantic-release/npm": "^13.1.5",
+    "flatted": "^3.4.2",
+    "handlebars": "^4.7.9",
+    "lodash": "^4.18.1",
+    "lodash-es": "^4.18.1",
+    "minimatch": "^9.0.7",
     "picomatch": "^4.0.4",
     "tar": "^7.5.13",
-    "flatted": "^3.4.2"
+    "undici": "^7.24.0",
+    "yaml": "^2.8.3"
   },
   "scripts": {
-    "submodule": "ts-node scripts/cloneSubmodules.ts --recursive",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "release": "semantic-release",
+    "submodule": "ts-node scripts/cloneSubmodules.ts --recursive",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",

@@ -1,0 +1,26 @@
+version: "3.8"
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: Dockerfile.build
+      target: dev
+      args:
+        - BUILD_USER_UID=${USER_ID}
+        - BUILD_USER_GID=${GROUP_ID}
+        - DOCKER_GROUP_GID=${DOCKER_GROUP_ID}
+    # Keep the container alive indefinitely
+    command: ["bash", "-c", "sleep infinity"]
+    volumes:
+      # Mount the forest-ui workspace
+      - ..:/forest-ui
+      # SSH keys — needed for git over SSH
+      - ~/.ssh:/home/build/.ssh
+
+      # Mount the developers .bashrc to allow the developers to access their custom bash functions and aliases
+      - ~/.bash_history:/home/build/.bash_history
+      - ~/.bashrc:/home/build/.bashrc
+      - ~/.inputrc:/home/build/.inputrc
+
+      # Mount the docker unix socket to build docker images within a docker container
+      - /var/run/docker.sock:/var/run/docker.sock

@@ -2,39 +2,39 @@
 
 ### Features
 
-* add useBlocker ([c7ac604](https://github.com/George-Madeley/Forest-UI/commit/c7ac6045dc9cdf2c42c74daf7cc1f95a4b399c4b))
-* added gRPC method hook to get a gRPC method (unary and/or stream) without the tanstack query wrappers ([3ad1ac1](https://github.com/George-Madeley/Forest-UI/commit/3ad1ac1ddb78a37804bd540e82364609b76eb779))
-* added useOnMount hook ([6691f8d](https://github.com/George-Madeley/Forest-UI/commit/6691f8d59d906bba41e9824e83d85246b845cd18))
+- add useBlocker ([c7ac604](https://github.com/George-Madeley/Forest-UI/commit/c7ac6045dc9cdf2c42c74daf7cc1f95a4b399c4b))
+- added gRPC method hook to get a gRPC method (unary and/or stream) without the tanstack query wrappers ([3ad1ac1](https://github.com/George-Madeley/Forest-UI/commit/3ad1ac1ddb78a37804bd540e82364609b76eb779))
+- added useOnMount hook ([6691f8d](https://github.com/George-Madeley/Forest-UI/commit/6691f8d59d906bba41e9824e83d85246b845cd18))
 
 ### Fixes
 
-* code sandboxes by no longer building the forest-ui library and instead just copying the source code ([6aa43e1](https://github.com/George-Madeley/Forest-UI/commit/6aa43e1f046d4f35ecb987de14e0ced05cedc529))
-* homepage layout ([f3fb2da](https://github.com/George-Madeley/Forest-UI/commit/f3fb2da4fd9506bd3458a4975fa90d46a2b11521))
-* missing dependencies in demos ([cdcb635](https://github.com/George-Madeley/Forest-UI/commit/cdcb63505a37d823c86c263d825c1dc09ebcc9a1))
-* missing globals types ([ad2b571](https://github.com/George-Madeley/Forest-UI/commit/ad2b571b45e2cbf1cb3504752a1d1c887051e361))
+- code sandboxes by no longer building the forest-ui library and instead just copying the source code ([6aa43e1](https://github.com/George-Madeley/Forest-UI/commit/6aa43e1f046d4f35ecb987de14e0ced05cedc529))
+- homepage layout ([f3fb2da](https://github.com/George-Madeley/Forest-UI/commit/f3fb2da4fd9506bd3458a4975fa90d46a2b11521))
+- missing dependencies in demos ([cdcb635](https://github.com/George-Madeley/Forest-UI/commit/cdcb63505a37d823c86c263d825c1dc09ebcc9a1))
+- missing globals types ([ad2b571](https://github.com/George-Madeley/Forest-UI/commit/ad2b571b45e2cbf1cb3504752a1d1c887051e361))
 
 ### Documentation
 
-* added documentation for the blocker feature ([5909626](https://github.com/George-Madeley/Forest-UI/commit/59096262cc0103a12cf309ebdf1335f94e28139a))
-* added info on tauri icon command ([a54fcb6](https://github.com/George-Madeley/Forest-UI/commit/a54fcb6037032db409034e612fd61b6cd8a8b6e4))
-* update gRPC documentation to include `useGrpcMethod` ([780ac4b](https://github.com/George-Madeley/Forest-UI/commit/780ac4beecd685189290d632b0af0f6732a64045))
+- added documentation for the blocker feature ([5909626](https://github.com/George-Madeley/Forest-UI/commit/59096262cc0103a12cf309ebdf1335f94e28139a))
+- added info on tauri icon command ([a54fcb6](https://github.com/George-Madeley/Forest-UI/commit/a54fcb6037032db409034e612fd61b6cd8a8b6e4))
+- update gRPC documentation to include `useGrpcMethod` ([780ac4b](https://github.com/George-Madeley/Forest-UI/commit/780ac4beecd685189290d632b0af0f6732a64045))
 
 ### Styles
 
-* fixed lint issues ([0d82af4](https://github.com/George-Madeley/Forest-UI/commit/0d82af4a5a6a0f603d334700a6593dca97371db1))
-* fixed linting issues ([4c5f613](https://github.com/George-Madeley/Forest-UI/commit/4c5f6135e39fbcb3ad499c103f25b13d678d08e2))
+- fixed lint issues ([0d82af4](https://github.com/George-Madeley/Forest-UI/commit/0d82af4a5a6a0f603d334700a6593dca97371db1))
+- fixed linting issues ([4c5f613](https://github.com/George-Madeley/Forest-UI/commit/4c5f6135e39fbcb3ad499c103f25b13d678d08e2))
 
 ### Refactors
 
-* renamed `forest-ui` route to `docs` ([cbc3d4a](https://github.com/George-Madeley/Forest-UI/commit/cbc3d4af5af7efae96987688fbee8d7373850b56))
+- renamed `forest-ui` route to `docs` ([cbc3d4a](https://github.com/George-Madeley/Forest-UI/commit/cbc3d4af5af7efae96987688fbee8d7373850b56))
 
 ### Tests
 
-* code preview now shows console if in dev mode ([44e4083](https://github.com/George-Madeley/Forest-UI/commit/44e4083644207c287d5ae024b57d1dc762faba4b))
+- code preview now shows console if in dev mode ([44e4083](https://github.com/George-Madeley/Forest-UI/commit/44e4083644207c287d5ae024b57d1dc762faba4b))
 
 ### Build
 
-* updated the usage of the MUI API  to be MUI v9 compliant ([9a50064](https://github.com/George-Madeley/Forest-UI/commit/9a50064758b14b763c40282e8479df78af486f3f))
+- updated the usage of the MUI API to be MUI v9 compliant ([9a50064](https://github.com/George-Madeley/Forest-UI/commit/9a50064758b14b763c40282e8479df78af486f3f))
 
 ## [1.5.2](https://github.com/George-Madeley/Forest-UI/compare/v1.5.1...v1.5.2) (2026-04-29)
 
@@ -107,7 +107,7 @@
 
 ### Features
 
-- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))
