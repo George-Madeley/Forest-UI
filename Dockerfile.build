@@ -1,5 +1,5 @@
 
-FROM node:24-bullseye AS ci
+FROM node:24-bookworm AS ci
 
 #  Prevent apt install from requiring user interaction
 ENV DEBIAN_FRONTEND=noninteractive
@@ -14,7 +14,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gnupg \
     build-essential \
     python3 \
-    pkg-config
+    pkg-config \
+    fonts-dejavu
 
 # ---------------------------------- docker ---------------------------------- #
 
