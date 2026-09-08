@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "module": "ESNext",
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "paths": {
+      "~/*": ["./app/*"],
+      "@forest/ui/*": ["../packages/forest-ui/src/*"]
+    },
+    "resolveJsonModule": true,
+    "rootDirs": [".", "./types", "./.react-router/types"],
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "ES2023",
+    "types": ["vite/client"],
+    "useDefineForClassFields": true
+  },
+  "exclude": ["./vite.config.ts", "react-router.config.ts"],
+  "include": ["./app/**/*", "./types/**/*.d.ts"]
+}
