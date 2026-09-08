@@ -6,7 +6,6 @@ import preserveDirectives from "rollup-preserve-directives";
 import { fileURLToPath } from "url";
 import { defineConfig } from "vite";
 import dts, { PluginOptions as DtsPluginOptions } from "vite-plugin-dts";
-import { viteStaticCopy } from "vite-plugin-static-copy";
 
 const packageJson = JSON.parse(
   readFileSync(resolve(__dirname, "package.json"), "utf-8")
@@ -36,25 +35,7 @@ export default defineConfig({
     }),
     dts({
       ...dtsPluginOptions,
-      outDir: "dist/esm",
-    }),
-    dts({
-      ...dtsPluginOptions,
-      outDir: "dist",
-    }),
-    viteStaticCopy({
-      targets: [
-        {
-          src: "src/**/*.d.ts",
-          // for some reason `/esm` does not work
-          dest: "dist/../esm",
-        },
-        {
-          src: "src/**/*.d.ts",
-          // for some reason `/` does no work
-          dest: "dist/..",
-        },
-      ],
+      outDir: "dist/types",
     }),
   ],
   build: {
@@ -101,7 +82,7 @@ export default defineConfig({
         },
         {
           format: "cjs",
-          dir: "dist",
+          dir: "dist/cjs",
           entryFileNames: "[name].cjs",
           preserveModules: true,
           preserveModulesRoot: "src",
