@@ -100,7 +100,7 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={minus + String(Math.floor(value.degrees) || "")}
+          value={minus + String(Math.floor(value.degrees))}
         />
         <TextField
           {...textFieldProps}
@@ -115,9 +115,7 @@ export function CoordinateDDMField(props: CoordinateDDMFieldProps) {
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
           type="number"
-          value={String(
-            Math.floor(value.minutes * multiplier) / multiplier || ""
-          )}
+          value={String(Math.floor(value.minutes * multiplier) / multiplier)}
         />
       </Stack>
       {props.helperText && (

@@ -56,7 +56,7 @@ export function CoordinateDecimalField(props: CoordinateDecimalFieldProps) {
       {...textFieldProps}
       onChange={handleChange}
       type="number"
-      value={minus + String(value.degrees || "")}
+      value={minus + String(value.degrees)}
     />
   );
 }

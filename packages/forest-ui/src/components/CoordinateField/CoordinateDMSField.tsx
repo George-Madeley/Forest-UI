@@ -112,7 +112,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={minus + String(Math.floor(value.degrees) || "")}
+          value={minus + String(Math.floor(value.degrees))}
         />
         <TextField
           {...textFieldProps}
@@ -126,7 +126,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.minutes) || ""}
+          value={Math.floor(value.minutes)}
         />
         <TextField
           {...textFieldProps}
@@ -140,7 +140,7 @@ export function CoordinateDmsField(props: CoordinateDmsFieldProps) {
             },
           }}
           sx={{ flex: 1, ...textFieldProps.sx }}
-          value={Math.floor(value.seconds) || ""}
+          value={Math.floor(value.seconds)}
         />
       </Stack>
       {props.helperText && (
