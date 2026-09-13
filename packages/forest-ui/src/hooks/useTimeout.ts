@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef } from "react";
  */
 export default function useTimeout(callback: () => unknown, delay: number) {
   const callbackRef = useRef<() => unknown>(callback);
-  const timeoutRef = useRef<number | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**
    * Updates the callback references anytime the given callback changes

@@ -89,7 +89,7 @@
     "tar": "^7.5.13"
   },
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc -b --noEmit && vite build",
     "clean": "rm -rf dist",
     "dev": "vite build --watch"
   },

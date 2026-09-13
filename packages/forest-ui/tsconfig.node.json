@@ -21,5 +21,6 @@
     "types": ["node"],
     "useDefineForClassFields": true
   },
-  "include": ["./scripts/**/*", "./vite.config.ts"]
+  "include": ["scripts", "vite.config.ts"],
+  "exclude": ["src"]
 }
