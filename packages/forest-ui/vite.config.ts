@@ -75,7 +75,6 @@ export default defineConfig({
           entryFileNames: "[name].mjs",
           preserveModules: true,
           preserveModulesRoot: "src",
-          interop: "auto",
           generatedCode: {
             symbols: true,
           },
@@ -87,7 +86,6 @@ export default defineConfig({
           preserveModules: true,
           preserveModulesRoot: "src",
           exports: "named",
-          interop: "auto",
           generatedCode: {
             symbols: true,
           },
