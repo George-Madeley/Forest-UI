@@ -41,10 +41,10 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
   };
 
   return (
-    <Stack gap={{ xs: 3, sm: 4 }}>
+    <Stack sx={{ gap: { xs: 3, sm: 4 } }}>
       <Stack
-        gap={{ xs: 1, sm: 1.5 }}
         sx={{
+          gap: { xs: 1, sm: 1.5 },
           maxWidth: { sm: 470, md: 615 },
           mx: "auto",
           alignItems: "center",
@@ -58,7 +58,7 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
           </Typography>
         )}
       </Stack>
-      <Stack gap={1.5} sx={{ alignItems: "center" }}>
+      <Stack sx={{ alignItems: "center", gap: 1.5 }}>
         <TabContext value={value}>
           <Card sx={{ width: { xs: 1, sm: "unset" } }}>
             <Box sx={{ p: 0.25 }}>
@@ -160,8 +160,8 @@ export default function Courses({ heading, caption, topics }: CoursesProps) {
                           </Typography>
                         </Stack>
                       </motion.div>
-                      <Stack gap={{ xs: 2, md: 3 }} sx={{ pb: boxPadding }}>
-                        <Stack gap={0.5}>
+                      <Stack sx={{ pb: boxPadding, gap: { xs: 2, md: 3 } }}>
+                        <Stack sx={{ gap: 0.5 }}>
                           <Typography variant="h4">{item.subtitle}</Typography>
                           {item.description && (
                             <Typography sx={{ color: "text.secondary" }}>
