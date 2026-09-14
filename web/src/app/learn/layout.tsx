@@ -1,21 +1,27 @@
+import DashboardLayout from "@forest/ui/components/DashboardLayout";
+import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import { buttonBaseClasses } from "@mui/material/ButtonBase";
 import { drawerClasses } from "@mui/material/Drawer";
 import { listItemIconClasses } from "@mui/material/ListItemIcon";
 import { listItemTextClasses } from "@mui/material/ListItemText";
 import { listSubheaderClasses } from "@mui/material/ListSubheader";
 import { typographyClasses } from "@mui/material/Typography";
-import { DashboardLayout } from "@toolpad/core/DashboardLayout";
 
 import DocumentContainer from "~/components/layout/DocumentContainer";
+import branding from "~/styles/branding";
 
 import { flatLearnNavItem, learnNavItem } from "./item";
 
 export default async function Layout({ children }: LayoutProps<"/learn">) {
   return (
     <DashboardLayout
+      branding={branding}
       disableCollapsibleSidebar
+      drawerExpandedWidth={240}
       navigation={learnNavItem}
-      sidebarExpandedWidth={240}
+      slots={{
+        toolbarActions: <ThemeSwitcher />,
+      }}
       sx={{
         [`& .${drawerClasses.root}`]: {
           [`& .${buttonBaseClasses.root}`]: {
@@ -37,7 +43,10 @@ export default async function Layout({ children }: LayoutProps<"/learn">) {
         },
       }}
     >
-      <DocumentContainer routeNavigationMap={flatLearnNavItem}>
+      <DocumentContainer
+        navigation={learnNavItem}
+        routeNavigationMap={flatLearnNavItem}
+      >
         {children}
       </DocumentContainer>
     </DashboardLayout>

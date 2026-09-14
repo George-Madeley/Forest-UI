@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 import { NavigationItemExt } from "~/types/global";
 
 import { awesomeIconNavItem } from "./AwesomeIcon/item";
@@ -12,8 +14,8 @@ import { plateButtonNavItem } from "./PlateButton/item";
 import { responsiveButtonNavItem } from "./ResponsiveButton/item";
 import { toggleFormNavItem } from "./ToggleForm/item";
 
-export const componentsNavItem: NavigationItemExt = {
-  segment: "docs/lib/components",
+export const componentsNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/components",
   title: "Components",
   description: "A collection of Forest-UI components.",
   children: [

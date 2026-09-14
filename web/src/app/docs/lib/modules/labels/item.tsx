@@ -1,9 +1,10 @@
 import MoreIcon from "@mui/icons-material/More";
+import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
-export const labelsNavItem: NavigationItemExt = {
-  segment: "labels",
+export const labelsNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/utils/labels",
   title: "Labels",
   description:
     "A utility function designed to create and format labels for given TypeScript objects",

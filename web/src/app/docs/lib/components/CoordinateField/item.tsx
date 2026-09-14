@@ -1,9 +1,10 @@
 import LocationOnIcon from "@mui/icons-material/LocationOn";
+import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
-export const coordinateFieldNavItem: NavigationItemExt = {
-  segment: "CoordinateField",
+export const coordinateFieldNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/components/CoordinateField",
   title: "CoordinateField",
   description:
     "CoordinateField allows you to enter a latitude/longitude coordinate in multiple different formats.",

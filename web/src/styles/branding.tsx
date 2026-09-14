@@ -1,4 +1,4 @@
-import { Branding } from "@toolpad/core/AppProvider";
+import { Branding } from "@forest/ui/components/DashboardLayout";
 
 import UiIcon from "~/components/icons/UiIcon";
 

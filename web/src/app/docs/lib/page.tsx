@@ -37,7 +37,7 @@ export default function Page() {
                       return (
                         <Grid key={childIndex} size={4}>
                           <TileButton
-                            href={`/${parent.segment}/${child.segment}`}
+                            href={child.href}
                             item={child}
                             sx={{
                               height: "100%",
@@ -64,7 +64,7 @@ export default function Page() {
               >
                 {parent.icon}
                 <Link
-                  href={`/${parent.segment}`}
+                  href={parent.href}
                   sx={{
                     textDecoration: "none",
                     color: "unset",

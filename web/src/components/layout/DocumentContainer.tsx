@@ -1,9 +1,11 @@
 "use client";
 
+import PageContainer, {
+  PageContainerProps,
+} from "@forest/ui/components/PageContainer";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
-import { PageContainer, PageContainerProps } from "@toolpad/core/PageContainer";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
@@ -15,15 +17,17 @@ import Footer from "./Footer";
 import ScrollToTop from "./ScrollToTop";
 import Toc from "./Toc";
 
-interface DocumentContainerProps extends PageContainerProps {
-  routeNavigationMap?: RouteNavigationMap;
+interface DocumentContainerProps<
+  TRoute extends string,
+> extends PageContainerProps<TRoute> {
+  routeNavigationMap?: RouteNavigationMap<TRoute>;
 }
 
-export default function DocumentContainer({
+export default function DocumentContainer<TRoute extends string>({
   children,
   routeNavigationMap,
   ...pageContainerProps
-}: DocumentContainerProps) {
+}: DocumentContainerProps<TRoute>) {
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement | null>(null);
   return (

@@ -1,5 +1,7 @@
 "use client";
 
+import { Branding } from "@forest/ui/components/DashboardLayout";
+import { NavigationPageItem } from "@forest/ui/types/navigation";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Divider from "@mui/material/Divider";
@@ -9,7 +11,6 @@ import MenuItem from "@mui/material/MenuItem";
 import MenuList from "@mui/material/MenuList";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Branding, NavigationPageItem } from "@toolpad/core/AppProvider";
 import { motion } from "framer-motion";
 import NextLink from "next/link";
 import { Fragment, ReactNode } from "react";
@@ -120,7 +121,7 @@ export default function Footer({
                           <Link
                             aria-label="Useful Links"
                             color="text.secondary"
-                            href={item.segment}
+                            href={item.href}
                             rel="noopener noreferrer"
                             target="_blank"
                             variant="body2"
@@ -156,31 +157,28 @@ export default function Footer({
                         <Typography variant="h6">{menu.title}</Typography>
                         <MenuList>
                           {menu?.links &&
-                            menu?.links.map((link, i) => {
-                              console.log(link.segment);
-                              return (
-                                <Link
-                                  color="inherit"
-                                  href={`/${link.segment ?? ""}`}
-                                  key={i}
-                                  underline="none"
+                            menu?.links.map((link, i) => (
+                              <Link
+                                color="inherit"
+                                href={link.href}
+                                key={i}
+                                underline="none"
+                              >
+                                <MenuItem
+                                  aria-label={link.title}
+                                  disableRipple
+                                  sx={{
+                                    typography: "caption2",
+                                    fontWeight: 400,
+                                    borderRadius: (theme) =>
+                                      theme.vars?.shape.borderRadius,
+                                  }}
+                                  tabIndex={0}
                                 >
-                                  <MenuItem
-                                    aria-label={link.title}
-                                    disableRipple
-                                    sx={{
-                                      typography: "caption2",
-                                      fontWeight: 400,
-                                      borderRadius: (theme) =>
-                                        theme.vars?.shape.borderRadius,
-                                    }}
-                                    tabIndex={0}
-                                  >
-                                    {link.title}
-                                  </MenuItem>
-                                </Link>
-                              );
-                            })}
+                                  {link.title}
+                                </MenuItem>
+                              </Link>
+                            ))}
                         </MenuList>
                       </Stack>
                     </Grid>

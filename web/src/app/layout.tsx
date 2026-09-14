@@ -1,14 +1,13 @@
 import "./globals.css";
 import "katex/dist/katex.min.css";
 
+import NextAppProvider from "@forest/ui/providers/AppProvider/NextAppProvider";
+import DialogsProvider from "@forest/ui/providers/DialogsProvider";
 import LinearProgress from "@mui/material/LinearProgress";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import { NextAppProvider } from "@toolpad/core/nextjs";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { navigation } from "~/routes";
-import branding from "~/styles/branding";
 import theme from "~/styles/theme";
 
 export const metadata: Metadata = {
@@ -40,15 +39,11 @@ export default function Layout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <Suspense fallback={<LinearProgress />}>
-            <NextAppProvider
-              branding={branding}
-              navigation={navigation}
-              theme={theme}
-            >
-              {children}
-            </NextAppProvider>
-          </Suspense>
+          <DialogsProvider>
+            <Suspense fallback={<LinearProgress />}>
+              <NextAppProvider theme={theme}>{children}</NextAppProvider>
+            </Suspense>
+          </DialogsProvider>
         </AppRouterCacheProvider>
       </body>
     </html>

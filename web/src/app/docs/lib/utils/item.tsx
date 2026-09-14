@@ -1,9 +1,11 @@
+import type { Route } from "next";
+
 import { NavigationItemExt } from "~/types/global";
 
 import { retryAsyncNavItem } from "./retryAsync/item";
 
-export const utilsNavItem: NavigationItemExt = {
-  segment: "docs/lib/utils",
+export const utilsNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/utils",
   title: "Utilities",
   description: "A collection of Forest-UI utilities.",
   children: [retryAsyncNavItem].toSorted((a, b) =>

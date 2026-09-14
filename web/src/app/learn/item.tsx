@@ -1,4 +1,4 @@
-import { Navigation } from "@toolpad/core/AppProvider";
+import { Navigation } from "@forest/ui/types/navigation";
 
 import {
   gm01601NavItem,
@@ -24,7 +24,7 @@ import flattenNavigation from "~/utils/flattenNavigation";
 import { licensesNavItem } from "./getting-started/licenses/item";
 import { overviewNavItem } from "./getting-started/overview/item";
 
-export const learnNavItem: Navigation = [
+export const learnNavItem: Navigation<string> = [
   {
     kind: "header",
     title: "Getting Started",

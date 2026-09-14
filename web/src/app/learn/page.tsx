@@ -1,11 +1,12 @@
 import ExpressJsIcon from "@forest/ui/icons/ExpressJs";
 import JQueryIcon from "@forest/ui/icons/JQuery";
 import ReduxIcon from "@forest/ui/icons/Redux";
+import { Navigation } from "@forest/ui/types/navigation";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import { svgIconClasses } from "@mui/material/SvgIcon";
-import { Navigation } from "@toolpad/core/AppProvider";
+import { Route } from "next";
 
 import CssIcon from "~/components/icons/CssIcon";
 import DatabaseIcon from "~/components/icons/DatabaseIcon";
@@ -44,8 +45,9 @@ import {
 import { NavigationItemExt } from "~/types/global";
 
 export default function Page() {
-  const noteSections: Navigation = [
+  const noteSections: Navigation<string> = [
     {
+      href: "/learn" satisfies Route,
       title: "Frontend",
       children: [
         {
@@ -108,9 +110,10 @@ export default function Page() {
           description:
             "A progressive JavaScript framework for building user interfaces with an approachable, flexible architecture",
         },
-      ] as NavigationItemExt[],
+      ] as NavigationItemExt<string>[],
     },
     {
+      href: "/learn" satisfies Route,
       title: "Backend",
       children: [
         {
@@ -149,9 +152,10 @@ export default function Page() {
           description:
             "The standard language for managing and querying relational databases",
         },
-      ] as NavigationItemExt[],
+      ] as NavigationItemExt<string>[],
     },
     {
+      href: "/learn" satisfies Route,
       title: "Fullstack",
       children: [
         {
@@ -160,7 +164,7 @@ export default function Page() {
           description:
             "A framework for building native mobile applications using React and JavaScript",
         },
-      ] as NavigationItemExt[],
+      ] as NavigationItemExt<string>[],
     },
   ];
 
@@ -186,7 +190,7 @@ export default function Page() {
                       return (
                         <Grid key={childIndex} size={4}>
                           <TileButton
-                            href={`/${child.segment}`}
+                            href={child.href}
                             item={child}
                             sx={{
                               height: "100%",

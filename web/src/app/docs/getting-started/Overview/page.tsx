@@ -6,6 +6,7 @@ import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { Route } from "next";
 
 import BulletListItem from "~/components/BulletListItem";
 import SectionHeading from "~/components/layout/SectionHeading";
@@ -14,25 +15,25 @@ import { GITHUB_LINK } from "~/constants/link";
 import { NavigationItemExt } from "~/types/global";
 
 export default function Page() {
-  const linkTiles: NavigationItemExt[] = [
+  const linkTiles: NavigationItemExt<Route>[] = [
     {
       title: "Installation",
       description: "Add Forest-UI to your project with a few commands.",
-      segment: "/docs/getting-started/Installation",
+      href: "/docs/getting-started/Installation",
       icon: <InstallDesktopIcon />,
     },
     {
       title: "Usage",
       description:
         "Learn how to import and use Forest-UI in a optimized manner.",
-      segment: "/docs/getting-started/Usage",
+      href: "/docs/getting-started/Usage",
       icon: <DrawIcon />,
     },
     {
       title: "Source Code",
       description:
         "Investigate the source code and how the component are implemented.",
-      segment: GITHUB_LINK,
+      href: GITHUB_LINK,
       icon: <GitHubIcon />,
     },
   ];
@@ -109,7 +110,7 @@ export default function Page() {
           {linkTiles.map((linkTile, index) => (
             <Grid key={index} size={4}>
               <TileButton
-                href={linkTile.segment ?? "/"}
+                href={linkTile.href}
                 item={linkTile}
                 sx={{ height: "100%" }}
               />

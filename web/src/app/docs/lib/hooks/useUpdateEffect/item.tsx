@@ -1,9 +1,10 @@
 import PhishingIcon from "@mui/icons-material/Phishing";
+import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
-export const useUpdateEffectNavItem: NavigationItemExt = {
-  segment: "useUpdateEffect",
+export const useUpdateEffectNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/hooks/useUpdateEffect",
   title: "useUpdateEffect",
   description:
     "A hook that allows a component to run a callback function when a specific dependencies change.",

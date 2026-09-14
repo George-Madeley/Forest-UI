@@ -19,8 +19,8 @@ import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/link";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
-interface FooterProps {
-  flatNavigation?: RouteNavigationMap;
+interface FooterProps<TRoute extends string> {
+  flatNavigation?: RouteNavigationMap<TRoute>;
 }
 
 /**
@@ -28,14 +28,16 @@ interface FooterProps {
  * order defined by the toolpad/core `navigation` object. Also renders links to
  * the author's portfolio and GitHub.
  */
-export default function Footer({ flatNavigation }: FooterProps) {
+export default function Footer<TRoute extends string>({
+  flatNavigation = {} as RouteNavigationMap<TRoute>,
+}: FooterProps<TRoute>) {
   /**
    * Gets the current pathname to index the `flatNavigation` object to get the
    * previous and next routes.
    */
-  const pathname = usePathname();
+  const pathname = usePathname() as TRoute;
 
-  const { next, prev } = (flatNavigation ?? {})[pathname] ?? {
+  const { next, prev } = flatNavigation[pathname] ?? {
     next: undefined,
     prev: undefined,
   };
@@ -61,7 +63,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
             {prev && (
               <Button
                 LinkComponent={NextLink}
-                href={prev.segment}
+                href={prev.href}
                 size="small"
                 startIcon={<ChevronLeftIcon />}
                 sx={{
@@ -76,7 +78,7 @@ export default function Footer({ flatNavigation }: FooterProps) {
               <Button
                 LinkComponent={NextLink}
                 endIcon={<ChevronRightIcon />}
-                href={next.segment}
+                href={next.href}
                 size="small"
                 sx={{
                   textTransform: "none",

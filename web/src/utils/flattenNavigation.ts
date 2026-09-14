@@ -1,23 +1,26 @@
-import { Navigation, NavigationPageItem } from "@toolpad/core/AppProvider";
+import { Navigation, NavigationPageItem } from "@forest/ui/types/navigation";
 
 /**
  * Previous and next navigation items
  */
-interface RouteNavigation {
+interface RouteNavigation<TRoute extends string> {
   /**
    * Previous navigation item
    */
-  prev?: NavigationPageItem;
+  prev?: NavigationPageItem<TRoute>;
   /**
    * Next navigation item
    */
-  next?: NavigationPageItem;
+  next?: NavigationPageItem<TRoute>;
 }
 
 /**
  * Map of routes to previous and next navigation items
  */
-export type RouteNavigationMap = Record<string, RouteNavigation>;
+export type RouteNavigationMap<TRoute extends string> = Record<
+  TRoute,
+  RouteNavigation<TRoute>
+>;
 
 /**
  * Takes in the toolpad/core navigation items and creates an object where each
@@ -26,27 +29,26 @@ export type RouteNavigationMap = Record<string, RouteNavigation>;
  * @param navigation - The toolpad/core navigation object
  * @returns The flattened objected with pointers to the previous and next routes
  */
-function buildRouteNavigationMap(navigation: Navigation): RouteNavigationMap {
-  const flatRoutes: NavigationPageItem[] = [];
+function buildRouteNavigationMap<TRoute extends string>(
+  navigation: Navigation<TRoute>
+): RouteNavigationMap<TRoute> {
+  const flatRoutes: NavigationPageItem<TRoute>[] = [];
 
   // Flatten the navigation structure to get all navigable items
-  function flatten(items: Navigation, parentSegment = ""): void {
+  function flatten(items: Navigation<TRoute>): void {
     for (const item of items) {
       // Skip dividers and headers - they're not navigable
       if (item.kind === "divider" || item.kind === "header") {
         continue;
       }
 
-      // Build the full route path
-      const fullSegment = `${parentSegment}/${item.segment}`;
-
       // Recursively process children if they exist
       if (item.children) {
-        flatten(item.children, fullSegment);
+        flatten(item.children);
       } else {
         // Add the current item with its full path
         flatRoutes.push({
-          segment: fullSegment,
+          href: item.href,
           title: item.title,
         });
       }
@@ -55,19 +57,22 @@ function buildRouteNavigationMap(navigation: Navigation): RouteNavigationMap {
 
   flatten(navigation);
 
-  // Build the navigation map
-  const navigationMap: RouteNavigationMap = {};
-
-  for (let i = 0; i < flatRoutes.length; i++) {
-    const currentRoute = flatRoutes[i];
-
-    navigationMap[currentRoute.segment ?? ""] = {
-      ...(i > 0 && { prev: flatRoutes[i - 1] }),
-      ...(i < flatRoutes.length - 1 && { next: flatRoutes[i + 1] }),
-    };
-  }
-
-  return navigationMap;
+  return flatRoutes.reduce<RouteNavigationMap<TRoute>>(
+    (
+      acc: RouteNavigationMap<TRoute>,
+      curr: NavigationPageItem<TRoute>,
+      index
+    ) => {
+      return {
+        ...acc,
+        [curr.href]: {
+          ...(index > 0 && { prev: flatRoutes[index - 1] }),
+          ...(index < flatRoutes.length - 1 && { next: flatRoutes[index + 1] }),
+        },
+      };
+    },
+    {} as RouteNavigationMap<TRoute>
+  );
 }
 
 export default buildRouteNavigationMap;

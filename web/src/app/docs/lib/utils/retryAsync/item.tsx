@@ -1,9 +1,10 @@
 import ReplayIcon from "@mui/icons-material/Replay";
+import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
-export const retryAsyncNavItem: NavigationItemExt = {
-  segment: "retryAsync",
+export const retryAsyncNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/utils/retryAsync",
   title: "Retry Async",
   description:
     "Retries the given asynchronous function multiple times until the promise is fulfilled or until the number of attempts reaches the number of retries.",

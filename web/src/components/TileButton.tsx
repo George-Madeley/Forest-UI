@@ -8,12 +8,14 @@ import Typography from "@mui/material/Typography";
 
 import { NavigationItemExt } from "~/types/global";
 
-interface TileButtonProps extends CardProps {
+interface TileButtonProps<TRoute extends string> extends CardProps {
   href: string;
-  item: NavigationItemExt;
+  item: NavigationItemExt<TRoute>;
 }
 
-export default function TileButton(props: TileButtonProps) {
+export default function TileButton<TRoute extends string>(
+  props: TileButtonProps<TRoute>
+) {
   const { item, href, ...cardProps } = props;
   return (
     <Card variant="outlined" {...cardProps}>

@@ -1,3 +1,5 @@
+import type { Route } from "next";
+
 import { NavigationItemExt } from "~/types/global";
 
 import { useArrayNavItem } from "./useArray/item";
@@ -16,8 +18,8 @@ import { useToggleNavItem } from "./useToggle/item";
 import { useUpdateEffectNavItem } from "./useUpdateEffect/item";
 import { useWindowSizeNavItem } from "./useWindowSize/item";
 
-export const hooksNavItem: NavigationItemExt = {
-  segment: "docs/lib/hooks",
+export const hooksNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/hooks",
   title: "Hooks",
   description: "A collection of Forest-UI hooks.",
   children: [

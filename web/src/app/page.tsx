@@ -1,4 +1,6 @@
+import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import ExpressJsIcon from "@forest/ui/icons/ExpressJs";
+import { NavigationPageItem } from "@forest/ui/types/navigation";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
@@ -16,8 +18,6 @@ import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import { NavigationPageItem } from "@toolpad/core/AppProvider";
-import { ThemeSwitcher } from "@toolpad/core/DashboardLayout";
 import { Route } from "next";
 import NextLink from "next/link";
 
@@ -96,19 +96,21 @@ export default function Page() {
             items={[
               {
                 title: "Docs",
-                segment: "/docs/lib" satisfies Route,
+                href: "/docs/lib" satisfies Route,
               },
               {
                 title: "Learn",
-                segment: "/learn" satisfies Route,
+                href: "/learn" satisfies Route,
               },
               {
                 title: "Source Code",
-                segment: GITHUB_LINK,
+                href: GITHUB_LINK,
+                external: true,
               },
               {
                 title: "Issues",
-                segment: FOREST_UI_REPO_ISSUES_LINK,
+                href: FOREST_UI_REPO_ISSUES_LINK,
+                external: true,
               },
             ]}
           />
@@ -378,11 +380,13 @@ export default function Page() {
                 links: [
                   {
                     title: "Source Code",
-                    segment: GITHUB_LINK,
+                    href: GITHUB_LINK,
+                    external: true,
                   },
                   {
                     title: "Issues",
-                    segment: FOREST_UI_REPO_ISSUES_LINK,
+                    href: FOREST_UI_REPO_ISSUES_LINK,
+                    external: true,
                   },
                 ],
               },

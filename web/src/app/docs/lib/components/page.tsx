@@ -19,7 +19,7 @@ export default async function Page() {
               return (
                 <Grid key={index} size={4}>
                   <TileButton
-                    href={`/docs/${componentsNavItem.segment}/${item.segment}`}
+                    href={item.href}
                     item={item}
                     sx={{
                       height: "100%",

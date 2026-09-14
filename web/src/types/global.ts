@@ -1,6 +1,7 @@
-import { NavigationPageItem } from "@toolpad/core/AppProvider";
+import { NavigationPageItem } from "@forest/ui/types/navigation";
 import { ReactNode } from "react";
 
-export type NavigationItemExt = NavigationPageItem & {
-  description?: ReactNode;
-};
+export type NavigationItemExt<TRoute extends string> =
+  NavigationPageItem<TRoute> & {
+    description?: ReactNode;
+  };

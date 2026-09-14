@@ -1,5 +1,7 @@
 "use client";
 
+import { Branding } from "@forest/ui/components/DashboardLayout";
+import { NavigationPageItem } from "@forest/ui/types/navigation";
 import MenuIcon from "@mui/icons-material/Menu";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import AppBar from "@mui/material/AppBar";
@@ -14,7 +16,6 @@ import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
-import { Branding, NavigationPageItem } from "@toolpad/core/AppProvider";
 import { Route } from "next";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
@@ -100,7 +101,7 @@ export default function Navbar(props: NavBarProps) {
                 {props.items.map((item, index) => (
                   <Button
                     component={NextLink}
-                    href={item.segment ?? "/"}
+                    href={item.href}
                     key={index}
                     size="small"
                     sx={{
@@ -113,11 +114,10 @@ export default function Navbar(props: NavBarProps) {
                         justifyContent: "center",
                         gap: 0.75,
                       }),
-                      ...(item.segment &&
-                        currentPath === item.segment && {
-                          color: "primary.main",
-                          fontWeight: 600,
-                        }),
+                      ...(currentPath === item.href && {
+                        color: "primary.main",
+                        fontWeight: 600,
+                      }),
                     }}
                   >
                     {item.title}
@@ -178,9 +178,9 @@ export default function Navbar(props: NavBarProps) {
                   <List sx={{ flex: 1 }}>
                     {props.items.map((item, index) => (
                       <ListItemButton
-                        href={item.segment ?? "/"}
+                        href={item.href}
                         key={index}
-                        selected={currentPath === item.segment}
+                        selected={currentPath === item.href}
                         sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
                       >
                         <ListItemText primary={item.title} />

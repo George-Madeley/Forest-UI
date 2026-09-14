@@ -1,9 +1,9 @@
 "use client";
 
+import useDialogs from "@forest/ui/hooks/useDialogs";
 import PaletteIcon from "@mui/icons-material/Palette";
 import Box from "@mui/material/Box";
 import Chip, { ChipProps } from "@mui/material/Chip";
-import { useDialogs } from "@toolpad/core/useDialogs";
 
 import MuiEnhancedDialog, {
   MuiEnhancedDialogProps,
