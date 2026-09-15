@@ -40,6 +40,18 @@ jobs:
           yarn workspace web gen:learn
           yarn workspaces foreach -Apt run build
 
+      - name: Dockerize
+        run: |
+          docker build -f Dockerfile.deploy -t forest/ui:latest .
+          docker run --rm forest/ui:latest -h
+          docker save forest/ui:latest | gzip > forest_ui-latest-docker.tar.gz
+
+      - name: Upload the Docker image
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image
+          path: forest_ui-*-docker.tar.gz
+
       - name: Release
         if: github.event_name != 'pull_request'
         run: yarn release
