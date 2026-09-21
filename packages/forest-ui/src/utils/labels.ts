@@ -3,9 +3,49 @@ import "../overrides";
 import { Entry } from "../types/utility";
 
 /**
- * Overwrite interface
+ * Enum value type
  */
-interface Overwrites {
+export type EnumValue = number | string;
+
+/**
+ * Enum type. A string as the key and the number or string as the value
+ */
+export type EnumType<TValue extends EnumValue = EnumValue> = Record<
+  string,
+  TValue
+>;
+
+/**
+ * An object containing an enum key and value and the generated label
+ */
+export interface EnumDetails<TValue extends EnumValue = EnumValue> {
+  /**
+   * Generated enum label
+   */
+  label: string;
+  /**
+   * The enum value
+   */
+  value: TValue;
+  /**
+   * The enum key
+   */
+  key: string;
+}
+
+/**
+ * Enum Label type. Can be index by and enums key or value. Returns the enums
+ * key, value, and formatted label.
+ */
+export type EnumLabel<TValue extends EnumValue = EnumValue> = Record<
+  TValue,
+  EnumDetails<TValue>
+>;
+
+/**
+ * Overwrite of part of a generated label
+ */
+export interface Replacements {
   /**
    * The string to search for
    */
@@ -16,30 +56,17 @@ interface Overwrites {
   replacement: string | ((substring: string) => string);
 }
 
-export type EnumType<V extends number | string = number | string> = Record<
-  string,
-  V
->;
-
-export interface EnumDetails<T extends EnumType = EnumType> {
-  label: string;
-  value: T[keyof T];
-  key: keyof T;
-}
-
 /**
- * Enum Label type. Can be index by and enums key or value. Returns the enums
- * key, value, and formatted label.
+ * Overwrite of a whole generated label, found by its enum value
  */
-export type EnumLabel<T extends EnumType = EnumType> = Record<
-  T[keyof T],
-  EnumDetails<T>
+export type Overwrites<TValue extends EnumValue = EnumValue> = Partial<
+  Record<TValue, string>
 >;
 
 /**
- * Options for the `convertToLabel` function
+ * Options for the `toLabel` function
  */
-interface ConvertToLabelOptions {
+interface ToLabelOptions {
   /**
    * strings(s) to remove from `value`
    */
@@ -47,7 +74,7 @@ interface ConvertToLabelOptions {
   /**
    * list of search strings and their replacements
    */
-  overwrites?: Overwrites[];
+  replacements?: Replacements[];
   /**
    * Additional Units
    */
@@ -56,6 +83,13 @@ interface ConvertToLabelOptions {
    * word separator
    */
   separator?: string;
+}
+
+/**
+ * Options for the `getEnumLabel` function
+ */
+interface GetEnumLabelOptions<TValue extends EnumValue> extends ToLabelOptions {
+  overwrites?: Overwrites<TValue>;
 }
 
 /**
@@ -74,7 +108,7 @@ interface ConvertToLabelOptions {
  */
 export default function createFormatLabel(
   defaultOptions: {
-    overwrites?: Overwrites[];
+    replacements?: Replacements[];
     units?: Record<string, string>;
   } = {}
 ) {
@@ -87,9 +121,9 @@ export default function createFormatLabel(
    */
   const toLabel = (
     value: string,
-    options: ConvertToLabelOptions = {}
+    options: ToLabelOptions = {}
   ): { label: string; unit: string } => {
-    const { overwrites = [], separator = " ", remove = [] } = options;
+    const { replacements = [], separator = " ", remove = [] } = options;
 
     let label: string = value;
 
@@ -120,8 +154,10 @@ export default function createFormatLabel(
 
     label = label.toTitleCase();
 
-    [...(defaultOptions.overwrites ?? []), ...overwrites].forEach(
-      ({ search, replacement }: Overwrites) => {
+    [...(defaultOptions.replacements ?? []), ...replacements].forEach(
+      ({ search, replacement }) => {
+        // A type error is caused without the IF statement. I do not know why
+        // given the same code is being called
         if (typeof replacement === "function")
           label = label.replace(search, replacement);
         else label = label.replace(search, replacement);
@@ -137,12 +173,26 @@ export default function createFormatLabel(
    *
    * @param object - The object to get the labels from
    */
-  const getEnumLabel = <T extends EnumType>(
-    object: T,
-    options?: ConvertToLabelOptions
-  ): EnumLabel<T> =>
-    Object.explicitEntries(object).reduce(
-      (acc: EnumLabel<T>, [key, value]: Entry<T>): EnumLabel<T> => {
+  const getEnumLabel = <TEnum extends EnumType>(
+    object: TEnum,
+    options: GetEnumLabelOptions<TEnum[keyof TEnum]> = {}
+  ): EnumLabel<TEnum[keyof TEnum]> => {
+    const overwrites: Overwrites<TEnum[keyof TEnum]> = options.overwrites ?? {};
+    return Object.explicitEntries(object).reduce(
+      (
+        acc: EnumLabel<TEnum[keyof TEnum]>,
+        [key, value]: Entry<TEnum>
+      ): EnumLabel<TEnum[keyof TEnum]> => {
+        if (overwrites[value]) {
+          return {
+            ...acc,
+            [value]: {
+              label: overwrites[value],
+              key,
+              value,
+            },
+          };
+        }
         const { label, unit } = toLabel(String(key), options);
         return {
           ...acc,
@@ -153,8 +203,9 @@ export default function createFormatLabel(
           },
         };
       },
-      {} as EnumLabel<T>
+      {} as EnumLabel<TEnum[keyof TEnum]>
     );
+  };
 
   /**
    * Return a list of enum details of a given enum filtered by a specified
@@ -166,16 +217,16 @@ export default function createFormatLabel(
    * @param options - Label conversion options
    * @returns The enum details of the given enum filtered by the specified group
    */
-  const getEnumLabelsByGroup = <G extends EnumType, T extends EnumType>(
-    object: T,
-    group: G[keyof G],
-    map: Map<T[keyof T], G[keyof G]>,
-    options: ConvertToLabelOptions = {}
-  ): EnumDetails<T>[] => {
+  const getEnumLabelsByGroup = <GEnum extends EnumType, TEnum extends EnumType>(
+    object: TEnum,
+    group: GEnum[keyof GEnum],
+    map: Map<TEnum[keyof TEnum], GEnum[keyof GEnum]>,
+    options: ToLabelOptions = {}
+  ): EnumDetails<TEnum[keyof TEnum]>[] => {
     const tLabels = getEnumLabel(object, options);
-    const enumDetails: EnumDetails<T>[] = [];
+    const enumDetails: EnumDetails<TEnum[keyof TEnum]>[] = [];
 
-    map.forEach((g: G[keyof G], t: T[keyof T]) => {
+    map.forEach((g: GEnum[keyof GEnum], t: TEnum[keyof TEnum]) => {
       if (g === group) {
         enumDetails.push(tLabels[t]);
       }

@@ -16,14 +16,14 @@ export default function Demo(props: PropsWithChildren) {
       <Stack
         sx={{
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: "safe center",
           position: "relative",
           width: "100%",
           height: "100dvh",
           px: 5,
         }}
       >
-        <DarkModeToggle sx={{ position: "absolute", top: 0, right: 0 }} />
+        <DarkModeToggle sx={{ position: "fixed", top: 0, right: 0 }} />
         {props.children}
       </Stack>
     </ThemeProvider>

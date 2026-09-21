@@ -30,11 +30,15 @@ export type VehicleType = (typeof VehicleType)[keyof typeof VehicleType];
 const vehicleTypeLabels = Object.values(
   getEnumLabel(VehicleType, {
     remove: ["VEHICLE_TYPE_"],
-    overwrites: [
+    replacements: [
       { search: "Heavytruck", replacement: "Heavy Truck" },
       { search: "Mpv", replacement: "MPV" },
       { search: "Suv", replacement: "SUV" },
     ],
+    overwrites: {
+      [VehicleType.VEHICLE_TYPE_MPV]: "MPV",
+      [VehicleType.VEHICLE_TYPE_SUV]: "SUV",
+    },
   })
 );
 
@@ -45,7 +49,7 @@ export default function App() {
 
   return (
     <Demo>
-      <Stack spacing={1} sx={{ height: "100%" }}>
+      <Stack spacing={1}>
         <Typography>
           Selected Vehicle Type: {vehicleTypeLabels[vehicleType].label}
         </Typography>

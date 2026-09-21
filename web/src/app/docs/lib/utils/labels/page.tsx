@@ -114,7 +114,7 @@ export default async function Page() {
             </BulletListItem>
             <BulletListItem>
               <Typography>
-                <Code>overwrites</Code> a list of replacements to make. Each
+                <Code>replacements</Code> a list of replacements to make. Each
                 item in the list is an object with a <Code>search</Code>{" "}
                 string/RegEx and a <Code>replacement</Code> string. The strings
                 and replacements are conducted <i>after</i> the formatting is
@@ -168,6 +168,19 @@ export default async function Page() {
             showCode
             showPreview
           />
+          <Typography>
+            <Code>getEnumLabels</Code> extends the options of{" "}
+            <Code>toLabel</Code> with <Code>overwrites</Code>:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>overwrites</Code> a record of hardcoded replacements for
+                each enum value. The key is the enum value whilst the value is
+                the label for that corresponding enum value.
+              </Typography>
+            </BulletListItem>
+          </List>
           <Typography>
             The whole function is type-safe allowing you to use the original
             object to index the returned object. This means if you need a
