@@ -1,10 +1,10 @@
 import CoordinateField from "@forest/ui/components/CoordinateField";
 import {
-  DDM,
+  Ddm,
   Decimal,
-  DMS,
-  toDDM,
-  toDMS,
+  Dms,
+  toDdm,
+  toDms,
   toNumber,
 } from "@forest/ui/utils/coordinates";
 import Stack from "@mui/material/Stack";
@@ -18,17 +18,17 @@ export default function App() {
     cardinal: "N",
   });
 
-  const ddm: DDM = {
-    ...toDDM(decimal.degrees, "lat"),
+  const ddm: Ddm = {
+    ...toDdm(decimal.degrees, "lat"),
     cardinal: decimal.cardinal,
   };
 
-  const dms: DMS = {
-    ...toDMS(decimal.degrees, "lat"),
+  const dms: Dms = {
+    ...toDms(decimal.degrees, "lat"),
     cardinal: decimal.cardinal,
   };
 
-  const handleDdmChange = (ddm: DDM) => {
+  const handleDdmChange = (ddm: Ddm) => {
     const value = toNumber(ddm);
     setDecimal({
       degrees: Math.abs(value),
@@ -36,7 +36,7 @@ export default function App() {
     });
   };
 
-  const handleDmsChange = (dms: DMS) => {
+  const handleDmsChange = (dms: Dms) => {
     const value = toNumber(dms);
     setDecimal({
       degrees: Math.abs(value),

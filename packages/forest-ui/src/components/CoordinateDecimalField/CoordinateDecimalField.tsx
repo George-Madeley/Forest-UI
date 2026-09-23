@@ -1,0 +1,148 @@
+"use client";
+
+import { styled, useThemeProps } from "@mui/material/styles";
+import TextField, { TextFieldProps } from "@mui/material/TextField";
+import {
+  ChangeEvent,
+  FocusEvent,
+  forwardRef,
+  useEffect,
+  useState,
+} from "react";
+
+import {
+  Cardinal,
+  Decimal,
+  toDecimalDisplayString,
+} from "../../utils/coordinates";
+
+/**
+ * Props for the decimal coordinate field component.
+ */
+export interface CoordinateDecimalFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
+  /**
+   * The coordinate direction.
+   */
+  direction: "lat" | "lng";
+  /**
+   * The controlled decimal value.
+   */
+  value: Decimal;
+  /**
+   * Callback fired when the user changes the value.
+   *
+   * @param value - The updated decimal coordinate value.
+   */
+  onChange: (value: Decimal) => void;
+}
+
+/**
+ * Styled root for the decimal coordinate field.
+ */
+const CoordinateDecimalFieldRoot = styled(TextField, {
+  name: "ForestCoordinateDecimalField",
+  slot: "root",
+})({});
+
+/**
+ * Decimal coordinate input component.
+ *
+ * This field supports temporary states such as "-", "", and "-0" while users are
+ * still typing. Those values are not emitted upstream until a valid number is present.
+ *
+ * @param props - The component props.
+ * @returns A themed decimal coordinate TextField.
+ */
+export const CoordinateDecimalField = forwardRef<
+  HTMLDivElement,
+  CoordinateDecimalFieldProps
+>(function DecimalCoordinateField(inProps, ref) {
+  const props = useThemeProps({
+    props: inProps,
+    name: "ForestCoordinateDecimalField",
+  });
+
+  const { direction, value, onChange, onBlur, ...textFieldProps } = props;
+
+  // Local, free-form text the user is actively editing. This lets the input
+  // sit in "invalid but in-progress" states (e.g. "-", "", "-1.") without
+  // being immediately overwritten by the controlled `value` prop.
+  const [text, setText] = useState<string>(() => toDecimalDisplayString(value));
+
+  // Keep local text in sync when the value changes from outside (e.g. reset,
+  // programmatic update) rather than from the user's own typing.
+  useEffect(() => {
+    setText(toDecimalDisplayString(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value.degrees, value.cardinal]);
+
+  const maxDegrees = direction === "lat" ? 90 : 180;
+
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const raw = event.target.value;
+
+    // Only allow characters relevant to a signed decimal number. Anything
+    // else is ignored (this also blocks letters, since type is now "text").
+    if (!/^-?\d*\.?\d*$/.test(raw)) {
+      return;
+    }
+
+    setText(raw);
+
+    // Intermediate states like "", "-", "1.", "-." aren't complete numbers
+    // yet - don't push them upstream, just let the user keep typing.
+    if (raw === "" || raw === "-" || /[.-]$/.test(raw)) {
+      return;
+    }
+
+    const isNegative = raw.startsWith("-");
+    const cardinal: Cardinal =
+      direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E";
+
+    const degrees = Math.abs(Number(raw));
+    if (Number.isNaN(degrees)) {
+      return;
+    }
+    if (degrees > maxDegrees) {
+      return;
+    }
+
+    onChange({
+      cardinal,
+      degrees,
+    });
+  };
+
+  /**
+   * Restores the input text to the last valid value on blur.
+   *
+   * @param event - The blur event.
+   */
+  const handleBlur = (
+    event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    // On blur, snap any incomplete/invalid text back to the last valid
+    // value so the field never gets stuck showing "-" or "".
+    setText(toDecimalDisplayString(value));
+    onBlur?.(event);
+  };
+
+  return (
+    <CoordinateDecimalFieldRoot
+      {...textFieldProps}
+      inputMode="decimal"
+      onBlur={handleBlur}
+      onChange={handleChange}
+      ref={ref}
+      type="text"
+      value={text}
+    />
+  );
+});
+
+export default CoordinateDecimalField;

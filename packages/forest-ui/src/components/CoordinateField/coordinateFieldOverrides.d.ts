@@ -1,0 +1,33 @@
+import {
+  ComponentsOverrides,
+  ComponentsVariants,
+  Theme as MuiTheme,
+} from "@mui/material/styles";
+
+import { CoordinateFieldProps } from "./CoordinateField";
+
+/**
+ * Internal theme type without MUI component definitions.
+ */
+type Theme = Omit<MuiTheme, "components">;
+
+/**
+ * Theme augmentation for the abstract coordinate field wrapper.
+ */
+declare module "@mui/material/styles" {
+  interface ComponentNameToClassKey {
+    ForestCoordinateField: "root";
+  }
+
+  interface ComponentsPropsList {
+    ForestCoordinateField: Partial<CoordinateFieldProps>;
+  }
+
+  interface Components {
+    ForestCoordinateField?: {
+      defaultProps?: ComponentsPropsList["ForestCoordinateField"];
+      styleOverrides?: ComponentsOverrides<Theme>["ForestCoordinateField"];
+      variants?: ComponentsVariants["ForestCoordinateField"];
+    };
+  }
+}

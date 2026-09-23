@@ -1,133 +1,151 @@
 "use client";
 
 import { StackProps } from "@mui/material/Stack";
+import { styled, useThemeProps } from "@mui/material/styles";
 import { TextFieldProps } from "@mui/material/TextField";
 
 import {
   CoordinateFormat,
   CoordinateFormatType,
-  DDM,
+  Ddm,
   Decimal,
-  DMS,
-  isDDM,
+  Dms,
+  isDdm,
   isDecimal,
-  isDMS,
+  isDms,
 } from "../../utils/coordinates";
-import { CoordinateDDMField } from "./CoordinateDDMField";
-import { CoordinateDecimalField } from "./CoordinateDecimalField";
-import { CoordinateDmsField } from "./CoordinateDMSField";
+import { CoordinateDdmField } from "../CoordinateDdmField";
+import { CoordinateDecimalField } from "../CoordinateDecimalField";
+import { CoordinateDmsField } from "../CoordinateDmsField";
 
 /**
- * Coordinate Field Props
+ * Props for the coordinate field wrapper.
  */
-interface CoordinateFieldProps<
-  Format extends CoordinateFormat = "decimal",
-> extends Omit<TextFieldProps, "onChange" | "value"> {
+interface CoordinateFieldProps<Format extends CoordinateFormat> extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
-   * The coordinate format to use
+   * The target coordinate format.
    */
   format?: Format;
   /**
-   * Direction (i.e., latitude or longitude)
+   * The coordinate direction.
    */
   direction: "lat" | "lng";
   /**
-   * The controlled value
+   * The controlled value for the selected format.
    */
   value: CoordinateFormatType<Format>;
   /**
-   * The callback to the onchange event
-   * @param value - The newly entered value
+   * Callback fired when the value changes.
+   *
+   * @param value - The updated value in the selected format.
    */
   onChange: (value: CoordinateFormatType<Format>) => void;
   /**
-   * The spacing between the TextFields and HelperText when `split` is true
+   * Vertical/horizontal spacing between split inputs when applicable.
    */
   spacing?: StackProps["spacing"];
 }
 
 /**
- * Coordinate Field Component
- *
- * Renders a field to enter in coordinates in either decimal, Degrees Decimal
- * Minutes, or Degrees Minutes Seconds format.
+ * Root wrapper for the coord field.
  */
-export default function CoordinateField<
-  Format extends CoordinateFormat = "decimal",
->(props: CoordinateFieldProps<Format>) {
+const CoordinateFieldRoot = styled("div", {
+  name: "ForestCoordinateField",
+  slot: "root",
+})({
+  /**
+   * The wrapper itself contains the selected field renderer. The styling
+   * is intentionally minimal because the actual UI formatting is delegated
+   * to the underlying field component.
+   */
+  display: "block",
+  width: "100%",
+});
+
+/**
+ * Renders the correct coordinate field for the selected format.
+ *
+ * @param props - The wrapper props.
+ * @returns The appropriate coordinate input based on `format`.
+ */
+export function CoordinateField<Format extends CoordinateFormat>(
+  inProps: CoordinateFieldProps<Format>
+) {
+  const props: CoordinateFieldProps<Format> = useThemeProps({
+    props: inProps,
+    name: "ForestCoordinateField",
+  });
+
   const {
+    // eslint-disable-next-line react/prop-types
     format = "decimal",
+    // eslint-disable-next-line react/prop-types
     direction,
+    // eslint-disable-next-line react/prop-types
     value,
+    // eslint-disable-next-line react/prop-types
     onChange,
+    // eslint-disable-next-line react/prop-types
     spacing,
     ...textFieldProps
   } = props;
 
-  if (format === "DDM" && isDDM(value))
+  /**
+   * The wrapper renders the correct concrete field based on the selected format.
+   * This ensures the parent component can keep a single prop interface without
+   * knowing the underlying coordinate representation.
+   */
+  if (format === "DDM" && isDdm(value)) {
     return (
-      <CoordinateDDMField
-        {...textFieldProps}
-        autoComplete="off"
-        direction={direction}
-        onChange={onChange as (value: DDM) => void}
-        spacing={spacing}
-        sx={{
-          "& input[type=number]::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          "& input[type=number]::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          ...textFieldProps.sx,
-        }}
-        value={value}
-      />
+      <CoordinateFieldRoot>
+        <CoordinateDdmField
+          {...textFieldProps}
+          autoComplete="off"
+          direction={direction}
+          onChange={onChange as (value: Ddm) => void}
+          spacing={spacing}
+          sx={{ ...textFieldProps.sx }}
+          value={value}
+        />
+      </CoordinateFieldRoot>
     );
-  else if (format === "DMS" && isDMS(value))
+  }
+
+  if (format === "DMS" && isDms(value)) {
     return (
-      <CoordinateDmsField
-        {...textFieldProps}
-        autoComplete="off"
-        direction={props.direction}
-        onChange={onChange as (value: DMS) => void}
-        spacing={spacing}
-        sx={{
-          "& input[type=number]::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          "& input[type=number]::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          ...textFieldProps.sx,
-        }}
-        value={value}
-      />
+      <CoordinateFieldRoot>
+        <CoordinateDmsField
+          {...textFieldProps}
+          autoComplete="off"
+          direction={direction}
+          onChange={onChange as (value: Dms) => void}
+          spacing={spacing}
+          sx={{ ...textFieldProps.sx }}
+          value={value}
+        />
+      </CoordinateFieldRoot>
     );
-  else if (format === "decimal" && isDecimal(value))
+  }
+
+  if (format === "decimal" && isDecimal(value)) {
     return (
-      <CoordinateDecimalField
-        {...textFieldProps}
-        autoComplete="off"
-        direction={direction}
-        onChange={onChange as (value: Decimal) => void}
-        sx={{
-          "& input[type=number]::-webkit-outer-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          "& input[type=number]::-webkit-inner-spin-button": {
-            "-webkit-appearance": "none",
-            margin: 0,
-          },
-          ...textFieldProps.sx,
-        }}
-        value={value}
-      />
+      <CoordinateFieldRoot>
+        <CoordinateDecimalField
+          {...textFieldProps}
+          autoComplete="off"
+          direction={direction}
+          onChange={onChange as (value: Decimal) => void}
+          sx={{ ...textFieldProps.sx }}
+          value={value}
+        />
+      </CoordinateFieldRoot>
     );
-  else throw new Error("Coordinate format does not match value type");
+  }
+
+  throw new Error("Coordinate format does not match value type");
 }
+
+export default CoordinateField;
