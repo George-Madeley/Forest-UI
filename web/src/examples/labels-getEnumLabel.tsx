@@ -1,10 +1,10 @@
-import createFormatLabel from "@forest/ui/utils/labels";
+import createLabelFactory from "@forest/ui/modules/labels";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 
 import Demo from "./Demo";
 
-const { getEnumLabel } = createFormatLabel();
+const { getEnumLabel } = createLabelFactory();
 
 const ConnectionState = {
   CONNECTION_STATE_UNSPECIFIED: 0,
@@ -15,7 +15,7 @@ const ConnectionState = {
 } as const;
 
 export default function App() {
-  const connectionStateLabels = Object.values(getEnumLabel(ConnectionState));
+  const connectionStateLabels = getEnumLabel(ConnectionState);
 
   return (
     <Demo>

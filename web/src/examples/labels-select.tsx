@@ -1,4 +1,4 @@
-import createFormatLabel from "@forest/ui/utils/labels";
+import createLabelFactory from "@forest/ui/modules/labels";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import Demo from "./Demo";
 
-const { getEnumLabel } = createFormatLabel();
+const { getEnumLabel } = createLabelFactory();
 
 const VehicleType = {
   VEHICLE_TYPE_UNSPECIFIED: 0,
@@ -27,20 +27,18 @@ const VehicleType = {
 
 export type VehicleType = (typeof VehicleType)[keyof typeof VehicleType];
 
-const vehicleTypeLabels = Object.values(
-  getEnumLabel(VehicleType, {
-    remove: ["VEHICLE_TYPE_"],
-    replacements: [
-      { search: "Heavytruck", replacement: "Heavy Truck" },
-      { search: "Mpv", replacement: "MPV" },
-      { search: "Suv", replacement: "SUV" },
-    ],
-    overwrites: {
-      [VehicleType.VEHICLE_TYPE_MPV]: "MPV",
-      [VehicleType.VEHICLE_TYPE_SUV]: "SUV",
-    },
-  })
-);
+const vehicleTypeLabels = getEnumLabel(VehicleType, {
+  remove: ["VEHICLE_TYPE_"],
+  replacements: [
+    { search: "Heavytruck", replacement: "Heavy Truck" },
+    { search: "Mpv", replacement: "MPV" },
+    { search: "Suv", replacement: "SUV" },
+  ],
+  overwrites: {
+    [VehicleType.VEHICLE_TYPE_MPV]: "MPV",
+    [VehicleType.VEHICLE_TYPE_SUV]: "SUV",
+  },
+});
 
 export default function App() {
   const [vehicleType, setVehicleType] = useState<VehicleType>(
