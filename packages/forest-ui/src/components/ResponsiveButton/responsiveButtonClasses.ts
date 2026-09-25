@@ -1,0 +1,49 @@
+import generateUtilityClass from "@mui/utils/generateUtilityClass";
+import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
+
+/**
+ * The themed component name used for `ResponsiveButton`.
+ */
+export const responsiveButtonName = "ForestResponsiveButton" as const;
+
+/**
+ * HTML/CSS classes to access parts of the `ResponsiveButton` component.
+ */
+export interface ResponsiveButtonClasses {
+  /**
+   * The root `Button` element, applied in both the expanded and collapsed
+   * (icon-only) states.
+   */
+  root: string;
+  /**
+   * The `Tooltip` wrapping the collapsed icon-only button.
+   */
+  tooltip: string;
+  /**
+   * Applied to the root `Button` element only when it is collapsed into an
+   * icon-only button.
+   */
+  icon: string;
+}
+
+export type ResponsiveButtonClassKey = keyof ResponsiveButtonClasses;
+
+/**
+ * Returns the generated utility class for a given `ResponsiveButton` slot.
+ *
+ * @param slot - The slot name.
+ * @returns The generated utility class name.
+ */
+export function getResponsiveButtonUtilityClass(slot: string): string {
+  return generateUtilityClass(responsiveButtonName, slot);
+}
+
+/**
+ * Utility class map for the `ResponsiveButton` component.
+ */
+const responsiveButtonClasses: ResponsiveButtonClasses = generateUtilityClasses(
+  responsiveButtonName,
+  ["root", "tooltip", "icon"] satisfies ResponsiveButtonClassKey[]
+);
+
+export default responsiveButtonClasses;

@@ -1,0 +1,157 @@
+"use client";
+
+import Button, { ButtonProps } from "@mui/material/Button";
+import {
+  Breakpoint,
+  styled,
+  useTheme,
+  useThemeProps,
+} from "@mui/material/styles";
+import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { forwardRef } from "react";
+
+import responsiveButtonClasses, {
+  responsiveButtonName,
+} from "./responsiveButtonClasses";
+
+/**
+ * Slot props accepted by `ResponsiveButton`.
+ */
+export interface ResponsiveButtonSlotProps {
+  /**
+   * Props to pass to the Tooltip component rendered when the button is
+   * collapsed into an icon button.
+   */
+  tooltip?: Omit<TooltipProps, "title" | "children">;
+}
+
+/**
+ * Responsive Button Props.
+ */
+export type ResponsiveButtonProps = Omit<
+  ButtonProps,
+  "startIcon" | "endIcon"
+> & {
+  /**
+   * The icon to render as the `Button`'s `startIcon` when expanded, and as
+   * the sole content of the button when collapsed into an icon button.
+   */
+  icon: ButtonProps["startIcon"];
+  /**
+   * The breakpoint at which the component switches between the icon-only
+   * button and the full labelled button.
+   */
+  breakpoint: Breakpoint;
+  /**
+   * The label shown on the expanded button, and used as the `Tooltip` title
+   * when the button is collapsed into an icon button.
+   */
+  title: string;
+  /**
+   * Props forwarded to the internal slots.
+   */
+  slotProps?: ResponsiveButtonSlotProps;
+};
+
+/**
+ * Owner state used to style the themed `ResponsiveButton` slots.
+ */
+interface ResponsiveButtonOwnerState extends ResponsiveButtonProps {
+  /**
+   * True when the viewport is at or above `breakpoint`, meaning the full
+   * labelled button is rendered instead of the collapsed icon button.
+   */
+  isLarge: boolean;
+}
+
+/**
+ * Styled `Button` used for both the expanded and collapsed (icon-only)
+ * states of `ResponsiveButton`.
+ */
+const ResponsiveButtonRoot = styled(Button, {
+  name: responsiveButtonName,
+  slot: "root",
+})<{ ownerState: ResponsiveButtonOwnerState }>(({ ownerState }) => ({
+  ...(!ownerState.isLarge && {
+    padding: "5px",
+    minWidth: "unset",
+    aspectRatio: 1,
+  }),
+}));
+
+/**
+ * Styled `Tooltip` wrapping the collapsed icon button.
+ */
+const ResponsiveButtonTooltip = styled(Tooltip, {
+  name: responsiveButtonName,
+  slot: "tooltip",
+})<{ ownerState: ResponsiveButtonOwnerState }>(() => ({}));
+
+/**
+ * A button that combines MUI `Button` and an icon-only `Button` into one
+ * responsive component. When the viewport is smaller than the given
+ * `breakpoint`, an icon-only button wrapped in a `Tooltip` is rendered;
+ * otherwise the full labelled `Button` is rendered.
+ *
+ * @param inProps - The component props.
+ * @returns The responsive button element.
+ */
+export const ResponsiveButton = forwardRef<
+  HTMLButtonElement,
+  ResponsiveButtonProps
+>(function ResponsiveButton(inProps, ref) {
+  const props = useThemeProps({
+    props: inProps,
+    name: responsiveButtonName,
+  });
+
+  const { icon, breakpoint, children, title, slotProps, ...buttonProps } =
+    props;
+
+  const theme = useTheme();
+  const isLarge = useMediaQuery(theme.breakpoints.up(breakpoint));
+
+  const ownerState: ResponsiveButtonOwnerState = { ...props, isLarge };
+
+  if (isLarge) {
+    return (
+      <ResponsiveButtonRoot
+        {...buttonProps}
+        className={responsiveButtonClasses.root}
+        ownerState={ownerState}
+        ref={ref}
+        startIcon={icon}
+      >
+        {title}
+        {children}
+      </ResponsiveButtonRoot>
+    );
+  }
+
+  return (
+    <ResponsiveButtonTooltip
+      {...slotProps?.tooltip}
+      className={responsiveButtonClasses.tooltip}
+      ownerState={ownerState}
+      title={title}
+    >
+      <span>
+        <ResponsiveButtonRoot
+          {...buttonProps}
+          className={[
+            responsiveButtonClasses.root,
+            responsiveButtonClasses.icon,
+          ].join(" ")}
+          ownerState={ownerState}
+          ref={ref}
+        >
+          {icon}
+          {children}
+        </ResponsiveButtonRoot>
+      </span>
+    </ResponsiveButtonTooltip>
+  );
+});
+
+export default ResponsiveButton;

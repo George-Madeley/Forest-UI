@@ -6,8 +6,12 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/Code";
 import CodePreview from "~/components/CodePreview";
+import CssClassesTable, {
+  CssClassDescriptor,
+} from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import usageSample from "~/examples/ResponsiveButton-usage?raw";
 import getPageId from "~/utils/getPageId";
 
@@ -20,8 +24,42 @@ export default async function Page() {
     "@emotion/styled": "latest",
     "@emotion/react": "latest",
   };
+
+  const cssClasses: CssClassDescriptor[] = [
+    {
+      name: "root",
+      description: (
+        <>
+          The root <Code>Button</Code> element, applied in both the expanded and
+          collapsed (icon-only) states.
+        </>
+      ),
+    },
+    {
+      name: "tooltip",
+      description: (
+        <>
+          The <Code>Tooltip</Code> wrapping the collapsed icon-only button.
+        </>
+      ),
+    },
+    {
+      name: "icon",
+      description: (
+        <>
+          Applied to the root <Code>Button</Code> element only when it is
+          collapsed into an icon-only button.
+        </>
+      ),
+    },
+  ];
+
   return (
     <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="InfoLabel"
+        overridePath="/components/InfoLabel/infoLabelOverrides"
+      />
       <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>ResponsiveButton</Code> is a button that adapts between a
@@ -82,11 +120,17 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
+      <Divider flexItem />
+      <CssClassesTable
+        componentName="ForestResponsiveButton"
+        cssClasses={cssClasses}
+        id={`${pageId}-css-classes`}
+      />
       <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/ResponsiveButton.tsx" />
+        <DependencyTable file="components/ResponsiveButton/index.ts" />
       </Stack>
     </Stack>
   );
