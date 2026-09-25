@@ -1,5 +1,6 @@
 "use client";
 
+import { DialogProps } from "@forest/ui/types/dialogs";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -8,7 +9,6 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { DialogProps } from "@toolpad/core/useDialogs";
 
 import Code from "../Code";
 import CodeBlock from "../CodeBlock";

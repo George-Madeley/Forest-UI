@@ -2,7 +2,9 @@ import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
+import { appNavItem } from "./app/item";
 import { blockerNavItem } from "./blocker/item";
+import { dialogsNavItem } from "./dialogs/item";
 import { downloadNavItem } from "./download/item";
 import { grpcNavItem } from "./grpc/item";
 import { labelsNavItem } from "./labels/item";
@@ -18,6 +20,8 @@ export const modulesNavItem: NavigationItemExt<Route> = {
     grpcNavItem,
     notiNavItem,
     labelsNavItem,
+    appNavItem,
+    dialogsNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1
   ),

@@ -101,8 +101,8 @@ export default function PromptDialog({
       <DialogActions>
         <Button
           disabled={!open}
-          onClick={handleCancelBtn}
           loading={cancelBtnLoading}
+          onClick={handleCancelBtn}
         >
           {payload.cancelText ?? "Cancel"}
         </Button>

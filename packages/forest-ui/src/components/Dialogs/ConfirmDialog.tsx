@@ -72,16 +72,16 @@ export default function ConfirmDialog({
         <Button
           autoFocus
           disabled={!open}
-          onClick={handleCancelBtn}
           loading={cancelBtnLoading}
+          onClick={handleCancelBtn}
         >
           {payload.cancelText ?? "Cancel"}
         </Button>
         <Button
           color={payload.severity}
           disabled={!open}
-          onClick={handleOkBtn}
           loading={okBtnLoading}
+          onClick={handleOkBtn}
         >
           {payload.okText ?? "Ok"}
         </Button>

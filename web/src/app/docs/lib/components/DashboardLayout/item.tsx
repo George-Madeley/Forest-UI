@@ -1,0 +1,12 @@
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import type { Route } from "next";
+
+import { NavigationItemExt } from "~/types/global";
+
+export const dashboardLayoutNavItem: NavigationItemExt<Route> = {
+  href: "/docs/lib/components/DashboardLayout",
+  title: "DashboardLayout",
+  description:
+    "A dashboard layout with navigational sidebars for your application",
+  icon: <DashboardIcon />,
+};

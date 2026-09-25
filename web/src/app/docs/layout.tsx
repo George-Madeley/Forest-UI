@@ -17,6 +17,7 @@ export default function Layout(props: PropsWithChildren) {
       branding={branding}
       disableCollapsibleSidebar
       drawerExpandedWidth={240}
+      hideIcons
       navigation={forestUiNavItem}
       slots={{
         toolbarActions: <ThemeSwitcher />,
@@ -38,6 +39,7 @@ export default function Layout(props: PropsWithChildren) {
       }}
     >
       <DocumentContainer
+        hideIcons
         navigation={forestUiNavItem}
         routeNavigationMap={flatForestUiNavItem}
       >

@@ -18,6 +18,7 @@ export default async function Layout({ children }: LayoutProps<"/learn">) {
       branding={branding}
       disableCollapsibleSidebar
       drawerExpandedWidth={240}
+      hideIcons
       navigation={learnNavItem}
       slots={{
         toolbarActions: <ThemeSwitcher />,
@@ -44,6 +45,7 @@ export default async function Layout({ children }: LayoutProps<"/learn">) {
       }}
     >
       <DocumentContainer
+        hideIcons
         navigation={learnNavItem}
         routeNavigationMap={flatLearnNavItem}
       >

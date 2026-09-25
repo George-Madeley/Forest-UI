@@ -2,6 +2,7 @@ import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
+import { useActivePageNavItem } from "./useActivePage/item";
 import { useArrayNavItem } from "./useArray/item";
 import { useEventListenerNavItem } from "./useEventListener/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
@@ -23,6 +24,7 @@ export const hooksNavItem: NavigationItemExt<Route> = {
   title: "Hooks",
   description: "A collection of Forest-UI hooks.",
   children: [
+    useActivePageNavItem,
     useArrayNavItem,
     usePostDebounceNavItem,
     usePreDebounceNavItem,

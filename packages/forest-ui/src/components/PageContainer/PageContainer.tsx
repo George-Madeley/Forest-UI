@@ -55,7 +55,8 @@ export interface PageContainerSlotProps {
  * @typeParam TRoute - String route type used by your navigation system.
  */
 export interface PageContainerProps<TRoute extends string = string>
-  extends Pick<ContainerProps, "maxWidth" | "fixed" | "disableGutters" | "sx">,
+  extends
+    Pick<ContainerProps, "maxWidth" | "fixed" | "disableGutters" | "sx">,
     PropsWithChildren {
   /**
    * Navigation tree/config used to resolve the current active page metadata.
