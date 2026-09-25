@@ -18,6 +18,7 @@ import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
+import iconsSample from "~/examples/InfoLabel-icons?raw";
 import labelSample from "~/examples/InfoLabel-label?raw";
 import nestedSample from "~/examples/InfoLabel-nested?raw";
 import severitySample from "~/examples/InfoLabel-severity?raw";
@@ -410,6 +411,31 @@ export default async function Page() {
               showPreview
             />
           </Stack>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-icons`} level={1}>
+            Icons
+          </SectionHeading>
+          <Typography>
+            <Code>InfoLabel</Code> has a <Code>slots</Code> props that allows
+            you to replace the default active and cancel icons for all the
+            different variants.
+          </Typography>
+          <CodePreview
+            customSetup={{
+              dependencies,
+            }}
+            files={{
+              "/App.tsx": iconsSample,
+            }}
+            previewProps={{
+              style: {
+                height: "350px",
+              },
+            }}
+            showCode
+            showPreview
+          />
         </Stack>
       </Stack>
       <Divider flexItem />

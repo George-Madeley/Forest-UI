@@ -30,6 +30,67 @@ import infoLabelClasses, {
 } from "./infoLabelClasses";
 
 /**
+ * Slot for @see{@link InfoLabel}
+ */
+export interface InfoLabelSlots {
+  /**
+   * Button icon for in info severity
+   */
+  infoIcon?: ReactNode;
+  /**
+   * Cancel button icon for info severity
+   */
+  infoCancelIcon?: ReactNode;
+  /**
+   * Button icon for in success severity
+   */
+  successIcon?: ReactNode;
+  /**
+   * Cancel button icon for success severity
+   */
+  successCancelIcon?: ReactNode;
+  /**
+   * Button icon for in warning severity
+   */
+  warningIcon?: ReactNode;
+  /**
+   * Cancel button icon for warning severity
+   */
+  warningCancelIcon?: ReactNode;
+  /**
+   * Button icon for in error severity
+   */
+  errorIcon?: ReactNode;
+  /**
+   * Cancel button icon for error severity
+   */
+  errorCancelIcon?: ReactNode;
+}
+
+/**
+ * Slot props for @see{@link InfoLabel}
+ */
+export interface InfoLabelSlotProps {
+  /**
+   * Props for the alert component. Only used if `variant` is `"alert"`
+   */
+  alert?: ExplicitOmit<AlertProps, "children" | "severity"> & {
+    /**
+     * The position to place the alert relative to the info item
+     */
+    position?: "above" | "below";
+  };
+  /**
+   * Props for the noti system. Only used if `variant` is `"noti"`
+   */
+  noti?: Parameters<ProviderContext["enqueueSnackbar"]>[1];
+  /**
+   * Props for the tooltip component. Only used if `variant` is `"tooltip"`
+   */
+  tooltip?: ExplicitOmit<TooltipProps, "title" | "open" | "children">;
+}
+
+/**
  * Info Label Props
  */
 export interface InfoLabelProps {
@@ -65,27 +126,13 @@ export interface InfoLabelProps {
    */
   size?: "small" | "medium";
   /**
+   * Slots to use as replacement for pre-existing components in `InfoLabel`
+   */
+  slots?: InfoLabelSlots;
+  /**
    * Props to pass to the different variations of the `InfoLabel`
    */
-  slotProps?: {
-    /**
-     * Props for the alert component. Only used if `variant` is `"alert"`
-     */
-    alert?: ExplicitOmit<AlertProps, "children" | "severity"> & {
-      /**
-       * The position to place the alert relative to the info item
-       */
-      position?: "above" | "below";
-    };
-    /**
-     * Props for the noti system. Only used if `variant` is `"noti"`
-     */
-    noti?: Parameters<ProviderContext["enqueueSnackbar"]>[1];
-    /**
-     * Props for the tooltip component. Only used if `variant` is `"tooltip"`
-     */
-    tooltip?: ExplicitOmit<TooltipProps, "title" | "open" | "children">;
-  };
+  slotProps?: InfoLabelSlotProps;
   /**
    * The InfoLabel variant to display:
    * - alert will show an alert component either above or below the info item
@@ -231,33 +278,46 @@ const InfoLabelChild = styled(Grid, {
 /**
  * Icon props
  */
-type IconProps = Pick<InfoLabelProps, "severity"> & { cancel?: boolean };
+type IconProps = Pick<InfoLabelProps, "severity"> & {
+  /**
+   * If the button is in a cancelled state
+   */
+  cancel?: boolean;
+  /**
+   * Icons to use as the replacements for the default icons
+   */
+  slots?: InfoLabelSlots;
+};
 
 /**
  * Icon for the different severities
  */
 function Icon(props: IconProps) {
-  let ActiveIcon = InfoIcon;
-  if (!props.cancel) {
+  if (props.cancel) {
     switch (props.severity) {
       case "error":
-        ActiveIcon = ErrorIcon;
-        break;
+        return props.slots?.errorCancelIcon ?? <CancelIcon color="error" />;
       case "warning":
-        ActiveIcon = WarningIcon;
-        break;
+        return props.slots?.warningCancelIcon ?? <CancelIcon color="warning" />;
       case "success":
-        ActiveIcon = CheckCircleIcon;
-        break;
+        return props.slots?.successCancelIcon ?? <CancelIcon color="success" />;
       case "info":
       default:
-        ActiveIcon = InfoIcon;
-        break;
+        return props.slots?.infoCancelIcon ?? <CancelIcon color="info" />;
     }
   } else {
-    ActiveIcon = CancelIcon;
+    switch (props.severity) {
+      case "error":
+        return props.slots?.errorIcon ?? <ErrorIcon color="error" />;
+      case "warning":
+        return props.slots?.warningIcon ?? <WarningIcon color="warning" />;
+      case "success":
+        return props.slots?.successIcon ?? <CheckCircleIcon color="success" />;
+      case "info":
+      default:
+        return props.slots?.infoIcon ?? <InfoIcon color="info" />;
+    }
   }
-  return <ActiveIcon color={props.severity ?? "info"} />;
 }
 
 /* ========================================================================== */
