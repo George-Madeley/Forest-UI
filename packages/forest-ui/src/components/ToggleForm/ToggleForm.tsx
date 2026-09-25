@@ -1,0 +1,195 @@
+"use client";
+
+import Collapse, { CollapseProps } from "@mui/material/Collapse";
+import Stack, { StackProps } from "@mui/material/Stack";
+import { styled, useThemeProps } from "@mui/material/styles";
+import { forwardRef, ReactNode } from "react";
+
+import toggleFormClasses, { toggleFormName } from "./toggleFormClasses";
+
+/**
+ * The visual variant of `ToggleForm`.
+ *
+ * - `"standard"` — no border is rendered around the component (default).
+ * - `"outlined"` — the component is wrapped in a border, which is only shown
+ *   while the form is open.
+ */
+export type ToggleFormVariant = "standard" | "outlined";
+
+/**
+ * Slot overrides accepted by `ToggleForm`.
+ */
+export interface ToggleFormSlots {
+  /**
+   * The component used to render the collapsible content area.
+   * @default Collapse
+   */
+  collapse?: React.ElementType;
+}
+
+/**
+ * Props forwarded to each `ToggleForm` slot.
+ */
+export interface ToggleFormSlotProps {
+  /**
+   * Props forwarded to the `collapse` slot.
+   */
+  collapse?: Partial<CollapseProps>;
+}
+
+/**
+ * Toggle Form props.
+ */
+export interface ToggleFormProps extends StackProps {
+  /**
+   * If true, the sub-form will be open.
+   */
+  open: boolean;
+  /**
+   * The component to show in the header.
+   */
+  header: ReactNode;
+  /**
+   * Adds a left margin to the content. The margin is applied only when
+   * `nested` is true.
+   */
+  nested?: boolean;
+  /**
+   * The visual variant of the component.
+   * @default "standard"
+   */
+  variant?: ToggleFormVariant;
+  /**
+   * Components used to render each slot of `ToggleForm`.
+   */
+  slots?: ToggleFormSlots;
+  /**
+   * Props forwarded to each slot of `ToggleForm`.
+   */
+  slotProps?: ToggleFormSlotProps;
+}
+
+/**
+ * Owner state used to style the themed `ToggleForm` slots.
+ */
+interface ToggleFormOwnerState extends ToggleFormProps {
+  /**
+   * Resolved variant, defaulted when not explicitly provided.
+   */
+  variant: ToggleFormVariant;
+}
+
+/**
+ * Styled root `Stack` for `ToggleForm`.
+ *
+ * Implements the `"outlined"` / `"standard"` variants using MUI's `variants`
+ * API so consumers can also register their own variants through
+ * `theme.components.ForestToggleForm.variants`.
+ */
+const ToggleFormRoot = styled(Stack, {
+  name: toggleFormName,
+  slot: "root",
+  overridesResolver: (props, styles) => [
+    styles.root,
+    styles[(props.ownerState as ToggleFormOwnerState).variant],
+  ],
+})<{ ownerState: ToggleFormOwnerState }>(({ theme }) => ({
+  variants: [
+    {
+      props: { variant: "outlined" },
+      style: {
+        border: "0px solid",
+        borderColor: theme.palette.divider,
+        borderRadius: "4px",
+      },
+    },
+    {
+      props: { variant: "outlined", open: true },
+      style: {
+        borderWidth: "1px",
+      },
+    },
+  ],
+}));
+
+/**
+ * Styled `Collapse` used as the content slot for `ToggleForm`.
+ */
+const ToggleFormCollapse = styled(Collapse, {
+  name: toggleFormName,
+  slot: "collapse",
+})<{ ownerState: ToggleFormOwnerState }>(() => ({}));
+
+/**
+ * Styled `Stack` wrapping the children inside the collapse area.
+ */
+const ToggleFormContent = styled(Stack, {
+  name: toggleFormName,
+  slot: "content",
+})<{ ownerState: ToggleFormOwnerState }>(({ theme, ownerState }) => ({
+  paddingLeft: theme.spacing(ownerState.nested ? 2 : 0),
+  paddingRight: theme.spacing(ownerState.nested ? 2 : 0),
+}));
+
+/**
+ * Toggle Form is a collapsible stack of components that can be controlled via
+ * the `open` prop. Built on top of `Stack`, `ToggleForm` allows the developer
+ * to hide the children elements based on the entered value of the `header`
+ * node. Used for when the developer wants to hide related form items behind
+ * a toggle on/off input element.
+ *
+ * @param inProps - The component props.
+ * @returns The toggle form element.
+ */
+export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
+  function ToggleForm(inProps, ref) {
+    const props = useThemeProps({
+      props: inProps,
+      name: toggleFormName,
+    });
+
+    const {
+      header,
+      open,
+      variant = "standard",
+      slots,
+      slotProps,
+      children,
+      ...stackProps
+    } = props;
+
+    const ownerState: ToggleFormOwnerState = { ...props, variant };
+
+    const CollapseSlot = slots?.collapse ?? ToggleFormCollapse;
+
+    return (
+      <ToggleFormRoot
+        {...stackProps}
+        className={[toggleFormClasses.root, toggleFormClasses[variant]].join(
+          " "
+        )}
+        ownerState={ownerState}
+        ref={ref}
+      >
+        {header}
+        <CollapseSlot
+          {...slotProps?.collapse}
+          className={toggleFormClasses.collapse}
+          in={open}
+          ownerState={ownerState}
+          timeout="auto"
+          unmountOnExit
+        >
+          <ToggleFormContent
+            className={toggleFormClasses.content}
+            ownerState={ownerState}
+          >
+            {children}
+          </ToggleFormContent>
+        </CollapseSlot>
+      </ToggleFormRoot>
+    );
+  }
+);
+
+export default ToggleForm;

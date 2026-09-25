@@ -6,3 +6,4 @@ import type {} from "./components/CoordinateField/coordinateFieldOverrides";
 import type {} from "./components/IconStatus/iconStatusOverrides";
 import type {} from "./components/InfoLabel/infoLabelOverrides";
 import type {} from "./components/ResponsiveButton/responsiveButtonOverrides";
+import type {} from "./components/ToggleForm/toggleFormOverrides";
