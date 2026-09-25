@@ -72,7 +72,7 @@
     "flatted": "^3.4.2"
   },
   "scripts": {
-    "build": "tsc -p ./tsconfig.build.json --noEmit && next build",
+    "build": "next build",
     "clean": "rm -rf .next",
     "dev": "next dev -p 4000",
     "gen:types": "next typegen",
@@ -80,7 +80,8 @@
     "gen:lib": "tsx ./scripts/genForestUi.ts",
     "gen:learn": "tsx ./scripts/genLearn.ts",
     "lint": "eslint",
-    "start": "next start"
+    "start": "next start",
+    "typecheck": "tsc -p ./tsconfig.json --noEmit"
   },
   "type": "module"
 }
