@@ -3,10 +3,11 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodeBlock from "~/components/CodeBlock";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
-import viteConfig from "~/examples/viteConfig-install?raw";
+
+import viteConfig from "./_examples/viteConfig-install?raw";
 
 export default function Page() {
   return (

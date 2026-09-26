@@ -4,25 +4,21 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodeBlock from "~/components/CodeBlock";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/PhoneField-usage?raw";
-import validateSample from "~/examples/PhoneField-validation?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/PhoneField-usage";
+import usageExample from "./_examples/PhoneField-usage?raw";
+import ValidateExample from "./_examples/PhoneField-validation";
+import validateExample from "./_examples/PhoneField-validation?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    "react-international-phone": "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -48,16 +44,9 @@ export default async function Page() {
             countries in alphabetical order and is searchable using the
             keyboard.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Alert severity="info">
             <AlertTitle>Requirements</AlertTitle>
             To render the component correctly, you will need to add{" "}
@@ -88,20 +77,9 @@ export default async function Page() {
             entered phone number. This can be integrated into a for management
             library such as <Code>react-hook-form</Code>:
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies: {
-                ...dependencies,
-                "react-hook-form": "latest",
-                "google-libphonenumber": "latest",
-              },
-            }}
-            files={{
-              "/App.tsx": validateSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={validateExample} language="tsx">
+            <ValidateExample />
+          </CodePreview>
         </Stack>
         <Stack spacing={2}>
           <SectionHeading id={`${pageId}-serve-locally`} level={1}>
@@ -136,7 +114,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/PhoneField.tsx" />
+        <DependencyTable file="components/PhoneField/index.ts" />
       </Stack>
     </Stack>
   );

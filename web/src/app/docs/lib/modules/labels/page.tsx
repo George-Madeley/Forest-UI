@@ -4,26 +4,22 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import getEnumLabelExample from "~/examples/labels-getEnumLabel?raw";
-import selectExample from "~/examples/labels-select?raw";
-import toLabelExample from "~/examples/labels-toLabel?raw";
 import getPageId from "~/utils/getPageId";
+
+import GetEnumLabelExample from "./_examples/labels-getEnumLabel";
+import getEnumLabelExample from "./_examples/labels-getEnumLabel?raw";
+import SelectExample from "./_examples/labels-select";
+import selectExample from "./_examples/labels-select?raw";
+import ToLabelExample from "./_examples/labels-toLabel";
+import toLabelExample from "./_examples/labels-toLabel?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -84,21 +80,9 @@ export default async function Page() {
             <Code>toLabel</Code> takes in a string in snake- or camel-case and
             formats it into human readable text.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": toLabelExample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={toLabelExample} language="tsx">
+            <ToLabelExample />
+          </CodePreview>
           <Typography>
             The function finds every word in the given string, separates them
             with a whitespace delimiter, and converts them to title case. As a
@@ -161,21 +145,9 @@ export default async function Page() {
             <Code>forEach</Code>, <Code>map</Code>, and <Code>filter</Code> for
             looping over every generated label.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": getEnumLabelExample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={getEnumLabelExample} language="tsx">
+            <GetEnumLabelExample />
+          </CodePreview>
           <Typography>
             <Code>getEnumLabel</Code> extends the options of{" "}
             <Code>toLabel</Code> with <Code>overwrites</Code>:
@@ -213,21 +185,9 @@ export default async function Page() {
             helpful when you have a dropdown/select menu with options based on
             the protobuf enums.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": selectExample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={selectExample} language="tsx">
+            <SelectExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Stack spacing={2}>

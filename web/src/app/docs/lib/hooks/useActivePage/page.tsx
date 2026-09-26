@@ -10,22 +10,18 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
-import breadcrumbsSample from "~/examples/useActivePage-breadcrumbs?raw";
-import usageSample from "~/examples/useActivePage-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import BreadcrumbsExample from "./_examples/useActivePage-breadcrumbs";
+import breadcrumbsExample from "./_examples/useActivePage-breadcrumbs?raw";
+import UsageExample from "./_examples/useActivePage-usage";
+import usageExample from "./_examples/useActivePage-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   return (
     <Stack spacing={4}>
@@ -270,34 +266,23 @@ export default async function Page() {
             for example in a page header or document title.
           </Typography>
 
-          <CodePreview
-            customSetup={{ dependencies }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
           <SectionHeading id={`${pageId}-breadcrumbs`} level={1}>
             Rendering breadcrumbs
           </SectionHeading>
-
           <Typography>
             The <Code>breadcrumbs</Code> array can be used to render a
             breadcrumb trail from the navigation root to the active page.
           </Typography>
-
-          <CodePreview
-            customSetup={{ dependencies }}
-            files={{
-              "/App.tsx": breadcrumbsSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={breadcrumbsExample} language="tsx">
+            <BreadcrumbsExample />
+          </CodePreview>
+          =
         </Stack>
 
         <Stack spacing={2}>

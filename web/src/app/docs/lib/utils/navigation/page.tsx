@@ -10,11 +10,12 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/navigation-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import usageExample from "./_examples/navigation-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
@@ -826,13 +827,7 @@ export default async function Page() {
             The following example demonstrates the supported navigation item
             variants and active matching strategies.
           </Typography>
-          <CodePreview
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={usageExample} language="tsx" />
         </Stack>
       </Stack>
 

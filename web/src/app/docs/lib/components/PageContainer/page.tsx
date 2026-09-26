@@ -10,28 +10,25 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import breadcrumbsSample from "~/examples/PageContainer-breadcrumbs?raw";
-import toolbarSample from "~/examples/PageContainer-toolbar?raw";
-import usageSample from "~/examples/PageContainer-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
+import breadcrumbsExample from "./_examples/PageContainer-breadcrumbs?raw";
+import ToolbarExample from "./_examples/PageContainer-toolbar";
+import toolbarExample from "./_examples/PageContainer-toolbar?raw";
+import UsageExample from "./_examples/PageContainer-usage";
+import usageExample from "./_examples/PageContainer-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -120,21 +117,9 @@ export default async function Page() {
             resolution relies on the router context.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -201,21 +186,9 @@ export default async function Page() {
             the full path.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": breadcrumbsSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={breadcrumbsExample} language="tsx">
+            <BreadcrumbsExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -230,21 +203,9 @@ export default async function Page() {
             or page-level actions.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": toolbarSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={toolbarExample} language="tsx">
+            <ToolbarExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>

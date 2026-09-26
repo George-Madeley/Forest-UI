@@ -4,26 +4,21 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import usageSample from "~/examples/ResponsiveButton-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/ResponsiveButton-usage";
+import usageExample from "./_examples/ResponsiveButton-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -103,16 +98,9 @@ export default async function Page() {
               </Typography>
             </BulletListItem>
           </List>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             <Code>ResponsiveButton</Code> also exposes a{" "}
             <Code>tooltipProps</Code> prop which allows the developer to pass

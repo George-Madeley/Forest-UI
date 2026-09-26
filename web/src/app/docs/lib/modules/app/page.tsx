@@ -10,27 +10,21 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import nextAppUsageSample from "~/examples/AppProvider-nextApp?raw";
-import nextPagesUsageSample from "~/examples/AppProvider-nextPages?raw";
-import reactRouterUsageSample from "~/examples/AppProvider-reactRouter?raw";
-import remixUsageSample from "~/examples/AppProvider-remix?raw";
-import tanStackUsageSample from "~/examples/AppProvider-tanStack?raw";
-import usageSample from "~/examples/AppProvider-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import nextAppUsageExample from "./_examples/AppProvider-nextApp?raw";
+import nextPagesUsageExample from "./_examples/AppProvider-nextPages?raw";
+import reactRouterUsageExample from "./_examples/AppProvider-reactRouter?raw";
+import remixUsageExample from "./_examples/AppProvider-remix?raw";
+import tanStackUsageExample from "./_examples/AppProvider-tanStack?raw";
+import usageExample from "./_examples/AppProvider-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   return (
     <Stack spacing={4}>
@@ -117,16 +111,7 @@ export default async function Page() {
             active page.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={usageExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
@@ -236,16 +221,7 @@ export default async function Page() {
             Router.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": nextAppUsageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={nextAppUsageExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
@@ -257,17 +233,7 @@ export default async function Page() {
             Use <Code>NextAppProviderPages</Code> when using the Next.js Pages
             Router.
           </Typography>
-
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": nextPagesUsageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={nextPagesUsageExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
@@ -280,16 +246,7 @@ export default async function Page() {
             Router&apos;s data APIs.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": reactRouterUsageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={reactRouterUsageExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
@@ -301,16 +258,7 @@ export default async function Page() {
             Use <Code>RemixAppProvider</Code> when using Remix.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": remixUsageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={remixUsageExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
@@ -323,16 +271,7 @@ export default async function Page() {
             Router.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": tanStackUsageSample,
-            }}
-            openCode
-            showCode
-          />
+          <CodePreview code={tanStackUsageExample} language="tsx" />
         </Stack>
       </Stack>
 

@@ -5,19 +5,10 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
 import SectionHeading from "~/components/layout/SectionHeading";
-import basicSample from "~/examples/InfoLabel-usage?raw";
 
 export default function Page() {
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Typography variant="subtitle1">
@@ -30,18 +21,8 @@ export default function Page() {
           After installation, you can import any Forest-UI component and start
           playing around. For example, you can try importing the{" "}
           <Code>InfoLabel</Code> component to display and info button and label
-          around a given child:
+          around a given child.
         </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": basicSample,
-          }}
-          showCode
-          showPreview
-        />
         <Typography>
           Please ensure you are using the <Code>@forest/ui</Code> alias when
           importing components and functions into your project.

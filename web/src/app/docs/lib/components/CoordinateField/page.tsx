@@ -12,26 +12,20 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import formatSample from "~/examples/CoordinateField-format?raw";
-import usageSample from "~/examples/CoordinateField-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import FormatExample from "./_examples/CoordinateField-format";
+import formatExample from "./_examples/CoordinateField-format?raw";
+import UsageExample from "./_examples/CoordinateField-usage";
+import usageExample from "./_examples/CoordinateField-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
 
   return (
     <Stack spacing={4}>
@@ -63,13 +57,9 @@ export default async function Page() {
             callback.
           </Typography>
 
-          <CodePreview
-            customSetup={{ dependencies }}
-            files={{ "/App.tsx": usageSample }}
-            previewProps={{ style: { height: "350px" } }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
 
           <Alert severity="warning">
             <AlertTitle>Controlled Components</AlertTitle>
@@ -114,14 +104,9 @@ export default async function Page() {
             <Code>CoordinateFormatType</Code>. Use <Code>toNumber()</Code> when
             you need a numerical representation.
           </Typography>
-
-          <CodePreview
-            customSetup={{ dependencies }}
-            files={{ "/App.tsx": formatSample }}
-            previewProps={{ style: { height: "350px" } }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={formatExample} language="tsx">
+            <FormatExample />
+          </CodePreview>
 
           <Alert severity="warning">
             <AlertTitle>Cardinal Sign Handling</AlertTitle>

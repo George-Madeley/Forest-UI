@@ -2,23 +2,20 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import colorSample from "~/examples/PlateButton-color?raw";
-import usageSample from "~/examples/PlateButton-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import ColorExample from "./_examples/PlateButton-color";
+import colorExample from "./_examples/PlateButton-color?raw";
+import UsageExample from "./_examples/PlateButton-usage";
+import usageExample from "./_examples/PlateButton-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -40,16 +37,9 @@ export default async function Page() {
             props but requires the developer to provide an <Code>Icon</Code>{" "}
             prop. This can be set to any icon from the Material UI library.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Divider />
@@ -60,16 +50,9 @@ export default async function Page() {
           allowing the developer to change the background color. This limited to
           the colors defined within the Material UI&apos;s theme color palette.
         </Typography>
-        <CodePreview
-          customSetup={{
-            dependencies,
-          }}
-          files={{
-            "/App.tsx": colorSample,
-          }}
-          showCode
-          showPreview
-        />
+        <CodePreview code={colorExample} language="tsx">
+          <ColorExample />
+        </CodePreview>
         <Typography>
           The color placement is randomized causing differences each mount. To
           ensure the colors remain in a fixed location after each mount, the{" "}
@@ -82,7 +65,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/PlateButton.tsx" />
+        <DependencyTable file="components/PlateButton/index.ts" />
       </Stack>
     </Stack>
   );

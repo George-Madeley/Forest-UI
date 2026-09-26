@@ -4,25 +4,20 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import resetSample from "~/examples/useOnMount-reset?raw";
-import usageSample from "~/examples/useOnMount-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import ResetExample from "./_examples/useOnMount-reset";
+import resetExample from "./_examples/useOnMount-reset?raw";
+import UsageExample from "./_examples/useOnMount-usage";
+import usageExample from "./_examples/useOnMount-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    dompurify: "latest",
-    notistack: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -67,32 +62,18 @@ export default async function Page() {
             code and sets the reference to false. Else, it continues without
             calling the callback.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             The <Code>useOnMount</Code> hook returns a reset function which,
             when called, resets the value of the <Code>firstRenderRef</Code> to
             true so that the next time one of the dependencies change, the
             callback gets run again.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": resetSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={resetExample} language="tsx">
+            <ResetExample />
+          </CodePreview>
           <Typography>
             This hook can be helpful in situations where you want to run some
             logic only on mount and never again unless explicitly given

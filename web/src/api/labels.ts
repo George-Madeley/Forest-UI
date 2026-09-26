@@ -1,4 +1,4 @@
-import createLabelFactory from "~/gen/forest-ui/modules/labels";
+import createLabelFactory from "@forest/ui/modules/labels";
 
 /**
  * Provides utility functions for formatting labels from enums/objects

@@ -43,7 +43,6 @@ const nextConfig: NextConfig = {
     config.resolve.alias = {
       ...config.resolve.alias,
       "~": resolve(__dirname, "src"),
-      "@forest/ui": resolve(__dirname, "src", "gen", "forest-ui"),
     };
 
     return config;

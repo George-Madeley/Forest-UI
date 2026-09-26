@@ -10,30 +10,29 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import brandingSample from "~/examples/DashboardLayout-branding?raw";
-import collapsibleSample from "~/examples/DashboardLayout-collapsible?raw";
-import nestedSample from "~/examples/DashboardLayout-nested?raw";
-import toolbarSample from "~/examples/DashboardLayout-toolbar?raw";
-import usageSample from "~/examples/DashboardLayout-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import BrandingExample from "./_examples/DashboardLayout-branding";
+import brandingExample from "./_examples/DashboardLayout-branding?raw";
+import CollapsibleExample from "./_examples/DashboardLayout-collapsible";
+import collapsibleExample from "./_examples/DashboardLayout-collapsible?raw";
+import NestedExample from "./_examples/DashboardLayout-nested";
+import nestedExample from "./_examples/DashboardLayout-nested?raw";
+import ToolbarExample from "./_examples/DashboardLayout-toolbar";
+import toolbarExample from "./_examples/DashboardLayout-toolbar?raw";
+import UsageExample from "./_examples/DashboardLayout-usage";
+import usageExample from "./_examples/DashboardLayout-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   const dashboardLayoutCssClasses: CssClassDescriptor[] = [
     {
@@ -346,21 +345,9 @@ export default async function Page() {
             on the router context.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            previewProps={{
-              style: {
-                height: "500px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -404,21 +391,9 @@ export default async function Page() {
             force the drawer to remain fully expanded on desktop and tablet.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": collapsibleSample,
-            }}
-            previewProps={{
-              style: {
-                height: "500px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={collapsibleExample} language="tsx">
+            <CollapsibleExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -434,21 +409,9 @@ export default async function Page() {
             with custom content.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": brandingSample,
-            }}
-            previewProps={{
-              style: {
-                height: "400px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={brandingExample} language="tsx">
+            <BrandingExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -462,21 +425,9 @@ export default async function Page() {
             app bar.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": toolbarSample,
-            }}
-            previewProps={{
-              style: {
-                height: "400px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={toolbarExample} language="tsx">
+            <ToolbarExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -500,21 +451,9 @@ export default async function Page() {
             group by default.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": nestedSample,
-            }}
-            previewProps={{
-              style: {
-                height: "500px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={nestedExample} language="tsx">
+            <NestedExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>

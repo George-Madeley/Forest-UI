@@ -9,36 +9,37 @@ import Typography from "@mui/material/Typography";
 import NextLink from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import alertPositionSample from "~/examples/InfoLabel-alertPosition?raw";
-import iconsSample from "~/examples/InfoLabel-icons?raw";
-import labelSample from "~/examples/InfoLabel-label?raw";
-import nestedSample from "~/examples/InfoLabel-nested?raw";
-import severitySample from "~/examples/InfoLabel-severity?raw";
-import sizeSample from "~/examples/InfoLabel-size?raw";
-import slotPropsSample from "~/examples/InfoLabel-slotProps?raw";
-import usageSample from "~/examples/InfoLabel-usage?raw";
-import variantsSample from "~/examples/InfoLabel-variants?raw";
 import getPageId from "~/utils/getPageId";
+
+import AlertPositionExample from "./_examples/InfoLabel-alertPosition";
+import alertPositionExample from "./_examples/InfoLabel-alertPosition?raw";
+import IconsExample from "./_examples/InfoLabel-icons";
+import iconsExample from "./_examples/InfoLabel-icons?raw";
+import LabelExample from "./_examples/InfoLabel-label";
+import labelExample from "./_examples/InfoLabel-label?raw";
+import NestedExample from "./_examples/InfoLabel-nested";
+import nestedExample from "./_examples/InfoLabel-nested?raw";
+import SeverityExample from "./_examples/InfoLabel-severity";
+import severityExample from "./_examples/InfoLabel-severity?raw";
+import SizeExample from "./_examples/InfoLabel-size";
+import sizeExample from "./_examples/InfoLabel-size?raw";
+import SlotPropsExample from "./_examples/InfoLabel-slotProps";
+import slotPropsExample from "./_examples/InfoLabel-slotProps?raw";
+import UsageExample from "./_examples/InfoLabel-usage";
+import usageExample from "./_examples/InfoLabel-usage?raw";
+import VariantsExample from "./_examples/InfoLabel-variants";
+import variantsExample from "./_examples/InfoLabel-variants?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -155,30 +156,16 @@ export default async function Page() {
             The <Code>InfoLabel</Code> component wraps a given child with a info
             button only requiring the info message to display.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             <Code>InfoLabel</Code> require an <Code>info</Code> prop, however, a{" "}
             <Code>label</Code> prop can also be provided
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": labelSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={labelExample} language="tsx">
+            <LabelExample />
+          </CodePreview>
         </Stack>
         <Divider />
         <Stack spacing={2}>
@@ -193,21 +180,9 @@ export default async function Page() {
             on your screen size, however, by setting the prop, you can force the
             component to always use one size over the other.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": sizeSample,
-            }}
-            previewProps={{
-              style: {
-                height: "450px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={sizeExample} language="tsx">
+            <SizeExample />
+          </CodePreview>
         </Stack>
         <Divider />
         <Stack spacing={2}>
@@ -220,21 +195,9 @@ export default async function Page() {
             still keeping the contents inline. This is useful for when you want
             to show that a given field is a child of another.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": nestedSample,
-            }}
-            previewProps={{
-              style: {
-                height: "450px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={nestedExample} language="tsx">
+            <NestedExample />
+          </CodePreview>
           <Typography>
             Unlike adjusting the padding/margin of a containing component,{" "}
             <Code>nested</Code> ensures the other wrapped child component stays
@@ -254,21 +217,9 @@ export default async function Page() {
             <Code>&quot;success&quot;</Code>, <Code>&quot;warning&quot;</Code>,
             and <Code>&quot;error&quot;</Code>:
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": severitySample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={severityExample} language="tsx">
+            <SeverityExample />
+          </CodePreview>
           <Typography>
             Again, the severity styling can be modified using the MUI theme.
           </Typography>
@@ -303,21 +254,9 @@ export default async function Page() {
               /docs/modules/Noti
             </NextLink>
           </Alert>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": variantsSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={variantsExample} language="tsx">
+            <VariantsExample />
+          </CodePreview>
           <Typography>
             Each variant has their own associated component.{" "}
             <Code>InfoLabel</Code> exposes these components props via the{" "}
@@ -369,21 +308,9 @@ export default async function Page() {
             cannot change the variant of the <Code>Alert</Code> nor the{" "}
             <Code>Noti</Code> component.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": slotPropsSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={slotPropsExample} language="tsx">
+            <SlotPropsExample />
+          </CodePreview>
           <Stack spacing={2}>
             <SectionHeading id={`${pageId}-alert-positions`} level={2}>
               Alert Position
@@ -395,21 +322,9 @@ export default async function Page() {
               whether the <Code>Alert</Code> appears above or below the{" "}
               <Code>InfoLabel</Code>.
             </Typography>
-            <CodePreview
-              customSetup={{
-                dependencies,
-              }}
-              files={{
-                "/App.tsx": alertPositionSample,
-              }}
-              previewProps={{
-                style: {
-                  height: "300px",
-                },
-              }}
-              showCode
-              showPreview
-            />
+            <CodePreview code={alertPositionExample} language="tsx">
+              <AlertPositionExample />
+            </CodePreview>
           </Stack>
         </Stack>
         <Stack spacing={2}>
@@ -421,21 +336,9 @@ export default async function Page() {
             you to replace the default active and cancel icons for all the
             different variants.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": iconsSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={iconsExample} language="tsx">
+            <IconsExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Divider flexItem />

@@ -7,23 +7,16 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/blocker-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import usageExample from "./_examples/blocker-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    "react-router": "latest",
-  };
 
   return (
     <Stack spacing={4}>
@@ -67,21 +60,7 @@ export default async function Page() {
             subscribe to the event of navigation blocking based on their
             condition.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            openCode
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-          />
+          <CodePreview code={usageExample} language="tsx" />
           <Typography>
             To get started, you need to first create one instance of{" "}
             <Code>BlockerProvider</Code> in a high-order component near global

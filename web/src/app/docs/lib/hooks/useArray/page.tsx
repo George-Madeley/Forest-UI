@@ -4,22 +4,18 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/useArray-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/useArray-usage";
+import usageExample from "./_examples/useArray-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -92,21 +88,9 @@ export default async function Page() {
             of the state by creating a new array, adding or removing the
             elements, and then passing it to the setArray function.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            previewProps={{
-              style: {
-                height: "350px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Stack spacing={2}>

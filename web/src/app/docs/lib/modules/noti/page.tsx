@@ -6,27 +6,23 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import addExample from "~/examples/Noti-add?raw";
-import addErrorExample from "~/examples/Noti-addError?raw";
-import closeExample from "~/examples/Noti-close?raw";
-import drawerExample from "~/examples/Noti-drawer?raw";
 import getPageId from "~/utils/getPageId";
+
+import AddExample from "./_examples/Noti-add";
+import addExample from "./_examples/Noti-add?raw";
+import AddErrorExample from "./_examples/Noti-addError";
+import addErrorExample from "./_examples/Noti-addError?raw";
+import CloseExample from "./_examples/Noti-close";
+import closeExample from "./_examples/Noti-close?raw";
+import DrawerExample from "./_examples/Noti-drawer";
+import drawerExample from "./_examples/Noti-drawer?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -96,21 +92,9 @@ export default async function Page() {
               committed Notis. The <Code>useNoti</Code> hook provides to means
               to toggle the open state of this drawer.
             </Typography>
-            <CodePreview
-              customSetup={{
-                dependencies,
-              }}
-              files={{
-                "/App.tsx": drawerExample,
-              }}
-              previewProps={{
-                style: {
-                  height: "400px",
-                },
-              }}
-              showCode
-              showPreview
-            />
+            <CodePreview code={drawerExample} language="tsx">
+              <DrawerExample />
+            </CodePreview>
           </Stack>
           <Stack spacing={2}>
             <SectionHeading id={`${pageId}-provider-notistack`} level={2}>
@@ -201,16 +185,9 @@ export default async function Page() {
               ability to added a notification. This function takes in either a{" "}
               <Code>string</Code> or a <Code>ReactNode</Code>.
             </Typography>
-            <CodePreview
-              customSetup={{
-                dependencies,
-              }}
-              files={{
-                "/App.tsx": addExample,
-              }}
-              showCode
-              showPreview
-            />
+            <CodePreview code={addExample} language="tsx">
+              <AddExample />
+            </CodePreview>
             <Typography>
               <Code>useNoti</Code> takes in a second optional argument{" "}
               <Code>options</Code> which extends the{" "}
@@ -267,16 +244,9 @@ export default async function Page() {
               <Code>unknown</Code>. The function performs all of the type
               checking for you and aims to display the error code and message.
             </Typography>
-            <CodePreview
-              customSetup={{
-                dependencies,
-              }}
-              files={{
-                "/App.tsx": addErrorExample,
-              }}
-              showCode
-              showPreview
-            />
+            <CodePreview code={addErrorExample} language="tsx">
+              <AddErrorExample />
+            </CodePreview>
           </Stack>
           <Stack spacing={2}>
             <SectionHeading id={`${pageId}-close-noti`} level={2}>
@@ -292,21 +262,9 @@ export default async function Page() {
               <Code>removeNoti()</Code>. If not key is provided, all staged
               Notification will be closed.
             </Typography>
-            <CodePreview
-              customSetup={{
-                dependencies,
-              }}
-              files={{
-                "/App.tsx": closeExample,
-              }}
-              previewProps={{
-                style: {
-                  height: "300px",
-                },
-              }}
-              showCode
-              showPreview
-            />
+            <CodePreview code={closeExample} language="tsx">
+              <CloseExample />
+            </CodePreview>
           </Stack>
           <Stack spacing={2}>
             <SectionHeading id={`${pageId}-remove-noti`} level={2}>

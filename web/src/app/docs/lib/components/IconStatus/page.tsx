@@ -6,30 +6,29 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import disabledSample from "~/examples/IconStatus-disabled?raw";
-import iconPositionSample from "~/examples/IconStatus-iconPosition?raw";
-import iconSizeSample from "~/examples/IconStatus-iconSize?raw";
-import sizeSample from "~/examples/IconStatus-size?raw";
-import usageSample from "~/examples/IconStatus-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import DisabledExample from "./_examples/IconStatus-disabled";
+import disabledExample from "./_examples/IconStatus-disabled?raw";
+import IconPositionExample from "./_examples/IconStatus-iconPosition";
+import iconPositionExample from "./_examples/IconStatus-iconPosition?raw";
+import IconSizeExample from "./_examples/IconStatus-iconSize";
+import iconSizeExample from "./_examples/IconStatus-iconSize?raw";
+import SizeExample from "./_examples/IconStatus-size";
+import sizeExample from "./_examples/IconStatus-size?raw";
+import UsageExample from "./_examples/IconStatus-usage";
+import usageExample from "./_examples/IconStatus-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -147,16 +146,9 @@ export default async function Page() {
             The usage way to use <Code>IconStatus</Code> is to provide the four
             required props:
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             <Code>IconStatus</Code> takes in one of four colors:
           </Typography>
@@ -200,16 +192,9 @@ export default async function Page() {
             just the icon but the text to show that the <Code>IconStatus</Code>{" "}
             is disabled.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": disabledSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={disabledExample} language="tsx">
+            <DisabledExample />
+          </CodePreview>
         </Stack>
         <Stack spacing={2}>
           <SectionHeading id={`${pageId}-size`} level={2}>
@@ -220,16 +205,9 @@ export default async function Page() {
             <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
             <Code>size</Code> prop.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": sizeSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={sizeExample} language="tsx">
+            <SizeExample />
+          </CodePreview>
         </Stack>
         <Stack spacing={2}>
           <SectionHeading id={`${pageId}-position`} level={2}>
@@ -250,30 +228,16 @@ export default async function Page() {
             this, ensure you set <Code>size</Code> to{" "}
             <Code>&quot;medium&quot;</Code>.
           </Alert>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": iconPositionSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={iconPositionExample} language="tsx">
+            <IconPositionExample />
+          </CodePreview>
           <Typography>
             You can also modify the amount of space that is taken up by the icon
             by using the <Code>iconSize</Code> prop.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": iconSizeSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={iconSizeExample} language="tsx">
+            <IconSizeExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Divider flexItem />

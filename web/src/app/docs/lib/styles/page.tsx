@@ -1,5 +1,7 @@
+import { NavigationItem } from "@forest/ui/types/navigation";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
+import { Route } from "next";
 
 import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
@@ -14,7 +16,7 @@ export default async function Page() {
       <SectionHeading id={pageId}>Styles</SectionHeading>
       <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
         {stylesNavItem.children
-          ?.map((item, index) => {
+          ?.map((item: NavigationItem<Route>, index: number) => {
             if (item.kind === "page" || item.kind === undefined) {
               return (
                 <Grid key={index} size={4}>

@@ -1,6 +1,8 @@
+import { NavigationItem } from "@forest/ui/types/navigation";
 import Grid from "@mui/material/Grid";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
+import { Route } from "next";
 
 import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
@@ -31,23 +33,25 @@ export default function Page() {
                 </SectionHeading>
                 <Grid columns={{ xs: 4, sm: 8, md: 12 }} container spacing={2}>
                   {parent.children
-                    ?.map((child, childIndex) => {
-                      if (child.kind === "divider" || child.kind === "header")
-                        return null;
-                      return (
-                        <Grid key={childIndex} size={4}>
-                          <TileButton
-                            href={child.href}
-                            item={child}
-                            sx={{
-                              height: "100%",
-                              aspectRatio: { xs: "unset", sm: 5 / 3 },
-                              overflow: "hidden",
-                            }}
-                          />
-                        </Grid>
-                      );
-                    })
+                    ?.map(
+                      (child: NavigationItem<Route>, childIndex: number) => {
+                        if (child.kind === "divider" || child.kind === "header")
+                          return null;
+                        return (
+                          <Grid key={childIndex} size={4}>
+                            <TileButton
+                              href={child.href}
+                              item={child}
+                              sx={{
+                                height: "100%",
+                                aspectRatio: { xs: "unset", sm: 5 / 3 },
+                                overflow: "hidden",
+                              }}
+                            />
+                          </Grid>
+                        );
+                      }
+                    )
                     .filter((child) => child !== null)}
                 </Grid>
               </Stack>

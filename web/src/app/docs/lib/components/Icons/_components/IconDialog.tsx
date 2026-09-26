@@ -11,7 +11,7 @@ import { useTheme } from "@mui/material/styles";
 import { SvgIconTypeMap } from "@mui/material/SvgIcon";
 import { Dispatch, SetStateAction } from "react";
 
-import CodeBlock from "~/components/CodeBlock";
+import CodeBlock from "~/components/code/CodeBlock";
 
 export interface SelectedIcon {
   icon: OverridableComponent<SvgIconTypeMap<object, "svg">> & {

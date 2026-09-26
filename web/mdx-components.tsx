@@ -5,8 +5,8 @@ import { defaultMdxComponents } from "mui-markdown";
 import Image from "next/image";
 import { isValidElement } from "react";
 
-import Code from "~/components/Code";
-import CodeBlock from "~/components/CodeBlock";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
 import Equation from "~/components/Equation";
 import SectionHeading from "~/components/layout/SectionHeading";
 

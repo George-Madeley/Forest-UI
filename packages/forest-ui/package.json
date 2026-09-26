@@ -39,10 +39,28 @@
       "types": "./dist/types/index.d.ts"
     },
     "./*": {
-      "development": "./src/*/index.ts",
-      "import": "./dist/esm/*/index.mjs",
-      "require": "./dist/cjs/*/index.cjs",
-      "types": "./dist/types/*/index.d.ts"
+      "development": "./src/*.ts",
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "types": "./dist/types/*.d.ts"
+    },
+    "./icons": {
+      "development": "./src/icons/index.ts",
+      "import": "./dist/esm/icons/index.mjs",
+      "require": "./dist/cjs/icons/index.cjs",
+      "types": "./dist/types/icons/index.d.ts"
+    },
+    "./components/*": {
+      "development": "./src/components/*/index.ts",
+      "import": "./dist/esm/components/*/index.mjs",
+      "require": "./dist/cjs/components/*/index.cjs",
+      "types": "./dist/types/components/*/index.d.ts"
+    },
+    "./modules/*": {
+      "development": "./src/modules/*/index.ts",
+      "import": "./dist/esm/modules/*/index.mjs",
+      "require": "./dist/cjs/modules/*/index.cjs",
+      "types": "./dist/types/modules/*/index.d.ts"
     },
     "./package.json": "./package.json"
   },

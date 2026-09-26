@@ -8,13 +8,14 @@ import Typography from "@mui/material/Typography";
 import Link from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
+import Code from "~/components/code/Code";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import createGrpcExample from "~/examples/grpc-createGrpc?raw";
-import providerExample from "~/examples/grpc-provider?raw";
-import tsProtoExample from "~/examples/grpc-tsProto.sh?raw";
 import getPageId from "~/utils/getPageId";
+
+import createGrpcExample from "./_examples/grpc-createGrpc?raw";
+import providerExample from "./_examples/grpc-provider?raw";
+import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
@@ -385,7 +386,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="modules/grpc.tsx" />
+        <DependencyTable file="modules/grpc/index.ts" />
       </Stack>
     </Stack>
   );

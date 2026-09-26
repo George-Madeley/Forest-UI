@@ -6,7 +6,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
+import Code from "~/components/code/Code";
 import { dependencies } from "~/gen/deps/forestUiDeps";
 
 type File = keyof typeof dependencies;

@@ -6,22 +6,18 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/usePreDebounce-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/usePreDebounce-usage";
+import usageExample from "./_examples/usePreDebounce-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -73,16 +69,9 @@ export default async function Page() {
             returns. A <Code>useEffect</Code> hook is used to call the clear
             function when the component unmounts.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             <Code>usePreDebounce</Code> has the exact same call signature as the
             parsed in callback function meaning you can parse in the same

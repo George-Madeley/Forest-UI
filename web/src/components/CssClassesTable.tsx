@@ -10,7 +10,7 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { ReactNode } from "react";
 
-import Code from "~/components/Code";
+import Code from "~/components/code/Code";
 
 import SectionHeading from "./layout/SectionHeading";
 

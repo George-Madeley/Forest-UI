@@ -1,5 +1,7 @@
 "use client";
 
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import * as Icons from "@forest/ui/icons";
 import SearchIcon from "@mui/icons-material/Search";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -12,8 +14,6 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { toLabel } from "~/api/labels";
-import InfoLabel from "~/gen/forest-ui/components/InfoLabel";
-import * as Icons from "~/gen/forest-ui/icons";
 
 import IconDialog, { SelectedIcon } from "./IconDialog";
 

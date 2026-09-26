@@ -2,24 +2,18 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/useWindowSize-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/useWindowSize-usage";
+import usageExample from "./_examples/useWindowSize-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -51,16 +45,9 @@ export default async function Page() {
             It returns the <Code>windowSize</Code> object, which contains the
             current width and height of the browser window.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             This hook can be helpful in situations where you want to make a
             responsive design and adapt the layout or behavior of a component

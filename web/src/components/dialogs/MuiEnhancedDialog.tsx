@@ -10,8 +10,8 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "../Code";
-import CodeBlock from "../CodeBlock";
+import Code from "../code/Code";
+import CodeBlock from "../code/CodeBlock";
 
 export interface MuiEnhancedDialogProps {
   overridePath: string;

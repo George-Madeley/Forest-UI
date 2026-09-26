@@ -10,31 +10,25 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import nonBooleanSample from "~/examples/ToggleForm-nonBoolean?raw";
-import usageSample from "~/examples/ToggleForm-usage?raw";
-import variantSample from "~/examples/ToggleForm-variant?raw";
 import getPageId from "~/utils/getPageId";
+
+import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
+import nonBooleanExample from "./_examples/ToggleForm-nonBoolean?raw";
+import UsageExample from "./_examples/ToggleForm-usage";
+import usageExample from "./_examples/ToggleForm-usage?raw";
+import VariantExample from "./_examples/ToggleForm-variant";
+import variantExample from "./_examples/ToggleForm-variant?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-    zxcvbn: "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -115,21 +109,9 @@ export default async function Page() {
             hide related form items behind a toggle on/off input element.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            previewProps={{
-              style: {
-                height: "300px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
 
           <Typography>
             The <Code>header</Code> component does not need to be exclusively a
@@ -138,21 +120,9 @@ export default async function Page() {
             state of the <Code>ToggleForm</Code> component.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": nonBooleanSample,
-            }}
-            previewProps={{
-              style: {
-                height: "200px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={nonBooleanExample} language="tsx">
+            <NonBooleanExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -181,21 +151,9 @@ export default async function Page() {
             </BulletListItem>
           </List>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": variantSample,
-            }}
-            previewProps={{
-              style: {
-                height: "300px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={variantExample} language="tsx">
+            <VariantExample />
+          </CodePreview>
 
           <Typography>
             Additional custom variants can be registered through the theme using

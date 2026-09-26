@@ -5,29 +5,21 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import CssClassesTable, {
   CssClassDescriptor,
 } from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import usageSample from "~/examples/AwesomeIcon-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/AwesomeIcon-usage";
+import usageExample from "./_examples/AwesomeIcon-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    "@fortawesome/fontawesome-svg-core": "latest",
-    "@fortawesome/react-fontawesome": "latest",
-    "@fortawesome/free-solid-svg-icons": "latest",
-  };
 
   const cssClasses: CssClassDescriptor[] = [
     {
@@ -80,16 +72,9 @@ export default async function Page() {
             prop which operated the exact same way as the{" "}
             <Code>FontAwesomeIcon</Code> <Code>icon</Code> prop.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             The <Code>AwesomeIcon</Code> exposes the rest of the{" "}
             <Code>FontAwesomeIcon</Code> props via the <Code>slotProps</Code>{" "}

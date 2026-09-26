@@ -5,15 +5,15 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodeBlock from "~/components/CodeBlock";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import tauriSample from "~/examples/Icons-tauri.sh?raw";
-import tutorialSample from "~/examples/Icons-tutorial?raw";
 import getPageId from "~/utils/getPageId";
 
 import IconList from "./_components/IconList";
+import tauriExample from "./_examples/Icons-tauri.sh?raw";
+import tutorialExample from "./_examples/Icons-tutorial?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
@@ -74,7 +74,7 @@ export default async function Page() {
             element, remove all props bar the <Code>d</Code> which details the
             path of the element.
           </Typography>
-          <CodeBlock language="typescript">{tutorialSample}</CodeBlock>
+          <CodeBlock language="typescript">{tutorialExample}</CodeBlock>
           <Typography>
             Remember to replace <Code>MyIcon</Code>wit the name of your icon
             (Keeping the second <Code>Icon</Code> as a suffix). Now, you can use
@@ -119,7 +119,7 @@ export default async function Page() {
             You can generate all the icons Tauri requires from the icon you
             designed in InkScape using the following command:
           </Typography>
-          <CodeBlock language="bash">{tauriSample}</CodeBlock>
+          <CodeBlock language="bash">{tauriExample}</CodeBlock>
           <Typography>
             More information about this command can be found on the{" "}
             <Link href="https://v2.tauri.app/reference/cli/#icon">

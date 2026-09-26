@@ -1,12 +1,17 @@
 "use client";
 
-import { createContext } from "react";
+import { ComponentType, createContext } from "react";
 
-import AlertDialog, { AlertOptions } from "../components/Dialogs/AlertDialog";
-import ConfirmDialog, {
+import {
+  AlertDialogProps,
+  AlertOptions,
+} from "../components/Dialogs/AlertDialog";
+import {
+  ConfirmDialogProps,
   ConfirmOptions,
 } from "../components/Dialogs/ConfirmDialog";
-import PromptDialog, {
+import {
+  PromptDialogProps,
   PromptOptions,
 } from "../components/Dialogs/PromptDialog";
 import { DialogProps, OpenDialogOptions } from "../types/dialogs";
@@ -103,15 +108,15 @@ export interface DialogsContext {
     /**
      * The alert dialog component used for the alert variant
      */
-    Alert?: typeof AlertDialog;
+    Alert?: ComponentType<AlertDialogProps>;
     /**
      * The confirm dialog component used for the confirm variant
      */
-    Confirm?: typeof ConfirmDialog;
+    Confirm?: ComponentType<ConfirmDialogProps>;
     /**
      * The prompt dialog component used for the prompt variant
      */
-    Prompt?: typeof PromptDialog;
+    Prompt?: ComponentType<PromptDialogProps>;
   };
 }
 

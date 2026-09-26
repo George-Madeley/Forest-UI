@@ -1,0 +1,36 @@
+"use client";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import NotiProvider from "@forest/ui/providers/NotiProvider";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+
+export default function App() {
+  return (
+    <Stack spacing={1}>
+      <InfoLabel
+        info={<Typography>This is the Alert variant</Typography>}
+        label="Alert"
+        variant="alert"
+      >
+        <TextField fullWidth placeholder="placeholder" />
+      </InfoLabel>
+      <InfoLabel
+        info={<Typography>This is the Tooltip variant</Typography>}
+        label="Tooltip"
+        variant="tooltip"
+      >
+        <TextField fullWidth placeholder="placeholder" />
+      </InfoLabel>
+      <NotiProvider>
+        <InfoLabel
+          info={<Typography>This is the Noti variant</Typography>}
+          label="Noti"
+          variant="noti"
+        >
+          <TextField fullWidth placeholder="placeholder" />
+        </InfoLabel>
+      </NotiProvider>
+    </Stack>
+  );
+}

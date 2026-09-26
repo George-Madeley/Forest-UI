@@ -10,28 +10,27 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodeBlock from "~/components/CodeBlock";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import alertSample from "~/examples/dialogs-alert?raw";
-import confirmSample from "~/examples/dialogs-confirm?raw";
-import customDialogSample from "~/examples/dialogs-custom?raw";
-import overrideSample from "~/examples/dialogs-override?raw";
-import promptSample from "~/examples/dialogs-prompt?raw";
-import usageSample from "~/examples/dialogs-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import AlertExample from "./_examples/dialogs-alert";
+import alertExample from "./_examples/dialogs-alert?raw";
+import ConfirmExample from "./_examples/dialogs-confirm";
+import confirmExample from "./_examples/dialogs-confirm?raw";
+import CustomDialogExample from "./_examples/dialogs-custom";
+import customDialogExample from "./_examples/dialogs-custom?raw";
+import overrideExample from "./_examples/dialogs-override?raw";
+import PromptExample from "./_examples/dialogs-prompt";
+import promptExample from "./_examples/dialogs-prompt?raw";
+import UsageExample from "./_examples/dialogs-usage";
+import usageExample from "./_examples/dialogs-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-  };
 
   return (
     <Stack spacing={4}>
@@ -109,21 +108,9 @@ export default async function Page() {
             root of the application.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -310,21 +297,9 @@ export default async function Page() {
             closes the dialog.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": alertSample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={alertExample} language="tsx">
+            <AlertExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -338,21 +313,9 @@ export default async function Page() {
             <Code>false</Code>.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": confirmSample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={confirmExample} language="tsx">
+            <ConfirmExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -366,21 +329,9 @@ export default async function Page() {
             <Code>null</Code> if the user cancels.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": promptSample,
-            }}
-            previewProps={{
-              style: {
-                height: "250px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={promptExample} language="tsx">
+            <PromptExample />
+          </CodePreview>
         </Stack>
 
         <Stack spacing={2}>
@@ -403,21 +354,9 @@ export default async function Page() {
             <Code>onClose</Code>.
           </Typography>
 
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": customDialogSample,
-            }}
-            previewProps={{
-              style: {
-                height: "300px",
-              },
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={customDialogExample} language="tsx">
+            <CustomDialogExample />
+          </CodePreview>
 
           <Typography>
             <Code>options.onClose</Code> can be used to run logic (such as an
@@ -437,7 +376,7 @@ export default async function Page() {
             <Code>confirm</Code>, and <Code>prompt</Code> can be replaced via
             the <Code>Components</Code> prop on <Code>DialogsProvider</Code>.
           </Typography>
-          <CodeBlock language="tsx">{overrideSample}</CodeBlock>
+          <CodeBlock language="tsx">{overrideExample}</CodeBlock>
           <Typography>
             Replacement components must implement the same props contract as the
             default dialogs they replace.

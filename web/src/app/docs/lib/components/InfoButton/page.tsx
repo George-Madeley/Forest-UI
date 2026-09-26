@@ -5,24 +5,18 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/InfoButton-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/InfoButton-usage";
+import usageExample from "./_examples/InfoButton-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -63,15 +57,16 @@ export default async function Page() {
             <Code>ReactNode</Code> component, not just <Code>strings</Code>.
           </Typography>
           <CodePreview
-            customSetup={{
-              dependencies,
+            code={usageExample}
+            language="tsx"
+            slotProps={{
+              syntaxHighlighter: {
+                language: "tsx",
+              },
             }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          >
+            <UsageExample />
+          </CodePreview>
           <Typography>
             The <Code>InfoButton</Code> exposes options to the Noti API under
             the <Code>options</Code> prop. This gives you access to all the
@@ -85,7 +80,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/InfoButton.tsx" />
+        <DependencyTable file="components/InfoButton/index.ts" />
       </Stack>
     </Stack>
   );

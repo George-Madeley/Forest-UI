@@ -4,24 +4,18 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import usageSample from "~/examples/useUpdateEffect-usage?raw";
 import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/useUpdateEffect-usage";
+import usageExample from "./_examples/useUpdateEffect-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    notistack: "latest",
-    dompurify: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -67,16 +61,9 @@ export default async function Page() {
             this is an update, so it will call the callback function and return
             the callback function.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
           <Typography>
             This hook can be helpful in situations where you want to run some
             logic only when specific values change and not on the initial

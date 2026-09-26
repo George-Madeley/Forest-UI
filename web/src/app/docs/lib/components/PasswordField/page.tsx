@@ -2,25 +2,22 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import Code from "~/components/Code";
-import CodePreview from "~/components/CodePreview";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
-import strengthSample from "~/examples/PasswordField-strength?raw";
-import usageSample from "~/examples/PasswordField-usage?raw";
-import validationSample from "~/examples/PasswordField-validation?raw";
 import getPageId from "~/utils/getPageId";
+
+import StrengthExample from "./_examples/PasswordField-strength";
+import strengthExample from "./_examples/PasswordField-strength?raw";
+import UsageExample from "./_examples/PasswordField-usage";
+import usageExample from "./_examples/PasswordField-usage?raw";
+import ValidationExample from "./_examples/PasswordField-validation";
+import validationExample from "./_examples/PasswordField-validation?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
-  const dependencies = {
-    "@mui/material": "latest",
-    "@mui/icons-material": "latest",
-    "@emotion/styled": "latest",
-    "@emotion/react": "latest",
-    zxcvbn: "latest",
-  };
   return (
     <Stack spacing={4}>
       <Stack spacing={2}>
@@ -52,16 +49,9 @@ export default async function Page() {
             toggle may be visible. This will not interfere with the{" "}
             <Code>PasswordFields</Code>&apos;s <Code>IconButton</Code>.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": usageSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
         </Stack>
         <Divider />
         <Stack spacing={2}>
@@ -74,16 +64,9 @@ export default async function Page() {
             render a password strength measurement. This is calculated using{" "}
             <Code>zxcvbn</Code> library.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies,
-            }}
-            files={{
-              "/App.tsx": strengthSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={strengthExample} language="tsx">
+            <StrengthExample />
+          </CodePreview>
         </Stack>
         <Divider />
         <Stack spacing={2}>
@@ -96,26 +79,16 @@ export default async function Page() {
             form validation library such as <Code>react-hook-form</Code> to
             ensure a user enters a password of s given strength.
           </Typography>
-          <CodePreview
-            customSetup={{
-              dependencies: {
-                ...dependencies,
-                "react-hook-form": "latest",
-              },
-            }}
-            files={{
-              "/App.tsx": validationSample,
-            }}
-            showCode
-            showPreview
-          />
+          <CodePreview code={validationExample} language="tsx">
+            <ValidationExample />
+          </CodePreview>
         </Stack>
       </Stack>
       <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="components/PasswordField.tsx" />
+        <DependencyTable file="components/PasswordField/index.ts" />
       </Stack>
     </Stack>
   );

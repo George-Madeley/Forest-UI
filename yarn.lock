@@ -1487,7 +1487,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@forest/ui@workspace:packages/forest-ui":
+"@forest/ui@workspace:*, @forest/ui@workspace:packages/forest-ui":
   version: 0.0.0-use.local
   resolution: "@forest/ui@workspace:packages/forest-ui"
   dependencies:
@@ -3105,6 +3105,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@remix-run/route-pattern@npm:^0.22.1":
+  version: 0.22.1
+  resolution: "@remix-run/route-pattern@npm:0.22.1"
+  checksum: 10c0/752fd1b76ce5c1c40648ab6a731c18b88ecd16e43d4333a7eb724c852df775761ed70d0caef7da7d2360425886d62b5d6d47e707f15bc922669d1c66b757cd33
+  languageName: node
+  linkType: hard
+
 "@rolldown/binding-android-arm-eabi@npm:1.2.7":
   version: 1.2.7
   resolution: "@rolldown/binding-android-arm-eabi@npm:1.2.7"
@@ -3804,6 +3811,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/history@npm:1.162.4":
+  version: 1.162.4
+  resolution: "@tanstack/history@npm:1.162.4"
+  checksum: 10c0/3a8bbe096e597f7945ac85f9da6b1bbd9f62c9df34c29526a3667189d715bb434fd077186333025a78ef6900adb943816cc58cc90b015527d4a916baedb09e44
+  languageName: node
+  linkType: hard
+
 "@tanstack/query-core@npm:5.90.20":
   version: 5.90.20
   resolution: "@tanstack/query-core@npm:5.90.20"
@@ -3837,6 +3851,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/react-router@npm:^1.170.39":
+  version: 1.170.39
+  resolution: "@tanstack/react-router@npm:1.170.39"
+  dependencies:
+    "@tanstack/history": "npm:1.162.4"
+    "@tanstack/react-store": "npm:^0.11.0"
+    "@tanstack/router-core": "npm:1.171.32"
+    isbot: "npm:^5.1.22"
+  peerDependencies:
+    react: ">=18.0.0 || >=19.0.0"
+    react-dom: ">=18.0.0 || >=19.0.0"
+  checksum: 10c0/424edc28f624af5ab9b7531cc2cc1c6e1513338faafe95f5ba1e5e576375270d539f18feff95b396ce637c00280595a26db36f5c0bc56fde07c292a45b15504b
+  languageName: node
+  linkType: hard
+
 "@tanstack/react-store@npm:^0.11.0":
   version: 0.11.1
   resolution: "@tanstack/react-store@npm:0.11.1"
@@ -3859,6 +3888,18 @@ __metadata:
     seroval: "npm:^1.6.2"
     seroval-plugins: "npm:^1.6.2"
   checksum: 10c0/ca0993507ee96bbc059ce003547c5adb0ce967632a3265e29f2ad12d2ec95d3ec1bea7ec11cfb6b77db8181c916f5a1e73ad84a35ca7aaf255e1fe7da89dcebe
+  languageName: node
+  linkType: hard
+
+"@tanstack/router-core@npm:1.171.32":
+  version: 1.171.32
+  resolution: "@tanstack/router-core@npm:1.171.32"
+  dependencies:
+    "@tanstack/history": "npm:1.162.4"
+    cookie-es: "npm:^3.0.0"
+    seroval: "npm:^1.6.2"
+    seroval-plugins: "npm:^1.6.2"
+  checksum: 10c0/181f8cccdfc3aac56b6abd6505d0649bf549451bd072f2f8fe64d2af3682b5d1e8980f27e4bfed5db86157a5b3a82a537f0994643bcf814bab3e5e9f0a3fadc8
   languageName: node
   linkType: hard
 
@@ -8940,6 +8981,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"google-libphonenumber@npm:^3.2.46":
+  version: 3.2.46
+  resolution: "google-libphonenumber@npm:3.2.46"
+  checksum: 10c0/4e23b524e31bd76e9cebabc6bbd7a016995a3d7b9a8eacbbda7d727618e97558f3808603a56284f4e88c1ff93d3c86f789a9f8dbacf2084c78fd5e88dc045a7b
+  languageName: node
+  linkType: hard
+
 "gopd@npm:^1.0.1, gopd@npm:^1.2.0":
   version: 1.2.0
   resolution: "gopd@npm:1.2.0"
@@ -13645,6 +13693,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-router@npm:^8.4.0":
+  version: 8.4.0
+  resolution: "react-router@npm:8.4.0"
+  dependencies:
+    "@remix-run/route-pattern": "npm:^0.22.1"
+    cookie-es: "npm:^3.1.1"
+  peerDependencies:
+    react: ">=19.2.7"
+    react-dom: ">=19.2.7"
+  peerDependenciesMeta:
+    react-dom:
+      optional: true
+  checksum: 10c0/37ad46ed19aad7fcb6432fcc65b0817ac90898f6bb8cfaa406c151767fd59f56ee1f5ab56cdf90468ec03a7952e42f0494372b226fdad8fb316854ef04c5d9be
+  languageName: node
+  linkType: hard
+
 "react-slick@npm:^0.31.0":
   version: 0.31.0
   resolution: "react-slick@npm:0.31.0"
@@ -16741,6 +16805,7 @@ __metadata:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
+    "@forest/ui": "workspace:*"
     "@fortawesome/fontawesome-svg-core": "npm:^7.2.0"
     "@fortawesome/free-brands-svg-icons": "npm:^7.2.0"
     "@fortawesome/free-regular-svg-icons": "npm:^7.2.0"
@@ -16754,6 +16819,7 @@ __metadata:
     "@mui/material": "npm:^9.4.0"
     "@mui/material-nextjs": "npm:^9.4.0"
     "@next/mdx": "npm:^16.1.6"
+    "@tanstack/react-router": "npm:^1.170.39"
     "@types/google-libphonenumber": "npm:^7.4.30"
     "@types/mdx": "npm:^2.0.13"
     "@types/node": "npm:^20"
@@ -16767,6 +16833,7 @@ __metadata:
     babel-plugin-react-compiler: "npm:1.0.0"
     eslint: "npm:^9"
     eslint-config-next: "npm:15.5.6"
+    google-libphonenumber: "npm:^3.2.46"
     katex: "npm:^0.16.28"
     markdown-to-jsx: "npm:^9.7.6"
     mdx: "npm:^0.3.1"
@@ -16780,6 +16847,7 @@ __metadata:
     react-hook-form: "npm:^7.88.0"
     react-international-phone: "npm:^4.7.0"
     react-intersection-observer: "npm:^10.0.2"
+    react-router: "npm:^8.4.0"
     react-slick: "npm:^0.31.0"
     react-syntax-highlighter: "npm:^16.1.0"
     rehype-katex: "npm:^7.0.1"
