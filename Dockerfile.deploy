@@ -38,9 +38,6 @@ COPY --from=deps /app/web ./web
 # Copy remaining source files
 COPY . .
 
-# clone the submodules
-RUN yarn submodule
-
 # Build the Next.js app
 WORKDIR /app
 RUN yarn workspace @forest/ui build

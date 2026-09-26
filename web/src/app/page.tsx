@@ -1,11 +1,7 @@
 import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
-import ExpressJsIcon from "@forest/ui/icons/ExpressJs";
-import { NavigationPageItem } from "@forest/ui/types/navigation";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
-import ComputerIcon from "@mui/icons-material/Computer";
-import DevicesOtherIcon from "@mui/icons-material/DevicesOther";
 import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
 import DownloadIcon from "@mui/icons-material/Download";
 import GitHubIcon from "@mui/icons-material/GitHub";
@@ -21,27 +17,13 @@ import Stack from "@mui/material/Stack";
 import { Route } from "next";
 import NextLink from "next/link";
 
-import CssIcon from "~/components/icons/CssIcon";
-import DatabaseIcon from "~/components/icons/DatabaseIcon";
-import DevIcon from "~/components/icons/DevIcon";
-import HtmlIcon from "~/components/icons/HtmlIcon";
-import NodeIcon from "~/components/icons/NodeIcon";
-import ReactIcon from "~/components/icons/ReactIcon";
-import TypeScriptIcon from "~/components/icons/TypeScriptIcon";
 import {
   FOREST_UI_REPO_ISSUES_LINK,
   GITHUB_LINK,
   PORTFOLIO_LINK,
 } from "~/constants/link";
-import {
-  gm01601NavItem,
-  gm01602NavItem,
-  gm01612NavItem,
-  gm01613NavItem,
-} from "~/gen/learn";
 import branding from "~/styles/branding";
 
-import Courses from "./_components/Courses";
 import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
 import Hero from "./_components/Hero";
@@ -97,10 +79,6 @@ export default function Page() {
               {
                 title: "Docs",
                 href: "/docs/lib" satisfies Route,
-              },
-              {
-                title: "Learn",
-                href: "/learn" satisfies Route,
               },
               {
                 title: "Source Code",
@@ -222,117 +200,6 @@ export default function Page() {
             ]}
             heading="Components designed for our products"
           />
-          <Courses
-            caption="A series of full-stack web development courses take you from zero-to-hero!"
-            heading="Learning Resources"
-            topics={[
-              {
-                title: "Frontend",
-                subtitle: "Frontend web development",
-                description:
-                  "Learn how to create responsive, accessible, and stylist frontends",
-                icon: <ComputerIcon />,
-                image: "/images/code-feature.svg",
-                labels: [
-                  {
-                    startIcon: <HtmlIcon />,
-                    children: "HTML",
-                    href: "/learn/gm01601",
-                  },
-                  {
-                    startIcon: <CssIcon />,
-                    children: "CSS",
-                    href: "/learn/gm01602",
-                  },
-                  {
-                    startIcon: <TypeScriptIcon />,
-                    children: "TypeScript",
-                    href: "/learn/gm01612",
-                  },
-                  {
-                    startIcon: <ReactIcon />,
-                    children: "React",
-                    href: "/learn/gm01613",
-                  },
-                ],
-                button: (
-                  <Button
-                    component={NextLink}
-                    endIcon={<ArrowForwardIcon />}
-                    href={"/learn" satisfies Route}
-                    variant="contained"
-                  >
-                    Learn now
-                  </Button>
-                ),
-              },
-              {
-                title: "Backend",
-                subtitle: "Backend API development",
-                description:
-                  "Learn how to host your websites, create databases, and APIs whilst enforcing high level security.",
-                icon: <StorageIcon />,
-                image: "/images/server-feature.svg",
-                labels: [
-                  {
-                    startIcon: <NodeIcon />,
-                    children: "Node.js",
-                    href: "/learn/gm01621",
-                  },
-                  {
-                    startIcon: <ExpressJsIcon />,
-                    children: "Express.js",
-                    href: "/learn/gm01622",
-                  },
-                  {
-                    startIcon: <DevIcon />,
-                    children: "DevOps",
-                    href: "/learn/gm01612",
-                  },
-                  {
-                    startIcon: <DatabaseIcon />,
-                    children: "SQL",
-                    href: "/learn/gm01651",
-                  },
-                ],
-                button: (
-                  <Button
-                    component={NextLink}
-                    endIcon={<ArrowForwardIcon />}
-                    href={"/learn" satisfies Route}
-                    variant="contained"
-                  >
-                    Learn now
-                  </Button>
-                ),
-              },
-              {
-                title: "Fullstack",
-                subtitle: "Fullstack App development",
-                description:
-                  "Learn how to use web technologies to create mobile and desktop applications",
-                icon: <DevicesOtherIcon />,
-                image: "/images/wireframe-feature.svg",
-                labels: [
-                  {
-                    startIcon: <ReactIcon />,
-                    children: "React Native",
-                    href: "/learn/gm01701",
-                  },
-                ],
-                button: (
-                  <Button
-                    component={NextLink}
-                    endIcon={<ArrowForwardIcon />}
-                    href={"/learn" satisfies Route}
-                    variant="contained"
-                  >
-                    Learn now
-                  </Button>
-                ),
-              },
-            ]}
-          />
           <Footer
             actions={[
               <IconButton
@@ -364,15 +231,6 @@ export default function Page() {
                   modulesNavItem,
                   stylesNavItem,
                   utilsNavItem,
-                ],
-              },
-              {
-                title: "Learn",
-                links: [
-                  gm01601NavItem as NavigationPageItem,
-                  gm01602NavItem as NavigationPageItem,
-                  gm01612NavItem as NavigationPageItem,
-                  gm01613NavItem as NavigationPageItem,
                 ],
               },
               {

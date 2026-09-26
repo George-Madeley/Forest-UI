@@ -7,7 +7,7 @@
     "@mui/material": "^9.4.0",
     "@mui/system": "^9.4.0"
   },
-  "description": "A collection of React and TypeScript functions and components to aid to the development of web-based producsts",
+  "description": "A collection of React and TypeScript functions and components to aid to the development of web-based products",
   "devDependencies": {
     "@commitlint/cli": "^20.5.2",
     "@commitlint/config-conventional": "^20.5.0",
@@ -71,7 +71,6 @@
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "release": "semantic-release",
-    "submodule": "ts-node scripts/cloneSubmodules.ts --recursive",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "type": "module",

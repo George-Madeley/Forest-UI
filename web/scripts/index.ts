@@ -2,7 +2,6 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 import { generateDependencies } from "./generateDependencies";
-import { generateLearnNotes } from "./generateNotes";
 
 /**
  * Absolute file path for this module.
@@ -34,5 +33,4 @@ export async function runPrebuildGenerators(): Promise<void> {
     appRoot,
     join(workspaceRoot, "packages", "forest-ui", "src")
   );
-  await generateLearnNotes(appRoot, workspaceRoot);
 }
