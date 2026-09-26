@@ -88,7 +88,7 @@ function CustomDialogExample() {
   };
 
   return (
-    <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+    <Stack spacing={2} sx={{ alignItems: "center" }}>
       <Typography>
         {result === null
           ? "No feedback submitted."

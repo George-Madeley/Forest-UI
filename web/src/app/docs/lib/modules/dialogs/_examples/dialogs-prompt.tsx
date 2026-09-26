@@ -20,7 +20,7 @@ function PromptExample() {
   };
 
   return (
-    <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
+    <Stack spacing={2} sx={{ alignItems: "center" }}>
       <Button onClick={handlePrompt} variant="contained">
         Enter name
       </Button>

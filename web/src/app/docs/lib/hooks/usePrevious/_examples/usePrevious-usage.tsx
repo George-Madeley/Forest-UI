@@ -22,7 +22,11 @@ export default function App() {
     >
       <Typography>Current: {count}</Typography>
       <Typography>Previous: {previousCount}</Typography>
-      <Button fullWidth onClick={() => setCount((prev) => prev + 1)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((prev) => prev + 1)}
+        variant="outlined"
+      >
         Increment
       </Button>
     </Stack>

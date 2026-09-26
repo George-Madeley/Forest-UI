@@ -21,22 +21,20 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 
-export const navbar10Height = { xs: 64, sm: 72, md: 84 };
-
 // override media queries injected by theme.mixins.toolbar
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   "@media all": {
-    minHeight: navbar10Height.md,
+    minHeight: 84,
     paddingLeft: 0,
     paddingRight: 0,
   },
   paddingTop: theme.spacing(2),
   paddingBottom: theme.spacing(2),
   [theme.breakpoints.down("md")]: {
-    "@media all": { minHeight: navbar10Height.sm },
+    "@media all": { minHeight: 72 },
   },
   [theme.breakpoints.down("sm")]: {
-    "@media all": { minHeight: navbar10Height.xs },
+    "@media all": { minHeight: 64 },
     paddingTop: theme.spacing(1.5),
     paddingBottom: theme.spacing(1.5),
   },

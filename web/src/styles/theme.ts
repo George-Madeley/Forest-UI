@@ -1,6 +1,8 @@
 "use client";
 
+import { alertClasses } from "@mui/material/Alert";
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
+import { typographyClasses } from "@mui/material/Typography";
 import NextLink from "next/link";
 
 const lightTheme: ColorSystemOptions = {
@@ -42,11 +44,6 @@ const initialTheme = createTheme({
 
 const theme = createTheme(initialTheme, {
   components: {
-    MuiAlert: {
-      defaultProps: {
-        variant: "outlined",
-      },
-    },
     MuiAccordion: {
       defaultProps: {
         sx: {
@@ -76,11 +73,24 @@ const theme = createTheme(initialTheme, {
         },
       },
     },
+    MuiAlert: {
+      defaultProps: {
+        variant: "outlined",
+        sx: {
+          [`& .${alertClasses.message}`]: {
+            color: "inherit",
+            [`& .${typographyClasses.root}`]: {
+              color: "inherit",
+            },
+          },
+        },
+      },
+    },
     MuiAlertTitle: {
       defaultProps: {
-        color: "inherit",
         sx: {
           fontWeight: 700,
+          color: "inherit",
         },
       },
     },

@@ -22,19 +22,27 @@ export default function App() {
       <Typography>Count: {count}</Typography>
       <Typography>History: {history.join(", ")}</Typography>
       <Typography>Pointer: {pointer}</Typography>
-      <Button fullWidth onClick={() => setCount((prev) => prev * 2)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((prev) => prev * 2)}
+        variant="outlined"
+      >
         Double
       </Button>
-      <Button fullWidth onClick={() => setCount((prev) => prev + 1)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((prev) => prev + 1)}
+        variant="outlined"
+      >
         Increment
       </Button>
-      <Button fullWidth onClick={back}>
+      <Button fullWidth onClick={back} variant="outlined">
         Back
       </Button>
-      <Button fullWidth onClick={forward}>
+      <Button fullWidth onClick={forward} variant="outlined">
         Forward
       </Button>
-      <Button fullWidth onClick={() => go(2)}>
+      <Button fullWidth onClick={() => go(2)} variant="outlined">
         Go To Index 2
       </Button>
     </Stack>

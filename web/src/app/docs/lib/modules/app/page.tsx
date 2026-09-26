@@ -212,7 +212,7 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
-          <SectionHeading id={`${pageId}-nextjs-app`} level={1}>
+          <SectionHeading id={`${pageId}-nextjs-app`} level={2}>
             Next.js (App Router)
           </SectionHeading>
 
@@ -225,7 +225,7 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
-          <SectionHeading id={`${pageId}-nextjs-pages`} level={1}>
+          <SectionHeading id={`${pageId}-nextjs-pages`} level={2}>
             Next.js (Pages Router)
           </SectionHeading>
 
@@ -237,7 +237,7 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
-          <SectionHeading id={`${pageId}-react-router`} level={1}>
+          <SectionHeading id={`${pageId}-react-router`} level={2}>
             React Router
           </SectionHeading>
 
@@ -250,7 +250,7 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
-          <SectionHeading id={`${pageId}-remix`} level={1}>
+          <SectionHeading id={`${pageId}-remix`} level={2}>
             Remix
           </SectionHeading>
 
@@ -262,7 +262,7 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
-          <SectionHeading id={`${pageId}-tanstack-router`} level={1}>
+          <SectionHeading id={`${pageId}-tanstack-router`} level={2}>
             TanStack Router
           </SectionHeading>
 

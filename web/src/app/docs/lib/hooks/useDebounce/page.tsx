@@ -10,8 +10,8 @@ import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import getPageId from "~/utils/getPageId";
 
-import UsageExample from "./_examples/usePostDebounce-usage";
-import usageExample from "./_examples/usePostDebounce-usage?raw";
+import UsageExample from "./_examples/useDebounce-usage";
+import usageExample from "./_examples/useDebounce-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
@@ -20,7 +20,7 @@ export default async function Page() {
     <Stack spacing={4}>
       <Stack spacing={2}>
         <Typography variant="subtitle1">
-          The <Code>usePostDebounce</Code> is a hook that allows a component to
+          The <Code>useDebounce</Code> is a hook that allows a component to
           delay the execution of a callback function for a specified amount of
           time.
         </Typography>
@@ -34,7 +34,7 @@ export default async function Page() {
           </SectionHeading>
           <Typography>
             The hook uses a built-in <Code>useEffect</Code> hook and the{" "}
-            <Code>useTimeout</Code> hook. <Code>usePostDebounce</Code> takes in
+            <Code>useTimeout</Code> hook. <Code>useDebounce</Code> takes in
             three arguments:
           </Typography>
           <List dense>
@@ -58,10 +58,10 @@ export default async function Page() {
             </BulletListItem>
           </List>
           <Typography>
-            <Code>usePostDebounce</Code> hook uses the <Code>useTimeout</Code>{" "}
-            hook to create a timeout that will invoke callback function after
-            the specified delay. The <Code>useEffect</Code> hook is used to set
-            the timeout on mount and clear it on unmount. The first{" "}
+            <Code>useDebounce</Code> hook uses the <Code>useTimeout</Code> hook
+            to create a timeout that will invoke callback function after the
+            specified delay. The <Code>useEffect</Code> hook is used to set the
+            timeout on mount and clear it on unmount. The first{" "}
             <Code>useEffect</Code> will call the reset function when any
             dependencies change, and the second <Code>useEffect</Code> call the
             clear function when the component unmounts.
@@ -75,7 +75,7 @@ export default async function Page() {
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
         </SectionHeading>
-        <DependencyTable file="hooks/usePostDebounce.ts" />
+        <DependencyTable file="hooks/useDebounce.ts" />
       </Stack>
     </Stack>
   );

@@ -32,7 +32,7 @@ const navigation: Navigation = [
   {
     title: "Settings",
     href: "/settings",
-    match: "prefix",
+    match: "exact",
     children: [
       {
         title: "Profile",
@@ -71,6 +71,7 @@ function BreadcrumbDisplay() {
             </Typography>
           ) : (
             <Link
+              color="inherit"
               component="button"
               key={item.href}
               onClick={() => {
@@ -112,21 +113,15 @@ export default function App() {
         <Typography variant="h4">Breadcrumbs</Typography>
 
         <Stack direction="row" spacing={1}>
-          <Button onClick={() => setPathname("/")} variant="outlined">
-            Dashboard
-          </Button>
-          <Button
-            onClick={() => setPathname("/settings/profile")}
-            variant="outlined"
-          >
-            Profile
-          </Button>
-          <Button
-            onClick={() => setPathname("/settings/team")}
-            variant="outlined"
-          >
-            Team
-          </Button>
+          {["/", "/settings/profile", "/settings/team"].map((route, index) => (
+            <Button
+              key={index}
+              onClick={() => setPathname(route)}
+              variant={pathname === route ? "contained" : "outlined"}
+            >
+              {route}
+            </Button>
+          ))}
         </Stack>
 
         <BreadcrumbDisplay />

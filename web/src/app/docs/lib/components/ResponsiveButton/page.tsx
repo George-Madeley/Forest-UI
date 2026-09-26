@@ -52,8 +52,8 @@ export default async function Page() {
   return (
     <Stack spacing={4}>
       <MuiEnhancedChip
-        componentName="InfoLabel"
-        overridePath="/components/InfoLabel/infoLabelOverrides"
+        componentName="ResponsiveButton"
+        overridePath="/components/ResponsiveButton/responsiveButtonOverrides"
       />
       <Stack spacing={2}>
         <Typography variant="subtitle1">

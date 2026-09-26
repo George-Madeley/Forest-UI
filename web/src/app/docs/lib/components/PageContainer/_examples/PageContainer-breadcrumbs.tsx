@@ -1,21 +1,13 @@
 "use client";
 
 import PageContainer from "@forest/ui/components/PageContainer";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
-
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
 
 const navigation: Navigation = [
   {
@@ -26,22 +18,22 @@ const navigation: Navigation = [
   {
     title: "Workspace",
     href: "/workspace",
-    match: "prefix",
+    match: "exact",
     children: [
       {
         title: "Projects",
         href: "/workspace/projects",
-        match: "prefix",
+        match: "exact",
         children: [
           {
             title: "Design System",
             href: "/workspace/projects/design-system",
-            match: "prefix",
+            match: "exact",
             children: [
               {
                 title: "Components",
                 href: "/workspace/projects/design-system/components",
-                match: "prefix",
+                match: "exact",
                 children: [
                   {
                     title: "PageContainer",
@@ -83,8 +75,8 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
-      <Stack spacing={2} sx={{ minHeight: "100vh", p: 2 }}>
+    <RouterProvider router={router}>
+      <Stack spacing={2} sx={{ p: 2, width: "100%" }}>
         <Typography color="text.secondary" variant="body2">
           Select a route to see breadcrumb collapsing in action.
         </Typography>
@@ -102,13 +94,19 @@ export default function App() {
           ))}
         </Stack>
 
-        <PageContainer breadcrumbLimit={3} hideIcons navigation={navigation}>
+        <PageContainer
+          breadcrumbLimit={3}
+          hideIcons
+          maxWidth={false}
+          navigation={navigation}
+          sx={{ height: "700px", width: "100%" }}
+        >
           <Typography>
             The breadcrumb row collapses leading items when the number of
             breadcrumbs exceeds <code>breadcrumbLimit</code>.
           </Typography>
         </PageContainer>
       </Stack>
-    </AppProvider>
+    </RouterProvider>
   );
 }

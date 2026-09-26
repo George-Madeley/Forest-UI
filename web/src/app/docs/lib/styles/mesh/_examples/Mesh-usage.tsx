@@ -1,16 +1,13 @@
 "use client";
 import getMesh from "@forest/ui/styles/getMesh";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
 
 export default function App() {
   return (
-    <Stack
+    <Box
       sx={{
-        alignItems: "center",
-        justifyContent: "center",
-        width: "50%",
-        height: "50%",
+        width: "100%",
+        height: "250px",
         ...getMesh(
           (theme) => theme.palette.primary.main,
           [
@@ -21,10 +18,6 @@ export default function App() {
           0.35
         ),
       }}
-    >
-      <Typography sx={{ fontWeight: 700 }} variant="h3">
-        MESH
-      </Typography>
-    </Stack>
+    />
   );
 }

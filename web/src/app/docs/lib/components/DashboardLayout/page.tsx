@@ -877,59 +877,63 @@ export default async function Page() {
       <Divider flexItem />
 
       <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dashboard-item-css-classes`}>
-          <Code>DashboardItem</Code> CSS classes
+        <SectionHeading id={`${pageId}-css-classes`}>
+          CSS classes
         </SectionHeading>
-
-        <Typography>
-          <Code>DashboardItem</Code> exposes utility classes for its rendered
-          slots and state modifiers. These classes are useful when replacing the
-          default item renderer or applying targeted styling to individual
-          navigation rows.
-        </Typography>
-
-        <CssClassesTable
-          componentName="ForestDashboardItem"
-          cssClasses={dashboardItemCssClasses}
-          id={`${pageId}-dashboard-item-css-classes-table`}
-        />
-      </Stack>
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dashboard-list-css-classes`}>
-          <Code>DashboardList</Code> CSS classes
-        </SectionHeading>
-
-        <Typography>
-          <Code>DashboardList</Code> exposes utility classes for each navigation
-          level, section headers, dividers, and rendering-state modifiers. These
-          classes apply independently to each recursive list instance.
-        </Typography>
-
-        <CssClassesTable
-          componentName="ForestDashboardList"
-          cssClasses={dashboardListCssClasses}
-          id={`${pageId}-dashboard-list-css-classes-table`}
-        />
-      </Stack>
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dashboard-layout-css-classes`}>
-          <Code>DashboardLayout</Code> CSS classes
-        </SectionHeading>
-
-        <Typography>
-          <Code>DashboardLayout</Code> exposes utility classes for its rendered
-          slots and state modifiers. These classes are useful when replacing the
-          default item renderer or applying targeted styling to individual
-          navigation rows.
-        </Typography>
-
-        <CssClassesTable
-          componentName="ForestDashboardLayout"
-          cssClasses={dashboardLayoutCssClasses}
-          id={`${pageId}-dashboard-layout-css-classes-table`}
-        />
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-dashboard-item-css-classes`} level={2}>
+            <Code>DashboardItem</Code> CSS classes
+          </SectionHeading>
+          <Typography>
+            <Code>DashboardItem</Code> exposes utility classes for its rendered
+            slots and state modifiers. These classes are useful when replacing
+            the default item renderer or applying targeted styling to individual
+            navigation rows.
+          </Typography>
+          <CssClassesTable
+            componentName="ForestDashboardItem"
+            cssClasses={dashboardItemCssClasses}
+            hideHeading
+            id={`${pageId}-dashboard-item-css-classes-table`}
+          />
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-dashboard-list-css-classes`} level={2}>
+            <Code>DashboardList</Code> CSS classes
+          </SectionHeading>
+          <Typography>
+            <Code>DashboardList</Code> exposes utility classes for each
+            navigation level, section headers, dividers, and rendering-state
+            modifiers. These classes apply independently to each recursive list
+            instance.
+          </Typography>
+          <CssClassesTable
+            componentName="ForestDashboardList"
+            cssClasses={dashboardListCssClasses}
+            hideHeading
+            id={`${pageId}-dashboard-list-css-classes-table`}
+          />
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading
+            id={`${pageId}-dashboard-layout-css-classes`}
+            level={2}
+          >
+            <Code>DashboardLayout</Code> CSS classes
+          </SectionHeading>
+          <Typography>
+            <Code>DashboardLayout</Code> exposes utility classes for its
+            rendered slots and state modifiers. These classes are useful when
+            replacing the default item renderer or applying targeted styling to
+            individual navigation rows.
+          </Typography>
+          <CssClassesTable
+            componentName="ForestDashboardLayout"
+            cssClasses={dashboardLayoutCssClasses}
+            hideHeading
+            id={`${pageId}-dashboard-layout-css-classes-table`}
+          />
+        </Stack>
       </Stack>
 
       <Stack spacing={2}>

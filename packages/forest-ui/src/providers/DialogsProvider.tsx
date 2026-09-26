@@ -7,7 +7,7 @@ import { PropsWithChildren, useId, useMemo, useRef, useState } from "react";
 
 import dialogsContext, {
   DialogComponent,
-  DialogsContext,
+  DialogSlots,
   OpenDialog,
 } from "../contexts/dialogsContext";
 import { OpenDialogOptions } from "../types/dialogs";
@@ -72,7 +72,7 @@ export interface DialogProviderProps extends PropsWithChildren {
   /**
    * Override the default dialog components with custom dialogs
    */
-  Components?: DialogsContext["Components"];
+  slots?: DialogSlots;
 }
 
 /**
@@ -83,7 +83,7 @@ export default function DialogsProvider({
   children,
   unmountAfter = 1000,
   container,
-  Components = {},
+  slots = {},
 }: DialogProviderProps) {
   /**
    * Stack of opened dialogs
@@ -174,9 +174,9 @@ export default function DialogsProvider({
     () => ({
       open: requestDialog,
       close: closeDialog,
-      Components,
+      slots,
     }),
-    [requestDialog, closeDialog, Components]
+    [requestDialog, closeDialog, slots]
   );
 
   return (

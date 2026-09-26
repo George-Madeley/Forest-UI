@@ -1,5 +1,5 @@
 "use client";
-import usePostDebounce from "@forest/ui/hooks/usePostDebounce";
+import useDebounce from "@forest/ui/hooks/useDebounce";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -8,7 +8,7 @@ import { useState } from "react";
 export default function App() {
   const [count, setCount] = useState(10);
   const [debounceCount, setDebounceCount] = useState(10);
-  usePostDebounce(() => setDebounceCount(count), 1000, [count]);
+  useDebounce(() => setDebounceCount(count), 1000, [count]);
 
   return (
     <Stack
@@ -23,7 +23,11 @@ export default function App() {
     >
       <Typography>Count: {count}</Typography>
       <Typography>Debounced Count: {debounceCount}</Typography>
-      <Button fullWidth onClick={() => setCount((c) => c + 1)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((c) => c + 1)}
+        variant="outlined"
+      >
         Increment
       </Button>
     </Stack>

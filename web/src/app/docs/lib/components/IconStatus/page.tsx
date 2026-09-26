@@ -242,7 +242,7 @@ export default async function Page() {
       </Stack>
       <Divider flexItem />
       <CssClassesTable
-        componentName="ForestIconStatus#"
+        componentName="ForestIconStatus"
         cssClasses={cssClasses}
         id={`${pageId}-css-classes`}
       />

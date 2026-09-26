@@ -19,13 +19,13 @@ export default function App() {
       }}
     >
       <Typography>{value.toString()}</Typography>
-      <Button fullWidth onClick={toggleValue}>
+      <Button fullWidth onClick={toggleValue} variant="outlined">
         Toggle
       </Button>
-      <Button fullWidth onClick={() => toggleValue(true)}>
+      <Button fullWidth onClick={() => toggleValue(true)} variant="outlined">
         Make True
       </Button>
-      <Button fullWidth onClick={() => toggleValue(false)}>
+      <Button fullWidth onClick={() => toggleValue(false)} variant="outlined">
         Make False
       </Button>
     </Stack>

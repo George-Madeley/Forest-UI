@@ -37,14 +37,6 @@ export default function useTimeout(callback: () => unknown, delay: number) {
   }, []);
 
   /**
-   * starts the timeout anytime the delay period changes
-   */
-  useEffect(() => {
-    set();
-    return clear;
-  }, [delay, set, clear]);
-
-  /**
    * Resets the timeout
    */
   const reset = useCallback(() => {

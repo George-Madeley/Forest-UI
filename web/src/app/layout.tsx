@@ -39,11 +39,11 @@ export default function Layout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <DialogsProvider>
-            <Suspense fallback={<LinearProgress />}>
-              <NextAppProvider theme={theme}>{children}</NextAppProvider>
-            </Suspense>
-          </DialogsProvider>
+          <Suspense fallback={<LinearProgress />}>
+            <NextAppProvider theme={theme}>
+              <DialogsProvider>{children}</DialogsProvider>
+            </NextAppProvider>
+          </Suspense>
         </AppRouterCacheProvider>
       </body>
     </html>

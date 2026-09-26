@@ -332,7 +332,7 @@ const NotiWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function NotiWrapper(props, ref) {
-  const { info, severity, slotProps } = props;
+  const { info, severity, slotProps, slots } = props;
   const { addNoti } = useNoti();
 
   /**
@@ -351,11 +351,12 @@ const NotiWrapper = forwardRef<
       {...props}
       infoButton={
         <InfoLabelIconButton
+          className={infoLabelClasses.button}
           onClick={handleClick}
           ownerState={{ hasInfo: !!props.info }}
           tabIndex={-1}
         >
-          <Icon severity={props.severity} />
+          <Icon severity={props.severity} slots={slots} />
         </InfoLabelIconButton>
       }
     />
@@ -383,10 +384,12 @@ const AlertWrapper = forwardRef<
 
   return (
     <InfoLabelStack
+      className={infoLabelClasses.stack}
       direction={position === "above" ? "column" : "column-reverse"}
     >
       <Collapse in={open} sx={{ ml: nested }}>
         <InfoLabelAlert
+          className={infoLabelClasses.alert}
           {...alertProps}
           ownerState={{ position }}
           severity={props.severity ?? "info"}
@@ -399,11 +402,12 @@ const AlertWrapper = forwardRef<
         {...props}
         infoButton={
           <InfoLabelIconButton
+            className={infoLabelClasses.button}
             onClick={handleClick}
             ownerState={{ hasInfo: !!props.info }}
             tabIndex={-1}
           >
-            <Icon cancel={open} severity={props.severity} />
+            <Icon cancel={open} severity={props.severity} slots={props.slots} />
           </InfoLabelIconButton>
         }
       />
@@ -447,11 +451,12 @@ const TooltipWrapper = forwardRef<
           }}
         >
           <InfoLabelIconButton
+            className={infoLabelClasses.button}
             onClick={handleClick}
             ownerState={{ hasInfo: !!props.info }}
             tabIndex={-1}
           >
-            <Icon cancel={open} severity={props.severity} />
+            <Icon cancel={open} severity={props.severity} slots={props.slots} />
           </InfoLabelIconButton>
         </Tooltip>
       }
@@ -492,6 +497,7 @@ const InfoLabelLayout = forwardRef<
   return (
     <InfoLabelRoot
       className={[
+        infoLabelClasses.root,
         size === "small" ? infoLabelClasses.small : infoLabelClasses.medium,
         props.disabled ? infoLabelClasses.disabled : "",
       ].join(" ")}
@@ -502,6 +508,7 @@ const InfoLabelLayout = forwardRef<
         <>
           <InfoLabelRoot container size={12}>
             <InfoLabelText
+              className={infoLabelClasses.label}
               ownerState={{ disabled: props.disabled, nested }}
               size="grow"
             >
@@ -513,14 +520,22 @@ const InfoLabelLayout = forwardRef<
               </InfoLabelButtonContainer>
             )}
           </InfoLabelRoot>
-          <InfoLabelChild ownerState={{ nested }} size={12}>
+          <InfoLabelChild
+            className={infoLabelClasses.child}
+            ownerState={{ nested }}
+            size={12}
+          >
             {props.children}
           </InfoLabelChild>
         </>
       )}
       {size === "small" && !props.label && (
         <>
-          <InfoLabelChild ownerState={{ nested }} size="grow">
+          <InfoLabelChild
+            className={infoLabelClasses.child}
+            ownerState={{ nested }}
+            size="grow"
+          >
             {props.children}
           </InfoLabelChild>
           {props.info && (
@@ -534,6 +549,7 @@ const InfoLabelLayout = forwardRef<
         <>
           {props.label && (
             <InfoLabelText
+              className={infoLabelClasses.label}
               ownerState={{ disabled: props.disabled, nested }}
               size={{ xs: 9, md: 3 }}
             >
@@ -541,6 +557,7 @@ const InfoLabelLayout = forwardRef<
             </InfoLabelText>
           )}
           <InfoLabelChild
+            className={infoLabelClasses.child}
             ownerState={{ nested: props.label ? 0 : nested }}
             size="grow"
           >

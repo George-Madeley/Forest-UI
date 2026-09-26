@@ -16,6 +16,7 @@ function ConfirmExample() {
       "This action cannot be undone. Do you want to continue?",
       {
         title: "Delete item",
+        severity: "error",
       }
     );
 
@@ -30,7 +31,12 @@ function ConfirmExample() {
     <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
       <Typography>{message}</Typography>
 
-      <Button color="error" onClick={handleDelete} variant="contained">
+      <Button
+        color="error"
+        fullWidth
+        onClick={handleDelete}
+        variant="contained"
+      >
         Delete item
       </Button>
     </Stack>

@@ -1,34 +1,30 @@
 "use client";
 
 import DashboardLayout from "@forest/ui/components/DashboardLayout";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
-import Avatar from "@mui/material/Avatar";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import PersonIcon from "@mui/icons-material/Person";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
-
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
 
 const navigation: Navigation = [
   {
     title: "Dashboard",
     href: "/",
     match: "exact",
+    icon: <DashboardIcon />,
   },
   {
     title: "Users",
     href: "/users",
     match: "prefix",
+    icon: <PersonIcon />,
   },
 ];
 
@@ -47,26 +43,17 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
+    <RouterProvider router={router}>
       <DashboardLayout
         branding={{
           title: "Northstar",
           homeUrl: "/",
-          logo: (
-            <Avatar
-              alt="Northstar"
-              sx={{
-                width: 32,
-                height: 32,
-                fontSize: 12,
-                bgcolor: "primary.main",
-              }}
-            >
-              N
-            </Avatar>
-          ),
+          logo: <AutoAwesomeIcon />,
         }}
         navigation={navigation}
+        sx={{
+          height: "700px",
+        }}
       >
         <Box sx={{ p: 3 }}>
           <Paper sx={{ p: 3 }}>
@@ -80,6 +67,6 @@ export default function App() {
           </Paper>
         </Box>
       </DashboardLayout>
-    </AppProvider>
+    </RouterProvider>
   );
 }

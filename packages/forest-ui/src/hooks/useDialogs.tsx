@@ -52,7 +52,7 @@ export default function useDialogs(): DialogHook {
     );
   }
 
-  const { open, close, Components } = ctx;
+  const { open, close, slots: Components } = ctx;
 
   const {
     Alert = AlertDialog,

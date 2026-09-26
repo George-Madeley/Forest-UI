@@ -27,7 +27,7 @@ function AlertExample() {
         message.
       </Typography>
 
-      <Button onClick={handleOpenAlert} variant="contained">
+      <Button fullWidth onClick={handleOpenAlert} variant="contained">
         Show alert
       </Button>
     </Stack>

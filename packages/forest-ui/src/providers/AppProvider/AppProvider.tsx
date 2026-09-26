@@ -3,10 +3,10 @@
 import { Theme } from "@mui/material/styles";
 import { PropsWithChildren } from "react";
 
-import routerContext from "../../contexts/routerContext";
 import windowContext from "../../contexts/windowContext";
 import { Router } from "../../types/router";
 import AppThemeProvider from "../AppThemeProvider";
+import RouterProvider from "../RouterProvider";
 
 export interface AppProviderProps extends PropsWithChildren {
   /**
@@ -40,7 +40,7 @@ export default function AppProvider(props: AppProviderProps) {
 
   return (
     <windowContext.Provider value={props.appWindow}>
-      <routerContext.Provider value={props.router}>
+      <RouterProvider router={props.router}>
         <AppThemeProvider
           appWindow={props.appWindow}
           colorSchemeStorageKey={colorSchemeStorageKey}
@@ -50,7 +50,7 @@ export default function AppProvider(props: AppProviderProps) {
         >
           {props.children}
         </AppThemeProvider>
-      </routerContext.Provider>
+      </RouterProvider>
     </windowContext.Provider>
   );
 }

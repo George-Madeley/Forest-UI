@@ -1,37 +1,33 @@
 "use client";
 
 import DashboardLayout from "@forest/ui/components/DashboardLayout";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import AddIcon from "@mui/icons-material/Add";
+import DashboardIcon from "@mui/icons-material/Dashboard";
 import BellIcon from "@mui/icons-material/Notifications";
+import PersonIcon from "@mui/icons-material/Person";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
-
 const navigation: Navigation = [
   {
-    title: "Overview",
+    title: "Dashboard",
     href: "/",
     match: "exact",
+    icon: <DashboardIcon />,
   },
   {
-    title: "Messages",
-    href: "/messages",
+    title: "Users",
+    href: "/users",
     match: "prefix",
+    icon: <PersonIcon />,
   },
 ];
 
@@ -50,7 +46,7 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
+    <RouterProvider router={router}>
       <DashboardLayout
         branding={{ title: "Inbox" }}
         navigation={navigation}
@@ -71,6 +67,9 @@ export default function App() {
             </>
           ),
         }}
+        sx={{
+          height: "700px",
+        }}
       >
         <Box sx={{ p: 3 }}>
           <Paper sx={{ p: 3 }}>
@@ -83,6 +82,6 @@ export default function App() {
           </Paper>
         </Box>
       </DashboardLayout>
-    </AppProvider>
+    </RouterProvider>
   );
 }

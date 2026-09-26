@@ -282,7 +282,6 @@ export default async function Page() {
           <CodePreview code={breadcrumbsExample} language="tsx">
             <BreadcrumbsExample />
           </CodePreview>
-          =
         </Stack>
 
         <Stack spacing={2}>

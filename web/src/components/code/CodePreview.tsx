@@ -77,9 +77,10 @@ export default function CodePreview(props: CodePreviewProps) {
             sx={{
               width: "100%",
               minHeight: "200px",
+              maxHeight: "800px",
               p: 4,
               display: "flex",
-              alignItems: "center",
+              alignItems: "safe center",
               justifyContent: "safe center",
               position: "relative",
               overflow: "auto",

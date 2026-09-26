@@ -15,7 +15,6 @@ import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import getPageId from "~/utils/getPageId";
 
-import UsageExample from "./_examples/AwesomeIcon-usage";
 import usageExample from "./_examples/AwesomeIcon-usage?raw";
 
 export default async function Page() {
@@ -72,9 +71,7 @@ export default async function Page() {
             prop which operated the exact same way as the{" "}
             <Code>FontAwesomeIcon</Code> <Code>icon</Code> prop.
           </Typography>
-          <CodePreview code={usageExample} language="tsx">
-            <UsageExample />
-          </CodePreview>
+          <CodePreview code={usageExample} language="tsx" />
           <Typography>
             The <Code>AwesomeIcon</Code> exposes the rest of the{" "}
             <Code>FontAwesomeIcon</Code> props via the <Code>slotProps</Code>{" "}

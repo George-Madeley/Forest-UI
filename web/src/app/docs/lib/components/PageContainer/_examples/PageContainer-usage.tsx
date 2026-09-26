@@ -1,21 +1,13 @@
 "use client";
 
 import PageContainer from "@forest/ui/components/PageContainer";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
-
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
 
 const navigation: Navigation = [
   {
@@ -26,7 +18,7 @@ const navigation: Navigation = [
   {
     title: "Settings",
     href: "/settings",
-    match: "prefix",
+    match: "exact",
     children: [
       {
         title: "Profile",
@@ -39,21 +31,6 @@ const navigation: Navigation = [
     ],
   },
 ];
-
-function PageContent() {
-  return (
-    <Stack spacing={2}>
-      <Typography>
-        This content is rendered inside the <code>PageContainer</code> body.
-      </Typography>
-
-      <Typography color="text.secondary">
-        The title and breadcrumbs are resolved from the current navigation
-        pathname.
-      </Typography>
-    </Stack>
-  );
-}
 
 export default function App() {
   const [pathname, setPathname] = useState("/settings/team");
@@ -70,8 +47,8 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
-      <Stack spacing={2} sx={{ minHeight: "100vh", p: 2 }}>
+    <RouterProvider router={router}>
+      <Stack spacing={2} sx={{ p: 2, width: "100%" }}>
         <Stack direction="row" spacing={1}>
           <Button
             onClick={() => setPathname("/")}
@@ -97,10 +74,24 @@ export default function App() {
           </Button>
         </Stack>
 
-        <PageContainer navigation={navigation}>
-          <PageContent />
+        <PageContainer
+          maxWidth={false}
+          navigation={navigation}
+          sx={{ height: "700px", width: "100%" }}
+        >
+          <Stack spacing={2}>
+            <Typography>
+              This content is rendered inside the <code>PageContainer</code>{" "}
+              body.
+            </Typography>
+
+            <Typography color="text.secondary">
+              The title and breadcrumbs are resolved from the current navigation
+              pathname.
+            </Typography>
+          </Stack>
         </PageContainer>
       </Stack>
-    </AppProvider>
+    </RouterProvider>
   );
 }

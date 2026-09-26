@@ -2,7 +2,6 @@
 
 import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
-import Stack, { StackProps } from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
@@ -37,20 +36,30 @@ export interface CoordinateDmsFieldProps extends Omit<
   /**
    * Spacing between split fields.
    */
-  spacing?: StackProps["spacing"];
+  spacing?: number;
+}
+
+/**
+ * Internal visual/computed state passed to styled slots.
+ */
+export interface CoordinateDmsFieldOwnerState {
+  /**
+   * Spacing between the split fields.
+   */
+  spacing?: number;
 }
 
 /**
  * Root stack for the DMS field.
  */
-const CoordinateDmsFieldRoot = styled(Stack, {
+const CoordinateDmsFieldRoot = styled("div", {
   name: "ForestCoordinateDMSField",
   slot: "root",
-})({
+})<{ ownerState: CoordinateDmsFieldOwnerState }>(({ ownerState, theme }) => ({
   display: "flex",
-  gap: "8px",
+  gap: theme.spacing(ownerState.spacing ?? 1),
   flexDirection: "row",
-});
+}));
 
 /**
  * Input element for DMS subfields.
@@ -248,7 +257,7 @@ export const CoordinateDmsField = forwardRef<
   };
 
   return (
-    <CoordinateDmsFieldRoot ref={ref} spacing={spacing}>
+    <CoordinateDmsFieldRoot ownerState={{ spacing }} ref={ref}>
       <CoordinateDmsFieldInput
         {...textFieldProps}
         inputMode="numeric"

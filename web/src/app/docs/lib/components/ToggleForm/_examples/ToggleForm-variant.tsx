@@ -1,5 +1,5 @@
 "use client";
-import InfoLabel from "@forest/ui/components/InfoLabel";
+import InfoLabel, { infoLabelClasses } from "@forest/ui/components/InfoLabel";
 import PasswordField from "@forest/ui/components/PasswordField";
 import ToggleForm from "@forest/ui/components/ToggleForm";
 import Switch from "@mui/material/Switch";
@@ -20,6 +20,11 @@ export default function App() {
         </InfoLabel>
       }
       open={open}
+      sx={{
+        [`& .${infoLabelClasses.root}`]: {
+          p: 2,
+        },
+      }}
       variant="outlined"
     >
       <InfoLabel info="Username" label="Username" nested={1}>

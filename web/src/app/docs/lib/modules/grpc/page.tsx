@@ -9,6 +9,7 @@ import Link from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import getPageId from "~/utils/getPageId";
@@ -55,9 +56,7 @@ export default async function Page() {
               following command and arguments:
             </Typography>
             <Box sx={{ overflowX: "scroll", width: "100%" }}>
-              <pre>
-                <Code>{tsProtoExample}</Code>
-              </pre>
+              <CodeBlock language="bash">{tsProtoExample}</CodeBlock>
             </Box>
             <Alert severity="info">
               <AlertTitle>
@@ -127,9 +126,7 @@ export default async function Page() {
               the name of the RPC service in your proto files.
             </Typography>
             <Box sx={{ overflowX: "auto", width: "100%" }}>
-              <pre>
-                <Code>{createGrpcExample}</Code>
-              </pre>
+              <CodeBlock language="tsx">{createGrpcExample}</CodeBlock>
             </Box>
             <Typography>
               Now, you need to <i>provide</i> your <Code>GrpcProvider</Code> to
@@ -137,9 +134,7 @@ export default async function Page() {
               to the provider which is the URL of your gRPC Web Proxy.
             </Typography>
             <Box sx={{ overflowX: "auto", width: "100%" }}>
-              <pre>
-                <Code>{providerExample}</Code>
-              </pre>
+              <CodeBlock language="tsx">{providerExample}</CodeBlock>
             </Box>
             <Typography>
               Now you can use the returned hooks throughout your app in child

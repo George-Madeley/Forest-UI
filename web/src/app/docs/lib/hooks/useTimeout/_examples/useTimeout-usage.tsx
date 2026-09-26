@@ -7,7 +7,7 @@ import { useState } from "react";
 
 export default function App() {
   const [count, setCount] = useState(10);
-  const { clear, reset } = useTimeout(() => setCount(0), 1000);
+  const { clear, reset } = useTimeout(() => setCount(0), 3000);
 
   return (
     <Stack
@@ -21,13 +21,17 @@ export default function App() {
       }}
     >
       <Typography>Count: {count}</Typography>
-      <Button fullWidth onClick={() => setCount((prev) => prev + 1)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((prev) => prev + 1)}
+        variant="outlined"
+      >
         Increment
       </Button>
-      <Button fullWidth onClick={clear}>
+      <Button fullWidth onClick={clear} variant="outlined">
         Clear Timeout
       </Button>
-      <Button fullWidth onClick={reset}>
+      <Button fullWidth onClick={reset} variant="outlined">
         Reset Timeout
       </Button>
     </Stack>

@@ -3,6 +3,7 @@
 *::-webkit-scrollbar {
   display: block;
   width: 5px;
+  height: 5px;
 }
 
 *::-webkit-scrollbar-track {

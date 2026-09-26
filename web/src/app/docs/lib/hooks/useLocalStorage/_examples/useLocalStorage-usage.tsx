@@ -29,10 +29,11 @@ export default function App() {
         onClick={() =>
           setOriginal((prev) => (prev === "hello" ? "goodbye" : "hello"))
         }
+        variant="outlined"
       >
         Toggle Original
       </Button>
-      <Button fullWidth onClick={() => removeOriginal()}>
+      <Button fullWidth onClick={() => removeOriginal()} variant="outlined">
         Remove Original
       </Button>
     </Stack>

@@ -76,6 +76,13 @@ export default async function Page() {
             Finally, the <Code>useEffect</Code> hook ensures that the functions
             are only recreated when their dependencies change.
           </Typography>
+          <Typography>
+            In the following example, the count can be incremented as per
+            normal. Clicking Reset will start a three second timer which, when
+            over, clears the state. If Clear is clicked during the three second
+            timeout, the timer will be deleted and the state will not be
+            cleared.
+          </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />
           </CodePreview>

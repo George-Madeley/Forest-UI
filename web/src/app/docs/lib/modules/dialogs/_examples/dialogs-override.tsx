@@ -10,7 +10,7 @@ function MyCustomConfirmDialog(props: ConfirmDialogProps) {
 export default function App() {
   return (
     <DialogsProvider
-      Components={{
+      slots={{
         Confirm: MyCustomConfirmDialog,
       }}
     >

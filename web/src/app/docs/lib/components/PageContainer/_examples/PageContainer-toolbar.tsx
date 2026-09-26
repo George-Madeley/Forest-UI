@@ -1,22 +1,14 @@
 "use client";
 
 import PageContainer from "@forest/ui/components/PageContainer";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import AddIcon from "@mui/icons-material/Add";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
-
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
 
 const navigation: Navigation = [
   {
@@ -27,7 +19,7 @@ const navigation: Navigation = [
   {
     title: "Projects",
     href: "/projects",
-    match: "prefix",
+    match: "exact",
   },
 ];
 
@@ -47,8 +39,8 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
-      <Stack spacing={2} sx={{ minHeight: "100vh", p: 2 }}>
+    <RouterProvider router={router}>
+      <Stack spacing={2} sx={{ p: 2, width: "100%" }}>
         <Stack direction="row" spacing={1}>
           <Button
             onClick={() => setPathname("/")}
@@ -66,6 +58,7 @@ export default function App() {
         </Stack>
 
         <PageContainer
+          maxWidth={false}
           navigation={navigation}
           slots={{
             toolbar: (
@@ -78,6 +71,7 @@ export default function App() {
               </Button>
             ),
           }}
+          sx={{ height: "700px", width: "100%" }}
         >
           <Stack spacing={2}>
             <Typography>
@@ -91,6 +85,6 @@ export default function App() {
           </Stack>
         </PageContainer>
       </Stack>
-    </AppProvider>
+    </RouterProvider>
   );
 }

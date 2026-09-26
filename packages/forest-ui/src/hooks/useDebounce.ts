@@ -12,7 +12,7 @@ import useTimeout from "./useTimeout";
  * @param delay - the amount of time to wait for.
  * @param dependencies - The dependency array.
  */
-export default function usePostDebounce(
+export default function useDebounce(
   callback: () => unknown,
   delay: number,
   dependencies: DependencyList

@@ -62,6 +62,12 @@ export default async function Page() {
             code and sets the reference to false. Else, it continues without
             calling the callback.
           </Typography>
+          <Typography>
+            In the following examples, the <Code>useOnMount</Code> hook relies
+            on the <Code>count</Code> variable but it only runs on start up,
+            showing the notification. It never runs again despite how many times{" "}
+            <Code>count</Code> changes.
+          </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />
           </CodePreview>
@@ -70,6 +76,10 @@ export default async function Page() {
             when called, resets the value of the <Code>firstRenderRef</Code> to
             true so that the next time one of the dependencies change, the
             callback gets run again.
+          </Typography>
+          <Typography>
+            In the following example, once <Code>reset</Code> has been called,
+            the next time <Code>count</Code> change, the callback runs again.
           </Typography>
           <CodePreview code={resetExample} language="tsx">
             <ResetExample />

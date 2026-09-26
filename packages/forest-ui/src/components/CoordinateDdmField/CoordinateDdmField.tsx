@@ -2,7 +2,6 @@
 
 import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
-import Stack, { StackProps } from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
@@ -37,20 +36,30 @@ export interface CoordinateDdmFieldProps extends Omit<
   /**
    * Spacing between the split fields.
    */
-  spacing?: StackProps["spacing"];
+  spacing?: number;
+}
+
+/**
+ * Internal visual/computed state passed to styled slots.
+ */
+export interface CoordinateDdmFieldOwnerState {
+  /**
+   * Spacing between the split fields.
+   */
+  spacing?: number;
 }
 
 /**
  * Root container for the DDM field.
  */
-const CoordinateDdmFieldRoot = styled(Stack, {
+const CoordinateDdmFieldRoot = styled("div", {
   name: "ForestCoordinateDDMField",
   slot: "root",
-})({
+})<{ ownerState: CoordinateDdmFieldOwnerState }>(({ ownerState, theme }) => ({
   display: "flex",
-  gap: "8px",
+  gap: theme.spacing(ownerState.spacing ?? 1),
   flexDirection: "row",
-});
+}));
 
 /**
  * Styled input used for the DDM degree/minutes text fields.
@@ -207,7 +216,7 @@ export const CoordinateDdmField = forwardRef<
   };
 
   return (
-    <CoordinateDdmFieldRoot ref={ref} spacing={spacing}>
+    <CoordinateDdmFieldRoot ownerState={{ spacing }} ref={ref}>
       <CoordinateDdmFieldInput
         {...textFieldProps}
         inputMode="numeric"

@@ -1,6 +1,5 @@
 "use client";
 
-import { StackProps } from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { TextFieldProps } from "@mui/material/TextField";
 
@@ -46,7 +45,7 @@ interface CoordinateFieldProps<Format extends CoordinateFormat> extends Omit<
   /**
    * Vertical/horizontal spacing between split inputs when applicable.
    */
-  spacing?: StackProps["spacing"];
+  spacing?: number;
 }
 
 /**

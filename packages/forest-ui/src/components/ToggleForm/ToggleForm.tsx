@@ -93,23 +93,13 @@ const ToggleFormRoot = styled(Stack, {
     styles.root,
     styles[(props.ownerState as ToggleFormOwnerState).variant],
   ],
-})<{ ownerState: ToggleFormOwnerState }>(({ theme }) => ({
-  variants: [
-    {
-      props: { variant: "outlined" },
-      style: {
-        border: "0px solid",
-        borderColor: theme.palette.divider,
-        borderRadius: "4px",
-      },
-    },
-    {
-      props: { variant: "outlined", open: true },
-      style: {
-        borderWidth: "1px",
-      },
-    },
-  ],
+})<{ ownerState: ToggleFormOwnerState }>(({ ownerState, theme }) => ({
+  ...(ownerState.variant === "outlined" && {
+    borderStyle: "solid",
+    borderRadius: "4px",
+    borderWidth: ownerState.open ? "1px" : "0px",
+    borderColor: (theme.vars ?? theme).palette.divider,
+  }),
 }));
 
 /**
@@ -155,6 +145,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
       slots,
       slotProps,
       children,
+      spacing,
       ...stackProps
     } = props;
 
@@ -170,6 +161,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
         )}
         ownerState={ownerState}
         ref={ref}
+        spacing={spacing}
       >
         {header}
         <CollapseSlot
@@ -183,6 +175,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
           <ToggleFormContent
             className={toggleFormClasses.content}
             ownerState={ownerState}
+            spacing={spacing}
           >
             {children}
           </ToggleFormContent>

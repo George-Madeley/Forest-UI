@@ -26,7 +26,7 @@ const navigation: Navigation = [
   {
     title: "Settings",
     href: "/settings",
-    match: "prefix",
+    match: "exact",
     children: [
       {
         title: "Profile",
@@ -48,13 +48,11 @@ function ActivePageContent() {
       <Typography variant="h5">
         {activePage ? activePage.title : "No matching page"}
       </Typography>
-
       <Typography color="text.secondary">
         {activePage
           ? `Current route: ${activePage.href}`
           : "The current pathname does not match an item in the navigation tree."}
       </Typography>
-
       <Typography variant="body2">
         Breadcrumb items: {activePage?.breadcrumbs.length ?? 0}
       </Typography>
@@ -104,9 +102,7 @@ export default function App() {
     <AppProvider router={router} theme={theme}>
       <Stack spacing={3} sx={{ p: 3 }}>
         <Typography variant="h4">Active page</Typography>
-
         <NavigationControls onNavigate={setPathname} pathname={pathname} />
-
         <ActivePageContent />
       </Stack>
     </AppProvider>

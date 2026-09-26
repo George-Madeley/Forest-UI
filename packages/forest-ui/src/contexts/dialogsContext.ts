@@ -92,6 +92,21 @@ export interface OpenDialog {
  */
 export type CloseDialog = <R>(dialog: Promise<R>, result: R) => Promise<R>;
 
+export interface DialogSlots {
+  /**
+   * The alert dialog component used for the alert variant
+   */
+  Alert?: ComponentType<AlertDialogProps>;
+  /**
+   * The confirm dialog component used for the confirm variant
+   */
+  Confirm?: ComponentType<ConfirmDialogProps>;
+  /**
+   * The prompt dialog component used for the prompt variant
+   */
+  Prompt?: ComponentType<PromptDialogProps>;
+}
+
 export interface DialogsContext {
   /**
    * Method to open a given dialog
@@ -104,20 +119,7 @@ export interface DialogsContext {
   /**
    * Dialog variants and their corresponding component
    */
-  Components: {
-    /**
-     * The alert dialog component used for the alert variant
-     */
-    Alert?: ComponentType<AlertDialogProps>;
-    /**
-     * The confirm dialog component used for the confirm variant
-     */
-    Confirm?: ComponentType<ConfirmDialogProps>;
-    /**
-     * The prompt dialog component used for the prompt variant
-     */
-    Prompt?: ComponentType<PromptDialogProps>;
-  };
+  slots: DialogSlots;
 }
 
 /**

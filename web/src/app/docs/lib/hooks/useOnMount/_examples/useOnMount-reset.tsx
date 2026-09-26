@@ -34,10 +34,14 @@ function Child() {
       }}
     >
       <Typography>Count: {count}</Typography>
-      <Button fullWidth onClick={() => setCount((prev) => prev + 1)}>
+      <Button
+        fullWidth
+        onClick={() => setCount((prev) => prev + 1)}
+        variant="outlined"
+      >
         Increment
       </Button>
-      <Button fullWidth onClick={reset}>
+      <Button fullWidth onClick={reset} variant="outlined">
         Reset
       </Button>
     </Stack>

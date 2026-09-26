@@ -1,41 +1,44 @@
 "use client";
 
 import DashboardLayout from "@forest/ui/components/DashboardLayout";
-import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
+import RouterProvider from "@forest/ui/providers/RouterProvider";
 import type { Navigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
+import AccountTreeIcon from "@mui/icons-material/AccountTree";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import DnsIcon from "@mui/icons-material/Dns";
+import GroupsIcon from "@mui/icons-material/Groups";
+import SettingsIcon from "@mui/icons-material/Settings";
+import StorefrontIcon from "@mui/icons-material/Storefront";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
-
-const theme = createTheme({
-  colorSchemes: {
-    light: {},
-    dark: {},
-  },
-});
 
 const navigation: Navigation = [
   {
     title: "Overview",
     href: "/",
     match: "exact",
+    icon: <DashboardIcon />,
   },
   {
     title: "Projects",
     href: "/projects",
     match: "prefix",
+    icon: <AccountTreeIcon />,
     children: [
       {
         title: "Design System",
         href: "/projects/design-system",
+        icon: <DnsIcon />,
       },
       {
         title: "Marketing",
         href: "/projects/marketing",
+        icon: <StorefrontIcon />,
       },
     ],
   },
@@ -43,14 +46,17 @@ const navigation: Navigation = [
     title: "Settings",
     href: "/settings",
     match: "prefix",
+    icon: <SettingsIcon />,
     children: [
       {
         title: "Team",
         href: "/settings/team",
+        icon: <GroupsIcon />,
       },
       {
         title: "Billing",
         href: "/settings/billing",
+        icon: <AccountBalanceIcon />,
       },
     ],
   },
@@ -71,13 +77,17 @@ export default function App() {
   );
 
   return (
-    <AppProvider router={router} theme={theme}>
+    <RouterProvider router={router}>
       <DashboardLayout
         branding={{
           title: "Acme",
           homeUrl: "/",
         }}
         navigation={navigation}
+        size="medium"
+        sx={{
+          height: "700px",
+        }}
       >
         <Box sx={{ p: 3 }}>
           <Paper sx={{ p: 3 }}>
@@ -94,6 +104,6 @@ export default function App() {
           </Paper>
         </Box>
       </DashboardLayout>
-    </AppProvider>
+    </RouterProvider>
   );
 }

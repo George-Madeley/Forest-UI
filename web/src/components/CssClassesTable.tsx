@@ -44,6 +44,7 @@ interface CssClassesTableProps extends TableContainerProps {
    * The list of SS class descriptors
    */
   cssClasses: CssClassDescriptor[];
+  hideHeading?: boolean;
 }
 
 /**
@@ -53,11 +54,12 @@ export default function CssClassesTable({
   id,
   cssClasses,
   componentName,
+  hideHeading,
   ...tableContainerProps
 }: CssClassesTableProps) {
   return (
     <Stack spacing={2}>
-      <SectionHeading id={id}>CSS Classes</SectionHeading>
+      {!hideHeading && <SectionHeading id={id}>CSS Classes</SectionHeading>}
       <Typography>
         A list of classes applied to the component (and its child components)
         along with their description.

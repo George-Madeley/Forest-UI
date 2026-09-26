@@ -24,6 +24,10 @@ export const forestUiNavItem: Navigation<Route> = [
     kind: "divider",
   },
   { kind: "header", title: "Forest UI" },
+  {
+    title: "Contents",
+    href: "/docs/lib",
+  },
   componentsNavItem,
   hooksNavItem,
   modulesNavItem,

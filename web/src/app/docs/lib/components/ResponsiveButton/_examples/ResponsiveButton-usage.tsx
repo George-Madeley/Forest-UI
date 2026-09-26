@@ -11,8 +11,7 @@ export default function App() {
         tooltip: { placement: "top" },
       }}
       title="Responsive"
-    >
-      Responsive
-    </ResponsiveButton>
+      variant="contained"
+    />
   );
 }
