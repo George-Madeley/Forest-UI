@@ -5,8 +5,8 @@ import NextAppProvider from "@forest/ui/providers/AppProvider/NextAppProvider";
 import DialogsProvider from "@forest/ui/providers/DialogsProvider";
 import LinearProgress from "@mui/material/LinearProgress";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
+import { ReactNode, Suspense } from "react";
 
 import theme from "~/styles/theme";
 
@@ -26,14 +26,18 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
   },
-  viewport: "width=device-width, initial-scale=1",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: "#ffffff",
 };
 
 export default function Layout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>

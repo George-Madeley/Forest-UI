@@ -4,6 +4,7 @@ import pluginImport from "eslint-plugin-import";
 import pluginReact from "eslint-plugin-react";
 import pluginReactHooks from "eslint-plugin-react-hooks";
 import pluginImportSort from "eslint-plugin-simple-import-sort";
+import pluginNext from "@next/eslint-plugin-next";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -41,7 +42,17 @@ export default defineConfig([
   pluginReact.configs.flat.recommended,
   pluginReact.configs.flat["jsx-runtime"],
   pluginReactHooks.configs.flat["recommended-latest"],
-
+  {
+    files: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
+    plugins: {
+      "@next/next": pluginNext,
+    },
+    settings: {
+      next: {
+        rootDir: "web/",
+      },
+    },
+  },
   {
     files: ["{packages,scripts,web}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
     languageOptions: {

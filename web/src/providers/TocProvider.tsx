@@ -2,9 +2,7 @@
 
 import { PropsWithChildren, RefObject, useCallback, useState } from "react";
 
-import { Heading } from "~/contexts/tocContext";
-
-import tocContext from "../contexts/tocContext";
+import tocContext, { Heading } from "~/contexts/tocContext";
 
 interface TocProviderProps extends PropsWithChildren {
   rootRef?: RefObject<HTMLDivElement | null>;

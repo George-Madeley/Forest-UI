@@ -46,8 +46,6 @@
     "@types/slick-carousel": "^1.6.40",
     "@types/zxcvbn": "^4.4.5",
     "babel-plugin-react-compiler": "1.0.0",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.6",
     "knip": "^6.38.0",
     "notistack": "^3.0.2",
     "precinct": "^12.2.0",

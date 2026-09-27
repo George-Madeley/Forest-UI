@@ -1,7 +1,7 @@
 "use client";
 import ReactRouterAppProvider from "@forest/ui/providers/AppProvider/ReactRouterAppProvider";
 import { createTheme } from "@mui/material/styles";
-import { Outlet, RouterProvider } from "react-router";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
 
 const theme = createTheme();
 
@@ -21,7 +21,6 @@ function SettingsPage() {
   return <div>Settings page</div>;
 }
 
-// @ts-expect-error unknown variable
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
