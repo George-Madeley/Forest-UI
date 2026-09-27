@@ -19,8 +19,6 @@ export { default as ExpandableCard } from "./ExpandableCard";
 export * from "./ExpandableCard";
 export { default as IconStatus } from "./IconStatus";
 export * from "./IconStatus";
-export { default as InfoButton } from "./InfoButton";
-export * from "./InfoButton";
 export { default as InfoLabel } from "./InfoLabel";
 export * from "./InfoLabel";
 export { default as Link } from "./Link";

@@ -7,7 +7,6 @@ import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { dashboardLayoutNavItem } from "./DashboardLayout/item";
 import { iconsNavItem } from "./Icons/item";
 import { iconStatusNavItem } from "./IconStatus/item";
-import { infoButtonNavItem } from "./InfoButton/item";
 import { infoLabelNavItem } from "./InfoLabel/item";
 import { pageContainerNavItem } from "./PageContainer/item";
 import { passwordFieldNavItem } from "./PasswordField/item";
@@ -26,7 +25,6 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     dashboardLayoutNavItem,
     iconsNavItem,
     iconStatusNavItem,
-    infoButtonNavItem,
     infoLabelNavItem,
     pageContainerNavItem,
     passwordFieldNavItem,
