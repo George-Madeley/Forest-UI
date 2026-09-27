@@ -15,8 +15,6 @@ export * from "./DashboardLayout";
 export { default as DashboardList } from "./DashboardList";
 export * from "./DashboardList";
 export * from "./Dialogs";
-export { default as ExpandableCard } from "./ExpandableCard";
-export * from "./ExpandableCard";
 export { default as IconStatus } from "./IconStatus";
 export * from "./IconStatus";
 export { default as InfoLabel } from "./InfoLabel";
