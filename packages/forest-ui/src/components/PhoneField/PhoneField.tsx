@@ -9,8 +9,11 @@
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
+import { useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import styled from "@mui/system/styled";
+import { forwardRef } from "react";
 import {
   CountryIso2,
   defaultCountries,
@@ -19,131 +22,225 @@ import {
   usePhoneInput,
 } from "react-international-phone";
 
+import phoneFieldClasses, { phoneFieldName } from "./phoneFieldClasses";
+
 /**
- * Phone field props
+ * Phone field props.
+ *
+ * Extends {@link TextFieldProps} (minus `onChange`/`value`, which are
+ * replaced with the controlled phone-specific variants) with country
+ * selection and dial-code prefill behaviour.
  */
-interface PhoneFieldProps extends Omit<TextFieldProps, "onChange" | "value"> {
+export interface PhoneFieldProps extends Omit<
+  TextFieldProps,
+  "onChange" | "value"
+> {
   /**
-   * The on change callback
-   * @param value - The entered phone number
+   * The on change callback.
+   * @param value - The entered phone number, in E.164 format, or an empty
+   * string if the field has been cleared.
    */
   onChange: (value: string) => void;
   /**
-   * The controlled value
+   * The controlled value.
    */
   value: string | undefined;
   /**
-   * Teh default selected country. Default "us"
+   * The default selected country.
+   * @default "us"
    */
   defaultCountry?: CountryIso2;
   /**
-   * The custom source file location for the flags
+   * The custom source file location for the flags.
    */
   src?: string;
+  /**
+   * Disables automatically prefilling the input with the default/selected
+   * country's dial code when `value` is empty.
+   *
+   * This is particularly useful with form libraries such as React Hook Form:
+   * without this flag, an empty controlled `value` (e.g. `""`) is silently
+   * rewritten to something like `"+1"` on mount/reset, which marks the form
+   * as dirty even though the user made no changes.
+   * @default true
+   */
+  disableDialCodePrefill?: boolean;
 }
 
 /**
- * Phone number field component
+ * Themed wrapper around MUI's `TextField`, used as the primary phone input
+ * for the `PhoneField` component.
  */
-export default function PhoneField(props: PhoneFieldProps) {
-  const { value, onChange, src, ...textFieldProps } = props;
+const PhoneFieldInput = styled(TextField, {
+  name: phoneFieldName,
+  slot: "input",
+})({
+  width: "100%",
+});
 
-  const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } =
-    usePhoneInput({
+/**
+ * Themed wrapper around MUI's `Select`, used to render and control the
+ * country dial-code selector inside the input's start adornment.
+ */
+const PhoneFieldCountrySelect = styled(Select<CountryIso2>, {
+  name: phoneFieldName,
+  slot: "countrySelect",
+})({
+  width: "max-content",
+  // Remove default outline (display only on focus)
+  fieldset: {
+    display: "none",
+  },
+  '&.Mui-focused:has(div[aria-expanded="false"])': {
+    fieldset: {
+      display: "block",
+    },
+  },
+  // Update default spacing
+  ".MuiSelect-select": {
+    padding: "8px",
+    paddingRight: "24px !important",
+  },
+  svg: {
+    right: 0,
+  },
+});
+
+/**
+ * Themed wrapper around MUI's `MenuItem`, used to render a single country
+ * option within the country dial-code selector's dropdown.
+ */
+const PhoneFieldCountryOption = styled(MenuItem, {
+  name: phoneFieldName,
+  slot: "countryOption",
+})({});
+
+/**
+ * Phone number field component. Wraps `react-international-phone`'s
+ * `usePhoneInput` hook with a themed MUI `TextField` and country dial-code
+ * `Select` adornment.
+ */
+export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
+  function PhoneField(inProps, ref) {
+    const props = useThemeProps({ props: inProps, name: phoneFieldName });
+
+    const {
+      value,
+      onChange,
+      src,
+      disableDialCodePrefill = true,
+      ...textFieldProps
+    } = props;
+
+    const {
+      inputValue,
+      handlePhoneValueChange,
+      inputRef,
+      country,
+      setCountry,
+    } = usePhoneInput({
       defaultCountry: props.defaultCountry ?? "us",
       value: value,
       countries: defaultCountries,
-      onChange: (data) => {
-        // Check if the input value is empty without the country code
-        const phoneValue = data.phone
-          .replace(`+${data.country.dialCode}`, "")
-          .trim();
-        onChange(phoneValue ? data.phone : "");
-      },
+      // Prevents the library from auto-inserting the default/selected
+      // country's dial code (e.g. "+1") when `value` is empty. Without
+      // this, a controlled empty value is silently rewritten on
+      // mount/reset, which marks consuming forms (e.g. React Hook Form)
+      // as dirty even though the user made no changes.
+      disableDialCodePrefill,
+      onChange: (data) => onChange(data.phone),
     });
 
-  const handleChange = (event: SelectChangeEvent<CountryIso2>) => {
-    setCountry(event.target.value);
-  };
+    /**
+     * Handles a country change from the dial-code `Select` dropdown.
+     * @param event - The select change event containing the new country ISO2
+     * code.
+     */
+    const handleChange = (event: SelectChangeEvent<CountryIso2>) => {
+      setCountry(event.target.value);
+    };
 
-  const handleRender = (value: CountryIso2 | undefined) => (
-    <FlagImage
-      iso2={value}
-      src={src ? `${src}/${country.iso2}.svg` : undefined}
-      style={{ display: "flex", width: "25px" }}
-    />
-  );
+    /**
+     * Renders the currently selected country's flag inside the `Select`'s
+     * closed (collapsed) state.
+     * @param value - The ISO2 code of the currently selected country.
+     * @returns The flag image element for `value`.
+     */
+    const handleRender = (value: CountryIso2 | undefined) => (
+      <FlagImage
+        iso2={value}
+        src={src ? `${src}/${country.iso2}.svg` : undefined}
+        style={{ display: "flex", width: "25px" }}
+      />
+    );
 
-  return (
-    <TextField
-      {...textFieldProps}
-      inputRef={inputRef}
-      onChange={handlePhoneValueChange}
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment
-              position="start"
-              style={{ marginRight: "2px", marginLeft: "-8px" }}
-            >
-              <Select
-                MenuProps={{
-                  style: {
-                    height: "300px",
-                    width: "360px",
-                    top: "10px",
-                    left: "-34px",
-                  },
-                  transformOrigin: {
-                    vertical: "top",
-                    horizontal: "left",
-                  },
-                }}
-                disabled={textFieldProps.disabled}
-                onChange={handleChange}
-                renderValue={handleRender}
-                sx={{
-                  width: "max-content",
-                  // Remove default outline (display only on focus)
-                  fieldset: {
-                    display: "none",
-                  },
-                  '&.Mui-focused:has(div[aria-expanded="false"])': {
-                    fieldset: {
-                      display: "block",
-                    },
-                  },
-                  // Update default spacing
-                  ".MuiSelect-select": {
-                    padding: "8px",
-                    paddingRight: "24px !important",
-                  },
-                  svg: {
-                    right: 0,
-                  },
-                }}
-                value={country.iso2}
+    return (
+      <PhoneFieldInput
+        {...textFieldProps}
+        className={phoneFieldClasses.root}
+        inputRef={inputRef}
+        onChange={handlePhoneValueChange}
+        ref={ref}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment
+                className={phoneFieldClasses.adornment}
+                position="start"
+                style={{ marginRight: "2px", marginLeft: "-8px" }}
               >
-                {defaultCountries.map((c) => {
-                  const country = parseCountry(c);
-                  return (
-                    <MenuItem key={country.iso2} value={country.iso2}>
-                      <FlagImage
-                        iso2={country.iso2}
-                        src={src ? `${src}/${country.iso2}.svg` : undefined}
-                        style={{ marginRight: "8px", width: "25px" }}
-                      />
-                      <Typography sx={{ mr: "8px" }}>{country.name}</Typography>
-                      <Typography color="gray">+{country.dialCode}</Typography>
-                    </MenuItem>
-                  );
-                })}
-              </Select>
-            </InputAdornment>
-          ),
-        },
-      }}
-      value={inputValue}
-    />
-  );
-}
+                <PhoneFieldCountrySelect
+                  MenuProps={{
+                    style: {
+                      height: "300px",
+                      width: "360px",
+                      top: "10px",
+                      left: "-34px",
+                    },
+                    transformOrigin: {
+                      vertical: "top",
+                      horizontal: "left",
+                    },
+                  }}
+                  className={phoneFieldClasses.countrySelect}
+                  disabled={textFieldProps.disabled}
+                  onChange={handleChange}
+                  renderValue={handleRender}
+                  value={country.iso2}
+                >
+                  {defaultCountries.map((c) => {
+                    const optionCountry = parseCountry(c);
+                    return (
+                      <PhoneFieldCountryOption
+                        className={phoneFieldClasses.countryOption}
+                        key={optionCountry.iso2}
+                        value={optionCountry.iso2}
+                      >
+                        <FlagImage
+                          iso2={optionCountry.iso2}
+                          src={
+                            src ? `${src}/${optionCountry.iso2}.svg` : undefined
+                          }
+                          style={{ marginRight: "8px", width: "25px" }}
+                        />
+                        <Typography sx={{ mr: "8px" }}>
+                          {optionCountry.name}
+                        </Typography>
+                        <Typography color="gray">
+                          +{optionCountry.dialCode}
+                        </Typography>
+                      </PhoneFieldCountryOption>
+                    );
+                  })}
+                </PhoneFieldCountrySelect>
+              </InputAdornment>
+            ),
+          },
+        }}
+        value={inputValue}
+      />
+    );
+  }
+);
+
+export default PhoneField;

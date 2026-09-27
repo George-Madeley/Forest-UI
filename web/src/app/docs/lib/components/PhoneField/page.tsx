@@ -7,8 +7,12 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import CodePreview from "~/components/code/CodePreview";
+import CssClassesTable, {
+  CssClassDescriptor,
+} from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/PhoneField-usage";
@@ -19,8 +23,57 @@ import validateExample from "./_examples/PhoneField-validation?raw";
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
+  const cssClasses: CssClassDescriptor[] = [
+    {
+      name: "root",
+      description: (
+        <>The root `TextField` element of the `PhoneField` component.</>
+      ),
+    },
+    {
+      name: "adornment",
+      description: (
+        <>
+          The <Code>InputAdornment</Code> wrapping the country dial-code
+          selector.
+        </>
+      ),
+    },
+    {
+      name: "countrySelect",
+      description: (
+        <>
+          The country dial-code <Code>Select</Code> element.
+        </>
+      ),
+    },
+    {
+      name: "countryOption",
+      description: (
+        <>
+          A single country option within the country dial-code selector&apos;s
+          dropdown.
+        </>
+      ),
+    },
+    {
+      name: "disabled",
+      description: (
+        <>
+          Applied to the root of the <Code>PhoneField</Code> component if the{" "}
+          <Code>disabled</Code> prop is set.
+        </>
+      ),
+    },
+  ];
+
   return (
     <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="PhoneField"
+        overridePath="/components/PhoneField/phoneFieldOverrides"
+      />
+
       <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>PhoneField</Code> is an expansion upon the Material UI{" "}
@@ -53,18 +106,15 @@ export default async function Page() {
             <Code>&quot;react-international-phone/style.css&quot;</Code> to you
             imports, which comes from the <Code>react-international-phone</Code>{" "}
             library:
-            <pre>
-              <code>
-                import &quot;react-international-phone/style.css&quot;;
-              </code>
-            </pre>
+            <CodeBlock language="tsx">
+              {'import "react-international-phone/style.css";'}
+            </CodeBlock>
             or to the <Code>&lt;link&gt;</Code> in you HTML file:
-            <pre>
-              <code>
-                &lt;link rel=&quot;stylesheet&quot;
-                href=&quot;react-international-phone/style.css&quot; /&gt;
-              </code>
-            </pre>
+            <CodeBlock language="tsx">
+              {
+                '<link rel="stylesheet" href="react-international-phone/style.css" />'
+              }
+            </CodeBlock>
           </Alert>
         </Stack>
         <Stack spacing={2}>
@@ -110,6 +160,14 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
+
+      <Divider flexItem />
+
+      <CssClassesTable
+        componentName="ForestPhoneField"
+        cssClasses={cssClasses}
+        id={`${pageId}-css-classes`}
+      />
       <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies
