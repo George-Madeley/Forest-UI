@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 
 export default function App() {
   return (
-    <Grid container spacing={2} sx={{ width: "60%", height: "100%" }}>
+    <Grid container spacing={2} sx={{ width: "100%", height: "100%" }}>
       <Grid size="grow">
         <PlateButton
           color="error"

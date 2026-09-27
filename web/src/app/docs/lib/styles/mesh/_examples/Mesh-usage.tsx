@@ -5,11 +5,12 @@ import Box from "@mui/material/Box";
 export default function App() {
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
         width: "100%",
         height: "250px",
+        backgroundColor: (theme.vars ?? theme).palette.primary.main,
         ...getMesh(
-          (theme) => theme.palette.primary.main,
+          theme,
           [
             (theme) => theme.palette.primary.light,
             (theme) => theme.palette.primary.main,
@@ -17,7 +18,7 @@ export default function App() {
           ],
           0.35
         ),
-      }}
+      })}
     />
   );
 }
