@@ -4,8 +4,12 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
+import CssClassesTable, {
+  CssClassDescriptor,
+} from "~/components/CssClassesTable";
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import getPageId from "~/utils/getPageId";
 
 import StrengthExample from "./_examples/PasswordField-strength";
@@ -18,8 +22,98 @@ import validationExample from "./_examples/PasswordField-validation?raw";
 export default async function Page() {
   const pageId = await getPageId(__filename);
 
+  const cssClasses: CssClassDescriptor[] = [
+    {
+      name: "root",
+      description: (
+        <>
+          The root container of the <Code>PasswordField</Code> component,
+          wrapping the input, strength segments, and helper text.
+        </>
+      ),
+    },
+    {
+      name: "input",
+      description: (
+        <>
+          The themed <Code>TextField</Code> input element
+        </>
+      ),
+    },
+    {
+      name: "strength",
+      description: (
+        <>The container that wraps the password strength segments.</>
+      ),
+    },
+    {
+      name: "segment",
+      description: <>An individual password strength segment bar.</>,
+    },
+    {
+      name: "helperText",
+      description: (
+        <>The helper text element rendered underneath the strength segments.</>
+      ),
+    },
+    {
+      name: "colorError",
+      description: (
+        <>Applied to the helper text when the field is in an error state.</>
+      ),
+    },
+    {
+      name: "colorError_",
+      description: (
+        <>
+          Applied to a strength segment when the score is <Code>1</Code>{" "}
+          (weakest).
+        </>
+      ),
+    },
+    {
+      name: "colorWarning",
+      description: (
+        <>
+          Applied to a strength segment when the score is <Code>2</Code>.
+        </>
+      ),
+    },
+    {
+      name: "colorSuccess",
+      description: (
+        <>
+          Applied to a strength segment when the score is <Code>3</Code>.
+        </>
+      ),
+    },
+    {
+      name: "colorSuccess_",
+      description: (
+        <>
+          Applied to a strength segment when the score is <Code>4</Code>{" "}
+          (strongest).
+        </>
+      ),
+    },
+    {
+      name: "disabled",
+      description: (
+        <>
+          Applied to the root of the <Code>PasswordField</Code> component if the{" "}
+          <Code>disabled</Code>
+          prop is set.
+        </>
+      ),
+    },
+  ];
+
   return (
     <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="PasswordField"
+        overridePath="/components/PasswordField/passwordFieldOverrides"
+      />
       <Stack spacing={2}>
         <Typography variant="subtitle1">
           The <Code>PasswordField</Code> is an expansion upon the Material UI{" "}
@@ -84,6 +178,12 @@ export default async function Page() {
           </CodePreview>
         </Stack>
       </Stack>
+      <Divider flexItem />
+      <CssClassesTable
+        componentName="ForestPasswordField"
+        cssClasses={cssClasses}
+        id={`${pageId}-css-classes`}
+      />
       <Stack spacing={2}>
         <SectionHeading id={`${pageId}-dependencies`}>
           Dependencies

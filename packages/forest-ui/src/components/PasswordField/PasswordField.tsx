@@ -2,79 +2,222 @@
 
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import { orange, red } from "@mui/material/colors";
 import FormHelperText from "@mui/material/FormHelperText";
-import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
-import { Theme } from "@mui/material/styles";
+import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { ChangeEvent, forwardRef, useState } from "react";
+import { ChangeEvent, forwardRef, ReactNode, useState } from "react";
 import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
+import passwordFieldClasses, {
+  passwordFieldName,
+} from "./passwordFieldClasses";
+
 /**
- * Password field props
+ * Password field props.
+ *
+ * Extends {@link TextFieldProps} with password-specific behaviour: visibility
+ * toggling and `zxcvbn`-powered strength estimation.
  */
-type PasswordFieldProps = TextFieldProps & {
+export interface PasswordFieldProps extends Omit<TextFieldProps, ""> {
   /**
-   * Show the password strength marks. Useful for new passwords. Strength rating
-   * provided by `zxcvbn`
+   * Show the password strength segments below the field. Useful for new
+   * passwords. Strength rating is provided by `zxcvbn`.
+   * @default false
    */
   showStrength?: boolean;
   /**
-   * THe initial visibility of the password. If true, the password is rendered
-   * as text
+   * The initial visibility of the password. If true, the password is
+   * rendered as plain text on first render.
+   * @default false
    */
   initialVisibility?: boolean;
   /**
-   * On change event fired when visibility is changed
-   * @param visibility - THe new visibility of the password field
+   * Called whenever the password visibility is toggled.
+   * @param visibility - The new visibility of the password field.
    */
   onVisibilityChange?: (visibility: boolean) => void;
-};
+  /**
+   * Helper text to render underneath the field (and strength segments, if
+   * shown). Rendered as a `<span>` rather than the default `TextField`
+   * `<p>` to avoid invalid DOM nesting when combined with the strength
+   * segments.
+   */
+  helperText?: ReactNode;
+}
 
 /**
- * Password field component which provides visibility toggle and password
- * strength rating
+ * Internal owner state used to drive styling decisions across all
+ * `PasswordField` slots.
  */
-const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
-  function PasswordFieldRef(props, ref) {
+interface PasswordFieldOwnerState extends PasswordFieldProps {
+  /**
+   * Current `zxcvbn` strength score (0-4) for the field's value.
+   */
+  passwordStrength: ZXCVBNScore | null;
+  /**
+   * Whether the password is currently rendered as plain text.
+   */
+  showPassword: boolean;
+}
+
+/**
+ * Root container for the `PasswordField` component. Hosts the `TextField`,
+ * strength segments, and helper text as sibling elements (in that order) to
+ * avoid nesting block-level elements inside the native `<p>` helper text.
+ */
+const PasswordFieldRoot = styled("div", {
+  name: passwordFieldName,
+  slot: "root",
+})<{ ownerState: PasswordFieldOwnerState }>(() => ({
+  display: "flex",
+  flexDirection: "column",
+  width: "100%",
+}));
+
+/**
+ * Themed wrapper around MUI's `TextField`, used as the primary password
+ * input for the `PasswordField` component.
+ */
+const PasswordFieldInput = styled(TextField, {
+  name: passwordFieldName,
+  slot: "input",
+})(({ theme }) => ({
+  width: "100%",
+  "& *:-webkit-autofill": {
+    WebkitBoxShadow: `0 0 0 1000px ${(theme.vars ?? theme).palette.primary.dark} inset !important`,
+    color: "white !important",
+  },
+  // This prevents Microsoft Edge from adding their own password
+  // visibility toggle.
+  "& *::-ms-reveal": {
+    display: "none !important",
+  },
+  "& *::-ms-clear": {
+    display: "none !important",
+  },
+}));
+
+/**
+ * Container for the password strength segments, rendered as a `<div>` grid
+ * of equally-sized bars underneath the input.
+ */
+const PasswordFieldStrength = styled("div", {
+  name: passwordFieldName,
+  slot: "strength",
+})<{ ownerState: PasswordFieldOwnerState }>(() => ({
+  display: "grid",
+  gridTemplateColumns: "repeat(5, 1fr)",
+  width: "100%",
+  marginTop: "8px",
+}));
+
+/**
+ * A single strength segment bar. Colour is resolved from the current
+ * `zxcvbn` score relative to the segment's threshold `value`.
+ */
+const PasswordFieldSegment = styled("div", {
+  name: passwordFieldName,
+  slot: "segment",
+  shouldForwardProp: (prop) => prop !== "value",
+})<{ ownerState: PasswordFieldOwnerState; value: ZXCVBNScore }>(({
+  theme,
+  ownerState,
+  value,
+}) => {
+  let backgroundColor = (theme.vars ?? theme).palette.divider;
+  if (
+    ownerState.passwordStrength !== null &&
+    ownerState.passwordStrength >= value
+  ) {
+    switch (ownerState.passwordStrength) {
+      case 0:
+        backgroundColor = red[800];
+        break;
+      case 1:
+        backgroundColor = (theme.vars ?? theme).palette.error.main;
+        break;
+      case 2:
+        backgroundColor = orange[800];
+        break;
+      case 3:
+        backgroundColor = (theme.vars ?? theme).palette.warning.main;
+        break;
+      case 4:
+        backgroundColor = (theme.vars ?? theme).palette.success.main;
+        break;
+    }
+  }
+
+  return {
+    marginLeft: "2px",
+    marginRight: "2px",
+    borderRadius: "1000000px",
+    height: "6px",
+    backgroundColor,
+  };
+});
+
+/**
+ * Password field component which provides a visibility toggle and password
+ * strength rating, built on top of MUI's `TextField`.
+ */
+export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
+  function PasswordField(inProps, ref) {
+    const props = useThemeProps({ props: inProps, name: passwordFieldName });
+
     const {
       showStrength,
       helperText,
       initialVisibility,
       onVisibilityChange,
+      id,
       ...textFieldProps
     } = props;
 
     /**
-     * toggle the password visibility
+     * Toggles the password visibility. When `true`, the field renders its
+     * value as plain text.
      */
     const [showPassword, setShowPassword] = useState<boolean>(
       initialVisibility ?? false
     );
 
     /**
-     * password strength
+     * The current `zxcvbn` strength score (0-4) for the field's value.
      */
-    const [passwordStrength, setPasswordStrength] = useState<ZXCVBNScore>(
-      zxcvbn(String(textFieldProps.value ?? "")).score
-    );
+    const [passwordStrength, setPasswordStrength] =
+      useState<ZXCVBNScore | null>(
+        textFieldProps.value ? zxcvbn(String(textFieldProps.value)).score : null
+      );
+
+    const ownerState: PasswordFieldOwnerState = {
+      ...props,
+      passwordStrength,
+      showPassword,
+    };
 
     /**
-     * Handle password changes
-     * @param event - The onChange event from the text field.
+     * Handles password value changes: updates the strength score and
+     * forwards the event to the consumer's `onChange` handler, if any.
+     * @param event - The change event from the underlying input.
      */
     const handleChange = (
       event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
-      setPasswordStrength(zxcvbn(event.target.value).score);
-      if (props.onChange) {
-        props.onChange(event);
+      if (event.target.value) {
+        setPasswordStrength(zxcvbn(event.target.value).score);
+      } else {
+        setPasswordStrength(null);
       }
+      props.onChange?.(event);
     };
 
     /**
-     * handles visibility change
+     * Toggles the password visibility state and notifies
+     * `onVisibilityChange`, if provided.
      */
     const handleVisibilityChange = () => {
       setShowPassword((prev) => {
@@ -84,105 +227,71 @@ const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     };
 
     /**
-     * Get the associated color for the given value
-     * @param theme - The MUI theme to get the color from
-     * @param value - The zxcvbn score
+     * The `id` applied to the helper text element, used to associate it
+     * with the input via `aria-describedby`.
      */
-    const getColor = (theme: Theme, value: ZXCVBNScore) => {
-      switch (value) {
-        case 1:
-          return theme.palette.error.main;
-          break;
-        case 2:
-          return "orange";
-          break;
-        case 3:
-          return theme.palette.warning.main;
-          break;
-        case 4:
-          return theme.palette.success.main;
-          break;
-        default:
-          return theme.palette.grey[500];
-          break;
-      }
-    };
-
-    /**
-     * Helper text ID
-     */
-    const helperTextId =
-      helperText && props.id ? `${props.id}-helper-text` : undefined;
+    const helperTextId = helperText && id ? `${id}-helper-text` : undefined;
 
     return (
-      <TextField
-        ref={ref}
-        {...textFieldProps}
-        helperText={
-          <>
-            {showStrength && (
-              <Grid columns={4} container sx={{ width: "100%" }}>
-                {([1, 2, 3, 4] as ZXCVBNScore[]).map(
-                  (value: ZXCVBNScore, index: number) => (
-                    <Grid
-                      key={index}
-                      size="grow"
-                      sx={{
-                        ml: "2px",
-                        mr: "2px",
-                        borderRadius: "1000000px",
-                        height: "6px",
-                        backgroundColor: (theme) =>
-                          passwordStrength === 0 || passwordStrength >= value
-                            ? getColor(theme, passwordStrength)
-                            : theme.palette.grey[600],
-                      }}
-                    />
-                  )
-                )}
-              </Grid>
-            )}
-            {helperText && (
-              <FormHelperText id={helperTextId}>{helperText}</FormHelperText>
-            )}
-          </>
-        }
-        onChange={handleChange}
-        slotProps={{
-          input: {
-            autoComplete: "new-password",
-            role: "presentation",
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton edge="end" onClick={handleVisibilityChange}>
-                  {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
-                </IconButton>
-              </InputAdornment>
-            ),
-          },
-        }}
-        sx={{
-          "&>.MuiFormHelperText-root": {
-            width: "100%",
-            m: 0,
-          },
-          "& *:-webkit-autofill": {
-            WebkitBoxShadow: (theme) =>
-              `0 0 0 1000px ${theme.palette.primary.dark} inset !important`,
-            color: "white !important",
-          },
-          pb: showStrength ? "8px" : "unset",
-          // This prevents Microsoft Edge from adding their own password
-          // visibility toggle
-          "& *::-ms-reveal": {
-            display: "none !important",
-          },
-          "& *::-ms-clear": {
-            display: "none !important",
-          },
-        }}
-        type={showPassword ? "text" : "password"}
-      />
+      <PasswordFieldRoot
+        className={passwordFieldClasses.root}
+        ownerState={ownerState}
+      >
+        <PasswordFieldInput
+          {...textFieldProps}
+          className={passwordFieldClasses.input}
+          id={id}
+          onChange={handleChange}
+          ref={ref}
+          slotProps={{
+            input: {
+              autoComplete: "new-password",
+              role: "presentation",
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton edge="end" onClick={handleVisibilityChange}>
+                    {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+            formHelperText: {
+              // Suppressed: helper text is rendered separately below to
+              // avoid nesting the strength segments inside a native <p>.
+              sx: { display: "none" },
+            },
+          }}
+          type={showPassword ? "text" : "password"}
+          {...(helperTextId ? { "aria-describedby": helperTextId } : {})}
+        />
+        {showStrength && (
+          <PasswordFieldStrength
+            className={passwordFieldClasses.strength}
+            ownerState={ownerState}
+          >
+            {([0, 1, 2, 3, 4] as ZXCVBNScore[]).map((value) => (
+              <PasswordFieldSegment
+                className={passwordFieldClasses.segment}
+                key={value}
+                ownerState={ownerState}
+                value={value}
+              />
+            ))}
+          </PasswordFieldStrength>
+        )}
+        {helperText && (
+          <FormHelperText
+            className={[
+              passwordFieldClasses.helperText,
+              props.error ? passwordFieldClasses.colorError : "",
+            ].join(" ")}
+            error={props.error}
+            id={helperTextId}
+          >
+            {helperText}
+          </FormHelperText>
+        )}
+      </PasswordFieldRoot>
     );
   }
 );

@@ -9,5 +9,6 @@ import type {} from "./components/DashboardList/dashboardListOverrides";
 import type {} from "./components/IconStatus/iconStatusOverrides";
 import type {} from "./components/InfoLabel/infoLabelOverrides";
 import type {} from "./components/PageContainer/pageContainerOverrides";
+import type {} from "./components/PasswordField/passwordFieldOverrides";
 import type {} from "./components/ResponsiveButton/responsiveButtonOverrides";
 import type {} from "./components/ToggleForm/toggleFormOverrides";
