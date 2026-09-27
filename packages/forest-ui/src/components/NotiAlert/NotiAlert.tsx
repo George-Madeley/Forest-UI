@@ -4,43 +4,107 @@ import CloseIcon from "@mui/icons-material/Close";
 import Alert from "@mui/material/Alert";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import { useThemeProps } from "@mui/material/styles";
+import styled from "@mui/system/styled";
 import { CustomContentProps, SnackbarContent, useSnackbar } from "notistack";
 import { forwardRef, useCallback } from "react";
 
+import notiAlertClasses, { notiAlertName } from "./notiAlertClasses";
+
 /**
- * Notification alert component. A custom replacement for Notistack snackbar
- * component
+ * Notification alert props.
+ *
+ * Extends notistack's {@link CustomContentProps}, the shape notistack passes
+ * to any custom snackbar content component registered via `Components`.
  */
-const NotiAlert = forwardRef<HTMLDivElement, CustomContentProps>(
-  function Noti(props, ref) {
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface NotiAlertProps extends CustomContentProps {}
+/**
+ * Themed wrapper around notistack's `SnackbarContent`, used as the root
+ * element for the `NotiAlert` component.
+ */
+const NotiAlertRoot = styled(SnackbarContent, {
+  name: notiAlertName,
+  slot: "root",
+})({
+  width: "20rem",
+});
+
+/**
+ * Themed wrapper around MUI's `Alert`, used to render the notification
+ * message, severity styling, and action area.
+ */
+const NotiAlertContent = styled(Alert, {
+  name: notiAlertName,
+  slot: "content",
+})({
+  width: "100%",
+});
+
+/**
+ * Themed wrapper around MUI's `Stack`, used to lay out any custom action(s)
+ * provided by notistack alongside the dismiss button.
+ */
+const NotiAlertActions = styled(Stack, {
+  name: notiAlertName,
+  slot: "actions",
+})({});
+
+/**
+ * Themed wrapper around MUI's `IconButton`, used as the dismiss ("close")
+ * control for the notification.
+ */
+const NotiAlertCloseButton = styled(IconButton, {
+  name: notiAlertName,
+  slot: "closeButton",
+})({});
+
+/**
+ * Notification alert component. A custom replacement for notistack's
+ * default snackbar content, rendered as a themed MUI `Alert` with a
+ * built-in dismiss button and support for notistack's custom `action`s.
+ */
+const NotiAlert = forwardRef<HTMLDivElement, NotiAlertProps>(
+  function NotiAlert(inProps, ref) {
+    const props = useThemeProps({ props: inProps, name: notiAlertName });
+
     const { closeSnackbar } = useSnackbar();
 
     /**
-     * Displays the notification when the close button is pressed
+     * Dismisses the notification when the close button is pressed.
      */
     const handleDismiss = useCallback(() => {
       closeSnackbar(props.id);
     }, [props.id, closeSnackbar]);
 
     return (
-      <SnackbarContent ref={ref} style={{ width: "20rem" }}>
-        <Alert
+      <NotiAlertRoot className={notiAlertClasses.root} ref={ref}>
+        <NotiAlertContent
           action={
-            <Stack direction="row" spacing={1}>
+            <NotiAlertActions
+              className={notiAlertClasses.actions}
+              direction="row"
+              spacing={1}
+            >
               {typeof props.action === "function"
                 ? props.action(props.id)
                 : props.action}
-              <IconButton color="inherit" onClick={handleDismiss} size="small">
+              <NotiAlertCloseButton
+                className={notiAlertClasses.closeButton}
+                color="inherit"
+                onClick={handleDismiss}
+                size="small"
+              >
                 <CloseIcon />
-              </IconButton>
-            </Stack>
+              </NotiAlertCloseButton>
+            </NotiAlertActions>
           }
+          className={notiAlertClasses.content}
           severity={props.variant === "default" ? "info" : props.variant}
-          sx={{ width: "100%" }}
         >
           {props.message}
-        </Alert>
-      </SnackbarContent>
+        </NotiAlertContent>
+      </NotiAlertRoot>
     );
   }
 );

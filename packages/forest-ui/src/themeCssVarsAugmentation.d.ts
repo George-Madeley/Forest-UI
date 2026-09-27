@@ -8,6 +8,8 @@ import type {} from "./components/DashboardLayout/dashboardLayoutOverrides";
 import type {} from "./components/DashboardList/dashboardListOverrides";
 import type {} from "./components/IconStatus/iconStatusOverrides";
 import type {} from "./components/InfoLabel/infoLabelOverrides";
+import type {} from "./components/NotiAlert/notiAlertOverrides";
+import type {} from "./components/NotiDrawer/notiDrawerOverrides";
 import type {} from "./components/PageContainer/pageContainerOverrides";
 import type {} from "./components/PasswordField/passwordFieldOverrides";
 import type {} from "./components/PasswordField/phoneFieldOverrides";

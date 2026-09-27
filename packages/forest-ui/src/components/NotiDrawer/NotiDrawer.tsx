@@ -8,24 +8,133 @@ import Divider from "@mui/material/Divider";
 import Drawer, { DrawerProps } from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
+import { styled, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useCallback } from "react";
 
 import { Noti } from "../../contexts/notiContext";
 import useNoti from "../../hooks/useNoti";
+import notiDrawerClasses, { notiDrawerName } from "./notiDrawerClasses";
 
 /**
- * The default Noti Drawer to display the committed Noti.
+ * Noti drawer props.
  *
- * This is included in the `NotiProvider` by default. You can disable its render
- * by setting the `disableNotiDrawer` of the `NotiProvider` to true.
- * @returns
+ * Extends MUI {@link DrawerProps} and is intended to be used as the default
+ * notification drawer UI rendered by `NotiProvider`.
  */
-export default function NotiDrawer(props: DrawerProps) {
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface NotiDrawerProps extends DrawerProps {}
+
+/**
+ * Themed root wrapper for MUI's `Drawer`.
+ */
+const NotiDrawerRoot = styled(Drawer, {
+  name: notiDrawerName,
+  slot: "root",
+})({});
+
+/**
+ * Main content container within the drawer.
+ */
+const NotiDrawerContainer = styled(Stack, {
+  name: notiDrawerName,
+  slot: "container",
+})({
+  width: "100%",
+  height: "100%",
+  padding: 8,
+  overflow: "hidden",
+  justifyContent: "space-between",
+});
+
+/**
+ * Header row containing close button, title, and layout placeholder.
+ */
+const NotiDrawerHeader = styled(Stack, {
+  name: notiDrawerName,
+  slot: "header",
+})({
+  alignItems: "center",
+  justifyContent: "center",
+});
+
+/**
+ * Primary notifications list container with custom vertical scrollbar styling.
+ */
+const NotiDrawerList = styled(Stack, {
+  name: notiDrawerName,
+  slot: "list",
+})(({ theme }) => ({
+  flexGrow: 1,
+  overflowY: "auto",
+  "&::-webkit-scrollbar": {
+    width: "5px",
+  },
+  "&::-webkit-scrollbar-track": {
+    WebkitBoxShadow: "inset 0 0 6px rgba(0,0,0,0.00)",
+  },
+  "&::-webkit-scrollbar-thumb": {
+    backgroundColor: (theme.vars ?? theme).palette.text.disabled,
+    borderRadius: "10000px",
+  },
+}));
+
+/**
+ * Empty-state text shown when no committed notifications exist.
+ */
+const NotiDrawerEmpty = styled(Typography, {
+  name: notiDrawerName,
+  slot: "empty",
+})({
+  width: "100%",
+  textAlign: "center",
+  opacity: 0.9,
+});
+
+/**
+ * Themed alert item representing a single committed notification.
+ */
+const NotiDrawerItem = styled(Alert, {
+  name: notiDrawerName,
+  slot: "item",
+})({
+  width: "100%",
+});
+
+/**
+ * Actions container for each notification item.
+ */
+const NotiDrawerItemActions = styled(Stack, {
+  name: notiDrawerName,
+  slot: "itemActions",
+})({});
+
+/**
+ * Footer clear-all button.
+ */
+const NotiDrawerClearButton = styled(Button, {
+  name: notiDrawerName,
+  slot: "clearButton",
+})({
+  width: "100%",
+});
+
+/**
+ * The default Noti Drawer to display committed notifications.
+ *
+ * This is included in the `NotiProvider` by default. You can disable its
+ * render by setting `disableNotiDrawer` on `NotiProvider` to `true`.
+ */
+export default function NotiDrawer(inProps: NotiDrawerProps) {
+  const props = useThemeProps({ props: inProps, name: notiDrawerName });
   const { committedNoti, toggleDrawerOpen, removeNoti } = useNoti();
 
   /**
-   * Formats the notification for the notification drawer
+   * Formats a notification's message payload for display in the drawer.
+   * Primitive messages are converted into a string and optionally prefixed
+   * with a code marker. React-node messages are returned unchanged.
+   * @param notification - The notification to format.
+   * @returns The renderable formatted notification content.
    */
   const formatNoti = useCallback((notification: Noti) => {
     if (
@@ -39,111 +148,107 @@ export default function NotiDrawer(props: DrawerProps) {
       }
       content += `${notification.message}`;
       return content;
-    } else {
-      return notification.message;
     }
+    return notification.message;
   }, []);
 
   return (
-    <Drawer {...props}>
-      <Stack
-        spacing={1}
-        sx={{
-          width: "100%",
-          height: "100%",
-          p: 1,
-          overflow: "hidden",
-          justifyContent: "space-between",
-        }}
-      >
-        <Stack
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "center" }}
-        >
+    <NotiDrawerRoot {...props} className={notiDrawerClasses.root}>
+      <NotiDrawerContainer className={notiDrawerClasses.container} spacing={1}>
+        <NotiDrawerHeader className={notiDrawerClasses.header} direction="row">
           <IconButton
+            className={notiDrawerClasses.closeButton}
             onClick={() => toggleDrawerOpen(false)}
             sx={{ alignSelf: "start" }}
           >
             <CloseIcon />
           </IconButton>
-          <Typography sx={{ width: "100%", textAlign: "center" }} variant="h6">
+          <Typography
+            className={notiDrawerClasses.title}
+            sx={{ width: "100%", textAlign: "center" }}
+            variant="h6"
+          >
             Notifications
           </Typography>
           {/**
-           * Does nothing, used to ensure the "Notification" title
-           * remains in the center without using position absolute
+           * Does nothing, used to ensure the "Notifications" title remains
+           * centered without using absolute positioning.
            */}
-          <IconButton sx={{ visibility: "hidden" }}>
+          <IconButton
+            className={notiDrawerClasses.titlePlaceholder}
+            sx={{ visibility: "hidden" }}
+          >
             <CloseIcon />
           </IconButton>
-        </Stack>
-        <Divider />
-        <Stack
-          spacing={1}
-          sx={{
-            flexGrow: 1,
-            overflowY: "auto",
-            "&::-webkit-scrollbar": {
-              width: "5px",
-            },
-            "&::-webkit-scrollbar-track": {
-              WebkitBoxShadow: "inset 0 0 6px rgba(0,0,0,0.00)",
-            },
-            "&::-webkit-scrollbar-thumb": {
-              backgroundColor: "text.disabled",
-              borderRadius: "10000px",
-            },
-          }}
-        >
+        </NotiDrawerHeader>
+
+        <Divider className={notiDrawerClasses.dividerTop} />
+
+        <NotiDrawerList className={notiDrawerClasses.list} spacing={1}>
           {committedNoti.length === 0 && (
-            <Typography
-              sx={{ width: "100%", textAlign: "center", opacity: 0.9 }}
-            >
+            <NotiDrawerEmpty className={notiDrawerClasses.empty}>
               No notifications
-            </Typography>
+            </NotiDrawerEmpty>
           )}
+
           {committedNoti
             .toSorted((a: Noti, b: Noti) => b.date - a.date)
             .map((noti) => (
-              <Alert
+              <NotiDrawerItem
                 action={
-                  <Stack direction="row" spacing={1}>
+                  <NotiDrawerItemActions
+                    className={notiDrawerClasses.itemActions}
+                    direction="row"
+                    spacing={1}
+                  >
                     {typeof noti.action === "function"
                       ? noti.action(noti.key)
                       : noti.action}
                     <Button
+                      className={notiDrawerClasses.itemCloseButton}
                       color="inherit"
                       onClick={() => removeNoti(noti.key)}
                       size="small"
                     >
                       Close
                     </Button>
-                  </Stack>
+                  </NotiDrawerItemActions>
                 }
+                className={notiDrawerClasses.item}
                 key={noti.key}
                 severity={noti.variant}
-                sx={{ width: "100%" }}
               >
-                <Stack>
-                  <Typography variant="body2">{formatNoti(noti)}</Typography>
-                  <Typography sx={{ opacity: 0.8 }} variant="caption">
+                <Stack className={notiDrawerClasses.itemBody}>
+                  <Typography
+                    className={notiDrawerClasses.itemMessage}
+                    variant="body2"
+                  >
+                    {formatNoti(noti)}
+                  </Typography>
+                  <Typography
+                    className={notiDrawerClasses.itemTimestamp}
+                    sx={{ opacity: 0.8 }}
+                    variant="caption"
+                  >
                     {new Date(noti.date).toLocaleTimeString("en-US")}
                   </Typography>
                 </Stack>
-              </Alert>
+              </NotiDrawerItem>
             ))}
-        </Stack>
-        <Divider />
-        <Button
+        </NotiDrawerList>
+
+        <Divider className={notiDrawerClasses.dividerBottom} />
+
+        <NotiDrawerClearButton
+          className={notiDrawerClasses.clearButton}
           disabled={committedNoti.length === 0}
           onClick={() => removeNoti()}
           startIcon={<ClearAllIcon />}
-          sx={{ width: "100%" }}
           variant="contained"
         >
           Clear
-        </Button>
-      </Stack>
-    </Drawer>
+        </NotiDrawerClearButton>
+      </NotiDrawerContainer>
+    </NotiDrawerRoot>
   );
 }

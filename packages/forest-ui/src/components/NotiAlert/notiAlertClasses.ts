@@ -1,0 +1,49 @@
+import generateUtilityClass from "@mui/utils/generateUtilityClass";
+import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
+
+/**
+ * The component name used for theming, generating utility classes, and
+ * registering theme overrides.
+ */
+export const notiAlertName = "ForestNotiAlert" as const;
+
+/**
+ * HTML/CSS classes to access parts of the `NotiAlert` component.
+ */
+export interface NotiAlertClasses {
+  /**
+   * The root `SnackbarContent` element of the `NotiAlert` component.
+   */
+  root: string;
+  /**
+   * The `Alert` element rendering the notification's message and severity
+   * styling.
+   */
+  content: string;
+  /**
+   * The `Stack` wrapping the custom action(s) and the dismiss button.
+   */
+  actions: string;
+  /**
+   * The dismiss ("close") `IconButton`.
+   */
+  closeButton: string;
+}
+
+export type NotiAlertClassKey = keyof NotiAlertClasses;
+
+/**
+ * Generate a utility class name for a given `NotiAlert` slot.
+ * @param slot - The slot name to generate a class for.
+ * @returns The generated utility class name.
+ */
+export function getNotiAlertUtilityClass(slot: string): string {
+  return generateUtilityClass(notiAlertName, slot);
+}
+
+const notiAlertClasses: NotiAlertClasses = generateUtilityClasses(
+  notiAlertName,
+  ["root", "content", "actions", "closeButton"] satisfies NotiAlertClassKey[]
+);
+
+export default notiAlertClasses;
