@@ -1,3 +1,5 @@
+import createCache, { EmotionCache } from "@emotion/cache";
+import { CacheProvider } from "@emotion/react";
 import CssBaseline from "@mui/material/CssBaseline";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import {
@@ -10,22 +12,43 @@ import { PropsWithChildren, useMemo } from "react";
 
 import appThemeContext, { AppThemeContext } from "../contexts/appThemeContext";
 
+/**
+ * Props for {@link CssVarsAppThemeProvider}.
+ */
 interface CssVarsAppThemeProviderProps extends PropsWithChildren {
+  /**
+   * The window the app is rendered into. Used for media query evaluation.
+   * Defaults to the global `window`.
+   */
   appWindow?: Window;
 }
 
+/**
+ * Bridges MUI's `useColorScheme` API to the app's own theme context.
+ *
+ * Must be rendered inside a MUI `ThemeProvider`.
+ *
+ * @param props - {@link CssVarsAppThemeProviderProps}
+ * @returns The app theme context provider wrapping `props.children`.
+ */
 function CssVarsAppThemeProvider(props: CssVarsAppThemeProviderProps) {
+  /** Whether the OS/browser currently prefers a dark colour scheme. */
   const prefersDarkMode = useMediaQuery(
     "(prefers-color-scheme: dark)",
     props.appWindow && {
       matchMedia: props.appWindow.matchMedia,
     }
   );
+
+  /** The concrete mode implied by the system preference. */
   const preferredMode = prefersDarkMode ? "dark" : "light";
 
   const { mode, setMode, allColorSchemes } = useColorScheme();
 
-  // The v6 API, based on `useColorScheme`
+  /**
+   * Memoised context value. "system" (or unset) mode is resolved to the
+   * concrete preferred mode.
+   */
   const appThemeContextValue = useMemo<AppThemeContext>(
     () => ({
       themeMode: !mode || mode === "system" ? preferredMode : mode,
@@ -46,33 +69,73 @@ function CssVarsAppThemeProvider(props: CssVarsAppThemeProviderProps) {
   );
 }
 
+/**
+ * Props for {@link AppThemeProvider}.
+ */
 interface AppThemeProviderProps extends PropsWithChildren {
+  /** The MUI theme to apply. */
   theme: ThemeProviderProps["theme"];
+  /**
+   * The window the app is rendered into. Its document is used for colour
+   * scheme attributes and as the Emotion style container.
+   */
   appWindow?: Window;
+  /**
+   * The CSP nonce applied to the inline colour scheme script and to every
+   * `<style>` tag injected by Emotion.
+   */
   nonce?: string;
+  /** Storage key used to persist the selected colour scheme. */
   colorSchemeStorageKey: string;
+  /** Storage key used to persist the selected mode (light/dark/system). */
   modeStorageKey: string;
 }
 
+/**
+ * Provides the MUI theme, CSP-compliant Emotion styling, colour scheme
+ * handling, CSS baseline and the app theme context.
+ *
+ * @param props - {@link AppThemeProviderProps}
+ * @returns The fully themed component tree.
+ */
 export default function AppThemeProvider(props: AppThemeProviderProps) {
+  const { appWindow, nonce } = props;
+
+  /**
+   * Emotion cache that stamps the nonce on every injected `<style>` tag.
+   * Recreated only when the nonce or target document changes.
+   */
+  const emotionCache = useMemo<EmotionCache>(
+    () =>
+      createCache({
+        key: "css",
+        nonce,
+        // Insert styles into the target window's head when provided.
+        container: appWindow?.document.head,
+      }),
+    [nonce, appWindow]
+  );
+
   return (
-    <ThemeProvider
-      colorSchemeNode={props.appWindow?.document.documentElement}
-      colorSchemeStorageKey={props.colorSchemeStorageKey}
-      disableNestedContext
-      documentNode={props.appWindow?.document}
-      modeStorageKey={props.modeStorageKey}
-      theme={props.theme}
-    >
-      <InitColorSchemeScript
+    <CacheProvider value={emotionCache}>
+      <ThemeProvider
+        colorSchemeNode={appWindow?.document.documentElement}
         colorSchemeStorageKey={props.colorSchemeStorageKey}
+        disableNestedContext
+        documentNode={appWindow?.document}
         modeStorageKey={props.modeStorageKey}
-        nonce={props.nonce}
-      />
-      <CssVarsAppThemeProvider appWindow={props.appWindow}>
-        <CssBaseline enableColorScheme />
-        {props.children}
-      </CssVarsAppThemeProvider>
-    </ThemeProvider>
+        theme={props.theme}
+      >
+        <InitColorSchemeScript
+          colorSchemeStorageKey={props.colorSchemeStorageKey}
+          modeStorageKey={props.modeStorageKey}
+          nonce={nonce}
+        />
+        <CssVarsAppThemeProvider appWindow={appWindow}>
+          <CssBaseline enableColorScheme />
+          {props.children}
+        </CssVarsAppThemeProvider>
+      </ThemeProvider>
+    </CacheProvider>
   );
 }
