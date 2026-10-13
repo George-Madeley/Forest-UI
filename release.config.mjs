@@ -41,6 +41,13 @@ export default {
       },
     ],
     [
+      "@semantic-release/exec",
+      {
+        prepareCmd:
+          "ts-node ./scripts/sync-versions ${nextRelease.version} && yarn",
+      },
+    ],
+    [
       "@semantic-release/npm",
       {
         npmPublish: false, // updates version in package.json during prepare, but does not publish
@@ -50,7 +57,14 @@ export default {
     [
       "@semantic-release/git",
       {
-        assets: ["CHANGELOG.md", "package.json"],
+        assets: [
+          "CHANGELOG.md",
+          "yarn.lock",
+          "package.json",
+          "packages/*/package.json",
+          "web/package.json",
+          "tests/package.json",
+        ],
         message:
           "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
       },
