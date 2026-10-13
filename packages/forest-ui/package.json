@@ -1,8 +1,5 @@
 {
   "author": "George Madeley",
-  "dependencies": {
-    "path-to-regexp": "^8.4.2"
-  },
   "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
   "devDependencies": {
     "@tanstack/react-query": "^5.90.6",
@@ -42,15 +39,15 @@
       "require": "./dist/cjs/*.cjs",
       "types": "./dist/types/*.d.ts"
     },
-    "./icons": {
-      "import": "./dist/esm/icons/index.mjs",
-      "require": "./dist/cjs/icons/index.cjs",
-      "types": "./dist/types/icons/index.d.ts"
-    },
     "./components/*": {
       "import": "./dist/esm/components/*/index.mjs",
       "require": "./dist/cjs/components/*/index.cjs",
       "types": "./dist/types/components/*/index.d.ts"
+    },
+    "./icons": {
+      "import": "./dist/esm/icons/index.mjs",
+      "require": "./dist/cjs/icons/index.cjs",
+      "types": "./dist/types/icons/index.d.ts"
     },
     "./modules/*": {
       "import": "./dist/esm/modules/*/index.mjs",
@@ -82,7 +79,6 @@
     "@mui/system": "^9.4.0",
     "@tanstack/react-query": "^5.90.6",
     "@tanstack/react-router": "*",
-    "dompurify": "^3.4.1",
     "next": "15.5.15",
     "nice-grpc-common": "^2.0.2",
     "nice-grpc-web": "^3.3.8",
@@ -92,6 +88,41 @@
     "react-international-phone": "^4.6.0",
     "react-router": "^8",
     "zxcvbn": "^4.4.2"
+  },
+  "peerDependenciesMeta": {
+    "@fortawesome/fontawesome-svg-core": {
+      "optional": true
+    },
+    "@fortawesome/react-fontawesome": {
+      "optional": true
+    },
+    "@tanstack/react-query": {
+      "optional": true
+    },
+    "@tanstack/react-router": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "nice-grpc-common": {
+      "optional": true
+    },
+    "nice-grpc-web": {
+      "optional": true
+    },
+    "notistack": {
+      "optional": true
+    },
+    "react-international-phone": {
+      "optional": true
+    },
+    "react-router": {
+      "optional": true
+    },
+    "zxcvbn": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public",

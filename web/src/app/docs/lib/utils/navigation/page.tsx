@@ -830,18 +830,6 @@ export default async function Page() {
           <CodePreview code={usageExample} language="tsx" />
         </Stack>
       </Stack>
-
-      <Divider flexItem />
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <Typography>
-          These types and utilities use React, <Code>path-to-regexp</Code>, and
-          the application&apos;s shared <Code>Link</Code> and router types.
-        </Typography>
-      </Stack>
     </Stack>
   );
 }

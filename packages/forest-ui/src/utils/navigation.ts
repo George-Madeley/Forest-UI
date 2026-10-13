@@ -1,5 +1,3 @@
-import { pathToRegexp } from "path-to-regexp";
-
 import {
   Navigation,
   NavigationItem,
@@ -7,11 +5,29 @@ import {
   NavigationSubheaderItem,
 } from "../types/navigation";
 
+/**
+ * Gets the kind of a navigation item.
+ *
+ * @param item - The navigation item to inspect.
+ * @returns The item's `kind`, defaulting to `"page"` when not set.
+ */
 export const getItemKind = (item: NavigationItem) => item.kind ?? "page";
 
+/**
+ * Type guard that checks whether a navigation item is a page item.
+ *
+ * @param item - The navigation item to check.
+ * @returns `true` if the item is a {@link NavigationPageItem}.
+ */
 export const isPageItem = (item: NavigationItem): item is NavigationPageItem =>
   getItemKind(item) === "page";
 
+/**
+ * Gets the display title of a navigation item.
+ *
+ * @param item - A page or subheader item.
+ * @returns The item's title. Page items fall back to their `href`.
+ */
 export const getItemTitle = (
   item: NavigationPageItem | NavigationSubheaderItem
 ) => {
@@ -20,6 +36,10 @@ export const getItemTitle = (
 
 /**
  * Gets the path for a specific navigation page item.
+ *
+ * @typeParam TRoute - String union of allowed routes.
+ * @param item - The navigation page item.
+ * @returns The item's `href`.
  */
 export function getItemPath<TRoute extends string>(
   item: NavigationPageItem<TRoute>
@@ -36,8 +56,7 @@ export function getItemPath<TRoute extends string>(
  *    - `"prefix"`: pathname must start with `href`
  *    - `RegExp`: regexp test against pathname
  *    - `(pathname) => boolean`: custom predicate
- * 2. Legacy `pattern` fallback (if present on item via compatibility typing)
- * 3. Exact `href` equality
+ * 2. Exact `href` equality
  *
  * Traverses nested children breadth-first and returns the first match found.
  *
@@ -64,15 +83,7 @@ export function matchPath<TRoute extends string>(
       if (typeof item.match === "function" && item.match(path)) return item;
     }
 
-    // Optional backward-compat fallback for older `pattern`-based configs.
-    // Remove this block if `pattern` no longer exists anywhere in your codebase.
-    const legacyPattern = (
-      item as NavigationPageItem<TRoute> & { pattern?: string }
-    ).pattern;
-    if (legacyPattern && pathToRegexp(legacyPattern).regexp.test(path))
-      return item;
-
-    // Default fallback behavior
+    // Default fallback behaviour
     if (item.href === path) return item;
 
     if (item.children) stack.push(...item.children);
@@ -82,7 +93,13 @@ export function matchPath<TRoute extends string>(
 }
 
 /**
- * Checks if a specific navigation page item has the active page as a child item.
+ * Checks if a specific navigation page item has the active page as a
+ * descendant.
+ *
+ * @typeParam TRoute - String union of allowed routes.
+ * @param item - The navigation page item whose children are searched.
+ * @param activePagePath - The currently active path.
+ * @returns `true` if a descendant page item's `href` equals `activePagePath`.
  */
 export function hasSelectedNavigationChildren<TRoute extends string>(
   item: NavigationPageItem<TRoute>,

@@ -5,7 +5,6 @@ import { ReactNode, useCallback, useContext, useMemo } from "react";
 
 import notiContext, { Noti, NotiContentOptions } from "../contexts/notiContext";
 import isHtml from "../utils/isHtml";
-import toHTML from "../utils/toHtml";
 
 interface UseNotiReturn {
   /**
@@ -125,7 +124,9 @@ export default function useNoti(): UseNotiReturn {
         typeof notification.message === "string" &&
         isHtml(notification.message)
       ) {
-        body = toHTML(notification.message);
+        body = (
+          <div dangerouslySetInnerHTML={{ __html: notification.message }} />
+        );
       } else if (
         typeof notification.message === "string" ||
         typeof notification.message === "number" ||

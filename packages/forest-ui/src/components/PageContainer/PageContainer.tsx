@@ -8,7 +8,6 @@ import Stack from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import clsx from "clsx";
 import {
   ForwardedRef,
   forwardRef,
@@ -277,7 +276,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
 
     return (
       <PageContainerRoot
-        className={clsx(pageContainerClasses.root)}
+        className={pageContainerClasses.root}
         disableGutters={props.disableGutters}
         fixed={props.fixed}
         maxWidth={props.maxWidth}
@@ -346,10 +345,10 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
         </PageContainerContent>
 
         <PageContainerBody
-          className={clsx(
+          className={[
             pageContainerClasses.body,
-            props.slotProps?.body?.className
-          )}
+            props.slotProps?.body?.className ?? "",
+          ].join(" ")}
           ownerState={ownerState}
           {...props.slotProps?.body}
         >
