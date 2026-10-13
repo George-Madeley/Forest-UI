@@ -2,60 +2,60 @@
 
 ### Features
 
-* expanded labels API to include value-based overwrites ([64c6473](https://github.com/George-Madeley/Forest-UI/commit/64c6473fcf30973fe10a0b844fbab577b74426f6))
-* expanded the InfoLabel API to now provide the ability to overwrite the default icons ([ecda599](https://github.com/George-Madeley/Forest-UI/commit/ecda599305f19814566c3a253beea7453adef2ab))
-* migrate toolpad-core into forest-ui with an improved API ([a55889e](https://github.com/George-Madeley/Forest-UI/commit/a55889e237d7538735deecc7547bf5e9e6aef130))
-* MUI theme enhanced Noti components ([86173c2](https://github.com/George-Madeley/Forest-UI/commit/86173c27c1cb63d12d4cebc0a9dd891536fbba9b))
-* MUI theme enhanced PasswordField ([2568bc0](https://github.com/George-Madeley/Forest-UI/commit/2568bc0fdc58e861a047b5ec5bcb6999638153ec))
-* MUI theme enhanced PhoneField ([3289831](https://github.com/George-Madeley/Forest-UI/commit/3289831e8a55b254940ec57ff0ee3eebaf2126b3))
-* MUI theme enhanced PlateButton ([696411e](https://github.com/George-Madeley/Forest-UI/commit/696411e9d3e06a165f695365aaeee4ff82e1611f))
-* overhauled labels API ([e07b82b](https://github.com/George-Madeley/Forest-UI/commit/e07b82b572d09de3bbfcfa2d5d64859862023fe9))
-* removed code sandbox ([c3756dd](https://github.com/George-Madeley/Forest-UI/commit/c3756dd8335edd93ab8a3d3cb08be800f7beba1a))
-* updated `ResponsiveButton` API to now be MUI Enhanced ([319fa19](https://github.com/George-Madeley/Forest-UI/commit/319fa19803b73f9135317b8cbd0c3c2078d18f58))
-* updated `ToggleForm` API to now be MUI Enhanced ([7167e7b](https://github.com/George-Madeley/Forest-UI/commit/7167e7bc80c7ff57008bb6214e379ed0645e424a))
+- expanded labels API to include value-based overwrites ([64c6473](https://github.com/George-Madeley/Forest-UI/commit/64c6473fcf30973fe10a0b844fbab577b74426f6))
+- expanded the InfoLabel API to now provide the ability to overwrite the default icons ([ecda599](https://github.com/George-Madeley/Forest-UI/commit/ecda599305f19814566c3a253beea7453adef2ab))
+- migrate toolpad-core into forest-ui with an improved API ([a55889e](https://github.com/George-Madeley/Forest-UI/commit/a55889e237d7538735deecc7547bf5e9e6aef130))
+- MUI theme enhanced Noti components ([86173c2](https://github.com/George-Madeley/Forest-UI/commit/86173c27c1cb63d12d4cebc0a9dd891536fbba9b))
+- MUI theme enhanced PasswordField ([2568bc0](https://github.com/George-Madeley/Forest-UI/commit/2568bc0fdc58e861a047b5ec5bcb6999638153ec))
+- MUI theme enhanced PhoneField ([3289831](https://github.com/George-Madeley/Forest-UI/commit/3289831e8a55b254940ec57ff0ee3eebaf2126b3))
+- MUI theme enhanced PlateButton ([696411e](https://github.com/George-Madeley/Forest-UI/commit/696411e9d3e06a165f695365aaeee4ff82e1611f))
+- overhauled labels API ([e07b82b](https://github.com/George-Madeley/Forest-UI/commit/e07b82b572d09de3bbfcfa2d5d64859862023fe9))
+- removed code sandbox ([c3756dd](https://github.com/George-Madeley/Forest-UI/commit/c3756dd8335edd93ab8a3d3cb08be800f7beba1a))
+- updated `ResponsiveButton` API to now be MUI Enhanced ([319fa19](https://github.com/George-Madeley/Forest-UI/commit/319fa19803b73f9135317b8cbd0c3c2078d18f58))
+- updated `ToggleForm` API to now be MUI Enhanced ([7167e7b](https://github.com/George-Madeley/Forest-UI/commit/7167e7bc80c7ff57008bb6214e379ed0645e424a))
 
 ### Fixes
 
-* a multitude of fixes ([deec9ba](https://github.com/George-Madeley/Forest-UI/commit/deec9ba5c0733e72bbfbe37fd6c983b92a040b26))
-* coordinate field to handle negative and decimal numbers in an eay to manage way ([1a5cb97](https://github.com/George-Madeley/Forest-UI/commit/1a5cb97e6f8d91ed8a01bacee6ff7953539ba1fe))
-* CoordinateField not showing 0 value ([d761382](https://github.com/George-Madeley/Forest-UI/commit/d761382e21f3874e6d8e563bb867c59b30552777))
-* password field no longer auto completes or makes suggestions ([e3958e1](https://github.com/George-Madeley/Forest-UI/commit/e3958e1cc96c9a574e63d932cb8290a868806f27))
-* phone field flags now have a fixed width of 25px ([8b8252a](https://github.com/George-Madeley/Forest-UI/commit/8b8252aaba42a9000434d1b49f68f53f22a4e00e))
+- a multitude of fixes ([deec9ba](https://github.com/George-Madeley/Forest-UI/commit/deec9ba5c0733e72bbfbe37fd6c983b92a040b26))
+- coordinate field to handle negative and decimal numbers in an eay to manage way ([1a5cb97](https://github.com/George-Madeley/Forest-UI/commit/1a5cb97e6f8d91ed8a01bacee6ff7953539ba1fe))
+- CoordinateField not showing 0 value ([d761382](https://github.com/George-Madeley/Forest-UI/commit/d761382e21f3874e6d8e563bb867c59b30552777))
+- password field no longer auto completes or makes suggestions ([e3958e1](https://github.com/George-Madeley/Forest-UI/commit/e3958e1cc96c9a574e63d932cb8290a868806f27))
+- phone field flags now have a fixed width of 25px ([8b8252a](https://github.com/George-Madeley/Forest-UI/commit/8b8252aaba42a9000434d1b49f68f53f22a4e00e))
 
 ### Reverts
 
-* removed expandable card ([a81fae6](https://github.com/George-Madeley/Forest-UI/commit/a81fae6cf1346b5dd5713a68f65d7d5d93522741))
-* removed InfoButton ([e8f42b5](https://github.com/George-Madeley/Forest-UI/commit/e8f42b57fac7c87f7eb40c02909c799d805aa71c))
-* removed learning resources ([2ffe74e](https://github.com/George-Madeley/Forest-UI/commit/2ffe74e11b996bda0cb288ba80e7cc9abbcda515))
+- removed expandable card ([a81fae6](https://github.com/George-Madeley/Forest-UI/commit/a81fae6cf1346b5dd5713a68f65d7d5d93522741))
+- removed InfoButton ([e8f42b5](https://github.com/George-Madeley/Forest-UI/commit/e8f42b57fac7c87f7eb40c02909c799d805aa71c))
+- removed learning resources ([2ffe74e](https://github.com/George-Madeley/Forest-UI/commit/2ffe74e11b996bda0cb288ba80e7cc9abbcda515))
 
 ### Documentation
 
-* added documentation for `PageContainer`, `DashboardLayout`, ([e5b7be7](https://github.com/George-Madeley/Forest-UI/commit/e5b7be73963f5b56c4de856300a76ccc946fe7bf))
+- added documentation for `PageContainer`, `DashboardLayout`, ([e5b7be7](https://github.com/George-Madeley/Forest-UI/commit/e5b7be73963f5b56c4de856300a76ccc946fe7bf))
 
 ### Refactors
 
-* moved documentation website away from toolpad core ([857e6a4](https://github.com/George-Madeley/Forest-UI/commit/857e6a45c996372a360472f6fb99b34a6d584eef))
-* **web:** move MuiEnhancedDialog into its own file ([d2880f3](https://github.com/George-Madeley/Forest-UI/commit/d2880f3d6c7584d92f25497279832b3165d2844c))
+- moved documentation website away from toolpad core ([857e6a4](https://github.com/George-Madeley/Forest-UI/commit/857e6a45c996372a360472f6fb99b34a6d584eef))
+- **web:** move MuiEnhancedDialog into its own file ([d2880f3](https://github.com/George-Madeley/Forest-UI/commit/d2880f3d6c7584d92f25497279832b3165d2844c))
 
 ### Tests
 
-* added test playground ([b6e7b31](https://github.com/George-Madeley/Forest-UI/commit/b6e7b3114199294a45c296bc3c0d166402a44043))
+- added test playground ([b6e7b31](https://github.com/George-Madeley/Forest-UI/commit/b6e7b3114199294a45c296bc3c0d166402a44043))
 
 ### Build
 
-* added dev containers ([1567fee](https://github.com/George-Madeley/Forest-UI/commit/1567fee42633bfda72f98954438ba10aeffa80d5))
-* added inkscape to deployment docker image ([a90a8f4](https://github.com/George-Madeley/Forest-UI/commit/a90a8f490ad5b260be931043548880b5a14f1cb3))
-* fixed Next.js build warnings ([906d497](https://github.com/George-Madeley/Forest-UI/commit/906d49733a92e5e893d7b0b7e2df66fc22b861a1))
-* fixed typechecking when building ([3c60bd4](https://github.com/George-Madeley/Forest-UI/commit/3c60bd48cf2d5add42df9dd1c6e4bb2c56ee2181))
-* removed `interop` arg ([d65c4a3](https://github.com/George-Madeley/Forest-UI/commit/d65c4a3c5132b13299a0d4aa6c8fe46da1b184c4))
-* updated forest-ui build output ([eb67a95](https://github.com/George-Madeley/Forest-UI/commit/eb67a958ff81773f04d01eceeca2fba26fffb8ab))
-* updated web to MUIv9 ([3c5608f](https://github.com/George-Madeley/Forest-UI/commit/3c5608fc8182cd8f6ed91b38345d1132fb726b5f))
-* build the docs site with tsx on Debian bookworm ([fd4bd24](https://github.com/George-Madeley/Forest-UI/commit/fd4bd2458ef84c1c2202c2ac200d6ac50e0ba79e))
+- added dev containers ([1567fee](https://github.com/George-Madeley/Forest-UI/commit/1567fee42633bfda72f98954438ba10aeffa80d5))
+- added inkscape to deployment docker image ([a90a8f4](https://github.com/George-Madeley/Forest-UI/commit/a90a8f490ad5b260be931043548880b5a14f1cb3))
+- fixed Next.js build warnings ([906d497](https://github.com/George-Madeley/Forest-UI/commit/906d49733a92e5e893d7b0b7e2df66fc22b861a1))
+- fixed typechecking when building ([3c60bd4](https://github.com/George-Madeley/Forest-UI/commit/3c60bd48cf2d5add42df9dd1c6e4bb2c56ee2181))
+- removed `interop` arg ([d65c4a3](https://github.com/George-Madeley/Forest-UI/commit/d65c4a3c5132b13299a0d4aa6c8fe46da1b184c4))
+- updated forest-ui build output ([eb67a95](https://github.com/George-Madeley/Forest-UI/commit/eb67a958ff81773f04d01eceeca2fba26fffb8ab))
+- updated web to MUIv9 ([3c5608f](https://github.com/George-Madeley/Forest-UI/commit/3c5608fc8182cd8f6ed91b38345d1132fb726b5f))
+- build the docs site with tsx on Debian bookworm ([fd4bd24](https://github.com/George-Madeley/Forest-UI/commit/fd4bd2458ef84c1c2202c2ac200d6ac50e0ba79e))
 
 ### CI/CD
 
-* added docker deploy image to CI build ([16209e3](https://github.com/George-Madeley/Forest-UI/commit/16209e3490c497ad7324bac72313f86131f83553))
-* fix the Docker build ([d73e5d2](https://github.com/George-Madeley/Forest-UI/commit/d73e5d2f3143559c8e2f607015bcc52e04b0c414))
+- added docker deploy image to CI build ([16209e3](https://github.com/George-Madeley/Forest-UI/commit/16209e3490c497ad7324bac72313f86131f83553))
+- fix the Docker build ([d73e5d2](https://github.com/George-Madeley/Forest-UI/commit/d73e5d2f3143559c8e2f607015bcc52e04b0c414))
 
 ## [1.6.0](https://github.com/George-Madeley/Forest-UI/compare/v1.5.2...v1.6.0) (2026-07-31)
 
@@ -93,7 +93,7 @@
 
 ### Build
 
-- updated the usage of the MUI API  to be MUI v9 compliant ([9a50064](https://github.com/George-Madeley/Forest-UI/commit/9a50064758b14b763c40282e8479df78af486f3f))
+- updated the usage of the MUI API to be MUI v9 compliant ([9a50064](https://github.com/George-Madeley/Forest-UI/commit/9a50064758b14b763c40282e8479df78af486f3f))
 
 ## [1.5.2](https://github.com/George-Madeley/Forest-UI/compare/v1.5.1...v1.5.2) (2026-04-29)
 
@@ -166,7 +166,7 @@
 
 ### Features
 
-- added a  prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
+- added a prop to PhoneField allowing developers to host the flags locally instead of fetching from a thrid-party API ([814740a](https://github.com/George-Madeley/Forest-UI/commit/814740a55fd13b7d34fb873b3e392f03b1ce6267))
 - added flag download script ([3a9d85f](https://github.com/George-Madeley/Forest-UI/commit/3a9d85faef3c59d74ce4f3d3d7e77caa1e51466e))
 - added onVisibilityChange callback prop to PasswordField ([6619c7d](https://github.com/George-Madeley/Forest-UI/commit/6619c7d62e6a29132531ee5b3615df34bf2509ee))
 - added severity to InfoLabel ([7b6db4b](https://github.com/George-Madeley/Forest-UI/commit/7b6db4b686c0f3e6591aac58e3bfc388ed77d750))

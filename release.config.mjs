@@ -55,6 +55,13 @@ export default {
     ],
     "@semantic-release/changelog",
     [
+      // Fixes to lint issues from the generated changelog
+      "@semantic-release/exec",
+      {
+        prepareCmd: "yarn lint:fix",
+      },
+    ],
+    [
       "@semantic-release/git",
       {
         assets: [
