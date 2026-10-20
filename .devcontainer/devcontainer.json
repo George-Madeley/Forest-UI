@@ -1,23 +1,21 @@
 {
+  "name": "Forest-UI Dev",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "overrideCommand": true,
+  "initializeCommand": ".devcontainer/setup_env.sh",
+
+  "remoteUser": "build",
+  "workspaceFolder": "/forest-ui",
+
   "containerEnv": {
-    "ADB_SERVER_SOCKET": "tcp:host.docker.internal:5037",
-    "DEV_CONTAINER_NAME": "Forest-UI",
-    "SHELL": "/bin/bash"
+    "SHELL": "/bin/bash",
+    "DEV_CONTAINER_NAME": "Forest-UI"
   },
+
   "customizations": {
     "vscode": {
-      "extensions": [
-        "esbenp.prettier-vscode",
-        "streetsidesoftware.code-spell-checker",
-        "dbaeumer.vscode-eslint"
-      ]
+      "extensions": ["anthropic.claude-code"]
     }
-  },
-  "dockerComposeFile": "docker-compose.yml",
-  "initializeCommand": ".devcontainer/setup_env.sh",
-  "name": "Forest-UI Dev",
-  "overrideCommand": true,
-  "remoteUser": "build",
-  "service": "dev",
-  "workspaceFolder": "/forest-ui"
+  }
 }

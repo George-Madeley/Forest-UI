@@ -74,3 +74,24 @@ RUN apt update && apt install -y \
     nano
 
 USER build
+
+# Need to dirs mounted as named volumes as if they don't already exist they will owned by root
+RUN mkdir -p /home/$UNAME/.vscode-server
+
+# ---------------------------------- claude ---------------------------------- #
+
+ARG CLAUDE_CACHE_BUST
+
+# CACHE_BUST is set to a unique value in setup_env.sh,
+# so that when VSCode rebuilds the dev container,
+# the latest claude-code will be installed, providing access to the latest models
+RUN echo "Busting cache for claude: ${CLAUDE_CACHE_BUST}"
+
+USER root
+
+RUN npm install -g @anthropic-ai/claude-code
+
+# Set environment variable to skip automated update checks inside the container
+ENV DISABLE_AUTOUPDATER=1
+
+USER build

@@ -9,8 +9,13 @@ services:
         - BUILD_USER_UID=${USER_ID}
         - BUILD_USER_GID=${GROUP_ID}
         - DOCKER_GROUP_GID=${DOCKER_GROUP_ID}
+        - CLAUDE_CACHE_BUST=${CLAUDE_CACHE_BUST}
     # Keep the container alive indefinitely
-    command: ["bash", "-c", "sleep infinity"]
+    command: ["sleep", "infinity"]
+    environment:
+      # Keeps .claude.json inside the directory mount; a single-file bind mount
+      # breaks Claude's atomic write-then-rename with EBUSY.
+      - CLAUDE_CONFIG_DIR=/home/build/.claude
     volumes:
       # Mount the forest-ui workspace
       - ..:/forest-ui
@@ -24,3 +29,13 @@ services:
 
       # Mount the docker unix socket to build docker images within a docker container
       - /var/run/docker.sock:/var/run/docker.sock
+
+      # Mount the claude folder to persist conversations
+      - ~/.claude:/home/build/.claude
+
+      # Persist the VS Code server so installed extensions survive a container
+      # start; a fresh dir loses them until the window is reloaded
+      - vscode-server:/home/build/.vscode-server
+
+volumes:
+  vscode-server:
