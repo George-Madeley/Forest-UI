@@ -2,6 +2,43 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Commands
+
+Yarn 4 workspaces (`web`, `packages/*`, `tests`).
+
+- `yarn lint` / `yarn lint:fix`: ESLint + Prettier for the whole repo
+- `yarn workspace @forest/ui build`: `tsc -b` typecheck + Vite library build to `packages/forest-ui/dist`
+- `yarn workspace @forest/ui dev`: Vite watch build
+- `yarn workspace web dev`: docs site on port 4000
+- `yarn workspace web build` / `start` / `typecheck` / `knip`
+- `yarn workspace tests dev`: React Router playground app on port 5173
+
+There is no unit test runner. `tests/` is a manual playground app, not a test suite.
+
+The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist. Code generation
+(`web/scripts/`) runs automatically from `web/next.config.ts` on every dev/build.
+
+## Architecture
+
+- `packages/forest-ui` (`@forest/ui`): the React/MUI component library and the main product.
+  - `src/index.ts` re-exports every folder. Each `src/**/*.{ts,tsx}` file is a separate Vite entry (`preserveModules`), shipped as ESM and CJS. Deep imports work through `exports` (`@forest/ui/components/*`, `@forest/ui/modules/*`, `@forest/ui/icons`).
+  - Peer deps (MUI, emotion, routers, etc.) are externalised. Don't bundle them.
+  - `src/overrides.ts` adds global prototype extensions (`String.prototype.toTitleCase`, `Object.explicitEntries`, `Number.clamp`, ...) and is imported for its side effects.
+  - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
+  - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
+- `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
+  - Docs pages live under `web/src/app/docs/lib/<category>/<Name>/` with `page.tsx`, `item.tsx`, and `_examples/`.
+  - `web/src/gen/` is generated output (the dependency table of `@forest/ui`). Don't edit it by hand.
+  - Webpack supports `?raw` imports for showing example source.
+- `tests`: imports `@forest/ui` from source through a Vite alias, so changes show up without a library build.
+- The root `tsconfig.json` maps `@forest/ui` to `packages/forest-ui/src`.
+
+## Conventions
+
+- Document every change to `packages/*` in two places: inline (TSDoc) and on the docs site in `web`.
+- Branch off `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
+- semantic-release handles versioning and the changelog. Don't bump versions by hand.
+
 ## Response style
 
 Be concise and minimize token usage.
