@@ -185,7 +185,9 @@ export interface NavigationPageItemBase<TRoute extends string = string> {
    */
   children?: LayoutNavigation<TRoute>;
   /**
-   * If `true`, this group item is expanded by default on initial render.
+   * If `true`, this group item is expanded when it first appears in the
+   * navigation, including when it is added after the initial render (e.g.
+   * from async data). A group the user collapses stays collapsed.
    * Ignored for leaf items (items without `children`).
    *
    * @defaultValue false

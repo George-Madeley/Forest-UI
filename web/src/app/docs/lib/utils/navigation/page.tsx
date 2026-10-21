@@ -489,7 +489,9 @@ export default async function Page() {
                   </TableCell>
                   <TableCell>No</TableCell>
                   <TableCell>
-                    Whether a group item is expanded on its initial render.
+                    Whether a group item is expanded when it first appears in
+                    the navigation, including items added after the initial
+                    render. A group the user collapses stays collapsed.
                   </TableCell>
                 </TableRow>
                 <TableRow>

@@ -452,6 +452,15 @@ export default async function Page() {
           </Typography>
 
           <Typography>
+            A group is expanded automatically the first time it appears with{" "}
+            <Code>defaultExpanded</Code>, or the first time the active page is
+            nested beneath it. This includes groups added to{" "}
+            <Code>navigation</Code> after mount, for example once a query
+            resolves, so the navigation does not need to be complete on the
+            first render. Groups the user collapses are not re-expanded.
+          </Typography>
+
+          <Typography>
             Items whose <Code>href</Code> contains a dynamic segment (e.g.{" "}
             <Code>/devices/:deviceId</Code>) are not rendered in the sidebar,
             because their target cannot be determined without a pathname. A

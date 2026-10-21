@@ -315,13 +315,13 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
     );
 
     /**
-     * Initial expansion set for parent items.
+     * Parent items that should be expanded automatically.
      *
      * Expands items when:
      * - `defaultExpanded` is enabled, or
      * - the current active page is nested beneath the item.
      */
-    const initialExpandedItemIds = useMemo(
+    const autoExpandItemIds = useMemo(
       () =>
         (visibleNavigation.filter(isPageItem) as NavigationPageItem[])
           .filter(
@@ -331,16 +331,39 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
                 !!item.children &&
                 hasSelectedNavigationChildren(item, activePage.href))
           )
-          .map((item) => item.id),
+          .map((item) => item.id ?? item.href),
       [activePage, visibleNavigation]
     );
 
     /**
      * Controlled set of currently expanded parent item IDs.
      */
-    const [expandedItemIds, setExpandedItemIds] = useState(
-      initialExpandedItemIds
+    const [expandedItemIds, setExpandedItemIds] = useState(autoExpandItemIds);
+
+    /**
+     * IDs that have already been auto-expanded, so a group the user collapsed
+     * is not re-expanded when the navigation changes.
+     */
+    const [autoExpandedItemIds, setAutoExpandedItemIds] = useState(
+      () => new Set(autoExpandItemIds)
     );
+
+    // Adjusted during render rather than in an effect so groups added after
+    // mount (e.g. from async data) never paint collapsed for a frame.
+    const newAutoExpandItemIds = autoExpandItemIds.filter(
+      (itemId) => !autoExpandedItemIds.has(itemId)
+    );
+    if (newAutoExpandItemIds.length > 0) {
+      setAutoExpandedItemIds(
+        new Set([...autoExpandedItemIds, ...newAutoExpandItemIds])
+      );
+      setExpandedItemIds((previousValue) => [
+        ...previousValue,
+        ...newAutoExpandItemIds.filter(
+          (itemId) => !previousValue.includes(itemId)
+        ),
+      ]);
+    }
 
     /**
      * Handles click behavior for page items:
