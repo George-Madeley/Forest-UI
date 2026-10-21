@@ -33,7 +33,7 @@ const navigation: LayoutNavigation = [
     match: "prefix",
     children: [
       {
-        title: (deviceId) => `Device ${deviceId}`,
+        title: ({ deviceId }) => `Device ${deviceId}`,
         href: "/devices/:deviceId",
       },
     ],

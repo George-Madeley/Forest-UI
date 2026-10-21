@@ -21,11 +21,11 @@ const navigation: LayoutNavigation<Route> = [
     match: "exact",
     children: [
       {
-        title: (deviceId) => `Device ${deviceId}`,
+        title: ({ deviceId }) => `Device ${deviceId}`,
         href: "/devices/:deviceId",
         children: [
           {
-            title: (logId) => `Log #${logId}`,
+            title: ({ deviceId, logId }) => `Log #${logId} (${deviceId})`,
             href: "/devices/:deviceId/logs/:logId",
           },
         ],

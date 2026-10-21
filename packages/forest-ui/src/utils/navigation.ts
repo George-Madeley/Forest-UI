@@ -3,6 +3,7 @@ import {
   NavigationItem,
   NavigationPageItem,
   NavigationSubheaderItem,
+  RouteParams,
 } from "../types/navigation";
 
 const DYNAMIC_SEGMENT_REGEX = /^(?::.+|\$.+|\[[^\].]+\])$/;
@@ -77,37 +78,51 @@ export function matchesRoute(href: string, pathname: string, prefix = false) {
   return matchSegments(href, pathname, prefix) !== null;
 }
 
-/**
- * Gets the pathname value at a route's last dynamic segment.
- *
- * `pathname` may be nested below `href`, so a parent item can resolve its
- * segment while a child page is active.
- *
- * @param href - Route containing a dynamic segment.
- * @param pathname - Current pathname.
- * @returns The decoded segment value, or `undefined` when `href` has no
- * dynamic segment or does not match `pathname`.
- *
- * @example
- * ```ts
- * getDynamicSegment("/devices/:deviceId", "/devices/42/logs"); // "42"
- * ```
- */
-export function getDynamicSegment(
-  href: string,
-  pathname: string
-): string | undefined {
-  const index = toSegments(href).findLastIndex(isDynamicSegment);
-  if (index === -1) return undefined;
+const getParamName = (segment: string) =>
+  segment.startsWith("[") ? segment.slice(1, -1) : segment.slice(1);
 
-  const segment = matchSegments(href, pathname, true)?.[index];
-  if (segment === undefined) return undefined;
-
+const decodeSegment = (segment: string) => {
   try {
     return decodeURIComponent(segment);
   } catch {
     return segment;
   }
+};
+
+/**
+ * Gets the pathname values of a route's dynamic segments, keyed by segment
+ * name without its `:`, `$` or `[]` syntax.
+ *
+ * `pathname` may be nested below `href`, so a parent item can resolve its
+ * params while a child page is active.
+ *
+ * @typeParam THref - Route containing dynamic segments.
+ * @param href - Route containing dynamic segments.
+ * @param pathname - Current pathname.
+ * @returns The decoded values, or `undefined` when `href` does not match
+ * `pathname`.
+ *
+ * @example
+ * ```ts
+ * getRouteParams("/devices/:deviceId/logs/$logId", "/devices/42/logs/7");
+ * // { deviceId: "42", logId: "7" }
+ * ```
+ */
+export function getRouteParams<THref extends string>(
+  href: THref,
+  pathname: string
+): RouteParams<THref> | undefined {
+  const values = matchSegments(href, pathname, true);
+  if (!values) return undefined;
+
+  const params: Record<string, string> = {};
+  toSegments(href).forEach((segment, i) => {
+    if (isDynamicSegment(segment)) {
+      params[getParamName(segment)] = decodeSegment(values[i]);
+    }
+  });
+
+  return params as RouteParams<THref>;
 }
 
 /**
@@ -165,9 +180,9 @@ export const getItemTitle = (
   if (!isPageItem(item)) return item.title;
   if (typeof item.title !== "function") return item.title ?? item.href;
 
-  const segment =
-    pathname === undefined ? undefined : getDynamicSegment(item.href, pathname);
-  return segment === undefined ? item.href : item.title(segment);
+  const params =
+    pathname === undefined ? undefined : getRouteParams(item.href, pathname);
+  return params ? item.title(params) : item.href;
 };
 
 /**

@@ -215,10 +215,12 @@ export default async function Page() {
             </BulletListItem>
             <BulletListItem>
               <Typography>
-                A <Code>title</Code> function receives the decoded value of the
-                item&apos;s last dynamic segment. Parent items resolve their own
-                segment, so routes with several dynamic segments can label each
-                level.
+                A <Code>title</Code> function receives an object of the decoded
+                values of every dynamic segment in its <Code>href</Code>, keyed
+                by name without the <Code>:</Code>, <Code>$</Code> or{" "}
+                <Code>[]</Code> syntax, e.g.{" "}
+                <Code>{"({ deviceId, logId }) => ..."}</Code>. This works
+                whether or not parent items declare the same segments.
               </Typography>
             </BulletListItem>
             <BulletListItem>

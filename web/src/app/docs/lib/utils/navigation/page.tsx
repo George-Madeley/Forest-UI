@@ -305,6 +305,23 @@ export default async function Page() {
             </BulletListItem>
           </List>
 
+          <SectionHeading id={`${pageId}-route-params`} level={2}>
+            <Code>RouteParams&lt;THref&gt;</Code>
+          </SectionHeading>
+
+          <Typography>
+            Object mapping each dynamic segment name in <Code>THref</Code>,
+            without its <Code>:</Code>, <Code>$</Code> or <Code>[]</Code>{" "}
+            syntax, to its pathname value.{" "}
+            <Code>
+              RouteParams&lt;&quot;/devices/:deviceId/logs/[logId]&quot;&gt;
+            </Code>{" "}
+            is <Code>{"{ deviceId: string; logId: string }"}</Code>. Resolves to{" "}
+            <Code>Record&lt;string, string&gt;</Code> when <Code>THref</Code> is
+            not a literal type. <Code>RouteParamName&lt;THref&gt;</Code> is the
+            union of its keys.
+          </Typography>
+
           <SectionHeading id={`${pageId}-is-dynamic-route-type`} level={2}>
             <Code>IsDynamicRoute&lt;THref&gt;</Code>
           </SectionHeading>
@@ -317,14 +334,18 @@ export default async function Page() {
           </Typography>
 
           <SectionHeading id={`${pageId}-title-resolver`} level={2}>
-            <Code>NavigationTitleResolver</Code>
+            <Code>NavigationTitleResolver&lt;THref&gt;</Code>
           </SectionHeading>
 
           <Typography>
-            <Code>(segment: string) =&gt; string</Code>. Computes a title from
-            the decoded pathname value of the item&apos;s last dynamic segment.
-            For <Code>/devices/:deviceId</Code> and the pathname{" "}
-            <Code>/devices/42</Code>, it receives <Code>&quot;42&quot;</Code>.
+            <Code>(params: RouteParams&lt;THref&gt;) =&gt; string</Code>.
+            Computes a title from the decoded pathname values of all dynamic
+            segments in the item&apos;s <Code>href</Code>. For{" "}
+            <Code>/devices/:deviceId</Code> and the pathname{" "}
+            <Code>/devices/42</Code>, it receives{" "}
+            <Code>{'{ deviceId: "42" }'}</Code>. With a literal{" "}
+            <Code>TRoute</Code> union, accessing an undeclared segment name is a
+            type error.
           </Typography>
 
           <SectionHeading id={`${pageId}-navigation-title`} level={2}>
@@ -779,7 +800,7 @@ export default async function Page() {
                   </TableCell>
                   <TableCell>
                     Returns the page title or subheader title. Function titles
-                    are called with the item&apos;s last dynamic segment from{" "}
+                    are called with the item&apos;s route params from{" "}
                     <Code>pathname</Code>. Page items fall back to their{" "}
                     <Code>href</Code> when no title can be resolved.
                   </TableCell>
@@ -1027,18 +1048,19 @@ export default async function Page() {
                 <TableRow>
                   <TableCell>
                     <Code>
-                      getDynamicSegment(href: string, pathname: string): string
-                      | undefined
+                      getRouteParams(href: string, pathname: string):
+                      RouteParams | undefined
                     </Code>
                   </TableCell>
                   <TableCell>
-                    Returns the decoded pathname value at the last dynamic
-                    segment of <Code>href</Code>.{" "}
+                    Returns the decoded values of every dynamic segment of{" "}
+                    <Code>href</Code>, keyed by name, or <Code>undefined</Code>{" "}
+                    when <Code>pathname</Code> does not match.{" "}
                     <Code>
-                      getDynamicSegment(&quot;/devices/:deviceId&quot;,
+                      getRouteParams(&quot;/devices/:deviceId&quot;,
                       &quot;/devices/42/logs&quot;)
                     </Code>{" "}
-                    returns <Code>&quot;42&quot;</Code>.
+                    returns <Code>{'{ deviceId: "42" }'}</Code>.
                   </TableCell>
                 </TableRow>
                 <TableRow>

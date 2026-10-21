@@ -37,6 +37,42 @@ type RouteSegments<THref extends string> =
     ? Head | RouteSegments<Rest>
     : THref;
 
+type SegmentParamName<TSegment extends string> = TSegment extends
+  | `:${infer Name}`
+  | `$${infer Name}`
+  | `[${infer Name}]`
+  ? Name extends "" | `...${string}`
+    ? never
+    : Name
+  : never;
+
+/**
+ * Union of the parameter names of the dynamic segments in `THref`, without
+ * their `:`, `$` or `[]` syntax.
+ *
+ * @example
+ * ```ts
+ * type A = RouteParamName<"/devices/:deviceId/logs/$logId">; // "deviceId" | "logId"
+ * ```
+ */
+export type RouteParamName<THref extends string> = SegmentParamName<
+  RouteSegments<THref>
+>;
+
+/**
+ * Object mapping each dynamic segment name in `THref` to its pathname value.
+ * Resolves to `Record<string, string>` when `THref` is not a literal type.
+ *
+ * @example
+ * ```ts
+ * type A = RouteParams<"/devices/:deviceId/logs/[logId]">;
+ * // { deviceId: string; logId: string }
+ * ```
+ */
+export type RouteParams<THref extends string = string> = string extends THref
+  ? Record<string, string>
+  : Record<RouteParamName<THref>, string>;
+
 /**
  * Resolves to `true` when `THref` contains a {@link DynamicSegment}, and to
  * `boolean` when `THref` is not a literal type.
@@ -49,17 +85,22 @@ type RouteSegments<THref extends string> =
  */
 export type IsDynamicRoute<THref extends string> = string extends THref
   ? boolean
-  : [Extract<RouteSegments<THref>, DynamicSegment>] extends [never]
+  : [RouteParamName<THref>] extends [never]
     ? false
     : true;
 
 /**
- * Computes a title from the current value of a route's last dynamic segment.
+ * Computes a title from the values of a route's dynamic segments.
  *
- * @param segment - Decoded pathname value at the dynamic segment, e.g. `"42"`
- * for `href: "/devices/:deviceId"` and pathname `"/devices/42"`.
+ * @param params - Decoded pathname values keyed by segment name, e.g.
+ * `{ deviceId: "42" }` for `href: "/devices/:deviceId"` and pathname
+ * `"/devices/42"`.
  */
-export type NavigationTitleResolver = (segment: string) => string;
+// Method syntax makes `params` bivariant, so typed items stay assignable to
+// `NavigationPageItem<string>`, whose `params` is `Record<string, string>`.
+export type NavigationTitleResolver<THref extends string = string> = {
+  bivarianceHack(params: RouteParams<THref>): string;
+}["bivarianceHack"];
 
 /**
  * Title accepted by a page item. A {@link NavigationTitleResolver} is only
@@ -68,7 +109,7 @@ export type NavigationTitleResolver = (segment: string) => string;
 export type NavigationTitle<THref extends string = string> =
   IsDynamicRoute<THref> extends false
     ? string
-    : string | NavigationTitleResolver;
+    : string | NavigationTitleResolver<THref>;
 
 /**
  * Properties of a page item that depend on its own `href`.
@@ -89,11 +130,14 @@ export interface NavigationPageItemTarget<THref extends string = string> {
    * Human-readable label displayed for the item.
    *
    * When `href` contains a dynamic segment, this may be a function that
-   * receives the pathname value of the item's last dynamic segment.
+   * receives the pathname values of all its dynamic segments, keyed by name.
    *
    * @example
    * ```ts
-   * { href: "/devices/:deviceId", title: (deviceId) => `Device ${deviceId}` }
+   * {
+   *   href: "/devices/:deviceId/logs/:logId",
+   *   title: ({ deviceId, logId }) => `Log ${logId} of ${deviceId}`,
+   * }
    * ```
    */
   title: NavigationTitle<THref>;
