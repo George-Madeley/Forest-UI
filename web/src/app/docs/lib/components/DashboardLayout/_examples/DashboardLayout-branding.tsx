@@ -2,7 +2,7 @@
 
 import DashboardLayout from "@forest/ui/components/DashboardLayout";
 import RouterProvider from "@forest/ui/providers/RouterProvider";
-import type { Navigation } from "@forest/ui/types/navigation";
+import type { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -13,7 +13,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 
-const navigation: Navigation = [
+const navigation: LayoutNavigation = [
   {
     title: "Dashboard",
     href: "/",

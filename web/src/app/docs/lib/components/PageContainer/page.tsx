@@ -22,6 +22,8 @@ import getPageId from "~/utils/getPageId";
 
 import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
 import breadcrumbsExample from "./_examples/PageContainer-breadcrumbs?raw";
+import DynamicExample from "./_examples/PageContainer-dynamic";
+import dynamicExample from "./_examples/PageContainer-dynamic?raw";
 import ToolbarExample from "./_examples/PageContainer-toolbar";
 import toolbarExample from "./_examples/PageContainer-toolbar?raw";
 import UsageExample from "./_examples/PageContainer-usage";
@@ -105,8 +107,8 @@ export default async function Page() {
           </SectionHeading>
 
           <Typography>
-            Pass the same <Code>Navigation</Code> tree used by your application
-            navigation. <Code>PageContainer</Code> uses{" "}
+            Pass the same <Code>LayoutNavigation</Code> tree used by your
+            application navigation. <Code>PageContainer</Code> uses{" "}
             <Code>useActivePage</Code> to resolve the current page&apos;s title
             and breadcrumb chain from the active router pathname.
           </Typography>
@@ -192,6 +194,47 @@ export default async function Page() {
         </Stack>
 
         <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-dynamic-routes`} level={1}>
+            Dynamic routes
+          </SectionHeading>
+
+          <Typography>
+            Navigation items can declare dynamic segments in their{" "}
+            <Code>href</Code> using <Code>:id</Code>, <Code>$id</Code>, or{" "}
+            <Code>[id]</Code>. <Code>PageContainer</Code> resolves them against
+            the current router pathname:
+          </Typography>
+
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                Breadcrumb links point to the resolved path, e.g.{" "}
+                <Code>/devices/:deviceId</Code> links to{" "}
+                <Code>/devices/sensor-01</Code>.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                A <Code>title</Code> function receives the decoded value of the
+                item&apos;s last dynamic segment. Parent items resolve their own
+                segment, so routes with several dynamic segments can label each
+                level.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                Title functions are only accepted on dynamic routes when{" "}
+                <Code>TRoute</Code> is a literal union of routes.
+              </Typography>
+            </BulletListItem>
+          </List>
+
+          <CodePreview code={dynamicExample} language="tsx">
+            <DynamicExample />
+          </CodePreview>
+        </Stack>
+
+        <Stack spacing={2}>
           <SectionHeading id={`${pageId}-toolbar`} level={1}>
             Toolbar
           </SectionHeading>
@@ -229,7 +272,7 @@ export default async function Page() {
                     <Code>navigation</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>Navigation&lt;TRoute&gt;</Code>
+                    <Code>LayoutNavigation&lt;TRoute&gt;</Code>
                   </TableCell>
                   <TableCell>—</TableCell>
                   <TableCell>

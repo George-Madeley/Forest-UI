@@ -2,6 +2,7 @@
 
 import { Branding } from "@forest/ui/components/DashboardLayout";
 import { NavigationPageItem } from "@forest/ui/types/navigation";
+import { getItemTitle } from "@forest/ui/utils/navigation";
 import MenuIcon from "@mui/icons-material/Menu";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import AppBar from "@mui/material/AppBar";
@@ -118,7 +119,7 @@ export default function Navbar(props: NavBarProps) {
                       }),
                     }}
                   >
-                    {item.title}
+                    {getItemTitle(item)}
                     {item?.icon}
                   </Button>
                 ))}
@@ -181,7 +182,7 @@ export default function Navbar(props: NavBarProps) {
                         selected={currentPath === item.href}
                         sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
                       >
-                        <ListItemText primary={item.title} />
+                        <ListItemText primary={getItemTitle(item)} />
                       </ListItemButton>
                     ))}
                   </List>

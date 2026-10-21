@@ -1,9 +1,11 @@
 "use client";
 
 import useActivePage from "@forest/ui/hooks/useActivePage";
+import useRouter from "@forest/ui/hooks/useRouter";
 import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
-import type { Navigation } from "@forest/ui/types/navigation";
+import type { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
+import { getItemTitle } from "@forest/ui/utils/navigation";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
@@ -19,7 +21,7 @@ const theme = createTheme({
   },
 });
 
-const navigation: Navigation = [
+const navigation: LayoutNavigation = [
   {
     kind: "header",
     title: "Workspace",
@@ -48,6 +50,7 @@ const navigation: Navigation = [
 
 function BreadcrumbDisplay() {
   const activePage = useActivePage(navigation);
+  const { pathname } = useRouter();
 
   if (!activePage) {
     return (
@@ -67,7 +70,7 @@ function BreadcrumbDisplay() {
 
           return isActive ? (
             <Typography color="text.primary" key={item.href}>
-              {item.title}
+              {getItemTitle(item, pathname)}
             </Typography>
           ) : (
             <Link
@@ -80,7 +83,7 @@ function BreadcrumbDisplay() {
               }}
               underline="hover"
             >
-              {item.title}
+              {getItemTitle(item, pathname)}
             </Link>
           );
         })}

@@ -1,5 +1,6 @@
 "use client";
 
+import { getItemTitle } from "@forest/ui/utils/navigation";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -71,7 +72,7 @@ export default function Footer<TRoute extends string>({
                 }}
                 variant="text"
               >
-                {prev.title}
+                {getItemTitle(prev)}
               </Button>
             )}
             {next && (
@@ -85,7 +86,7 @@ export default function Footer<TRoute extends string>({
                 }}
                 variant="text"
               >
-                {next.title}
+                {getItemTitle(next)}
               </Button>
             )}
           </Stack>

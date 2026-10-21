@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-import { Navigation, NavigationPageItem } from "../types/navigation";
+import { LayoutNavigation, NavigationPageItem } from "../types/navigation";
 import {
   getItemPath,
   getItemTitle,
@@ -19,19 +19,22 @@ import useRouter from "./useRouter";
  */
 export interface ActivePage<TRoute extends string = string> {
   /**
-   * Human-readable title of the active page.
+   * Human-readable title of the active page, with function titles resolved
+   * against the current pathname.
    */
   title: string;
 
   /**
-   * Route or path of the active page.
+   * Route of the active page as declared in the navigation, including any
+   * dynamic segments.
    */
   href: TRoute;
 
   /**
    * Navigation page items from the root item to the active page.
    *
-   * The active page is the final item in the array.
+   * The active page is the final item in the array. Use `getItemTitle` and
+   * `resolveRoute` with the current pathname to display dynamic items.
    */
   breadcrumbs: NavigationPageItem<TRoute>[];
 }
@@ -49,7 +52,7 @@ export interface ActivePage<TRoute extends string = string> {
  * target cannot be found in the navigation tree.
  */
 function findItemChain<TRoute extends string>(
-  navigation: Navigation<TRoute>,
+  navigation: LayoutNavigation<TRoute>,
   target: NavigationPageItem<TRoute>
 ): NavigationPageItem<TRoute>[] | null {
   /**
@@ -63,7 +66,7 @@ function findItemChain<TRoute extends string>(
    * the current branch.
    */
   const dfs = (
-    items: Navigation<TRoute>,
+    items: LayoutNavigation<TRoute>,
     acc: NavigationPageItem<TRoute>[]
   ): NavigationPageItem<TRoute>[] | null => {
     for (const item of items) {
@@ -118,7 +121,7 @@ function findItemChain<TRoute extends string>(
  * ```
  */
 export default function useActivePage<TRoute extends string = string>(
-  navigation: Navigation<TRoute>
+  navigation: LayoutNavigation<TRoute>
 ): ActivePage<TRoute> | null {
   /**
    * Router state used to obtain the current pathname.
@@ -148,7 +151,7 @@ export default function useActivePage<TRoute extends string = string>(
     const breadcrumbs = findItemChain(navigation, activeItem) ?? [activeItem];
 
     return {
-      title: getItemTitle(activeItem),
+      title: getItemTitle(activeItem, pathname),
       href: getItemPath(activeItem),
       breadcrumbs,
     };

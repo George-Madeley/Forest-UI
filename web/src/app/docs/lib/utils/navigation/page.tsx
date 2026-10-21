@@ -271,12 +271,93 @@ export default async function Page() {
             </BulletListItem>
           </List>
 
+          <Typography>
+            <Code>&quot;exact&quot;</Code> and <Code>&quot;prefix&quot;</Code>{" "}
+            honour dynamic segments in <Code>href</Code>, so{" "}
+            <Code>/devices/:deviceId</Code> is active for{" "}
+            <Code>/devices/42</Code>.
+          </Typography>
+
+          <SectionHeading id={`${pageId}-dynamic-segment`} level={2}>
+            <Code>DynamicSegment</Code>
+          </SectionHeading>
+
+          <Typography>
+            Route segment syntaxes recognised as dynamic. A dynamic segment
+            matches any single value in that position of the pathname.
+          </Typography>
+
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>:id</Code> — React Router and Remix.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>$id</Code> — TanStack Router.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>[id]</Code> — Next.js.
+              </Typography>
+            </BulletListItem>
+          </List>
+
+          <SectionHeading id={`${pageId}-is-dynamic-route-type`} level={2}>
+            <Code>IsDynamicRoute&lt;THref&gt;</Code>
+          </SectionHeading>
+
+          <Typography>
+            Resolves to <Code>true</Code> when <Code>THref</Code> contains a{" "}
+            <Code>DynamicSegment</Code>, <Code>false</Code> when it does not,
+            and <Code>boolean</Code> when <Code>THref</Code> is not a literal
+            type.
+          </Typography>
+
+          <SectionHeading id={`${pageId}-title-resolver`} level={2}>
+            <Code>NavigationTitleResolver</Code>
+          </SectionHeading>
+
+          <Typography>
+            <Code>(segment: string) =&gt; string</Code>. Computes a title from
+            the decoded pathname value of the item&apos;s last dynamic segment.
+            For <Code>/devices/:deviceId</Code> and the pathname{" "}
+            <Code>/devices/42</Code>, it receives <Code>&quot;42&quot;</Code>.
+          </Typography>
+
+          <SectionHeading id={`${pageId}-navigation-title`} level={2}>
+            <Code>NavigationTitle&lt;THref&gt;</Code>
+          </SectionHeading>
+
+          <Typography>
+            The <Code>title</Code> accepted by a page item:{" "}
+            <Code>string | NavigationTitleResolver</Code> when{" "}
+            <Code>THref</Code> is dynamic, otherwise <Code>string</Code>.
+          </Typography>
+
           <SectionHeading id={`${pageId}-page-item`} level={2}>
             <Code>NavigationPageItem</Code>
           </SectionHeading>
 
           <Typography>
-            A clickable page entry in the navigation tree.
+            A clickable page entry in the navigation tree. It is defined as{" "}
+            <Code>
+              NavigationPageItemBase&lt;TRoute&gt; &amp;
+              NavigationPageItemTarget&lt;THref&gt;
+            </Code>
+            , distributed over each <Code>THref</Code> in <Code>TRoute</Code>.
+            When <Code>TRoute</Code> is a literal union, each item&apos;s{" "}
+            <Code>title</Code> is checked against its own <Code>href</Code>, so
+            only dynamic routes accept a title function. With plain{" "}
+            <Code>string</Code> routes, any item may use one.
+          </Typography>
+
+          <Typography>
+            <Code>NavigationPageItemTarget</Code> holds <Code>href</Code> and{" "}
+            <Code>title</Code>; <Code>NavigationPageItemBase</Code> holds every
+            other property.
           </Typography>
 
           <TableContainer>
@@ -307,11 +388,13 @@ export default async function Page() {
                     <Code>title</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>string</Code>
+                    <Code>NavigationTitle&lt;THref&gt;</Code>
                   </TableCell>
                   <TableCell>Yes</TableCell>
                   <TableCell>
-                    Human-readable label displayed for the item.
+                    Human-readable label displayed for the item. Dynamic routes
+                    may pass a <Code>NavigationTitleResolver</Code>, resolved
+                    with <Code>getItemTitle</Code>.
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -319,11 +402,14 @@ export default async function Page() {
                     <Code>href</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>TRoute</Code>
+                    <Code>THref</Code>
                   </TableCell>
                   <TableCell>Yes</TableCell>
                   <TableCell>
-                    Explicit route or path targeted by the item.
+                    Explicit route or path targeted by the item. May contain one
+                    or more <Code>DynamicSegment</Code>s, e.g.{" "}
+                    <Code>/devices/:deviceId</Code>. Dynamic items are not
+                    rendered in the dashboard sidebar.
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -366,7 +452,7 @@ export default async function Page() {
                     <Code>children</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>Navigation&lt;TRoute&gt;</Code>
+                    <Code>LayoutNavigation&lt;TRoute&gt;</Code>
                   </TableCell>
                   <TableCell>No</TableCell>
                   <TableCell>
@@ -572,13 +658,20 @@ export default async function Page() {
           </List>
 
           <SectionHeading id={`${pageId}-navigation`} level={2}>
-            <Code>Navigation</Code>
+            <Code>LayoutNavigation</Code>
           </SectionHeading>
 
           <Typography>
             An ordered array of <Code>NavigationItem</Code> values. Because page
             items can contain their own <Code>children</Code>, navigation trees
             can be nested to any depth.
+          </Typography>
+
+          <Typography>
+            <Code>Navigation</Code> is a deprecated alias of{" "}
+            <Code>LayoutNavigation</Code>, kept for backwards compatibility. It
+            shadows the browser&apos;s global <Code>Navigation</Code> type, so
+            prefer <Code>LayoutNavigation</Code>.
           </Typography>
         </Stack>
 
@@ -646,8 +739,9 @@ export default async function Page() {
                 <TableRow>
                   <TableCell>
                     <Code>
-                      isPageItem(item: NavigationItem): item is
-                      NavigationPageItem
+                      isPageItem&lt;TRoute&gt;(item:
+                      NavigationItem&lt;TRoute&gt;): item is
+                      NavigationPageItem&lt;TRoute&gt;
                     </Code>
                   </TableCell>
                   <TableCell>
@@ -680,12 +774,14 @@ export default async function Page() {
                   <TableCell>
                     <Code>
                       getItemTitle(item: NavigationPageItem |
-                      NavigationSubheaderItem): string
+                      NavigationSubheaderItem, pathname?: string): string
                     </Code>
                   </TableCell>
                   <TableCell>
-                    Returns the page title or subheader title. Page items fall
-                    back to their <Code>href</Code> when no title is available.
+                    Returns the page title or subheader title. Function titles
+                    are called with the item&apos;s last dynamic segment from{" "}
+                    <Code>pathname</Code>. Page items fall back to their{" "}
+                    <Code>href</Code> when no title can be resolved.
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -697,7 +793,8 @@ export default async function Page() {
           </SectionHeading>
 
           <Typography>
-            Returns the route associated with a page item.
+            Returns the route associated with a page item, as declared. Use{" "}
+            <Code>resolveRoute</Code> to fill in dynamic segments.
           </Typography>
 
           <TableContainer>
@@ -730,25 +827,11 @@ export default async function Page() {
             matches a pathname.
           </Typography>
 
-          <Typography>Matching is evaluated in the following order:</Typography>
-
-          <List dense>
-            <BulletListItem>
-              <Typography>
-                The item&apos;s <Code>match</Code> strategy, when provided.
-              </Typography>
-            </BulletListItem>
-            <BulletListItem>
-              <Typography>
-                A legacy <Code>pattern</Code> property, when present.
-              </Typography>
-            </BulletListItem>
-            <BulletListItem>
-              <Typography>
-                Exact equality between <Code>href</Code> and the pathname.
-              </Typography>
-            </BulletListItem>
-          </List>
+          <Typography>
+            An item matches when <Code>isItemActive</Code> passes or, as a
+            fallback, when its <Code>href</Code> exactly matches the pathname.
+            Dynamic segments are honoured in both cases.
+          </Typography>
 
           <Typography>
             The navigation tree is traversed breadth-first. Nested children are
@@ -767,7 +850,7 @@ export default async function Page() {
                 <TableRow>
                   <TableCell>
                     <Code>
-                      matchPath(navigation: Navigation, path: string):
+                      matchPath(navigation: LayoutNavigation, path: string):
                       NavigationPageItem | null
                     </Code>
                   </TableCell>
@@ -809,8 +892,168 @@ export default async function Page() {
                     </Code>
                   </TableCell>
                   <TableCell>
-                    Returns <Code>true</Code> when a descendant page item has an{" "}
-                    <Code>href</Code> equal to <Code>activePagePath</Code>.
+                    Returns <Code>true</Code> when a descendant page item&apos;s{" "}
+                    <Code>href</Code> matches <Code>activePagePath</Code>,
+                    including dynamic segments.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <SectionHeading id={`${pageId}-is-item-active`} level={2}>
+            <Code>isItemActive</Code>
+          </SectionHeading>
+
+          <Typography>
+            Checks whether a page item is active for a pathname using its{" "}
+            <Code>match</Code> strategy, which defaults to{" "}
+            <Code>&quot;exact&quot;</Code>.
+          </Typography>
+
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Signature</TableCell>
+                  <TableCell>Description</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Code>
+                      isItemActive(item: NavigationPageItem, pathname: string):
+                      boolean
+                    </Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns <Code>true</Code> when the item is active.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+
+          <SectionHeading id={`${pageId}-remove-dynamic-routes`} level={2}>
+            <Code>removeDynamicRoutes</Code>
+          </SectionHeading>
+
+          <Typography>
+            Removes page items with dynamic routes from a navigation tree.
+            Parents left without children become leaf items.{" "}
+            <Code>DashboardLayout</Code> uses this so the sidebar only contains
+            determinate links.
+          </Typography>
+
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Signature</TableCell>
+                  <TableCell>Description</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Code>
+                      removeDynamicRoutes(navigation: LayoutNavigation):
+                      LayoutNavigation
+                    </Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns a new tree containing only static routes.
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </Stack>
+
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-route-utility-functions`} level={1}>
+            Route utility functions
+          </SectionHeading>
+
+          <Typography>
+            Lower-level helpers for matching and resolving routes that contain
+            dynamic segments. Static routes are compared by string equality.
+          </Typography>
+
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Signature</TableCell>
+                  <TableCell>Description</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    <Code>isDynamicSegment(segment: string): boolean</Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns <Code>true</Code> for a single <Code>:id</Code>,{" "}
+                    <Code>$id</Code>, or <Code>[id]</Code> segment.
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Code>isDynamicRoute(href: string): boolean</Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns <Code>true</Code> when any segment of{" "}
+                    <Code>href</Code> is dynamic.
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Code>
+                      matchesRoute(href: string, pathname: string, prefix?:
+                      boolean): boolean
+                    </Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns <Code>true</Code> when <Code>pathname</Code> matches{" "}
+                    <Code>href</Code>. With <Code>prefix</Code>, pathnames
+                    nested below <Code>href</Code> also match.
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Code>
+                      getDynamicSegment(href: string, pathname: string): string
+                      | undefined
+                    </Code>
+                  </TableCell>
+                  <TableCell>
+                    Returns the decoded pathname value at the last dynamic
+                    segment of <Code>href</Code>.{" "}
+                    <Code>
+                      getDynamicSegment(&quot;/devices/:deviceId&quot;,
+                      &quot;/devices/42/logs&quot;)
+                    </Code>{" "}
+                    returns <Code>&quot;42&quot;</Code>.
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>
+                    <Code>
+                      resolveRoute(href: string, pathname: string): string
+                    </Code>
+                  </TableCell>
+                  <TableCell>
+                    Replaces the dynamic segments of <Code>href</Code> with
+                    their values from <Code>pathname</Code>.{" "}
+                    <Code>
+                      resolveRoute(&quot;/devices/:deviceId&quot;,
+                      &quot;/devices/42/logs&quot;)
+                    </Code>{" "}
+                    returns <Code>&quot;/devices/42&quot;</Code>. Returns{" "}
+                    <Code>href</Code> unchanged when it is static or does not
+                    match.
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -825,7 +1068,8 @@ export default async function Page() {
 
           <Typography>
             The following example demonstrates the supported navigation item
-            variants and active matching strategies.
+            variants, active matching strategies, and a dynamic route with a
+            title function.
           </Typography>
           <CodePreview code={usageExample} language="tsx" />
         </Stack>

@@ -18,7 +18,9 @@ import {
 } from "react";
 
 import useActivePage from "../../hooks/useActivePage";
-import { Navigation, NavigationPageItem } from "../../types/navigation";
+import useRouter from "../../hooks/useRouter";
+import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
+import { getItemTitle, resolveRoute } from "../../utils/navigation";
 import { default as ForestLink } from "../Link";
 import pageContainerClasses, {
   pageContainerName,
@@ -60,7 +62,7 @@ export interface PageContainerProps<TRoute extends string = string>
   /**
    * Navigation tree/config used to resolve the current active page metadata.
    */
-  navigation: Navigation<TRoute>;
+  navigation: LayoutNavigation<TRoute>;
   /**
    * Explicit page title override.
    *
@@ -73,6 +75,8 @@ export interface PageContainerProps<TRoute extends string = string>
    *
    * @remarks
    * If omitted, breadcrumbs are resolved from the active navigation page.
+   * Dynamic segments in breadcrumb `href`s and function `title`s are resolved
+   * against the current pathname.
    */
   breadcrumbs?: NavigationPageItem<TRoute>[];
   /**
@@ -234,6 +238,8 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
      */
     const activePage = useActivePage(props.navigation);
 
+    const pathname = useRouter().pathname ?? "/";
+
     /**
      * Toggles whether collapsed breadcrumbs are expanded.
      */
@@ -304,7 +310,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
                   <Link
                     color="inherit"
                     component={ForestLink}
-                    href={item.href}
+                    href={resolveRoute(item.href, pathname)}
                     key={index}
                     sx={{
                       display: "flex",
@@ -319,7 +325,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
                         {item.icon}
                       </PageContainerBreadcrumbIcon>
                     )}
-                    {item.title}
+                    {getItemTitle(item, pathname)}
                   </Link>
                 ))}
             </Breadcrumbs>

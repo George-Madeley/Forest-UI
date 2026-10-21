@@ -1,9 +1,134 @@
 import {
-  Navigation,
+  LayoutNavigation,
   NavigationItem,
   NavigationPageItem,
   NavigationSubheaderItem,
 } from "../types/navigation";
+
+const DYNAMIC_SEGMENT_REGEX = /^(?::.+|\$.+|\[[^\].]+\])$/;
+
+const toSegments = (path: string) => path.split("/").filter(Boolean);
+
+/**
+ * Checks whether a single route segment is dynamic.
+ *
+ * @param segment - A route segment without slashes.
+ * @returns `true` for `:id`, `$id` and `[id]` segments.
+ */
+export const isDynamicSegment = (segment: string) =>
+  DYNAMIC_SEGMENT_REGEX.test(segment);
+
+/**
+ * Checks whether a route contains a dynamic segment.
+ *
+ * @param href - Route to inspect.
+ * @returns `true` when any segment is a dynamic segment.
+ *
+ * @example
+ * ```ts
+ * isDynamicRoute("/devices/:deviceId"); // true
+ * isDynamicRoute("/devices"); // false
+ * ```
+ */
+export const isDynamicRoute = (href: string) =>
+  toSegments(href).some(isDynamicSegment);
+
+/**
+ * Matches a pathname against a route segment by segment.
+ *
+ * @param href - Route, optionally containing dynamic segments.
+ * @param pathname - Pathname to match.
+ * @param prefix - When `true`, `pathname` may have more segments than `href`.
+ * @returns The pathname segments covered by `href`, or `null` on mismatch.
+ */
+function matchSegments(
+  href: string,
+  pathname: string,
+  prefix: boolean
+): string[] | null {
+  const pattern = toSegments(href);
+  const actual = toSegments(pathname);
+
+  if (actual.length < pattern.length) return null;
+  if (!prefix && actual.length !== pattern.length) return null;
+
+  const matches = pattern.every(
+    (segment, i) => isDynamicSegment(segment) || segment === actual[i]
+  );
+
+  return matches ? actual.slice(0, pattern.length) : null;
+}
+
+/**
+ * Checks whether a pathname matches a route.
+ *
+ * Static routes are compared by string equality (or `startsWith` when
+ * `prefix` is set). Dynamic routes are compared segment by segment.
+ *
+ * @param href - Route, optionally containing dynamic segments.
+ * @param pathname - Pathname to match.
+ * @param prefix - Also match pathnames nested below `href`.
+ * @returns `true` when `pathname` matches `href`.
+ */
+export function matchesRoute(href: string, pathname: string, prefix = false) {
+  if (!isDynamicRoute(href)) {
+    return prefix ? pathname.startsWith(href) : pathname === href;
+  }
+  return matchSegments(href, pathname, prefix) !== null;
+}
+
+/**
+ * Gets the pathname value at a route's last dynamic segment.
+ *
+ * `pathname` may be nested below `href`, so a parent item can resolve its
+ * segment while a child page is active.
+ *
+ * @param href - Route containing a dynamic segment.
+ * @param pathname - Current pathname.
+ * @returns The decoded segment value, or `undefined` when `href` has no
+ * dynamic segment or does not match `pathname`.
+ *
+ * @example
+ * ```ts
+ * getDynamicSegment("/devices/:deviceId", "/devices/42/logs"); // "42"
+ * ```
+ */
+export function getDynamicSegment(
+  href: string,
+  pathname: string
+): string | undefined {
+  const index = toSegments(href).findLastIndex(isDynamicSegment);
+  if (index === -1) return undefined;
+
+  const segment = matchSegments(href, pathname, true)?.[index];
+  if (segment === undefined) return undefined;
+
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
+ * Replaces the dynamic segments of a route with their values from a pathname.
+ *
+ * @param href - Route, optionally containing dynamic segments.
+ * @param pathname - Current pathname, equal to or nested below `href`.
+ * @returns The resolved path, or `href` unchanged when it is static or does
+ * not match `pathname`.
+ *
+ * @example
+ * ```ts
+ * resolveRoute("/devices/:deviceId", "/devices/42/logs"); // "/devices/42"
+ * ```
+ */
+export function resolveRoute(href: string, pathname: string): string {
+  if (!isDynamicRoute(href)) return href;
+
+  const segments = matchSegments(href, pathname, true);
+  return segments ? `/${segments.join("/")}` : href;
+}
 
 /**
  * Gets the kind of a navigation item.
@@ -16,22 +141,33 @@ export const getItemKind = (item: NavigationItem) => item.kind ?? "page";
 /**
  * Type guard that checks whether a navigation item is a page item.
  *
+ * @typeParam TRoute - String union of allowed routes.
  * @param item - The navigation item to check.
  * @returns `true` if the item is a {@link NavigationPageItem}.
  */
-export const isPageItem = (item: NavigationItem): item is NavigationPageItem =>
-  getItemKind(item) === "page";
+export const isPageItem = <TRoute extends string = string>(
+  item: NavigationItem<TRoute>
+): item is NavigationPageItem<TRoute> => getItemKind(item) === "page";
 
 /**
  * Gets the display title of a navigation item.
  *
  * @param item - A page or subheader item.
- * @returns The item's title. Page items fall back to their `href`.
+ * @param pathname - Current pathname, used to resolve function titles of
+ * dynamic page items.
+ * @returns The item's title. Page items fall back to their `href` when no
+ * title can be resolved.
  */
 export const getItemTitle = (
-  item: NavigationPageItem | NavigationSubheaderItem
-) => {
-  return isPageItem(item) ? (item.title ?? item.href) : item.title;
+  item: NavigationPageItem | NavigationSubheaderItem,
+  pathname?: string
+): string => {
+  if (!isPageItem(item)) return item.title;
+  if (typeof item.title !== "function") return item.title ?? item.href;
+
+  const segment =
+    pathname === undefined ? undefined : getDynamicSegment(item.href, pathname);
+  return segment === undefined ? item.href : item.title(segment);
 };
 
 /**
@@ -44,19 +180,41 @@ export const getItemTitle = (
 export function getItemPath<TRoute extends string>(
   item: NavigationPageItem<TRoute>
 ): TRoute {
-  return item.href;
+  return item.href as TRoute;
+}
+
+/**
+ * Checks whether a page item is active for a pathname using its `match`
+ * strategy, which defaults to `"exact"`.
+ *
+ * - `"exact"`: pathname must match `href`
+ * - `"prefix"`: pathname must match `href` or be nested below it
+ * - `RegExp`: regexp test against pathname
+ * - `(pathname) => boolean`: custom predicate
+ *
+ * Dynamic segments in `href` are honoured by `"exact"` and `"prefix"`.
+ *
+ * @param item - The navigation page item.
+ * @param pathname - Current pathname.
+ * @returns `true` when the item is active.
+ */
+export function isItemActive(
+  item: NavigationPageItem,
+  pathname: string
+): boolean {
+  const { match = "exact", href } = item;
+
+  if (match === "exact") return matchesRoute(href, pathname);
+  if (match === "prefix") return matchesRoute(href, pathname, true);
+  if (match instanceof RegExp) return match.test(pathname);
+  return match(pathname);
 }
 
 /**
  * Matches a pathname against a navigation tree and returns the active page item.
  *
- * Matching order per page item:
- * 1. `match` strategy, when provided:
- *    - `"exact"`: pathname must equal `href`
- *    - `"prefix"`: pathname must start with `href`
- *    - `RegExp`: regexp test against pathname
- *    - `(pathname) => boolean`: custom predicate
- * 2. Exact `href` equality
+ * An item matches when {@link isItemActive} passes or, as a fallback, when
+ * its `href` exactly matches the pathname.
  *
  * Traverses nested children breadth-first and returns the first match found.
  *
@@ -66,7 +224,7 @@ export function getItemPath<TRoute extends string>(
  * @returns The matched navigation page item, or `null` if none matches.
  */
 export function matchPath<TRoute extends string>(
-  navigation: Navigation<TRoute>,
+  navigation: LayoutNavigation<TRoute>,
   path: string
 ): NavigationPageItem<TRoute> | null {
   const stack: NavigationItem<TRoute>[] = [...navigation];
@@ -75,16 +233,7 @@ export function matchPath<TRoute extends string>(
     const item = stack.shift()!;
     if (!isPageItem(item)) continue;
 
-    // New matcher API
-    if (item.match) {
-      if (item.match === "exact" && item.href === path) return item;
-      if (item.match === "prefix" && path.startsWith(item.href)) return item;
-      if (item.match instanceof RegExp && item.match.test(path)) return item;
-      if (typeof item.match === "function" && item.match(path)) return item;
-    }
-
-    // Default fallback behaviour
-    if (item.href === path) return item;
+    if (isItemActive(item, path) || matchesRoute(item.href, path)) return item;
 
     if (item.children) stack.push(...item.children);
   }
@@ -99,7 +248,7 @@ export function matchPath<TRoute extends string>(
  * @typeParam TRoute - String union of allowed routes.
  * @param item - The navigation page item whose children are searched.
  * @param activePagePath - The currently active path.
- * @returns `true` if a descendant page item's `href` equals `activePagePath`.
+ * @returns `true` if a descendant page item's `href` matches `activePagePath`.
  */
 export function hasSelectedNavigationChildren<TRoute extends string>(
   item: NavigationPageItem<TRoute>,
@@ -112,6 +261,27 @@ export function hasSelectedNavigationChildren<TRoute extends string>(
     if (nestedItem.children) {
       return hasSelectedNavigationChildren(nestedItem, activePagePath);
     }
-    return nestedItem.href === activePagePath;
+    return matchesRoute(nestedItem.href, activePagePath);
+  });
+}
+
+/**
+ * Removes page items with dynamic routes from a navigation tree. Parents left
+ * without children become leaf items.
+ *
+ * @typeParam TRoute - String union of allowed routes.
+ * @param navigation - Navigation tree to filter.
+ * @returns A navigation tree containing only static routes.
+ */
+export function removeDynamicRoutes<TRoute extends string>(
+  navigation: LayoutNavigation<TRoute>
+): LayoutNavigation<TRoute> {
+  return navigation.flatMap<NavigationItem<TRoute>>((item) => {
+    if (!isPageItem(item)) return [item];
+    if (isDynamicRoute(item.href)) return [];
+    if (!item.children) return [item];
+
+    const children = removeDynamicRoutes(item.children);
+    return [{ ...item, children: children.length ? children : undefined }];
   });
 }

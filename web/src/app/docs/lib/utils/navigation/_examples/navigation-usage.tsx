@@ -1,8 +1,8 @@
 "use client";
-import { Navigation } from "@forest/ui/types/navigation";
+import { LayoutNavigation } from "@forest/ui/types/navigation";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const navigation: Navigation = [
+const navigation: LayoutNavigation = [
   {
     kind: "header",
     title: "Workspace",
@@ -24,6 +24,17 @@ const navigation: Navigation = [
       {
         title: "Billing",
         href: "/settings/billing",
+      },
+    ],
+  },
+  {
+    title: "Devices",
+    href: "/devices",
+    match: "prefix",
+    children: [
+      {
+        title: (deviceId) => `Device ${deviceId}`,
+        href: "/devices/:deviceId",
       },
     ],
   },

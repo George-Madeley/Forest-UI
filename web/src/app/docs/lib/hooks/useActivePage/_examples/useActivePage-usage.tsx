@@ -2,7 +2,7 @@
 
 import useActivePage from "@forest/ui/hooks/useActivePage";
 import AppProvider from "@forest/ui/providers/AppProvider/AppProvider";
-import type { Navigation } from "@forest/ui/types/navigation";
+import type { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
@@ -17,7 +17,7 @@ const theme = createTheme({
   },
 });
 
-const navigation: Navigation = [
+const navigation: LayoutNavigation = [
   {
     title: "Dashboard",
     href: "/",

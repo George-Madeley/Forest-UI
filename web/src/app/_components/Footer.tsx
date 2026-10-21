@@ -2,6 +2,7 @@
 
 import { Branding } from "@forest/ui/components/DashboardLayout";
 import { NavigationPageItem } from "@forest/ui/types/navigation";
+import { getItemTitle } from "@forest/ui/utils/navigation";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Divider from "@mui/material/Divider";
@@ -126,7 +127,7 @@ export default function Footer({
                             target="_blank"
                             variant="body2"
                           >
-                            {item.title}
+                            {getItemTitle(item)}
                           </Link>
                         </Stack>
                       ))}
@@ -165,7 +166,7 @@ export default function Footer({
                                 underline="none"
                               >
                                 <MenuItem
-                                  aria-label={link.title}
+                                  aria-label={getItemTitle(link)}
                                   disableRipple
                                   sx={{
                                     typography: "caption2",
@@ -175,7 +176,7 @@ export default function Footer({
                                   }}
                                   tabIndex={0}
                                 >
-                                  {link.title}
+                                  {getItemTitle(link)}
                                 </MenuItem>
                               </Link>
                             ))}

@@ -27,11 +27,102 @@ export type ActiveMatcher =
   | ((pathname: string) => boolean);
 
 /**
+ * Route segment syntaxes recognised as dynamic: `:id` (React Router/Remix),
+ * `$id` (TanStack Router) and `[id]` (Next.js).
+ */
+export type DynamicSegment = `:${string}` | `$${string}` | `[${string}]`;
+
+type RouteSegments<THref extends string> =
+  THref extends `${infer Head}/${infer Rest}`
+    ? Head | RouteSegments<Rest>
+    : THref;
+
+/**
+ * Resolves to `true` when `THref` contains a {@link DynamicSegment}, and to
+ * `boolean` when `THref` is not a literal type.
+ *
+ * @example
+ * ```ts
+ * type A = IsDynamicRoute<"/devices/:deviceId">; // true
+ * type B = IsDynamicRoute<"/devices">; // false
+ * ```
+ */
+export type IsDynamicRoute<THref extends string> = string extends THref
+  ? boolean
+  : [Extract<RouteSegments<THref>, DynamicSegment>] extends [never]
+    ? false
+    : true;
+
+/**
+ * Computes a title from the current value of a route's last dynamic segment.
+ *
+ * @param segment - Decoded pathname value at the dynamic segment, e.g. `"42"`
+ * for `href: "/devices/:deviceId"` and pathname `"/devices/42"`.
+ */
+export type NavigationTitleResolver = (segment: string) => string;
+
+/**
+ * Title accepted by a page item. A {@link NavigationTitleResolver} is only
+ * accepted when `THref` contains a {@link DynamicSegment}.
+ */
+export type NavigationTitle<THref extends string = string> =
+  IsDynamicRoute<THref> extends false
+    ? string
+    : string | NavigationTitleResolver;
+
+/**
+ * Properties of a page item that depend on its own `href`.
+ *
+ * @typeParam THref - The item's route.
+ */
+export interface NavigationPageItemTarget<THref extends string = string> {
+  /**
+   * Target route/path for this navigation item.
+   * This is expected to be an explicit route, not parent-relative.
+   *
+   * May contain {@link DynamicSegment}s (e.g. `"/devices/:deviceId"`), which
+   * match any value in that position of the pathname. Dynamic items are not
+   * rendered in the dashboard sidebar.
+   */
+  href: THref;
+  /**
+   * Human-readable label displayed for the item.
+   *
+   * When `href` contains a dynamic segment, this may be a function that
+   * receives the pathname value of the item's last dynamic segment.
+   *
+   * @example
+   * ```ts
+   * { href: "/devices/:deviceId", title: (deviceId) => `Device ${deviceId}` }
+   * ```
+   */
+  title: NavigationTitle<THref>;
+}
+
+/**
  * A clickable page entry in the dashboard navigation tree.
+ *
+ * Distributes over `TRoute`, so when `TRoute` is a literal union each item's
+ * `title` is type-checked against its own `href`.
  *
  * @typeParam TRoute - String union of allowed application routes.
  */
-export interface NavigationPageItem<TRoute extends string = string> {
+export type NavigationPageItem<TRoute extends string = string> =
+  DistributedPageItem<TRoute, TRoute>;
+
+type DistributedPageItem<
+  TRoute extends string,
+  THref extends TRoute,
+> = THref extends string
+  ? NavigationPageItemBase<TRoute> & NavigationPageItemTarget<THref>
+  : never;
+
+/**
+ * Properties of a page item that are independent of its own `href`.
+ *
+ * @typeParam TRoute - String union of allowed application routes.
+ */
+export interface NavigationPageItemBase<TRoute extends string = string> {
   /**
    * Stable unique identifier for this navigation item.
    */
@@ -48,7 +139,7 @@ export interface NavigationPageItem<TRoute extends string = string> {
   /**
    * Optional nested navigation items rendered as children of this page item.
    */
-  children?: Navigation<TRoute>;
+  children?: LayoutNavigation<TRoute>;
   /**
    * If `true`, this group item is expanded by default on initial render.
    * Ignored for leaf items (items without `children`).
@@ -84,11 +175,6 @@ export interface NavigationPageItem<TRoute extends string = string> {
    */
   hidden?: boolean | ((ctx: NavigationPageItemVisibility) => boolean);
   /**
-   * Target route/path for this navigation item.
-   * This is expected to be an explicit route, not parent-relative.
-   */
-  href: TRoute;
-  /**
    * Optional icon displayed for the page item.
    */
   icon?: ReactNode;
@@ -116,10 +202,6 @@ export interface NavigationPageItem<TRoute extends string = string> {
    * @defaultValue "_self"
    */
   target?: "_self" | "_blank";
-  /**
-   * Human-readable label displayed for the item.
-   */
-  title: string;
 }
 
 /**
@@ -161,5 +243,12 @@ export type NavigationItem<TRoute extends string = string> =
  *
  * @typeParam TRoute - String union of allowed application routes.
  */
-export type Navigation<TRoute extends string = string> =
+export type LayoutNavigation<TRoute extends string = string> =
   NavigationItem<TRoute>[];
+
+/**
+ * @deprecated Use {@link LayoutNavigation} instead. `Navigation` shadows the
+ * browser's global `Navigation` type.
+ */
+export type Navigation<TRoute extends string = string> =
+  LayoutNavigation<TRoute>;

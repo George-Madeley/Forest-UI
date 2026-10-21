@@ -36,7 +36,7 @@ import dashboardContext, {
   Viewport,
 } from "../../contexts/dashboardContext";
 import windowContext from "../../contexts/windowContext";
-import { Navigation } from "../../types/navigation";
+import { LayoutNavigation } from "../../types/navigation";
 import { DashboardItemProps } from "../DashboardItem/DashboardItem";
 import DashboardList from "../DashboardList/DashboardList";
 import Link from "../Link";
@@ -123,7 +123,7 @@ export interface DashboardLayoutProps<
    *
    * @defaultValue []
    */
-  navigation: Navigation<TRoute>;
+  navigation: LayoutNavigation<TRoute>;
   /**
    * Whether the sidebar should start collapsed in desktop size screens.
    *

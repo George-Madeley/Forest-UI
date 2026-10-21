@@ -16,15 +16,16 @@ import { DrawerState } from "../../contexts/dashboardContext";
 import useActivePage from "../../hooks/useActivePage";
 import useDashboard from "../../hooks/useDashboard";
 import {
-  Navigation,
+  LayoutNavigation,
   NavigationPageItem,
   NavigationPageItemVisibility,
 } from "../../types/navigation";
 import {
-  getItemPath,
   getItemTitle,
   hasSelectedNavigationChildren,
+  isItemActive,
   isPageItem,
+  removeDynamicRoutes,
 } from "../../utils/navigation";
 import DashboardItem, {
   DashboardItemProps,
@@ -56,7 +57,7 @@ interface DashboardListProps<TRoute extends string = string> {
   /**
    * Navigation items rendered by this list level.
    */
-  navigation: Navigation<TRoute>;
+  navigation: LayoutNavigation<TRoute>;
   /**
    * Nesting depth of this list level.
    *
@@ -273,11 +274,11 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
     );
 
     /**
-     * Navigation with hidden page items filtered out.
+     * Navigation with hidden and dynamic-route page items filtered out.
      */
     const visibleNavigation = useMemo(
       () =>
-        navigation.filter((item) =>
+        removeDynamicRoutes(navigation).filter((item) =>
           isPageItem(item) ? !resolveHidden(item, visibilityCtx) : true
         ),
       [navigation, resolveHidden, visibilityCtx]
@@ -305,32 +306,6 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
         }
         if (typeof item.disabled === "string") return true;
         return Boolean(item.disabled);
-      },
-      []
-    );
-
-    /**
-     * Determines whether a page item matches the current pathname.
-     *
-     * Match modes:
-     * - `"exact"`: strict equality with item path
-     * - `"prefix"`: pathname starts with item path
-     * - `RegExp`: regex test
-     * - custom function: delegated matcher
-     *
-     * @param item - Navigation page item definition.
-     * @param pathname - Current location pathname.
-     * @returns `true` when the item should be considered active.
-     */
-    const isItemActive = useCallback(
-      (item: NavigationPageItem, pathname: string): boolean => {
-        const matcher = item.match ?? "exact";
-        const itemPath = getItemPath(item);
-
-        if (matcher === "exact") return pathname === itemPath;
-        if (matcher === "prefix") return pathname.startsWith(itemPath);
-        if (matcher instanceof RegExp) return matcher.test(pathname);
-        return matcher(pathname);
       },
       []
     );

@@ -2,7 +2,7 @@
 
 import PageContainer from "@forest/ui/components/PageContainer";
 import RouterProvider from "@forest/ui/providers/RouterProvider";
-import type { Navigation } from "@forest/ui/types/navigation";
+import type { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Router } from "@forest/ui/types/router";
 import AddIcon from "@mui/icons-material/Add";
 import Button from "@mui/material/Button";
@@ -10,7 +10,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 
-const navigation: Navigation = [
+const navigation: LayoutNavigation = [
   {
     title: "Dashboard",
     href: "/",

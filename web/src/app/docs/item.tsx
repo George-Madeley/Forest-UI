@@ -1,4 +1,4 @@
-import { Navigation } from "@forest/ui/types/navigation";
+import { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Route } from "next";
 
 import flattenNavigation from "~/utils/flattenNavigation";
@@ -12,7 +12,7 @@ import { modulesNavItem } from "./lib/modules/item";
 import { stylesNavItem } from "./lib/styles/item";
 import { utilsNavItem } from "./lib/utils/item";
 
-export const forestUiNavItem: Navigation<Route> = [
+export const forestUiNavItem: LayoutNavigation<Route> = [
   {
     kind: "header",
     title: "Getting Started",

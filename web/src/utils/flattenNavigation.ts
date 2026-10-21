@@ -1,4 +1,7 @@
-import { Navigation, NavigationPageItem } from "@forest/ui/types/navigation";
+import {
+  LayoutNavigation,
+  NavigationPageItem,
+} from "@forest/ui/types/navigation";
 
 /**
  * Previous and next navigation items
@@ -30,12 +33,12 @@ export type RouteNavigationMap<TRoute extends string> = Record<
  * @returns The flattened objected with pointers to the previous and next routes
  */
 function buildRouteNavigationMap<TRoute extends string>(
-  navigation: Navigation<TRoute>
+  navigation: LayoutNavigation<TRoute>
 ): RouteNavigationMap<TRoute> {
   const flatRoutes: NavigationPageItem<TRoute>[] = [];
 
   // Flatten the navigation structure to get all navigable items
-  function flatten(items: Navigation<TRoute>): void {
+  function flatten(items: LayoutNavigation<TRoute>): void {
     for (const item of items) {
       // Skip dividers and headers - they're not navigable
       if (item.kind === "divider" || item.kind === "header") {
@@ -50,7 +53,7 @@ function buildRouteNavigationMap<TRoute extends string>(
         flatRoutes.push({
           href: item.href,
           title: item.title,
-        });
+        } as NavigationPageItem<TRoute>);
       }
     }
   }

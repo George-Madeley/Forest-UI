@@ -451,6 +451,16 @@ export default async function Page() {
             group by default.
           </Typography>
 
+          <Typography>
+            Items whose <Code>href</Code> contains a dynamic segment (e.g.{" "}
+            <Code>/devices/:deviceId</Code>) are not rendered in the sidebar,
+            because their target cannot be determined without a pathname. A
+            parent left without children is rendered as a leaf. Keep dynamic
+            items in the tree so <Code>PageContainer</Code> and{" "}
+            <Code>useActivePage</Code> can resolve titles and breadcrumbs for
+            them.
+          </Typography>
+
           <CodePreview code={nestedExample} language="tsx">
             <NestedExample />
           </CodePreview>
@@ -514,7 +524,7 @@ export default async function Page() {
                     <Code>navigation</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>Navigation&lt;TRoute&gt;</Code>
+                    <Code>LayoutNavigation&lt;TRoute&gt;</Code>
                   </TableCell>
                   <TableCell>—</TableCell>
                   <TableCell>Navigation tree rendered in the drawer.</TableCell>

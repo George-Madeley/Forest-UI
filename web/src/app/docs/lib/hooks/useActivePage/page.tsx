@@ -46,19 +46,21 @@ export default async function Page() {
           <Typography>
             <Code>useActivePage</Code> reads the current pathname from the
             router context (via <Code>useRouter</Code>) and matches it against a
-            supplied <Code>Navigation</Code> tree using <Code>matchPath</Code>.
-            When a match is found, it returns:
+            supplied <Code>LayoutNavigation</Code> tree using{" "}
+            <Code>matchPath</Code>. When a match is found, it returns:
           </Typography>
 
           <List dense>
             <BulletListItem>
               <Typography>
-                The active page&apos;s <Code>title</Code>.
+                The active page&apos;s <Code>title</Code>, with title functions
+                resolved against the current pathname.
               </Typography>
             </BulletListItem>
             <BulletListItem>
               <Typography>
-                The active page&apos;s <Code>href</Code>.
+                The active page&apos;s <Code>href</Code>, as declared in the
+                navigation, including any dynamic segments.
               </Typography>
             </BulletListItem>
             <BulletListItem>
@@ -107,7 +109,7 @@ export default async function Page() {
                   <TableCell>
                     <Code>
                       useActivePage&lt;TRoute extends string = string&gt;(
-                      navigation: Navigation&lt;TRoute&gt; ):
+                      navigation: LayoutNavigation&lt;TRoute&gt; ):
                       ActivePage&lt;TRoute&gt; | null
                     </Code>
                   </TableCell>
@@ -142,13 +144,13 @@ export default async function Page() {
                     <Code>navigation</Code>
                   </TableCell>
                   <TableCell>
-                    <Code>Navigation&lt;TRoute&gt;</Code>
+                    <Code>LayoutNavigation&lt;TRoute&gt;</Code>
                   </TableCell>
                   <TableCell>Yes</TableCell>
                   <TableCell>
                     The navigation tree used to determine the active page. See
-                    the <Code>Navigation</Code> type for supported item kinds
-                    (page, header, divider).
+                    the <Code>LayoutNavigation</Code> type for supported item
+                    kinds (page, header, divider).
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -185,7 +187,8 @@ export default async function Page() {
                     <Code>string</Code>
                   </TableCell>
                   <TableCell>
-                    Human-readable title of the active page.
+                    Human-readable title of the active page. Title functions of
+                    dynamic routes are resolved against the current pathname.
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -195,7 +198,12 @@ export default async function Page() {
                   <TableCell>
                     <Code>TRoute</Code>
                   </TableCell>
-                  <TableCell>Route of the active page.</TableCell>
+                  <TableCell>
+                    Route of the active page as declared, e.g.{" "}
+                    <Code>/devices/:deviceId</Code>. Use{" "}
+                    <Code>resolveRoute(href, pathname)</Code> for the concrete
+                    path.
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
@@ -208,7 +216,9 @@ export default async function Page() {
                     Page items from the navigation root to the active page, with
                     the active page as the final entry. Falls back to a
                     single-item array containing the active page if it cannot be
-                    re-located in the tree.
+                    re-located in the tree. Items are returned unresolved;
+                    render them with <Code>getItemTitle(item, pathname)</Code>{" "}
+                    and <Code>resolveRoute(item.href, pathname)</Code>.
                   </TableCell>
                 </TableRow>
               </TableBody>
@@ -223,30 +233,30 @@ export default async function Page() {
 
           <Typography>
             Page matching is delegated to <Code>matchPath</Code> from the
-            navigation utilities. Each page item is evaluated in the following
-            order:
+            navigation utilities. A page item matches when either:
           </Typography>
 
           <List dense>
             <BulletListItem>
               <Typography>
-                Its <Code>match</Code> strategy (<Code>&quot;exact&quot;</Code>,{" "}
-                <Code>&quot;prefix&quot;</Code>, a <Code>RegExp</Code>, or a
-                custom predicate function), when provided.
+                Its <Code>match</Code> strategy (<Code>&quot;exact&quot;</Code>{" "}
+                by default, <Code>&quot;prefix&quot;</Code>, a{" "}
+                <Code>RegExp</Code>, or a custom predicate function) passes.
               </Typography>
             </BulletListItem>
             <BulletListItem>
               <Typography>
-                A legacy <Code>pattern</Code> property, when present.
-              </Typography>
-            </BulletListItem>
-            <BulletListItem>
-              <Typography>
-                Exact equality between the item&apos;s <Code>href</Code> and the
-                current pathname.
+                Its <Code>href</Code> exactly matches the current pathname.
               </Typography>
             </BulletListItem>
           </List>
+
+          <Typography>
+            Dynamic segments in <Code>href</Code> (<Code>:id</Code>,{" "}
+            <Code>$id</Code>, <Code>[id]</Code>) match any value in that
+            position, so <Code>/devices/:deviceId</Code> matches{" "}
+            <Code>/devices/42</Code>.
+          </Typography>
 
           <Typography>
             The navigation tree is searched breadth-first, and the first
@@ -310,8 +320,8 @@ export default async function Page() {
           Dependencies
         </SectionHeading>
         <Typography>
-          This hook depends on React, the shared <Code>Navigation</Code> and{" "}
-          <Code>Router</Code> types, the <Code>matchPath</Code>,{" "}
+          This hook depends on React, the shared <Code>LayoutNavigation</Code>{" "}
+          and <Code>Router</Code> types, the <Code>matchPath</Code>,{" "}
           <Code>getItemTitle</Code>, <Code>getItemPath</Code>, and{" "}
           <Code>isPageItem</Code> navigation utilities, and the{" "}
           <Code>useRouter</Code> hook.

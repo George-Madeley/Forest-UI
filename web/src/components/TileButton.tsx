@@ -1,3 +1,4 @@
+import { getItemTitle } from "@forest/ui/utils/navigation";
 import Card, { CardProps } from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
 import CardContent from "@mui/material/CardContent";
@@ -48,7 +49,7 @@ export default function TileButton<TRoute extends string>(
               {item.icon}
               <Stack sx={{ flex: 1, overflow: "hidden" }}>
                 <Typography>
-                  <b>{item.title}</b>
+                  <b>{getItemTitle(item)}</b>
                 </Typography>
                 <Typography sx={{ textOverflow: "ellipsis" }} variant="body2">
                   {item.description}

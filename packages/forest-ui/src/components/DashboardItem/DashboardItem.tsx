@@ -25,7 +25,7 @@ import {
 
 import { DrawerState } from "../../contexts/dashboardContext";
 import useDashboard from "../../hooks/useDashboard";
-import { Navigation, NavigationPageItem } from "../../types/navigation";
+import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
 import { getItemPath, getItemTitle } from "../../utils/navigation";
 import Link from "../Link";
 import dashboardItemClasses, {
@@ -55,7 +55,9 @@ export interface DashboardItemProps<TRoute extends string = string> {
    * @param subNavigation - Child navigation tree for the current item.
    * @returns Rendered nested navigation nodes.
    */
-  renderNestedNavigation: (subNavigation: Navigation<TRoute>) => ReactNode;
+  renderNestedNavigation: (
+    subNavigation: LayoutNavigation<TRoute>
+  ) => ReactNode;
   /**
    * Navigation page item definition.
    */
