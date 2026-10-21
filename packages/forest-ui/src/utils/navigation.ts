@@ -266,22 +266,30 @@ export function hasSelectedNavigationChildren<TRoute extends string>(
 }
 
 /**
- * Removes page items with dynamic routes from a navigation tree. Parents left
- * without children become leaf items.
+ * Recursively removes page items that fail a predicate from a navigation tree.
+ * Parents left without children become leaf items. Subheaders and dividers
+ * are kept.
  *
  * @typeParam TRoute - String union of allowed routes.
  * @param navigation - Navigation tree to filter.
- * @returns A navigation tree containing only static routes.
+ * @param predicate - Returns `true` for page items to keep.
+ * @returns The filtered navigation tree.
+ *
+ * @example
+ * ```ts
+ * filterNavigation(navigation, (item) => !isDynamicRoute(item.href));
+ * ```
  */
-export function removeDynamicRoutes<TRoute extends string>(
-  navigation: LayoutNavigation<TRoute>
+export function filterNavigation<TRoute extends string>(
+  navigation: LayoutNavigation<TRoute>,
+  predicate: (item: NavigationPageItem<TRoute>) => boolean
 ): LayoutNavigation<TRoute> {
   return navigation.flatMap<NavigationItem<TRoute>>((item) => {
     if (!isPageItem(item)) return [item];
-    if (isDynamicRoute(item.href)) return [];
+    if (!predicate(item)) return [];
     if (!item.children) return [item];
 
-    const children = removeDynamicRoutes(item.children);
+    const children = filterNavigation(item.children, predicate);
     return [{ ...item, children: children.length ? children : undefined }];
   });
 }

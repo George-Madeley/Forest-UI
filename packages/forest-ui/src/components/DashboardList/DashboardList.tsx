@@ -21,11 +21,12 @@ import {
   NavigationPageItemVisibility,
 } from "../../types/navigation";
 import {
+  filterNavigation,
   getItemTitle,
   hasSelectedNavigationChildren,
+  isDynamicRoute,
   isItemActive,
   isPageItem,
-  removeDynamicRoutes,
 } from "../../utils/navigation";
 import DashboardItem, {
   DashboardItemProps,
@@ -274,12 +275,15 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
     );
 
     /**
-     * Navigation with hidden and dynamic-route page items filtered out.
+     * Navigation with hidden and dynamic-route page items filtered out at every
+     * depth, so parents whose children are all filtered render as leaves.
      */
     const visibleNavigation = useMemo(
       () =>
-        removeDynamicRoutes(navigation).filter((item) =>
-          isPageItem(item) ? !resolveHidden(item, visibilityCtx) : true
+        filterNavigation(
+          navigation,
+          (item) =>
+            !isDynamicRoute(item.href) && !resolveHidden(item, visibilityCtx)
         ),
       [navigation, resolveHidden, visibilityCtx]
     );

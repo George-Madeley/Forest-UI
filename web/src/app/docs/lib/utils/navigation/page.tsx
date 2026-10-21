@@ -935,15 +935,16 @@ export default async function Page() {
             </Table>
           </TableContainer>
 
-          <SectionHeading id={`${pageId}-remove-dynamic-routes`} level={2}>
-            <Code>removeDynamicRoutes</Code>
+          <SectionHeading id={`${pageId}-filter-navigation`} level={2}>
+            <Code>filterNavigation</Code>
           </SectionHeading>
 
           <Typography>
-            Removes page items with dynamic routes from a navigation tree.
-            Parents left without children become leaf items.{" "}
-            <Code>DashboardLayout</Code> uses this so the sidebar only contains
-            determinate links.
+            Recursively removes page items that fail a predicate. Parents left
+            without children become leaf items, and subheaders and dividers are
+            kept. <Code>DashboardLayout</Code> uses this to drop hidden and
+            dynamic-route items, so a parent whose children are all hidden
+            renders as a link instead of an empty group.
           </Typography>
 
           <TableContainer>
@@ -958,12 +959,14 @@ export default async function Page() {
                 <TableRow>
                   <TableCell>
                     <Code>
-                      removeDynamicRoutes(navigation: LayoutNavigation):
+                      filterNavigation(navigation: LayoutNavigation, predicate:
+                      (item: NavigationPageItem) =&gt; boolean):
                       LayoutNavigation
                     </Code>
                   </TableCell>
                   <TableCell>
-                    Returns a new tree containing only static routes.
+                    Returns a new tree containing only page items for which{" "}
+                    <Code>predicate</Code> returns <Code>true</Code>.
                   </TableCell>
                 </TableRow>
               </TableBody>

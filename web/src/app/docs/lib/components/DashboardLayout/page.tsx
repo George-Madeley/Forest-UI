@@ -480,6 +480,13 @@ export default async function Page() {
             based on feature flags or the current route.
           </Typography>
 
+          <Typography>
+            A parent whose children are all hidden is rendered as a plain link
+            to its own <Code>href</Code> rather than an empty group. Set{" "}
+            <Code>hidden</Code> or <Code>disabled</Code> on the parent itself if
+            it should not be navigable.
+          </Typography>
+
           <pre>
             <code>{`{
   title: "Admin",
