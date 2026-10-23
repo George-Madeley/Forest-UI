@@ -1,7 +1,9 @@
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
+import { createForestUiContext } from "./forestUi";
 import { generateDependencies } from "./generateDependencies";
+import { generateProps } from "./generateProps";
 import { generateSymbols } from "./generateSymbols";
 
 /**
@@ -29,14 +31,12 @@ const workspaceRoot = join(appRoot, "..");
  * 1) dependency analysis output
  * 2) learn notes/content generation
  * 3) @forest/ui symbol search index
+ * 4) @forest/ui component props tables
  */
 export async function runPrebuildGenerators(): Promise<void> {
-  await generateDependencies(
-    appRoot,
-    join(workspaceRoot, "packages", "forest-ui", "src")
-  );
-  await generateSymbols(
-    appRoot,
-    join(workspaceRoot, "packages", "forest-ui", "src")
-  );
+  const libSrcDir = join(workspaceRoot, "packages", "forest-ui", "src");
+  await generateDependencies(appRoot, libSrcDir);
+  const forestUiContext = createForestUiContext(appRoot, libSrcDir);
+  await generateSymbols(appRoot, forestUiContext);
+  await generateProps(appRoot, forestUiContext);
 }

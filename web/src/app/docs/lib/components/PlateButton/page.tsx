@@ -10,6 +10,7 @@ import CssClassesTable, {
 import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import PropsTable from "~/components/PropsTable";
 import getPageId from "~/utils/getPageId";
 
 import ColorExample from "./_examples/PlateButton-color";
@@ -107,6 +108,7 @@ export default async function Page() {
 
       <Divider flexItem />
 
+      <PropsTable component="PlateButton" id={`${pageId}-props`} />
       <CssClassesTable
         componentName="ForestPlateButton"
         cssClasses={cssClasses}
