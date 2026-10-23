@@ -1,6 +1,7 @@
 import { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Route } from "next";
 
+import { LibrarySearchOption } from "~/components/LibrarySearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
 import { installationNavItem } from "./getting-started/Installation/item";
@@ -36,3 +37,22 @@ export const forestUiNavItem: LayoutNavigation<Route> = [
 ];
 
 export const flatForestUiNavItem = flattenNavigation(forestUiNavItem);
+
+function buildSearchOptions(
+  navigation: LayoutNavigation<Route>,
+  section = ""
+): LibrarySearchOption[] {
+  return navigation.flatMap((item) => {
+    if (item.kind === "header") {
+      section = item.title;
+      return [];
+    }
+    if (item.kind === "divider") return [];
+    if (item.children?.length)
+      return buildSearchOptions(item.children, item.title ?? section);
+    if (typeof item.title !== "string") return [];
+    return [{ title: item.title, href: item.href, section }];
+  });
+}
+
+export const forestUiSearchOptions = buildSearchOptions(forestUiNavItem);

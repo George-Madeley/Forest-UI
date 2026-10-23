@@ -290,7 +290,9 @@ const DashboardLayoutAppBar = styled(AppBar, {
 const DashboardLayoutToolbar = styled(Toolbar, {
   name: dashboardLayoutName,
   slot: "toolbar",
-})({});
+})({
+  gap: 8,
+});
 
 /**
  * Clickable title link slot.
@@ -345,6 +347,8 @@ const DashboardLayoutActions = styled("div", {
   name: dashboardLayoutName,
   slot: "actions",
 })({
+  flex: 1,
+  justifyContent: "end",
   marginLeft: "auto",
   display: "flex",
   alignItems: "center",
