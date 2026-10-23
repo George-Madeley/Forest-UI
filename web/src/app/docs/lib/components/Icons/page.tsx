@@ -7,8 +7,8 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import IconList from "./_components/IconList";
@@ -134,13 +134,7 @@ export default async function Page() {
           </Alert>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="icons/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/Icons" />
     </Stack>
   );
 }

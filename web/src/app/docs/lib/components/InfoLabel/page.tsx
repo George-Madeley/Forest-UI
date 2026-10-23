@@ -11,12 +11,9 @@ import NextLink from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import AlertPositionExample from "./_examples/InfoLabel-alertPosition";
@@ -40,77 +37,6 @@ import variantsExample from "./_examples/InfoLabel-variants?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root of the <Code>InfoLabel</Code> component
-        </>
-      ),
-    },
-    {
-      name: "label",
-      description: (
-        <>
-          The container of the <Code>InfoLabel</Code> label
-        </>
-      ),
-    },
-    {
-      name: "info",
-      description: (
-        <>
-          The container of the <Code>InfoLabel</Code> info button
-        </>
-      ),
-    },
-    { name: "button", description: <>The info button</> },
-    {
-      name: "stack",
-      description: <>The Stack component that wraps the Alert variant</>,
-    },
-    {
-      name: "alert",
-      description: <>The alert component rendered in the alert variant</>,
-    },
-    {
-      name: "child",
-      description: (
-        <>
-          The container of the <Code>InfoLabel</Code> child
-        </>
-      ),
-    },
-    {
-      name: "disabled",
-      description: (
-        <>
-          The root of the <Code>InfoLabel</Code> component if the{" "}
-          <Code>disabled</Code> prop is set
-        </>
-      ),
-    },
-    {
-      name: "small",
-      description: (
-        <>
-          The root of the <Code>InfoLabel</Code> component if the{" "}
-          <Code>size</Code> is small
-        </>
-      ),
-    },
-    {
-      name: "medium",
-      description: (
-        <>
-          The root of the <Code>InfoLabel</Code> component if the{" "}
-          <Code>size</Code> is medium
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -341,18 +267,7 @@ export default async function Page() {
           </CodePreview>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <CssClassesTable
-        componentName="ForestInfoLabel"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/InfoLabel/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/InfoLabel" />
     </Stack>
   );
 }

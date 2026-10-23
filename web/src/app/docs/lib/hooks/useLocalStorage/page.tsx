@@ -8,8 +8,8 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/useLocalStorage-usage";
@@ -81,12 +81,7 @@ export default async function Page() {
           </CodePreview>
         </Stack>
       </Stack>
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="hooks/useLocalStorage.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/hooks/useLocalStorage" />
     </Stack>
   );
 }

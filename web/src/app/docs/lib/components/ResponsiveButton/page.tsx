@@ -6,12 +6,9 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/ResponsiveButton-usage";
@@ -19,35 +16,6 @@ import usageExample from "./_examples/ResponsiveButton-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root <Code>Button</Code> element, applied in both the expanded and
-          collapsed (icon-only) states.
-        </>
-      ),
-    },
-    {
-      name: "tooltip",
-      description: (
-        <>
-          The <Code>Tooltip</Code> wrapping the collapsed icon-only button.
-        </>
-      ),
-    },
-    {
-      name: "icon",
-      description: (
-        <>
-          Applied to the root <Code>Button</Code> element only when it is
-          collapsed into an icon-only button.
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -108,18 +76,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <CssClassesTable
-        componentName="ForestResponsiveButton"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/ResponsiveButton/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/ResponsiveButton" />
     </Stack>
   );
 }

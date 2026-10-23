@@ -1,0 +1,151 @@
+import Chip from "@mui/material/Chip";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Typography from "@mui/material/Typography";
+import NextLink from "next/link";
+import { Fragment } from "react";
+
+import Code from "~/components/code/Code";
+import SectionHeading from "~/components/layout/SectionHeading";
+import { Heading } from "~/contexts/tocContext";
+import { ApiExtends, ApiMember } from "~/types/api";
+
+import DocComment from "./DocComment";
+import LinkedType from "./LinkedType";
+
+function ExtendsLink(props: { base: ApiExtends }) {
+  const code = <Code>{props.base.text}</Code>;
+  if (!props.base.href) return code;
+
+  const isExternal = props.base.href.startsWith("http");
+  return (
+    <Link
+      component={isExternal ? "a" : NextLink}
+      href={props.base.href}
+      {...(isExternal && { target: "_blank", rel: "noopener noreferrer" })}
+    >
+      {code}
+    </Link>
+  );
+}
+
+interface PropertiesTableProps {
+  /**
+   * The heading ID used for adding heading to table of contents
+   */
+  id: string;
+  /**
+   * Table of contents level of the heading
+   */
+  level?: Heading["level"];
+  /**
+   * Heading of the table, e.g. "Props" or "Properties"
+   */
+  title: string;
+  /**
+   * Name of the type the members belong to, e.g. `PlateButtonProps`
+   */
+  membersOf: string;
+  members: ApiMember[];
+  extends?: ApiExtends[];
+}
+
+/**
+ * Renders a table describing each member (prop or property) of a type,
+ * generated from its TSDoc by `scripts/generateApi.ts`.
+ */
+export default function PropertiesTable(props: PropertiesTableProps) {
+  const bases = props.extends ?? [];
+
+  return (
+    <Stack spacing={2}>
+      <SectionHeading id={props.id} level={props.level}>
+        {props.title}
+      </SectionHeading>
+      {bases.length > 0 && (
+        <Typography>
+          <Code>{props.membersOf}</Code> extends{" "}
+          {bases.map((base, index) => (
+            <Fragment key={base.text}>
+              {index > 0 && (index === bases.length - 1 ? " and " : ", ")}
+              <ExtendsLink base={base} />
+            </Fragment>
+          ))}
+          , so its members are accepted too.
+        </Typography>
+      )}
+      {props.members.length === 0 ? (
+        <Typography>No additional members.</Typography>
+      ) : (
+        <>
+          <Typography variant="body2">
+            Required members are marked with <Code>*</Code>.
+          </Typography>
+          <TableContainer sx={{ width: "100%" }}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Name</TableCell>
+                  <TableCell>Type</TableCell>
+                  <TableCell>Default</TableCell>
+                  <TableCell>Description</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {props.members.map((member) => (
+                  <TableRow key={member.name}>
+                    <TableCell
+                      sx={{
+                        fontWeight: 700,
+                        color: "var(--mui-palette-primary-light)",
+                        whiteSpace: "nowrap",
+                        textDecoration:
+                          member.deprecated !== undefined
+                            ? "line-through"
+                            : undefined,
+                      }}
+                    >
+                      <Code>
+                        {member.name}
+                        {member.required && "*"}
+                      </Code>
+                    </TableCell>
+                    <TableCell>
+                      <LinkedType>{member.type}</LinkedType>
+                    </TableCell>
+                    <TableCell>
+                      {member.defaultValue && (
+                        <Code>{member.defaultValue}</Code>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <Stack spacing={1}>
+                        {member.deprecated !== undefined && (
+                          <Stack direction="row" spacing={1}>
+                            <Chip
+                              color="warning"
+                              label="Deprecated"
+                              size="small"
+                            />
+                            <DocComment text={member.deprecated} />
+                          </Stack>
+                        )}
+                        <DocComment text={member.description} />
+                      </Stack>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </>
+      )}
+    </Stack>
+  );
+}

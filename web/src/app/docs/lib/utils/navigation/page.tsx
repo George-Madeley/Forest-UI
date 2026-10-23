@@ -13,6 +13,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import usageExample from "./_examples/navigation-usage?raw";
@@ -1101,6 +1102,7 @@ export default async function Page() {
           <CodePreview code={usageExample} language="tsx" />
         </Stack>
       </Stack>
+      <SeeMore href="/docs/lib/utils/navigation" />
     </Stack>
   );
 }

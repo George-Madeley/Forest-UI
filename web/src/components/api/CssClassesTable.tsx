@@ -11,13 +11,13 @@ import Typography from "@mui/material/Typography";
 import { ReactNode } from "react";
 
 import Code from "~/components/code/Code";
-
-import SectionHeading from "./layout/SectionHeading";
+import SectionHeading from "~/components/layout/SectionHeading";
+import { Heading } from "~/contexts/tocContext";
 
 /**
  * CSS class descriptor object
  */
-export interface CssClassDescriptor {
+interface CssClassDescriptor {
   /**
    * The name of the class
    */
@@ -45,6 +45,10 @@ interface CssClassesTableProps extends TableContainerProps {
    */
   cssClasses: CssClassDescriptor[];
   hideHeading?: boolean;
+  /**
+   * Table of contents level of the heading
+   */
+  level?: Heading["level"];
 }
 
 /**
@@ -55,11 +59,16 @@ export default function CssClassesTable({
   cssClasses,
   componentName,
   hideHeading,
+  level,
   ...tableContainerProps
 }: CssClassesTableProps) {
   return (
     <Stack spacing={2}>
-      {!hideHeading && <SectionHeading id={id}>CSS Classes</SectionHeading>}
+      {!hideHeading && (
+        <SectionHeading id={id} level={level}>
+          CSS Classes
+        </SectionHeading>
+      )}
       <Typography>
         A list of classes applied to the component (and its child components)
         along with their description.

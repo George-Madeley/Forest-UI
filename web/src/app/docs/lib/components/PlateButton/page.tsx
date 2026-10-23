@@ -4,13 +4,9 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import PropsTable from "~/components/PropsTable";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import ColorExample from "./_examples/PlateButton-color";
@@ -22,18 +18,6 @@ import usageExample from "./_examples/PlateButton-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root <Code>Button</Code> element of the <Code>PlateButton</Code>{" "}
-          component.
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -106,20 +90,7 @@ export default async function Page() {
         </Stack>
       </Stack>
 
-      <Divider flexItem />
-
-      <PropsTable component="PlateButton" id={`${pageId}-props`} />
-      <CssClassesTable
-        componentName="ForestPlateButton"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/PlateButton/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/PlateButton" />
     </Stack>
   );
 }

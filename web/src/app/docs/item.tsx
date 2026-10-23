@@ -1,7 +1,8 @@
 import { LayoutNavigation } from "@forest/ui/types/navigation";
-import type { Route } from "next";
 
-import { forestUiSymbols } from "~/gen/search/forestUiSymbols";
+import { forestUiApiSymbols } from "~/gen/api/forestUiApiIndex";
+import { DocsRoute } from "~/types/api";
+import { apiCategories, isSingleModuleCategory } from "~/utils/api";
 import { DocsSearchOption } from "~/utils/docsSearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
@@ -14,7 +15,7 @@ import { modulesNavItem } from "./lib/modules/item";
 import { stylesNavItem } from "./lib/styles/item";
 import { utilsNavItem } from "./lib/utils/item";
 
-export const forestUiNavItem: LayoutNavigation<Route> = [
+export const forestUiNavItem: LayoutNavigation<DocsRoute> = [
   {
     kind: "header",
     title: "Getting Started",
@@ -35,12 +36,28 @@ export const forestUiNavItem: LayoutNavigation<Route> = [
   modulesNavItem,
   stylesNavItem,
   utilsNavItem,
+  {
+    kind: "divider",
+  },
+  { kind: "header", title: "API Reference" },
+  ...apiCategories.map((category) =>
+    isSingleModuleCategory(category)
+      ? { title: category.title, href: category.href }
+      : {
+          title: category.title,
+          href: category.href,
+          children: category.modules.map((module) => ({
+            title: module.title,
+            href: module.href,
+          })),
+        }
+  ),
 ];
 
 export const flatForestUiNavItem = flattenNavigation(forestUiNavItem);
 
 function buildPageSearchOptions(
-  navigation: LayoutNavigation<Route>,
+  navigation: LayoutNavigation<DocsRoute>,
   section = ""
 ): DocsSearchOption[] {
   return navigation.flatMap((item) => {
@@ -58,17 +75,24 @@ function buildPageSearchOptions(
   });
 }
 
-const pageSearchOptions = buildPageSearchOptions(forestUiNavItem);
-const pageTitles = new Map(
+const pageSearchOptions = buildPageSearchOptions(
+  forestUiNavItem.slice(
+    0,
+    forestUiNavItem.findIndex(
+      (item) => item.kind === "header" && item.title === "API Reference"
+    )
+  )
+);
+export const pageTitles = new Map<string, string>(
   pageSearchOptions.map((option) => [option.href, option.title])
 );
 
 export const forestUiSearchOptions: DocsSearchOption[] = [
   ...pageSearchOptions,
-  ...forestUiSymbols.map((symbol) => ({
+  ...forestUiApiSymbols.map((symbol) => ({
     title: symbol.name,
     href: symbol.href,
     kind: symbol.kind,
-    context: pageTitles.get(symbol.href) ?? symbol.source,
+    context: symbol.module,
   })),
 ];

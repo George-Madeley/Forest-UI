@@ -12,12 +12,9 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
@@ -29,52 +26,6 @@ import variantExample from "./_examples/ToggleForm-variant?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root <Code>Stack</Code> component.
-        </>
-      ),
-    },
-    {
-      name: "collapse",
-      description: (
-        <>
-          The <Code>Collapse</Code> element wrapping the content.
-        </>
-      ),
-    },
-    {
-      name: "content",
-      description: (
-        <>
-          The <Code>Stack</Code> wrapping the children inside the collapse
-          area..
-        </>
-      ),
-    },
-    {
-      name: "standard",
-      description: (
-        <>
-          The root element when <Code>variant</Code> is{" "}
-          <Code>&quot;standard&quot;</Code>.
-        </>
-      ),
-    },
-    {
-      name: "outlined",
-      description: (
-        <>
-          The root element when <Code>variant</Code> is{" "}
-          <Code>&quot;outlined&quot;</Code>.
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -206,18 +157,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <CssClassesTable
-        componentName="ForestToggleForm"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/ToggleForm/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/ToggleForm" />
     </Stack>
   );
 }

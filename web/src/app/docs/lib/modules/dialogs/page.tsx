@@ -13,8 +13,8 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import CodePreview from "~/components/code/CodePreview";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import AlertExample from "./_examples/dialogs-alert";
@@ -384,14 +384,7 @@ export default async function Page() {
         </Stack>
       </Stack>
 
-      <Divider flexItem />
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/Dialogs/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/modules/dialogs" />
     </Stack>
   );
 }

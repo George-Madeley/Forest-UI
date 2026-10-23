@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -)",
+      "Bash(yarn prettier *)",
+      "Bash(yarn eslint *)",
+      "Bash(yarn typecheck *)",
+      "Bash(yarn knip *)"
+    ]
+  }
+}

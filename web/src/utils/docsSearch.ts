@@ -1,12 +1,10 @@
-import type { Route } from "next";
+import type { ApiKind, DocsRoute } from "~/types/api";
 
-import type { ForestUiSymbolKind } from "~/gen/search/forestUiSymbols";
-
-export type DocsSearchKind = "page" | ForestUiSymbolKind;
+export type DocsSearchKind = "page" | ApiKind;
 
 export interface DocsSearchOption {
   title: string;
-  href: Route;
+  href: DocsRoute;
   kind: DocsSearchKind;
   /**
    * Section of a page, or the title of the page documenting a symbol.

@@ -108,6 +108,7 @@ function createRouteResolver(
  * Shared state for generators that analyse the `@forest/ui` source.
  */
 export interface ForestUiContext {
+  libSrcDir: string;
   program: ts.Program;
   checker: ts.TypeChecker;
   /**
@@ -142,6 +143,7 @@ export function createForestUiContext(
   const program = ts.createProgram(config.fileNames, config.options);
 
   return {
+    libSrcDir,
     program,
     checker: program.getTypeChecker(),
     toSource: (fileName) => {
@@ -207,4 +209,70 @@ export function collectExports(context: ForestUiContext): ForestUiExport[] {
   }
 
   return exports;
+}
+
+/**
+ * Source layout path grouping a file's exports: the folder for files nested
+ * in a category folder (`components/PlateButton/PlateButton.tsx` →
+ * `components/PlateButton`), otherwise the file (`hooks/useToggle`). Icons
+ * share one module as they are all alike.
+ *
+ * @param source - File path relative to the library `src`.
+ * @returns Module path.
+ */
+export function getModule(source: string): string {
+  if (source.startsWith("icons/")) return "icons";
+  const parts = source.replace(/\.tsx?$/, "").split("/");
+  return parts.slice(0, parts.length >= 3 ? 2 : parts.length).join("/");
+}
+
+/**
+ * Finds the shortest public import for a symbol. Folder imports are only
+ * possible where the package `exports` map them (components, modules, icons).
+ *
+ * @param entry - The library export.
+ * @param context - Generator context.
+ * @returns Import path relative to `@forest/ui` and the name to import.
+ */
+export function getImport(
+  entry: ForestUiExport,
+  context: ForestUiContext
+): { importPath: string; importName: string } {
+  const { checker } = context;
+  const parts = entry.source.replace(/\.tsx?$/, "").split("/");
+  const candidates = [
+    ...(parts.length >= 3 && ["components", "modules"].includes(parts[0])
+      ? [`${parts[0]}/${parts[1]}/index`]
+      : []),
+    ...(parts[0] === "icons" ? ["icons/index"] : []),
+    parts.join("/"),
+  ];
+
+  for (const candidate of candidates) {
+    const sourceFile = [".ts", ".tsx"]
+      .map((extension) =>
+        context.program.getSourceFile(
+          join(context.libSrcDir, candidate + extension)
+        )
+      )
+      .find(Boolean);
+    const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+    if (!moduleSymbol) continue;
+
+    const exported = checker
+      .getExportsOfModule(moduleSymbol)
+      .find(
+        (symbol) =>
+          (symbol.flags & ts.SymbolFlags.Alias
+            ? checker.getAliasedSymbol(symbol)
+            : symbol) === entry.symbol
+      );
+    if (exported)
+      return {
+        importPath: candidate.replace(/\/index$/, ""),
+        importName: exported.name,
+      };
+  }
+
+  return { importPath: parts.join("/"), importName: entry.name };
 }

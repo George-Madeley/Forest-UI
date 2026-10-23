@@ -5,8 +5,8 @@ import Typography from "@mui/material/Typography";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 export default async function Page() {
@@ -53,12 +53,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="utils/retryAsync.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/utils/retryAsync" />
     </Stack>
   );
 }

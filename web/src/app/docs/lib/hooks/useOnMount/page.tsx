@@ -6,8 +6,8 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import ResetExample from "./_examples/useOnMount-reset";
@@ -91,12 +91,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="hooks/useOnMount.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/hooks/useOnMount" />
     </Stack>
   );
 }

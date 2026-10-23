@@ -1,0 +1,570 @@
+import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { join, posix, sep } from "path";
+import prettier from "prettier";
+import ts from "typescript";
+
+import type {
+  ApiCssClass,
+  ApiDoc,
+  ApiExtends,
+  ApiKind,
+  ApiMember,
+  ApiSignature,
+  ApiSymbol,
+} from "../src/types/api";
+import {
+  collectExports,
+  ForestUiContext,
+  ForestUiExport,
+  getImport,
+  getModule,
+} from "./forestUi";
+
+/**
+ * Utility types that wrap a base type without renaming it.
+ */
+const wrapperTypes = new Set([
+  "Omit",
+  "Pick",
+  "Partial",
+  "Required",
+  "Readonly",
+]);
+
+/**
+ * Generator state shared while documenting symbols.
+ */
+interface ApiContext extends ForestUiContext {
+  /**
+   * API page anchor of each library export.
+   */
+  hrefs: Map<ts.Symbol, string>;
+}
+
+/**
+ * Classifies an exported symbol.
+ *
+ * @param name - Exported name of the symbol.
+ * @param symbol - The exported symbol.
+ * @param checker - Program type checker.
+ * @returns Symbol kind.
+ */
+function getSymbolKind(
+  name: string,
+  symbol: ts.Symbol,
+  checker: ts.TypeChecker
+): ApiKind {
+  const { flags } = symbol;
+
+  if (flags & ts.SymbolFlags.Class) return "class";
+  if (flags & ts.SymbolFlags.Enum) return "enum";
+  if (flags & (ts.SymbolFlags.Function | ts.SymbolFlags.Variable)) {
+    const type = checker.getTypeOfSymbol(symbol);
+    if (type.getProperty("Provider") && type.getProperty("Consumer"))
+      return "context";
+    if (!type.getCallSignatures().length) return "const";
+    if (/^use[A-Z0-9]/.test(name)) return "hook";
+    if (/^[A-Z]/.test(name)) return "component";
+    return "function";
+  }
+  if (flags & ts.SymbolFlags.Interface) return "interface";
+  return "type";
+}
+
+/**
+ * Flattens TSDoc display parts, rendering `{@link X}` as `` `X` ``.
+ */
+function partsToText(parts: ts.SymbolDisplayPart[]): string {
+  let text = "";
+  let link: string | null = null;
+
+  for (const part of parts) {
+    if (part.kind === "link") {
+      if (link !== null) text += `\`${link.trim()}\``;
+      link = link === null ? "" : null;
+    } else if (link !== null) {
+      // linkText (after `|` or a space) replaces linkName when present.
+      link = part.kind === "linkText" ? part.text : link + part.text;
+    } else text += part.text;
+  }
+
+  return text.trim();
+}
+
+/**
+ * Normalises a written type onto one line.
+ */
+function formatType(text: string): string {
+  return text
+    .replace(/\s+/g, " ")
+    .replace(/^\| /, "")
+    .replace(/([<([{]) /g, "$1")
+    .replace(/ ([>)\]}])/g, "$1");
+}
+
+function typeToString(type: ts.Type, checker: ts.TypeChecker): string {
+  return checker.typeToString(
+    type,
+    undefined,
+    ts.TypeFormatFlags.NoTruncation |
+      ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+  );
+}
+
+/**
+ * Text of the first matching JSDoc tag; an empty string for a bare tag.
+ */
+function getTagText(
+  tags: ts.JSDocTagInfo[],
+  ...names: string[]
+): string | undefined {
+  const tag = tags.find((tag) => names.includes(tag.name));
+  return tag && partsToText(tag.text ?? []);
+}
+
+function resolveAlias(symbol: ts.Symbol, checker: ts.TypeChecker): ts.Symbol {
+  return symbol.flags & ts.SymbolFlags.Alias
+    ? checker.getAliasedSymbol(symbol)
+    : symbol;
+}
+
+/**
+ * MUI API page for an `@mui/material` props type, e.g. `ButtonProps` →
+ * `https://mui.com/material-ui/api/button/`.
+ */
+function getMuiHref(name: string, fileName: string): string | undefined {
+  const path = fileName.split(sep).join(posix.sep);
+  const folder = /\/@mui\/material\/(\w+)\//.exec(path)?.[1];
+  if (!folder || name !== `${folder}Props`) return undefined;
+  const kebab = folder.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+  return `https://mui.com/material-ui/api/${kebab}/`;
+}
+
+/**
+ * Describes a base type reference, unwrapping utility types to find the
+ * named type it is built from.
+ */
+function describeBase(
+  node: ts.TypeNode | ts.ExpressionWithTypeArguments,
+  context: ApiContext,
+  text = node.getText()
+): ApiExtends | null {
+  if (!ts.isTypeReferenceNode(node) && !ts.isExpressionWithTypeArguments(node))
+    return null;
+  const nameNode = ts.isTypeReferenceNode(node)
+    ? node.typeName
+    : node.expression;
+
+  const name = nameNode.getText();
+  const firstArgument = node.typeArguments?.[0];
+  if (wrapperTypes.has(name) && firstArgument)
+    return describeBase(firstArgument, context, text);
+
+  const located = context.checker.getSymbolAtLocation(nameNode);
+  const symbol = located && resolveAlias(located, context.checker);
+  const fileName = symbol?.declarations?.[0]?.getSourceFile().fileName;
+
+  return {
+    name,
+    text: formatType(text),
+    href:
+      (symbol && context.hrefs.get(symbol)) ||
+      (fileName && getMuiHref(name, fileName)) ||
+      undefined,
+  };
+}
+
+/**
+ * Lists the types an interface or type alias builds on.
+ */
+function getExtends(symbol: ts.Symbol, context: ApiContext): ApiExtends[] {
+  return (symbol.declarations ?? [])
+    .flatMap(
+      (declaration): (ts.TypeNode | ts.ExpressionWithTypeArguments)[] => {
+        if (ts.isInterfaceDeclaration(declaration))
+          return (declaration.heritageClauses ?? []).flatMap(
+            (clause) => clause.types
+          );
+        if (ts.isTypeAliasDeclaration(declaration))
+          return ts.isIntersectionTypeNode(declaration.type)
+            ? [...declaration.type.types]
+            : [declaration.type];
+        return [];
+      }
+    )
+    .flatMap((node) => describeBase(node, context) ?? []);
+}
+
+/**
+ * Whether a symbol is declared in library source (not an external package).
+ */
+function isLibSymbol(symbol: ts.Symbol, context: ForestUiContext): boolean {
+  return (symbol.declarations ?? []).some(
+    (declaration) => !!context.toSource(declaration.getSourceFile().fileName)
+  );
+}
+
+/**
+ * Documents a property.
+ *
+ * @param symbol - The property.
+ * @param owner - The owning type; its own properties keep their type as
+ * written, inherited ones show the type resolved against its type arguments.
+ * @param context - Generator context.
+ */
+function describeMember(
+  symbol: ts.Symbol,
+  owner: ts.Symbol,
+  context: ForestUiContext
+): ApiMember {
+  const { checker } = context;
+  const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
+  const typeText =
+    declaration &&
+    ts.isPropertySignature(declaration) &&
+    declaration.type &&
+    owner.declarations?.includes(declaration.parent as ts.Declaration)
+      ? declaration.type.getText()
+      : typeToString(checker.getTypeOfSymbol(symbol), checker);
+  const tags = symbol.getJsDocTags(checker);
+  const required = !(symbol.flags & ts.SymbolFlags.Optional);
+  const type = formatType(typeText);
+
+  return {
+    name: symbol.name,
+    type: required ? type : type.replace(/ \| undefined$/, ""),
+    required,
+    defaultValue: getTagText(tags, "default", "defaultValue") || undefined,
+    description: partsToText(symbol.getDocumentationComment(checker)),
+    deprecated: getTagText(tags, "deprecated"),
+  };
+}
+
+/**
+ * Documents the library-declared properties of a type.
+ */
+function getMembers(
+  type: ts.Type,
+  owner: ts.Symbol,
+  context: ForestUiContext
+): ApiMember[] {
+  return context.checker
+    .getPropertiesOfType(type)
+    .filter((property) => isLibSymbol(property, context))
+    .filter(
+      (property) =>
+        !(
+          ts.getCombinedModifierFlags(
+            property.valueDeclaration ?? ({} as ts.Declaration)
+          ) &
+          (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)
+        )
+    )
+    .map((property) => describeMember(property, owner, context))
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Documents a call or construct signature.
+ */
+function describeSignature(
+  name: string,
+  signature: ts.Signature,
+  checker: ts.TypeChecker
+): ApiSignature {
+  const tags = signature.getJsDocTags();
+
+  return {
+    text: `${name}${checker.signatureToString(
+      signature,
+      undefined,
+      ts.TypeFormatFlags.NoTruncation
+    )}`,
+    parameters: signature.parameters.map((parameter) => {
+      const declaration = parameter.valueDeclaration;
+      const isParameter = declaration && ts.isParameter(declaration);
+      return {
+        name: isParameter ? declaration.name.getText() : parameter.name,
+        type: formatType(
+          isParameter && declaration.type
+            ? declaration.type.getText()
+            : typeToString(checker.getTypeOfSymbol(parameter), checker)
+        ),
+        required: !(
+          isParameter &&
+          (declaration.questionToken ||
+            declaration.initializer ||
+            declaration.dotDotDotToken)
+        ),
+        description: partsToText(
+          parameter.getDocumentationComment(checker)
+        ).replace(/^-\s*/, ""),
+      };
+    }),
+    returns: {
+      type: typeToString(signature.getReturnType(), checker),
+      description: getTagText(tags, "returns", "return") ?? "",
+    },
+  };
+}
+
+/**
+ * Finds a component's props type: the exported `<Name>Props` from the same
+ * module, otherwise the declared type of its first parameter.
+ */
+function findPropsSymbol(
+  component: ForestUiExport,
+  moduleExports: ForestUiExport[],
+  context: ForestUiContext
+): ts.Symbol | null {
+  const named = moduleExports.find(
+    (entry) => entry.name === `${component.name}Props`
+  );
+  if (named) return named.symbol;
+
+  const parameter = context.checker
+    .getTypeOfSymbol(component.symbol)
+    .getCallSignatures()[0]?.parameters[0]?.valueDeclaration;
+  if (
+    !parameter ||
+    !ts.isParameter(parameter) ||
+    !parameter.type ||
+    !ts.isTypeReferenceNode(parameter.type)
+  )
+    return null;
+
+  const located = context.checker.getSymbolAtLocation(parameter.type.typeName);
+  const symbol = located && resolveAlias(located, context.checker);
+  if (!symbol || !(symbol.flags & ts.SymbolFlags.Type)) return null;
+  if (symbol.flags & ts.SymbolFlags.TypeParameter) return null;
+  return isLibSymbol(symbol, context) ? symbol : null;
+}
+
+/**
+ * Finds a component's CSS classes from the `<Name>Classes` interface and
+ * `<name>Name` theme name in the same module (matched case-insensitively).
+ */
+function findCssClasses(
+  component: ForestUiExport,
+  moduleExports: ForestUiExport[],
+  context: ForestUiContext
+): ApiDoc["cssClasses"] {
+  const find = (suffix: string) =>
+    moduleExports.find(
+      (entry) =>
+        entry.name.toLowerCase() === `${component.name}${suffix}`.toLowerCase()
+    );
+  const classes = find("Classes");
+  const nameType = find("Name")?.symbol;
+  const prefix = nameType && context.checker.getTypeOfSymbol(nameType);
+  if (!classes || !prefix?.isStringLiteral()) return undefined;
+
+  return {
+    prefix: prefix.value,
+    classes: context.checker
+      .getPropertiesOfType(
+        context.checker.getDeclaredTypeOfSymbol(classes.symbol)
+      )
+      .map(
+        (property): ApiCssClass => ({
+          name: property.name,
+          description: partsToText(
+            property.getDocumentationComment(context.checker)
+          ),
+        })
+      ),
+  };
+}
+
+/**
+ * Documents a single export according to its kind.
+ */
+function describeSymbol(
+  entry: ForestUiExport,
+  kind: ApiKind,
+  moduleExports: ForestUiExport[],
+  context: ApiContext
+): ApiDoc {
+  const { checker } = context;
+  const { symbol, name } = entry;
+  const tags = symbol.getJsDocTags(checker);
+  const doc: ApiDoc = {
+    description: partsToText(symbol.getDocumentationComment(checker)),
+    deprecated: getTagText(tags, "deprecated"),
+  };
+  const declaration = symbol.declarations?.[0];
+
+  switch (kind) {
+    case "component": {
+      const props = findPropsSymbol(entry, moduleExports, context);
+      if (props) {
+        doc.membersOf = props.name;
+        doc.members = getMembers(
+          checker.getDeclaredTypeOfSymbol(props),
+          props,
+          context
+        );
+        doc.extends = getExtends(props, context);
+      }
+      doc.cssClasses = findCssClasses(entry, moduleExports, context);
+      break;
+    }
+    case "hook":
+    case "function":
+      doc.signatures = checker
+        .getTypeOfSymbol(symbol)
+        .getCallSignatures()
+        .map((signature) => describeSignature(name, signature, checker));
+      break;
+    case "class":
+      doc.signatures = checker
+        .getTypeOfSymbol(symbol)
+        .getConstructSignatures()
+        .map((signature) =>
+          describeSignature(`new ${name}`, signature, checker)
+        );
+      doc.membersOf = name;
+      doc.members = getMembers(
+        checker.getDeclaredTypeOfSymbol(symbol),
+        symbol,
+        context
+      );
+      break;
+    case "interface":
+      doc.membersOf = name;
+      doc.members = getMembers(
+        checker.getDeclaredTypeOfSymbol(symbol),
+        symbol,
+        context
+      );
+      doc.extends = getExtends(symbol, context);
+      break;
+    case "type": {
+      const type = checker.getDeclaredTypeOfSymbol(symbol);
+      if (declaration && ts.isTypeAliasDeclaration(declaration))
+        doc.typeText = formatType(declaration.type.getText());
+      if (!type.isUnion()) {
+        doc.membersOf = name;
+        doc.members = getMembers(type, symbol, context);
+      }
+      doc.extends = getExtends(symbol, context);
+      break;
+    }
+    case "const":
+    case "context":
+    case "enum":
+      doc.typeText = formatType(
+        declaration && ts.isVariableDeclaration(declaration) && declaration.type
+          ? declaration.type.getText()
+          : typeToString(checker.getTypeOfSymbol(symbol), checker)
+      );
+      break;
+  }
+
+  if (!doc.extends?.length) delete doc.extends;
+  if (!doc.members?.length && !doc.extends) {
+    delete doc.members;
+    delete doc.membersOf;
+  }
+  return doc;
+}
+
+/**
+ * Writes a generated module, formatted with prettier.
+ */
+async function writeGenerated(path: string, source: string): Promise<void> {
+  writeFileSync(
+    path,
+    await prettier.format(source, { parser: "typescript" }),
+    "utf-8"
+  );
+}
+
+/**
+ * Documents every export of `@forest/ui` and writes:
+ * - src/gen/api/forestUiApiIndex.ts: symbols and their pages (search, nav)
+ * - src/gen/api/forestUiApiDocs.ts: reference docs rendered by the API pages
+ *
+ * @param appRoot - Absolute web app root.
+ * @param context - Generator context.
+ */
+export async function generateApi(
+  appRoot: string,
+  context: ForestUiContext
+): Promise<void> {
+  console.log("Documenting @forest/ui API");
+
+  const exports = collectExports(context);
+  const apiContext: ApiContext = {
+    ...context,
+    hrefs: new Map(
+      exports.map((entry) => [
+        entry.symbol,
+        `/docs/api/${getModule(entry.source)}#${entry.name}`,
+      ])
+    ),
+  };
+
+  const symbols: ApiSymbol[] = [];
+  const docs: Record<string, ApiDoc> = {};
+  let withoutGuide = 0;
+
+  for (const entry of exports) {
+    const module = getModule(entry.source);
+    const href = apiContext.hrefs.get(entry.symbol) as ApiSymbol["href"];
+    const kind = getSymbolKind(entry.name, entry.symbol, context.checker);
+    const guideHref = context.resolveRoute(entry.source) ?? undefined;
+    if (!guideHref) withoutGuide++;
+
+    if (docs[href]) {
+      console.warn(
+        `⚠️  Duplicate API anchor ${href}; skipping ${entry.source}`
+      );
+      continue;
+    }
+
+    symbols.push({
+      name: entry.name,
+      kind,
+      module,
+      href,
+      guideHref: guideHref as ApiSymbol["guideHref"],
+      source: entry.source,
+      ...getImport(entry, context),
+    });
+    docs[href] = describeSymbol(
+      entry,
+      kind,
+      exports.filter((other) => getModule(other.source) === module),
+      apiContext
+    );
+  }
+
+  const outDir = join(appRoot, "src", "gen", "api");
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+
+  await writeGenerated(
+    join(outDir, "forestUiApiIndex.ts"),
+    `import type { ApiSymbol } from "~/types/api";
+
+export const forestUiApiSymbols = ${JSON.stringify(
+      symbols.toSorted(
+        (a, b) =>
+          a.module.localeCompare(b.module) || a.name.localeCompare(b.name)
+      )
+    )} as ApiSymbol[];
+`
+  );
+  await writeGenerated(
+    join(outDir, "forestUiApiDocs.ts"),
+    `import type { ApiDoc } from "~/types/api";
+
+export const forestUiApiDocs: Record<string, ApiDoc> = ${JSON.stringify(docs)};
+`
+  );
+
+  console.log(
+    `✅ Documented ${symbols.length} @forest/ui exports (${withoutGuide} without a guide page)`
+  );
+}

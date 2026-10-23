@@ -14,9 +14,9 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import FormatExample from "./_examples/CoordinateField-format";
@@ -434,12 +434,7 @@ export default async function Page() {
         </Stack>
       </Stack>
 
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/CoordinateField/CoordinateField.tsx" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/CoordinateField" />
     </Stack>
   );
 }

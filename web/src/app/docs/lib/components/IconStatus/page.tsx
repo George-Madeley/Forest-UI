@@ -8,12 +8,9 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import DisabledExample from "./_examples/IconStatus-disabled";
@@ -29,100 +26,6 @@ import usageExample from "./_examples/IconStatus-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: "Styles applied to the root component.",
-    },
-    {
-      name: "icon",
-      description: "Styles applied to the icon container.",
-    },
-    {
-      name: "content",
-      description: (
-        <>
-          Styles applied to the content container that wraps the heading,
-          caption, and icon (when <Code>iconPosition</Code> prop is set to{" "}
-          <Code>&quot;center&quot;</Code>).
-        </>
-      ),
-    },
-    {
-      name: "heading",
-      description: "Styles applied to the heading container.",
-    },
-    {
-      name: "caption",
-      description: "Styles applied to the caption container.",
-    },
-    {
-      name: "disabled",
-      description: (
-        <>
-          Styles applied to the root component when <Code>disabled</Code> prop
-          flag is set.
-        </>
-      ),
-    },
-    {
-      name: "small",
-      description: (
-        <>
-          Styles applied to the root component when <Code>size</Code> prop is
-          set to <Code>&quot;small&quot;</Code> or when <Code>size</Code> prop
-          is undefined and the component as changed to its small layout.
-        </>
-      ),
-    },
-    {
-      name: "medium",
-      description: (
-        <>
-          Styles applied to the root component when <Code>size</Code> prop is
-          set to <Code>&quot;medium&quot;</Code> or when <Code>size</Code> prop
-          is undefined and the component as changed to its medium layout.
-        </>
-      ),
-    },
-    {
-      name: "colorSuccess",
-      description: (
-        <>
-          The root of the <Code>IconStatus</Code> component when the{" "}
-          <Code>color</Code> props is set to success.
-        </>
-      ),
-    },
-    {
-      name: "colorWarning",
-      description: (
-        <>
-          The root of the <Code>IconStatus</Code> component when the{" "}
-          <Code>color</Code> props is set to warning.
-        </>
-      ),
-    },
-    {
-      name: "colorError",
-      description: (
-        <>
-          The root of the <Code>IconStatus</Code> component when the{" "}
-          <Code>color</Code> props is set to error.
-        </>
-      ),
-    },
-    {
-      name: "colorDisabled",
-      description: (
-        <>
-          The root of the <Code>IconStatus</Code> component when the{" "}
-          <Code>color</Code> props is set to disabled.
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -240,18 +143,7 @@ export default async function Page() {
           </CodePreview>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <CssClassesTable
-        componentName="ForestIconStatus"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/IconStatus/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/IconStatus" />
     </Stack>
   );
 }

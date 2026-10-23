@@ -10,8 +10,8 @@ import Link from "next/link";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import createGrpcExample from "./_examples/grpc-createGrpc?raw";
@@ -377,12 +377,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="modules/grpc/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/modules/grpc" />
     </Stack>
   );
 }

@@ -13,6 +13,7 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import BreadcrumbsExample from "./_examples/useActivePage-breadcrumbs";
@@ -313,20 +314,7 @@ export default async function Page() {
         </Stack>
       </Stack>
 
-      <Divider flexItem />
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <Typography>
-          This hook depends on React, the shared <Code>LayoutNavigation</Code>{" "}
-          and <Code>Router</Code> types, the <Code>matchPath</Code>,{" "}
-          <Code>getItemTitle</Code>, <Code>getItemPath</Code>, and{" "}
-          <Code>isPageItem</Code> navigation utilities, and the{" "}
-          <Code>useRouter</Code> hook.
-        </Typography>
-      </Stack>
+      <SeeMore href="/docs/lib/hooks/useActivePage" />
     </Stack>
   );
 }

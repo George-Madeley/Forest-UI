@@ -12,12 +12,9 @@ import Typography from "@mui/material/Typography";
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
@@ -31,54 +28,6 @@ import usageExample from "./_examples/PageContainer-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root <Code>Container</Code> element.
-        </>
-      ),
-    },
-    {
-      name: "content",
-      description: (
-        <>The wrapper containing the breadcrumb row and page header.</>
-      ),
-    },
-    {
-      name: "header",
-      description: (
-        <>The header row containing the page title and toolbar area.</>
-      ),
-    },
-    {
-      name: "title",
-      description: (
-        <>
-          The <Code>Typography</Code> element used to render the page title.
-        </>
-      ),
-    },
-    {
-      name: "toolbar",
-      description: (
-        <>
-          The default right-aligned toolbar wrapper rendered when{" "}
-          <Code>slots.toolbar</Code> is not supplied.
-        </>
-      ),
-    },
-    {
-      name: "body",
-      description: (
-        <>
-          The body wrapper containing the <Code>PageContainer</Code> children.
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -458,20 +407,7 @@ export default async function Page() {
         </Stack>
       </Stack>
 
-      <Divider flexItem />
-
-      <CssClassesTable
-        componentName="ForestPageContainer"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/PageContainer/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/PageContainer" />
     </Stack>
   );
 }

@@ -7,29 +7,15 @@ import Link from "next/link";
 
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
-import CssClassesTable, {
-  CssClassDescriptor,
-} from "~/components/CssClassesTable";
-import DependencyTable from "~/components/DependencyTable";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
 import getPageId from "~/utils/getPageId";
 
 import usageExample from "./_examples/AwesomeIcon-usage?raw";
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
-
-  const cssClasses: CssClassDescriptor[] = [
-    {
-      name: "root",
-      description: (
-        <>
-          The root of the <Code>AwesomeIcon</Code> component
-        </>
-      ),
-    },
-  ];
 
   return (
     <Stack spacing={4}>
@@ -79,18 +65,7 @@ export default async function Page() {
           </Typography>
         </Stack>
       </Stack>
-      <Divider flexItem />
-      <CssClassesTable
-        componentName="ForestInfoLabel"
-        cssClasses={cssClasses}
-        id={`${pageId}-css-classes`}
-      />
-      <Stack spacing={2}>
-        <SectionHeading id={`${pageId}-dependencies`}>
-          Dependencies
-        </SectionHeading>
-        <DependencyTable file="components/AwesomeIcon/index.ts" />
-      </Stack>
+      <SeeMore href="/docs/lib/components/AwesomeIcon" />
     </Stack>
   );
 }
