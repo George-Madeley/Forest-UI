@@ -1,6 +1,7 @@
 import pluginJs from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import pluginImport from "eslint-plugin-import";
+import pluginJsdoc from "eslint-plugin-jsdoc";
 import pluginReact from "eslint-plugin-react";
 import pluginReactHooks from "eslint-plugin-react-hooks";
 import pluginImportSort from "eslint-plugin-simple-import-sort";
@@ -99,6 +100,38 @@ export default defineConfig([
       "import/first": "error",
       "import/newline-after-import": "error",
       "import/no-duplicates": "error",
+    },
+  },
+  {
+    files: ["packages/forest-ui/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.d.ts"],
+    plugins: { jsdoc: pluginJsdoc },
+    settings: { jsdoc: { mode: "typescript" } },
+    rules: {
+      "jsdoc/require-jsdoc": [
+        "warn",
+        {
+          publicOnly: true,
+          require: {
+            ArrowFunctionExpression: true,
+            ClassDeclaration: true,
+            FunctionDeclaration: true,
+            FunctionExpression: true,
+          },
+          contexts: [
+            "VariableDeclaration",
+            "TSInterfaceDeclaration",
+            "TSTypeAliasDeclaration",
+            "TSEnumDeclaration",
+            "TSInterfaceDeclaration TSPropertySignature",
+          ],
+        },
+      ],
+      "jsdoc/require-description": [
+        "warn",
+        { contexts: ["any"], exemptedBy: ["inheritDoc"] },
+      ],
+      "jsdoc/check-param-names": "warn",
     },
   },
 ]);

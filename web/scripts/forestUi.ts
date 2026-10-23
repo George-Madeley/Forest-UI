@@ -120,6 +120,11 @@ export interface ForestUiContext {
    * Docs route documenting a library source path, or null if undocumented.
    */
   resolveRoute: (source: string) => string | null;
+  /**
+   * `extraSources` entries whose docs route or library source no longer
+   * exists.
+   */
+  staleSources: string[];
 }
 
 /**
@@ -141,17 +146,30 @@ export function createForestUiContext(
     libRoot
   );
   const program = ts.createProgram(config.fileNames, config.options);
+  const toSource = (fileName: string) => {
+    const source = relative(libSrcDir, fileName).split(sep).join(posix.sep);
+    return source.startsWith("..") ? null : source;
+  };
+  const routes = findDocsRoutes(join(appRoot, "src", "app", "docs", "lib"));
+  const sources = program
+    .getSourceFiles()
+    .flatMap((sourceFile) => toSource(sourceFile.fileName) ?? []);
 
   return {
     libSrcDir,
     program,
     checker: program.getTypeChecker(),
-    toSource: (fileName) => {
-      const source = relative(libSrcDir, fileName).split(sep).join(posix.sep);
-      return source.startsWith("..") ? null : source;
-    },
-    resolveRoute: createRouteResolver(
-      findDocsRoutes(join(appRoot, "src", "app", "docs", "lib"))
+    toSource,
+    resolveRoute: createRouteResolver(routes),
+    staleSources: Object.entries(extraSources).flatMap(([route, prefixes]) =>
+      routes.includes(route)
+        ? prefixes
+            .filter(
+              (prefix) =>
+                !sources.some((source) => matchesSource(source, prefix))
+            )
+            .map((prefix) => `${route}: "${prefix}" matches no source file`)
+        : [`${route}: docs page no longer exists`]
     ),
   };
 }

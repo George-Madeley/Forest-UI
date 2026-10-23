@@ -39,6 +39,17 @@ interface ApiContext extends ForestUiContext {
    * API page anchor of each library export.
    */
   hrefs: Map<ts.Symbol, string>;
+  /**
+   * Docs gaps found while documenting, keyed by a heading describing them.
+   */
+  warnings: Map<string, string[]>;
+}
+
+function warn(context: ApiContext, heading: string, item: string): void {
+  context.warnings.set(heading, [
+    ...(context.warnings.get(heading) ?? []),
+    item,
+  ]);
 }
 
 /**
@@ -315,7 +326,7 @@ function describeSignature(
 function findPropsSymbol(
   component: ForestUiExport,
   moduleExports: ForestUiExport[],
-  context: ForestUiContext
+  context: ApiContext
 ): ts.Symbol | null {
   const named = moduleExports.find(
     (entry) => entry.name === `${component.name}Props`
@@ -336,7 +347,14 @@ function findPropsSymbol(
   const located = context.checker.getSymbolAtLocation(parameter.type.typeName);
   const symbol = located && resolveAlias(located, context.checker);
   if (!symbol || !(symbol.flags & ts.SymbolFlags.Type)) return null;
-  if (symbol.flags & ts.SymbolFlags.TypeParameter) return null;
+  if (symbol.flags & ts.SymbolFlags.TypeParameter) {
+    warn(
+      context,
+      `Props not found for components wrapped in forwardRef/memo (export \`<Name>Props\` from the same folder)`,
+      `${component.source}#${component.name}`
+    );
+    return null;
+  }
   return isLibSymbol(symbol, context) ? symbol : null;
 }
 
@@ -503,22 +521,38 @@ export async function generateApi(
         `/docs/api/${getModule(entry.source)}#${entry.name}`,
       ])
     ),
+    warnings: new Map(
+      context.staleSources.length
+        ? [
+            [
+              "Stale `extraSources` entries in scripts/forestUi.ts",
+              context.staleSources,
+            ],
+          ]
+        : []
+    ),
   };
 
   const symbols: ApiSymbol[] = [];
   const docs: Record<string, ApiDoc> = {};
-  let withoutGuide = 0;
 
   for (const entry of exports) {
     const module = getModule(entry.source);
     const href = apiContext.hrefs.get(entry.symbol) as ApiSymbol["href"];
     const kind = getSymbolKind(entry.name, entry.symbol, context.checker);
     const guideHref = context.resolveRoute(entry.source) ?? undefined;
-    if (!guideHref) withoutGuide++;
+    if (!guideHref)
+      warn(
+        apiContext,
+        "Exports without a guide page (add one, or map it in `extraSources`)",
+        `${entry.source}#${entry.name}`
+      );
 
     if (docs[href]) {
-      console.warn(
-        `⚠️  Duplicate API anchor ${href}; skipping ${entry.source}`
+      warn(
+        apiContext,
+        "Duplicate exports in one module (only the first is documented)",
+        `${entry.source}#${entry.name}`
       );
       continue;
     }
@@ -564,7 +598,7 @@ export const forestUiApiDocs: Record<string, ApiDoc> = ${JSON.stringify(docs)};
 `
   );
 
-  console.log(
-    `✅ Documented ${symbols.length} @forest/ui exports (${withoutGuide} without a guide page)`
-  );
+  for (const [heading, items] of apiContext.warnings)
+    console.warn(`⚠️  ${heading}:\n  ${items.join("\n  ")}`);
+  console.log(`✅ Documented ${symbols.length} @forest/ui exports`);
 }
