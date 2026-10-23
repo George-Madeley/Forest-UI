@@ -1,7 +1,8 @@
 import { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Route } from "next";
 
-import { LibrarySearchOption } from "~/components/LibrarySearch";
+import { forestUiSymbols } from "~/gen/search/forestUiSymbols";
+import { DocsSearchOption } from "~/utils/docsSearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
 import { installationNavItem } from "./getting-started/Installation/item";
@@ -38,10 +39,10 @@ export const forestUiNavItem: LayoutNavigation<Route> = [
 
 export const flatForestUiNavItem = flattenNavigation(forestUiNavItem);
 
-function buildSearchOptions(
+function buildPageSearchOptions(
   navigation: LayoutNavigation<Route>,
   section = ""
-): LibrarySearchOption[] {
+): DocsSearchOption[] {
   return navigation.flatMap((item) => {
     if (item.kind === "header") {
       section = item.title;
@@ -49,10 +50,25 @@ function buildSearchOptions(
     }
     if (item.kind === "divider") return [];
     if (item.children?.length)
-      return buildSearchOptions(item.children, item.title ?? section);
+      return buildPageSearchOptions(item.children, item.title ?? section);
     if (typeof item.title !== "string") return [];
-    return [{ title: item.title, href: item.href, section }];
+    return [
+      { title: item.title, href: item.href, kind: "page", context: section },
+    ];
   });
 }
 
-export const forestUiSearchOptions = buildSearchOptions(forestUiNavItem);
+const pageSearchOptions = buildPageSearchOptions(forestUiNavItem);
+const pageTitles = new Map(
+  pageSearchOptions.map((option) => [option.href, option.title])
+);
+
+export const forestUiSearchOptions: DocsSearchOption[] = [
+  ...pageSearchOptions,
+  ...forestUiSymbols.map((symbol) => ({
+    title: symbol.name,
+    href: symbol.href,
+    kind: symbol.kind,
+    context: pageTitles.get(symbol.href) ?? symbol.source,
+  })),
+];
