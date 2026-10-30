@@ -437,6 +437,9 @@ const TooltipWrapper = forwardRef<
    */
   const handleClick = useCallback(() => setOpen((prev) => !prev), []);
 
+  /** Caller's props for the tooltip popup slot, merged with the severity colours. */
+  const tooltipSlotProps = props.slotProps?.tooltip?.slotProps?.tooltip;
+
   return (
     <InfoLabelLayout
       ref={ref}
@@ -447,26 +450,47 @@ const TooltipWrapper = forwardRef<
           title={props.info}
           {...props.slotProps?.tooltip}
           slotProps={{
-            tooltip: {
-              ...props.slotProps?.tooltip?.slotProps,
-              sx: {
-                /**
-                 * Tooltip background from the severity's main colour.
-                 *
-                 * @param theme - Active MUI theme.
-                 * @returns The colour, or `undefined` when the theme has no CSS variables.
-                 */
-                backgroundColor: (theme) =>
-                  theme.vars?.palette[props.severity ?? "info"].main,
-                /**
-                 * Tooltip text colour from the severity's contrast text.
-                 *
-                 * @param theme - Active MUI theme.
-                 * @returns The colour, or `undefined` when the theme has no CSS variables.
-                 */
-                color: (theme) =>
-                  theme.vars?.palette[props.severity ?? "info"].contrastText,
-              },
+            ...props.slotProps?.tooltip?.slotProps,
+            /**
+             * Resolves the caller's tooltip slot props and appends their `sx`
+             * after the severity colours.
+             *
+             * @param ownerState - Tooltip owner state, for callback slot props.
+             * @returns The merged tooltip slot props.
+             */
+            tooltip: (ownerState) => {
+              /** Caller's tooltip slot props for this owner state. */
+              const resolved =
+                typeof tooltipSlotProps === "function"
+                  ? tooltipSlotProps(ownerState)
+                  : tooltipSlotProps;
+              return {
+                ...resolved,
+                sx: [
+                  {
+                    /**
+                     * Tooltip background from the severity's main colour.
+                     *
+                     * @param theme - Active MUI theme.
+                     * @returns The colour, or `undefined` when the theme has no CSS variables.
+                     */
+                    backgroundColor: (theme) =>
+                      theme.vars?.palette[props.severity ?? "info"].main,
+                    /**
+                     * Tooltip text colour from the severity's contrast text.
+                     *
+                     * @param theme - Active MUI theme.
+                     * @returns The colour, or `undefined` when the theme has no CSS variables.
+                     */
+                    color: (theme) =>
+                      theme.vars?.palette[props.severity ?? "info"]
+                        .contrastText,
+                  },
+                  ...(Array.isArray(resolved?.sx)
+                    ? resolved.sx
+                    : [resolved?.sx]),
+                ],
+              };
             },
           }}
         >

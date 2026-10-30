@@ -10,7 +10,7 @@ export const infoLabelName = "ForestInfoLabel" as const;
 /**
  * HTML/CSS classes to access parts of the `InfoLabel` component
  */
-export interface InfoLabelsClasses {
+export interface InfoLabelClasses {
   /**
    * The root of the `InfoLabel` component
    */
@@ -54,9 +54,16 @@ export interface InfoLabelsClasses {
 }
 
 /**
+ * Misspelt alias of {@link InfoLabelClasses}.
+ *
+ * @deprecated Use {@link InfoLabelClasses} instead.
+ */
+export type InfoLabelsClasses = InfoLabelClasses;
+
+/**
  * Valid slot/state keys for `InfoLabel` utility classes.
  */
-export type InfoLabelClassKey = keyof InfoLabelsClasses;
+export type InfoLabelClassKey = keyof InfoLabelClasses;
 
 /**
  * Generate a utility class name for a given `InfoLabel` slot.
@@ -70,7 +77,7 @@ export function getInfoLabelUtilityClass(slot: string): string {
 /**
  * Utility class map for the `InfoLabel` component.
  */
-const infoLabelClasses: InfoLabelsClasses = generateUtilityClasses(
+const infoLabelClasses: InfoLabelClasses = generateUtilityClasses(
   infoLabelName,
   [
     "root",
