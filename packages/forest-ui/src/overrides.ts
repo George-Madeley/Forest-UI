@@ -1,13 +1,13 @@
 import { Entry } from "./types/utility";
 
 declare global {
-  /** Declared `Number.prototype` helpers. Not implemented by this module. */
+  /** Instance helpers added to `Number.prototype` by this module. */
   interface Number {
     toFixedDown(digits: number): number;
     clamp(min: number, max: number): number;
   }
 
-  /** Declared static `Number` helpers. Not implemented by this module. */
+  /** Static helpers added to `Number` by this module. */
   interface NumberConstructor {
     withUnits(obj: {
       /** The numeric value to format. */
@@ -118,6 +118,45 @@ Object.merge = function <A extends object, B extends object>(
     ...bNoUndefined,
   };
   return res;
+};
+
+/**
+ * Truncates the number towards zero to `digits` decimal places, unlike
+ * `toFixed`, which rounds.
+ *
+ * @param digits - Number of decimal places to keep.
+ * @returns The truncated number.
+ */
+Number.prototype.toFixedDown = function (digits: number): number {
+  /** Scale that moves the kept decimal places left of the point. */
+  const factor = 10 ** digits;
+  // toPrecision absorbs float error such as 0.29 * 100 = 28.999999999999996
+  return Math.trunc(Number((Number(this) * factor).toPrecision(15))) / factor;
+};
+
+/**
+ * Restricts the number to the inclusive range `[min, max]`.
+ *
+ * @param min - Lower bound.
+ * @param max - Upper bound.
+ * @returns `min` if the number is below it, `max` if above it, otherwise the
+ * number.
+ */
+Number.prototype.clamp = function (min: number, max: number): number {
+  return Math.min(Math.max(Number(this), min), max);
+};
+
+/**
+ * Formats a value followed by its unit, separated by a space.
+ *
+ * @param obj - The value to format.
+ * @param obj.val - The numeric value.
+ * @param obj.unit - Unit label shown after the value.
+ * @param obj.fixed - Number of decimal places; omit to keep the value as is.
+ * @returns The formatted string, e.g. `"12.50 km"`.
+ */
+Number.withUnits = function ({ val, unit, fixed }): string {
+  return `${fixed === undefined ? val : val.toFixed(fixed)} ${unit}`;
 };
 
 // Empty export to allow these functions to accessed globally
