@@ -42,10 +42,10 @@ export default function useEventListener<K extends keyof WindowEventMap>(
    */
   useEffect(() => {
     /**
-     * Callback captured when the listener is attached, so cleanup removes the
-     * same reference.
+     * Stable listener that forwards to the latest callback, so the listener
+     * does not need re-attaching when the callback changes.
      */
-    const handler = callbackRef.current;
+    const handler = (event: WindowEventMap[K]) => callbackRef.current(event);
     window.addEventListener(eventType, handler, options);
     return () => window.removeEventListener(eventType, handler, options);
   }, [eventType, options]);
