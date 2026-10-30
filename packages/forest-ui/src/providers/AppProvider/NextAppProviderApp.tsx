@@ -64,5 +64,5 @@ export default function NextAppProviderApp(props: AppProviderProps) {
     [pathname, navigate, searchParams]
   );
 
-  return <AppProvider router={routerImpl} {...props} />;
+  return <AppProvider {...props} router={routerImpl} />;
 }

@@ -72,7 +72,7 @@ export default function ReactRouterAppProvider(props: AppProviderProps) {
     [pathname, searchParams, navigateImpl]
   );
 
-  return <AppProvider router={routerImpl} {...props} />;
+  return <AppProvider {...props} router={routerImpl} />;
 }
 
 export { ReactRouterAppProvider };

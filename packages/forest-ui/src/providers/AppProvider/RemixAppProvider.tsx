@@ -50,5 +50,5 @@ export default function RemixAppProvider(props: AppProviderProps) {
     [navigateImpl, pathname, searchParams]
   );
 
-  return <AppProvider router={routerImpl} {...props} />;
+  return <AppProvider {...props} router={routerImpl} />;
 }
