@@ -32,11 +32,23 @@ export type ActiveMatcher =
  */
 export type DynamicSegment = `:${string}` | `$${string}` | `[${string}]`;
 
+/**
+ * Union of the `/`-separated segments of `THref`. Leading and trailing slashes
+ * add `""` to the union, which {@link SegmentParamName} discards.
+ *
+ * @typeParam THref - Route literal to split.
+ */
 type RouteSegments<THref extends string> =
   THref extends `${infer Head}/${infer Rest}`
     ? Head | RouteSegments<Rest>
     : THref;
 
+/**
+ * Parameter name of a dynamic segment, or `never` for static segments, empty
+ * names and `...` catch-alls.
+ *
+ * @typeParam TSegment - A single route segment.
+ */
 type SegmentParamName<TSegment extends string> = TSegment extends
   | `:${infer Name}`
   | `$${infer Name}`
@@ -154,6 +166,13 @@ export interface NavigationPageItemTarget<THref extends string = string> {
 export type NavigationPageItem<TRoute extends string = string> =
   DistributedPageItem<TRoute, TRoute>;
 
+/**
+ * Distributes over `THref` so each route in the union gets its own page item
+ * type, letting a function `title` be typed against the params of that route.
+ *
+ * @typeParam TRoute - String union of allowed application routes.
+ * @typeParam THref - The route(s) this item may point to.
+ */
 type DistributedPageItem<
   TRoute extends string,
   THref extends TRoute,
@@ -293,6 +312,8 @@ export type LayoutNavigation<TRoute extends string = string> =
   NavigationItem<TRoute>[];
 
 /**
+ * Ordered collection of navigation items.
+ *
  * @deprecated Use {@link LayoutNavigation} instead. `Navigation` shadows the
  * browser's global `Navigation` type.
  */

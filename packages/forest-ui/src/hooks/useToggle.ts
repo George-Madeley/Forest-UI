@@ -9,6 +9,7 @@ import { useState } from "react";
  * @returns the value and the toggle function.
  */
 export default function useToggle(initialValue: boolean) {
+  /** Current toggle state. */
   const [value, setValue] = useState<boolean>(initialValue);
 
   /**

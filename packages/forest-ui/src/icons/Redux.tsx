@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for the Redux logo. */
 const ReduxIcon = createSvgIcon(
   <svg
     fill="currentColor"

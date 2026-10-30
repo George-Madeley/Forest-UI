@@ -115,15 +115,24 @@ export default function DialogsProvider({
     payload: P,
     options: OpenDialogOptions<R> = {}
   ) {
+    /** Called with the result before the dialog closes; defaults to a no-op. */
     const { onClose = async () => {} } = options;
+    /**
+     * Resolver for `promise`, captured so `closeDialog` can settle it later.
+     */
     let resolve: DialogStackEntry<P, R>["resolve"] = undefined;
+    /**
+     * Promise returned to the caller; settles with the dialog's result on close.
+     */
     const promise = new Promise<R>((resolveImpl) => {
       resolve = resolveImpl;
     });
 
+    /** React key unique across providers, so nested providers never collide. */
     const key = `${providerId}-${dialogId.current}`;
     dialogId.current += 1;
 
+    /** Stack entry for the new dialog; starts open. */
     const newEntry: DialogStackEntry<P, R> = {
       key,
       open: true,
@@ -148,6 +157,7 @@ export default function DialogsProvider({
     dialog: Promise<R>,
     result: R
   ) {
+    /** Stack entry for `dialog`, or `undefined` if it was never opened here. */
     const entryToClose = dialogMetadata.current.get(dialog);
 
     try {
@@ -170,6 +180,10 @@ export default function DialogsProvider({
     return dialog;
   });
 
+  /**
+   * Value for {@link dialogsContext}; memoised so consumers only re-render
+   * when the slots change.
+   */
   const contextValue = useMemo(
     () => ({
       open: requestDialog,

@@ -7,8 +7,12 @@ import { useState } from "react";
  * is the callback function
  */
 export default function useLoading(fn: () => Promise<void>) {
+  /** Whether `fn` is currently running. */
   const [loading, setLoading] = useState<boolean>(false);
 
+  /**
+   * Runs `fn` with `loading` set to `true`, resetting it even if `fn` rejects.
+   */
   const handler = async () => {
     try {
       setLoading(true);

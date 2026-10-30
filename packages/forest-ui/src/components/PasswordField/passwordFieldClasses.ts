@@ -59,6 +59,9 @@ export interface PasswordFieldClasses {
   disabled: string;
 }
 
+/**
+ * Valid slot/state keys for `PasswordField` utility classes.
+ */
 export type PasswordFieldClassKey = keyof PasswordFieldClasses;
 
 /**
@@ -70,6 +73,9 @@ export function getPasswordFieldUtilityClass(slot: string): string {
   return generateUtilityClass(passwordFieldName, slot);
 }
 
+/**
+ * Utility class map for the `PasswordField` component.
+ */
 const passwordFieldClasses: PasswordFieldClasses = generateUtilityClasses(
   passwordFieldName,
   [

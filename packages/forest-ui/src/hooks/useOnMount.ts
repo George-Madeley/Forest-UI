@@ -21,6 +21,10 @@ export default function useOnMount(
   callback: EffectCallback,
   dependencies?: DependencyList
 ) {
+  /**
+   * `true` until the effect has run once; `reset` sets it back to allow
+   * another run.
+   */
   const firstRenderRef = useRef(true);
 
   useEffect(() => {

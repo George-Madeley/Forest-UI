@@ -237,6 +237,12 @@ function getDrawerWidth(viewport: Viewport, expanded: number, mini: number) {
  */
 function getDrawerSxTransitionMixin(isExpanded: boolean, property: string) {
   return {
+    /**
+     * Builds the transition using the theme's sharp easing and enter/leave duration.
+     *
+     * @param theme - Active MUI theme.
+     * @returns CSS `transition` value.
+     */
     transition: (theme: Theme) =>
       theme.transitions.create(property, {
         easing: theme.transitions.easing.sharp,
@@ -517,12 +523,14 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
           switch (viewport) {
             case "desktop": {
               if (props.disableCollapsibleSidebar) return "expanded";
+              /** Requested expansion, where "not mini" counts as expanded. */
               const newValue =
                 typeof value === "function" ? value(prev !== "mini") : value;
               return newValue ? "expanded" : "mini";
             }
             case "tablet":
             case "mobile": {
+              /** Requested expansion, where "not collapsed" counts as expanded. */
               const newValue =
                 typeof value === "function"
                   ? value(prev !== "collapsed")
@@ -561,6 +569,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      */
     useEffect(() => {
       if (drawerExpanded) {
+        /** Timer that marks the expand transition finished. */
         const t = setTimeout(
           () => setHasExpanded(true),
           theme.transitions.duration.enteringScreen
@@ -576,6 +585,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      */
     useEffect(() => {
       if (!drawerExpanded) {
+        /** Timer that marks the collapse transition finished. */
         const t = setTimeout(
           () => setHasCollapsed(true),
           theme.transitions.duration.leavingScreen
@@ -648,8 +658,20 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
                 borderWidth: 0,
                 borderBottomWidth: 1,
                 borderStyle: "solid",
+                /**
+                 * Uses the theme divider colour for the bottom border.
+                 *
+                 * @param theme - Active MUI theme.
+                 * @returns Divider colour.
+                 */
                 borderColor: (theme) => (theme.vars ?? theme).palette.divider,
                 boxShadow: "none",
+                /**
+                 * Stacks the app bar above the drawer.
+                 *
+                 * @param theme - Active MUI theme.
+                 * @returns z-index one above the drawer.
+                 */
                 zIndex: (theme) => theme.zIndex.drawer + 1,
               },
               ...props.slotProps?.appBar?.sx,

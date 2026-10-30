@@ -52,11 +52,15 @@ export default function PromptDialog({
   onClose,
   container,
 }: PromptDialogProps) {
+  /** Controlled value of the text field. */
   const [input, setInput] = useState("");
+  /** Loading state and click handler that resolves the dialog with `null`. */
   const [cancelBtnLoading, handleCancelBtn] = useLoading(() => onClose(null));
 
+  /** Whether the form submission is awaiting `onClose`. */
   const [loading, setLoading] = useState(false);
 
+  /** Form field name used to read the submitted value from `FormData`. */
   const name = "input";
   return (
     <Dialog
@@ -68,11 +72,18 @@ export default function PromptDialog({
       slotProps={{
         paper: {
           component: "form",
+          /**
+           * Resolves the dialog with the submitted text value.
+           *
+           * @param event - Form submit event from the paper element.
+           */
           onSubmit: async (event: SubmitEvent<HTMLDivElement>) => {
             event.preventDefault();
             try {
               setLoading(true);
+              /** Data of the submitted form. */
               const formData = new FormData(event.target);
+              /** Submitted text, or an empty string when missing. */
               const value = String(formData.get(name) ?? "");
               await onClose(value);
             } finally {

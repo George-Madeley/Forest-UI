@@ -1,6 +1,10 @@
 import generateUtilityClass from "@mui/utils/generateUtilityClass";
 import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
 
+/**
+ * The component name used for theming, generating utility classes, and
+ * registering theme overrides.
+ */
 export const infoLabelName = "ForestInfoLabel" as const;
 
 /**
@@ -49,12 +53,23 @@ export interface InfoLabelsClasses {
   medium: string;
 }
 
+/**
+ * Valid slot/state keys for `InfoLabel` utility classes.
+ */
 export type InfoLabelClassKey = keyof InfoLabelsClasses;
 
+/**
+ * Generate a utility class name for a given `InfoLabel` slot.
+ * @param slot - The slot name to generate a class for.
+ * @returns The generated utility class name.
+ */
 export function getInfoLabelUtilityClass(slot: string): string {
   return generateUtilityClass(infoLabelName, slot);
 }
 
+/**
+ * Utility class map for the `InfoLabel` component.
+ */
 const infoLabelClasses: InfoLabelsClasses = generateUtilityClasses(
   infoLabelName,
   [

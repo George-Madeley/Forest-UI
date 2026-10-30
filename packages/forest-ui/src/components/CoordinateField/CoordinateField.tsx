@@ -67,17 +67,19 @@ const CoordinateFieldRoot = styled("div", {
 /**
  * Renders the correct coordinate field for the selected format.
  *
- * @param props - The wrapper props.
+ * @param inProps - The wrapper props.
  * @returns The appropriate coordinate input based on `format`.
  */
 export function CoordinateField<Format extends CoordinateFormat>(
   inProps: CoordinateFieldProps<Format>
 ) {
+  /** Incoming props merged with `ForestCoordinateField` theme default props. */
   const props: CoordinateFieldProps<Format> = useThemeProps({
     props: inProps,
     name: "ForestCoordinateField",
   });
 
+  /** Wrapper props; the remainder is forwarded to the concrete field. */
   const {
     // eslint-disable-next-line react/prop-types
     format = "decimal",

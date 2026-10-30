@@ -238,6 +238,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
      */
     const activePage = useActivePage(props.navigation);
 
+    /** Current router pathname, falling back to the site root. */
     const pathname = useRouter().pathname ?? "/";
 
     /**

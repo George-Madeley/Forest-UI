@@ -30,6 +30,9 @@ export interface NotiAlertClasses {
   closeButton: string;
 }
 
+/**
+ * Valid slot/state keys for `NotiAlert` utility classes.
+ */
 export type NotiAlertClassKey = keyof NotiAlertClasses;
 
 /**
@@ -41,6 +44,9 @@ export function getNotiAlertUtilityClass(slot: string): string {
   return generateUtilityClass(notiAlertName, slot);
 }
 
+/**
+ * Utility class map for the `NotiAlert` component.
+ */
 const notiAlertClasses: NotiAlertClasses = generateUtilityClasses(
   notiAlertName,
   ["root", "content", "actions", "closeButton"] satisfies NotiAlertClassKey[]

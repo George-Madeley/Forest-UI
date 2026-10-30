@@ -66,8 +66,10 @@ const NotiAlertCloseButton = styled(IconButton, {
  */
 const NotiAlert = forwardRef<HTMLDivElement, NotiAlertProps>(
   function NotiAlert(inProps, ref) {
+    /** Props merged with theme default props for `notiAlertName`. */
     const props = useThemeProps({ props: inProps, name: notiAlertName });
 
+    /** notistack action that dismisses a snackbar by key. */
     const { closeSnackbar } = useSnackbar();
 
     /**

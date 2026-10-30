@@ -81,23 +81,29 @@ export const CoordinateDdmField = forwardRef<
   HTMLDivElement,
   CoordinateDdmFieldProps
 >(function CoordinateDdmField(inProps, ref) {
+  /** Props merged with theme `defaultProps` for `ForestCoordinateDDMField`. */
   const props = useThemeProps({
     props: inProps,
     name: "ForestCoordinateDDMField",
   });
 
+  /** Remaining `TextField` props are forwarded to every subfield. */
   const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
     props;
 
+  /** Decimal places kept for minutes; extra digits are truncated. */
   const numberDecimals = 4;
+  /** Scale factor (10^`numberDecimals`) used to truncate minutes. */
   const multiplier = Math.pow(10, numberDecimals);
 
+  /** Raw degrees input text; a leading "-" encodes an S/W cardinal. */
   const [degreesText, setDegreesText] = useState(
     () =>
       `${isCardinalNegative(value.cardinal) ? "-" : ""}${Math.floor(
         value.degrees
       )}`
   );
+  /** Raw decimal-minutes input text; may be "" or "12." mid-edit. */
   const [minutesText, setMinutesText] = useState(() =>
     String(Math.floor(value.minutes * multiplier) / multiplier)
   );
@@ -109,7 +115,9 @@ export const CoordinateDdmField = forwardRef<
    */
   const lastEmittedValue = useRef<Ddm>(value);
 
+  /** Upper bound for absolute degrees: 90 for latitude, 180 for longitude. */
   const maxDegrees = direction === "lat" ? 90 : 180;
+  /** Field-wise equality; `value` may be a new object on every render. */
   const valuesAreEqual = (left: Ddm, right: Ddm) =>
     left.degrees === right.degrees &&
     left.minutes === right.minutes &&
@@ -133,14 +141,23 @@ export const CoordinateDdmField = forwardRef<
     lastEmittedValue.current = value;
   }, [multiplier, value]);
 
+  /**
+   * Records `nextValue` as self-emitted before calling `onChange`, so the sync
+   * effect does not overwrite the text the user is typing.
+   */
   const emitChange = (nextValue: Ddm) => {
     lastEmittedValue.current = nextValue;
     onChange(nextValue);
   };
 
+  /**
+   * Accepts an optionally signed integer and emits it once it is within
+   * `maxDegrees`; the sign sets the cardinal (S/W when negative).
+   */
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text from the degrees input. */
     const raw = event.target.value;
 
     // Permit intermediate values such as "", "-" and "12".
@@ -154,7 +171,9 @@ export const CoordinateDdmField = forwardRef<
       return;
     }
 
+    /** Whether the user entered a southern/western coordinate. */
     const isNegative = raw.startsWith("-");
+    /** Absolute degrees; the sign is carried by the cardinal instead. */
     const degrees = Math.abs(Number(raw));
 
     if (Number.isNaN(degrees) || degrees > maxDegrees) {
@@ -169,9 +188,14 @@ export const CoordinateDdmField = forwardRef<
     });
   };
 
+  /**
+   * Accepts an unsigned decimal and emits minutes in [0, 60), truncated to
+   * `numberDecimals` places. Ignored when degrees are already at `maxDegrees`.
+   */
   const handleMinutesChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text from the decimal minutes input. */
     const raw = event.target.value;
 
     // Allows values such as "", "12", and "12." while typing.
@@ -185,12 +209,14 @@ export const CoordinateDdmField = forwardRef<
       return;
     }
 
+    /** Decimal minutes parsed from `raw`, before truncation. */
     const minutes = Number(raw);
 
     if (Number.isNaN(minutes) || minutes >= 60 || value.degrees >= maxDegrees) {
       return;
     }
 
+    /** Minutes truncated to `numberDecimals` places. */
     const roundedMinutes = Math.floor(minutes * multiplier) / multiplier;
 
     emitChange({
@@ -199,6 +225,7 @@ export const CoordinateDdmField = forwardRef<
     });
   };
 
+  /** Discards invalid or unemitted text by reformatting from `value`. */
   const restoreValue = () => {
     setDegreesText(
       `${isCardinalNegative(value.cardinal) ? "-" : ""}${Math.floor(
@@ -208,6 +235,7 @@ export const CoordinateDdmField = forwardRef<
     setMinutesText(String(Math.floor(value.minutes * multiplier) / multiplier));
   };
 
+  /** Restores committed text on blur, then calls the caller's `onBlur`. */
   const handleBlur = (
     event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {

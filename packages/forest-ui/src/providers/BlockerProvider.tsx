@@ -71,6 +71,7 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
     if (handlingRef.current) return;
 
     console.log("here 2");
+    /** Handler of the blocker that matched, captured by the predicate above. */
     const onBlock = blockerHandlerRef.current;
     if (onBlock === null) {
       blocker.reset();
@@ -81,6 +82,7 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
     handlingRef.current = true;
     (async () => {
       try {
+        /** Decision returned by the blocker's `onBlock` handler. */
         const res = await onBlock(blocker.location);
         if (res === "proceed") blocker.proceed();
         else blocker.reset();

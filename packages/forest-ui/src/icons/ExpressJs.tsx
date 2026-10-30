@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for the Express.js logo. */
 const ExpressJsIcon = createSvgIcon(
   <svg
     fill="currentColor"

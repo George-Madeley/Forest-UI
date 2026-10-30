@@ -60,6 +60,10 @@ export type OpenPromptDialog = (
   options?: PromptOptions
 ) => Promise<string | null>;
 
+/**
+ * Opens a custom dialog component. Returns a promise that resolves with the
+ * dialog's result once it closes.
+ */
 export interface OpenDialog {
   /**
    * Open a dialog without payload.
@@ -92,6 +96,9 @@ export interface OpenDialog {
  */
 export type CloseDialog = <R>(dialog: Promise<R>, result: R) => Promise<R>;
 
+/**
+ * Components used to render the built-in dialog variants.
+ */
 export interface DialogSlots {
   /**
    * The alert dialog component used for the alert variant
@@ -107,6 +114,9 @@ export interface DialogSlots {
   Prompt?: ComponentType<PromptDialogProps>;
 }
 
+/**
+ * Dialog state and methods exposed via {@link dialogsContext}.
+ */
 export interface DialogsContext {
   /**
    * Method to open a given dialog

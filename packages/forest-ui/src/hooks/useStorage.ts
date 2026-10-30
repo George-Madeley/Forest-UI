@@ -32,8 +32,12 @@ export default function useStorage<T extends Serializable>(
    */
   const [value, setValue] = useState<T>(() => {
     if (typeof window !== "undefined" && storageObject !== undefined) {
+      /** Raw JSON stored under `key`, or `null` if unset. */
       const jsonValue = storageObject.getItem(key);
       if (jsonValue !== null) {
+        /**
+         * Parsed stored value; falsy values are ignored in favour of `initialState`.
+         */
         const value = JSON.parse(jsonValue);
         if (value) return value;
       }
@@ -50,6 +54,10 @@ export default function useStorage<T extends Serializable>(
   useEffect(() => {
     if (typeof window === "undefined" || !storageObject) return;
 
+    /**
+     * Syncs state from writes made in other tabs/windows. Falls back to
+     * `initialState` when the key is removed or the stored value is not valid JSON.
+     */
     const handleStorage = (event: StorageEvent) => {
       try {
         if (event.storageArea === storageObject && event.key === key) {
@@ -67,7 +75,13 @@ export default function useStorage<T extends Serializable>(
     window.addEventListener("storage", handleStorage);
 
     // Custom event for same-window updates
+    /**
+     * Syncs state from `storage-change` events, which this hook dispatches for
+     * same-window writes since the native `storage` event only fires in other
+     * windows.
+     */
     const handleCustomEvent = (event: Event) => {
+      /** Payload of the `storage-change` event: `{ key, value }`. */
       const detail = (event as CustomEvent).detail;
       if (detail.key === key) {
         setValue(detail.value);

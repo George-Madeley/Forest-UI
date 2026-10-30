@@ -41,9 +41,15 @@ interface NotiProviderProps extends Omit<
    * navigational bars.
    */
   scrollOffset?: {
+    /**
+     * Offset in px from the top, shrinking to 0 as the page scrolls past it.
+     */
     top?: number;
+    /** Offset in px from the right, applied as the page nears its right edge. */
     right?: number;
+    /** Offset in px from the bottom, applied as the page nears its end. */
     bottom?: number;
+    /** Offset in px from the left, shrinking to 0 as the page scrolls past it. */
     left?: number;
   };
 }
@@ -110,25 +116,37 @@ export default function NotiProvider(
    * overlap with a top navigational bar
    */
   const handleScroll = useCallback(() => {
+    /** Notistack's staging container; absent until a notification is shown. */
     const snackbarContainer = document.querySelector(
       ".notistack-SnackbarContainer"
     );
     if (snackbarContainer) {
+      /** Container narrowed to `HTMLElement` so its inline style can be set. */
       const element = snackbarContainer as HTMLElement;
 
+      /** Root element, used for the document's full scroll dimensions. */
       const doc = document.documentElement;
+      /** Vertical scroll position, with a fallback for legacy browsers. */
       const scrollY = window.scrollY ?? window.pageYOffset ?? 0;
+      /** Horizontal scroll position, with a fallback for legacy browsers. */
       const scrollX = window.scrollX ?? window.pageXOffset ?? 0;
 
+      /** Maximum vertical scroll position of the document. */
       const scrollableY = Math.max(0, doc.scrollHeight - window.innerHeight);
+      /** Maximum horizontal scroll position of the document. */
       const scrollableX = Math.max(0, doc.scrollWidth - window.innerWidth);
 
       // distance (in px) from the current viewport to the document end:
+      /** Remaining vertical scroll distance to the document end. */
       const scrollFromBottom = Math.max(0, scrollableY - scrollY);
+      /** Remaining horizontal scroll distance to the document's right edge. */
       const scrollFromRight = Math.max(0, scrollableX - scrollX);
 
       // Vertical (Y) contribution:
       // top: positive translateY while scrollY < offset.top, becomes 0 once reached
+      /**
+       * Downward shift while the page is scrolled less than `scrollOffset.top` px.
+       */
       const topContribution =
         scrollOffset?.top !== undefined
           ? Math.max(0, scrollOffset.top - scrollY)
@@ -136,23 +154,36 @@ export default function NotiProvider(
       // bottom: we produce a negative translateY while scrollFromBottom < offset.bottom
       // (i.e. when approaching the bottom). The sign is negative to move element upward
       // relative to its normal position when the bottom-constraint is active.
+      /**
+       * Upward shift (negative) while within `scrollOffset.bottom` px of the
+       * document end.
+       */
       const bottomContribution =
         scrollOffset?.bottom !== undefined
           ? -Math.max(0, scrollOffset.bottom - scrollFromBottom)
           : 0;
 
+      /** Net vertical shift in px applied to the staging area. */
       const translateY = topContribution + bottomContribution;
 
       // Horizontal (X) contribution: symmetric using scrollX and scrollFromRight
+      /**
+       * Rightward shift while the page is scrolled less than `scrollOffset.left` px.
+       */
       const leftContribution =
         scrollOffset?.left !== undefined
           ? Math.max(0, scrollOffset.left - scrollX)
           : 0;
+      /**
+       * Leftward shift (negative) while within `scrollOffset.right` px of the
+       * document's right edge.
+       */
       const rightContribution =
         scrollOffset?.right !== undefined
           ? -Math.max(0, scrollOffset.right - scrollFromRight)
           : 0;
 
+      /** Net horizontal shift in px applied to the staging area. */
       const translateX = leftContribution + rightContribution;
 
       element.style.transform = `translate(${translateX}px, ${translateY}px)`;
@@ -170,6 +201,10 @@ export default function NotiProvider(
    * Subscribes the `handleScroll()` function to the mutation observer.
    */
   useEffect(() => {
+    /**
+     * Re-applies the offset whenever nodes are added, so newly staged
+     * notifications are positioned before the next scroll.
+     */
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.addedNodes.length) {

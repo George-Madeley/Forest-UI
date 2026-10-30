@@ -13,6 +13,7 @@ export default function useUpdateEffect(
   callback: EffectCallback,
   dependencies?: DependencyList
 ) {
+  /** `true` until the first effect run, which is skipped. */
   const firstRenderRef = useRef(true);
 
   useEffect(() => {

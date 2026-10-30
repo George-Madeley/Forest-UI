@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for a crossed-out hotel bed, the off variant of the Material `Hotel` icon. */
 const HotelOffIcon = createSvgIcon(
   <svg
     fill="currentColor"

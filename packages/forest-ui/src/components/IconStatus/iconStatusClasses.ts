@@ -1,6 +1,10 @@
 import generateUtilityClass from "@mui/utils/generateUtilityClass";
 import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
 
+/**
+ * The component name used for theming, generating utility classes, and
+ * registering theme overrides.
+ */
 export const iconStatusName = "ForestIconStatus" as const;
 
 /**
@@ -58,12 +62,23 @@ export interface IconStatusClasses {
   colorDisabled: string;
 }
 
+/**
+ * Valid slot/state keys for `IconStatus` utility classes.
+ */
 export type IconStatusClassKey = keyof IconStatusClasses;
 
+/**
+ * Generate a utility class name for a given `IconStatus` slot.
+ * @param slot - The slot name to generate a class for.
+ * @returns The generated utility class name.
+ */
 export function getIconButtonUtilityClass(slot: string): string {
   return generateUtilityClass(iconStatusName, slot);
 }
 
+/**
+ * Utility class map for the `IconStatus` component.
+ */
 const iconStatusClasses: IconStatusClasses = generateUtilityClasses(
   iconStatusName,
   [

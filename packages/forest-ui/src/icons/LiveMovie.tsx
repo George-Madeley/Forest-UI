@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for a movie with a live indicator. */
 const LiveMovieIcon = createSvgIcon(
   <svg
     fill="currentColor"

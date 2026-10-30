@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for the jQuery logo. */
 const JQueryIcon = createSvgIcon(
   <svg
     fill="currentColor"

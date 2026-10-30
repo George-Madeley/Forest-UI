@@ -1,15 +1,25 @@
 import { Entry } from "./types/utility";
 
 declare global {
+  /** Declared `Number.prototype` helpers. Not implemented by this module. */
   interface Number {
     toFixedDown(digits: number): number;
     clamp(min: number, max: number): number;
   }
 
+  /** Declared static `Number` helpers. Not implemented by this module. */
   interface NumberConstructor {
-    withUnits(obj: { val: number; unit: string; fixed?: number }): string;
+    withUnits(obj: {
+      /** The numeric value to format. */
+      val: number;
+      /** Unit label to show with the value. */
+      unit: string;
+      /** Number of decimal places to show. */
+      fixed?: number;
+    }): string;
   }
 
+  /** Typed static helpers added to `Object` by this module. */
   interface ObjectConstructor {
     explicitEntries<T extends object>(obj: T): Entry<T>[];
     explicitValues<T extends object>(obj: T): T[keyof T][];
@@ -21,11 +31,18 @@ declare global {
     ): Partial<Omit<A, keyof B> & B>;
   }
 
+  /** Instance helpers added to `String.prototype` by this module. */
   interface String {
     toTitleCase(): string;
   }
 }
 
+/**
+ * Capitalises the first character of every whitespace-separated word. The rest
+ * of each word is left unchanged, so `"hELLO"` becomes `"HELLO"`.
+ *
+ * @returns The title-cased string.
+ */
 String.prototype.toTitleCase = function (): string {
   return this.replace(
     /\w\S*/g,
@@ -81,18 +98,21 @@ Object.merge = function <A extends object, B extends object>(
   a: A,
   b: B
 ): Partial<A & B> {
+  /** `a` without its `undefined` properties, so they cannot hide values from `b`. */
   const aNoUndefined = Object.fromEntries(
     Object.explicitEntries(a).filter(([, aValue]) => aValue !== undefined) as [
       keyof A,
       A[keyof A],
     ][]
   ) as A;
+  /** `b` without its `undefined` properties, so they cannot erase values from `a`. */
   const bNoUndefined = Object.fromEntries(
     Object.explicitEntries(b).filter(([, bValue]) => bValue !== undefined) as [
       keyof B,
       B[keyof B],
     ][]
   ) as B;
+  /** Defined properties of `a`, overridden by the defined properties of `b`. */
   const res: Partial<A & B> = {
     ...aNoUndefined,
     ...bNoUndefined,

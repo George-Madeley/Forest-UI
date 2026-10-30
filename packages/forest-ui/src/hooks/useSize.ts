@@ -25,6 +25,7 @@ export default function useSize<T extends Element>(ref: RefObject<T | null>) {
    */
   useEffect(() => {
     if (ref.current === null) return;
+    /** Observer that stores the element's latest content rect. */
     const observer = new ResizeObserver(([entry]) =>
       setSize(entry.contentRect)
     );

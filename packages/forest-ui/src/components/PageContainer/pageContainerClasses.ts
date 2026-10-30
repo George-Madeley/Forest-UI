@@ -1,6 +1,10 @@
 import generateUtilityClass from "@mui/utils/generateUtilityClass";
 import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
 
+/**
+ * The component name used for theming, generating utility classes, and
+ * registering theme overrides.
+ */
 export const pageContainerName = "ForestPageContainer" as const;
 
 /**
@@ -21,6 +25,9 @@ export interface PageContainerClasses {
   body: string;
 }
 
+/**
+ * Valid slot/state keys for `PageContainer` utility classes.
+ */
 export type PageContainerClassKey = keyof PageContainerClasses;
 
 /**
@@ -30,6 +37,9 @@ export function getPageContainerUtilityClass(slot: string): string {
   return generateUtilityClass(pageContainerName, slot);
 }
 
+/**
+ * Utility class map for the `PageContainer` component.
+ */
 const pageContainerClasses: PageContainerClasses = generateUtilityClasses(
   pageContainerName,
   [

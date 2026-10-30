@@ -8,6 +8,9 @@ import { Router } from "../../types/router";
 import AppThemeProvider from "../AppThemeProvider";
 import RouterProvider from "../RouterProvider";
 
+/**
+ * Props for {@link AppProvider} and the router-specific adapters built on it.
+ */
 export interface AppProviderProps extends PropsWithChildren {
   /**
    * [Theme or themes](https://mui.com/toolpad/core/react-app-provider/#theming) to be used by the app in light/dark mode. A [CSS variables theme](https://mui.com/material-ui/customization/css-theme-variables/overview/) is recommended.
@@ -29,13 +32,32 @@ export interface AppProviderProps extends PropsWithChildren {
    * The nonce to be used for inline scripts.
    */
   nonce?: string;
+  /**
+   * Storage key used to persist the selected color scheme.
+   *
+   * @defaultValue "data-toolpad-color-scheme"
+   */
   colorSchemeStorageKey?: string;
+  /**
+   * Storage key used to persist the light/dark mode.
+   *
+   * @defaultValue "toolpad-mode"
+   */
   modeStorageKey?: string;
 }
 
+/**
+ * Root provider that supplies the app window, router and theme to `@forest/ui` components.
+ * Use a router-specific adapter instead to have `router` built for you.
+ *
+ * @param props - {@link AppProviderProps}
+ * @returns The children wrapped in the window, router and theme providers.
+ */
 export default function AppProvider(props: AppProviderProps) {
+  /** Color scheme storage key, falling back to the default. */
   const colorSchemeStorageKey =
     props.colorSchemeStorageKey ?? "data-toolpad-color-scheme";
+  /** Mode storage key, falling back to the default. */
   const modeStorageKey = props.modeStorageKey ?? "toolpad-mode";
 
   return (

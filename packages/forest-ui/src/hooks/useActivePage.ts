@@ -89,6 +89,7 @@ function findItemChain<TRoute extends string>(
        * Continue searching nested page items, when present.
        */
       if (item.children) {
+        /** Chain to the target within this item's descendants, or `null`. */
         const found = dfs(item.children, next);
         if (found) return found;
       }

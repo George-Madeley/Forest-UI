@@ -202,10 +202,12 @@ export default function createGrpc<
   // gRPC Web service interface, the Nice gRPC service interface. This section
   // of code identifies which interface the service implements then converts the
   // services to the Nice gRPC service ensuring that they are a common structure
+  /** The normalised Nice gRPC form of `CompatService`. */
   type Service =
     NormalizedServiceDefinition<CompatService> extends ServiceDefinition
       ? NormalizedServiceDefinition<CompatService>
       : never;
+  /** `compatService` converted to the Nice gRPC service definition format. */
   let service: Service;
   if (isTsProtoServiceDefinition(compatService)) {
     service = fromTsProtoServiceDefinition(
@@ -236,6 +238,7 @@ export default function createGrpc<
   function GrpcProvider(
     props: PropsWithChildren<GrpcProviderOptions<Service, UseGrpcMetadata>>
   ) {
+    /** Client bound to a channel for `props.url`; rebuilt whenever `props` changes. */
     const grpcClient: Client<Service> = useMemo(() => {
       return createClient(
         service,
@@ -261,6 +264,7 @@ export default function createGrpc<
    * @returns THe client instance held by the `GrpcProvider`
    */
   function useGrpcClient(): Client<Service> {
+    /** The nearest provider value; `undefined` outside a `GrpcProvider`. */
     const context = useContext(grpcContext);
     if (context === undefined) {
       throw new Error(
@@ -289,6 +293,7 @@ export default function createGrpc<
       >
     >
   ) {
+    /** The nearest provider value; `undefined` outside a `GrpcProvider`. */
     const context = useContext(grpcContext);
 
     if (context === undefined) {
@@ -297,20 +302,30 @@ export default function createGrpc<
       );
     }
 
+    /** The client created by the provider. */
     const client = context.client;
+    /** Provider metadata, overridden by any metadata passed in `options`. */
     const { metadata: defaultMetadata } = Object.merge(context, options ?? {});
 
+    /**
+     * Calls the method with the merged default metadata plus any per-call
+     * `grpcMetadata`. Returns the client's promise or stream as-is.
+     */
     const makeUnary = useCallback(
       (
         request: Request,
         grpcMetadata?: UseGrpcMetadata
       ): MethodReturnType<Service, Method, Response> => {
+        /** `methodName` as a client key. */
         const key = methodName as keyof Client<Service>;
+        /** The client's bound call for the RPC. */
         const method = client[key];
+        /** Default metadata with per-call `grpcMetadata` taking precedence. */
         const metadata = new Metadata({
           ...defaultMetadata,
           ...grpcMetadata,
         } as Record<string, string>);
+        /** Promise for a unary RPC, or async iterable for a server stream. */
         const response = method(request, { metadata });
         return response as Response;
       },
@@ -343,6 +358,7 @@ export default function createGrpc<
       >
     >
   ) {
+    /** The nearest provider value; `undefined` outside a `GrpcProvider`. */
     const context = useContext(grpcContext);
 
     if (context === undefined) {
@@ -351,7 +367,12 @@ export default function createGrpc<
       );
     }
 
+    /** The client created by the provider. */
     const client = context.client;
+    /**
+     * Provider settings merged with `options`; `metadata` is applied per call
+     * and the rest is forwarded to `useMutation`.
+     */
     const { metadata: defaultMetadata, ...useMutationOptions } = Object.merge(
       context,
       options ?? {}
@@ -360,10 +381,18 @@ export default function createGrpc<
     return useMutation({
       ...useMutationOptions,
       mutationKey: [methodName, ...(useMutationOptions.mutationKey ?? [])],
+      /**
+       * Calls the RPC with the merged metadata.
+       *
+       * @param value - The request, optionally followed by per-call metadata.
+       * @returns The response message.
+       */
       mutationFn: async (
         value: [Request] | [Request, UseGrpcMetadata]
       ): Promise<Response> => {
+        /** The request message unpacked from `value`. */
         let request: Request;
+        /** Per-call metadata, overriding the defaults; `null` when not passed. */
         let grpcMetadata: UseGrpcMetadata | null = null;
         if (value.length == 2) {
           [request, grpcMetadata] = value;
@@ -371,12 +400,16 @@ export default function createGrpc<
           [request] = value;
         }
 
+        /** `methodName` as a client key. */
         const key = methodName as keyof Client<Service>;
+        /** The client's bound call for the RPC. */
         const method = client[key];
+        /** Default metadata with per-call `grpcMetadata` taking precedence. */
         const metadata = new Metadata({
           ...defaultMetadata,
           ...grpcMetadata,
         } as Record<string, string>);
+        /** The unary response message. */
         const response = await method(request, { metadata });
         return response as Response;
       },
@@ -403,6 +436,7 @@ export default function createGrpc<
     methodName: Method,
     options?: Partial<UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>>
   ) {
+    /** The nearest provider value; `undefined` outside a `GrpcProvider`. */
     const context = useContext(grpcContext);
 
     if (context === undefined) {
@@ -411,7 +445,12 @@ export default function createGrpc<
       );
     }
 
+    /** The client created by the provider. */
     const client = context.client;
+    /**
+     * Provider settings merged with `options`; `metadata` and the callbacks are
+     * used by `queryFn` and the rest is forwarded to `useQuery`.
+     */
     const {
       metadata: defaultMetadata,
       onSuccess,
@@ -422,13 +461,22 @@ export default function createGrpc<
     return useQuery({
       ...useQueryOptions,
       queryKey: [methodName, ...(useQueryOptions.queryKey ?? [])],
+      /**
+       * Calls the RPC with an empty request, notifying `onSuccess`/`onError`.
+       *
+       * @returns The response message.
+       */
       queryFn: async (): Promise<Response> => {
         try {
+          /** `methodName` as a client key. */
           const key = methodName as keyof Client<Service>;
+          /** The client's bound call for the RPC. */
           const method = client[key];
+          /** The merged default metadata; queries take no per-call metadata. */
           const metadata = new Metadata({
             ...defaultMetadata,
           } as Record<string, string>);
+          /** The response message to the empty request. */
           const response = (await method(
             {} as MethodRequestIn<
               NormalizedServiceDefinition<Service>[keyof NormalizedServiceDefinition<Service>]

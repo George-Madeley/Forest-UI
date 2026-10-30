@@ -153,7 +153,9 @@ export interface InfoLabelProps {
  */
 const InfoLabel = forwardRef<HTMLDivElement, PropsWithChildren<InfoLabelProps>>(
   function InfoLabel(inProps, ref) {
+    /** Props merged with theme default props for `infoLabelName`. */
     const props = useThemeProps({ props: inProps, name: infoLabelName });
+    /** How the info message is shown; defaults to `"alert"`. */
     const variant = props.variant ?? "alert";
 
     switch (variant) {
@@ -332,7 +334,9 @@ const NotiWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function NotiWrapper(props, ref) {
+  /** Props used to build the notification and its button icon. */
   const { info, severity, slotProps, slots } = props;
+  /** Queues a notification on the surrounding `NotiProvider`. */
   const { addNoti } = useNoti();
 
   /**
@@ -370,9 +374,12 @@ const AlertWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function AlertWrapper(props, ref) {
+  /** Whether the info alert is expanded. */
   const [open, setOpen] = useState<boolean>(false);
 
+  /** Nesting level, used to indent the alert. */
   const nested = props.nested ?? 0;
+  /** Alert placement relative to the label; the rest is forwarded to the `Alert`. */
   const { position = "above", ...alertProps } = props.slotProps?.alert ?? {
     sx: {},
   };
@@ -422,6 +429,7 @@ const TooltipWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function TooltipWrapper(props, ref) {
+  /** Whether the info tooltip is shown. */
   const [open, setOpen] = useState<boolean>(false);
 
   /**
@@ -442,8 +450,20 @@ const TooltipWrapper = forwardRef<
             tooltip: {
               ...props.slotProps?.tooltip?.slotProps,
               sx: {
+                /**
+                 * Tooltip background from the severity's main colour.
+                 *
+                 * @param theme - Active MUI theme.
+                 * @returns The colour, or `undefined` when the theme has no CSS variables.
+                 */
                 backgroundColor: (theme) =>
                   theme.vars?.palette[props.severity ?? "info"].main,
+                /**
+                 * Tooltip text colour from the severity's contrast text.
+                 *
+                 * @param theme - Active MUI theme.
+                 * @returns The colour, or `undefined` when the theme has no CSS variables.
+                 */
                 color: (theme) =>
                   theme.vars?.palette[props.severity ?? "info"].contrastText,
               },
@@ -486,12 +506,16 @@ const InfoLabelLayout = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelLayoutProps>
 >(function InfoLabelLayout(props, ref) {
+  /** Active theme, used to build the breakpoint media query. */
   const theme = useTheme();
+  /** Whether the viewport is below `md`; picks the default size. */
   const isSmall = useMediaQuery(theme.breakpoints.down("md"));
 
+  /** Explicit `size`, or one derived from the viewport width. */
   const size: NonNullable<InfoLabelProps["size"]> =
     props.size ?? (isSmall ? "small" : "medium");
 
+  /** Nesting level, used to indent the label. */
   const nested = props.nested ?? 0;
 
   return (

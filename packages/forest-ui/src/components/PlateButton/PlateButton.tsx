@@ -63,8 +63,15 @@ interface PlateButtonOwnerState extends PlateButtonProps {
 const PlateButtonRoot = styled(Button, {
   name: plateButtonName,
   slot: "root",
+  /**
+   * Keeps `ownerState` off the underlying `Button`.
+   *
+   * @param prop - Prop name being forwarded.
+   * @returns `false` for `ownerState`, `true` otherwise.
+   */
   shouldForwardProp: (prop) => prop !== "ownerState",
 })<{ ownerState: PlateButtonOwnerState }>(({ theme, ownerState }) => {
+  /** Palette colour and mesh seed resolved by the component. */
   const { resolvedColor: color, resolvedSeed: seed } = ownerState;
 
   return {
@@ -135,8 +142,10 @@ const PlateButtonRoot = styled(Button, {
  */
 export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
   function PlateButton(inProps, ref) {
+    /** Props merged with theme default props for `plateButtonName`. */
     const props = useThemeProps({ props: inProps, name: plateButtonName });
 
+    /** PlateButton-only props with defaults; `buttonProps` is forwarded to the `Button`. */
     const {
       // eslint-disable-next-line react-hooks/purity
       seed = Math.random(),
@@ -145,6 +154,7 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
       ...buttonProps
     } = props;
 
+    /** Styling state passed to the styled slots. */
     const ownerState: PlateButtonOwnerState = {
       ...props,
       resolvedSeed: seed,

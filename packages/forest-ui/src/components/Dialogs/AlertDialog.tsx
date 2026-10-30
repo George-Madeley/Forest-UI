@@ -46,6 +46,7 @@ export default function AlertDialog({
   onClose,
   container,
 }: AlertDialogProps) {
+  /** Loading state and click handler that closes the dialog. */
   const [loading, handleClick] = useLoading(() => onClose());
 
   return (

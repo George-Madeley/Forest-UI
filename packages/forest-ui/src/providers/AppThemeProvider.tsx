@@ -43,6 +43,9 @@ function CssVarsAppThemeProvider(props: CssVarsAppThemeProviderProps) {
   /** The concrete mode implied by the system preference. */
   const preferredMode = prefersDarkMode ? "dark" : "light";
 
+  /**
+   * MUI colour scheme state. `mode` is `undefined` until resolved on the client.
+   */
   const { mode, setMode, allColorSchemes } = useColorScheme();
 
   /**
@@ -52,7 +55,13 @@ function CssVarsAppThemeProvider(props: CssVarsAppThemeProviderProps) {
   const appThemeContextValue = useMemo<AppThemeContext>(
     () => ({
       themeMode: !mode || mode === "system" ? preferredMode : mode,
+      /**
+       * Forwards to MUI's `setMode`; a `null` value resets the mode to `"system"`.
+       */
       setThemeMode: (value) => {
+        /**
+         * Requested mode, with function updaters applied to the stored mode.
+         */
         const next =
           typeof value === "function" ? value(mode ?? "system") : value;
         setMode(next ?? "system");
@@ -99,6 +108,7 @@ interface AppThemeProviderProps extends PropsWithChildren {
  * @returns The fully themed component tree.
  */
 export default function AppThemeProvider(props: AppThemeProviderProps) {
+  /** Target window, if not the global one, and the CSP nonce. */
   const { appWindow, nonce } = props;
 
   /**

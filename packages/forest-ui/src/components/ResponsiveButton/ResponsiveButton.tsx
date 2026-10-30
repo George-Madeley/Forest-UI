@@ -101,17 +101,22 @@ export const ResponsiveButton = forwardRef<
   HTMLButtonElement,
   ResponsiveButtonProps
 >(function ResponsiveButton(inProps, ref) {
+  /** Props merged with theme default props for `responsiveButtonName`. */
   const props = useThemeProps({
     props: inProps,
     name: responsiveButtonName,
   });
 
+  /** ResponsiveButton-only props; `buttonProps` is forwarded to the `Button`. */
   const { icon, breakpoint, children, title, slotProps, ...buttonProps } =
     props;
 
+  /** Active theme, used to build the breakpoint media query. */
   const theme = useTheme();
+  /** Whether the viewport is at or above `breakpoint`, showing the labelled button. */
   const isLarge = useMediaQuery(theme.breakpoints.up(breakpoint));
 
+  /** Styling state passed to the styled slots. */
   const ownerState: ResponsiveButtonOwnerState = { ...props, isLarge };
 
   if (isLarge) {

@@ -75,7 +75,13 @@ export interface IconStatusProps {
   size?: "small" | "medium";
 }
 
+/**
+ * Styling state shared with the `IconStatus` styled slots.
+ */
 interface IconStatusOwnerState extends IconStatusProps {
+  /**
+   * Whether the resolved size is `"medium"` (heading and caption in a row).
+   */
   isMedium: boolean;
 }
 
@@ -161,23 +167,31 @@ const IconStatusCaption = styled(Grid, {
  */
 const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
   function IconStatus(inProps, ref) {
+    /** Props merged with theme default props for `ForestIconStatus`. */
     const props = useThemeProps({ props: inProps, name: "ForestIconStatus" });
 
+    /** Active theme, used to build the breakpoint media query. */
     const theme = useTheme();
+    /** Whether the viewport is below `sm`; picks the default size. */
     const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
 
+    /** `caption` normalised to an array of lines. */
     const caption = props.caption
       ? Array.isArray(props.caption)
         ? props.caption
         : [props.caption]
       : [];
 
+    /** Explicit `size`, or one derived from the viewport width. */
     const size: NonNullable<IconStatusProps["size"]> =
       props.size ?? (isXSmall ? "small" : "medium");
+    /** Whether heading and caption are laid out in a row. */
     const isMedium = size === "medium";
 
+    /** Styling state passed to the styled slots. */
     const ownerState = { ...props, isMedium };
 
+    /** Icon slot, placed beside or between the heading and caption by `iconPosition`. */
     const iconContainer = props.icon ? (
       <IconStatusIcon
         className={iconStatusClasses.icon}

@@ -126,7 +126,9 @@ const NotiDrawerClearButton = styled(Button, {
  * render by setting `disableNotiDrawer` on `NotiProvider` to `true`.
  */
 export default function NotiDrawer(inProps: NotiDrawerProps) {
+  /** Props merged with theme default props for `notiDrawerName`. */
   const props = useThemeProps({ props: inProps, name: notiDrawerName });
+  /** Committed notifications plus the drawer toggle and removal actions. */
   const { committedNoti, toggleDrawerOpen, removeNoti } = useNoti();
 
   /**
@@ -142,6 +144,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
       typeof notification.message === "number" ||
       typeof notification.message === "boolean"
     ) {
+      /** Display text built from the optional code prefix and the message. */
       let content = "";
       if (notification.code) {
         content += `[Code: ${notification.code ?? -1}] - `;

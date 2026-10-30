@@ -35,6 +35,9 @@ export interface PhoneFieldClasses {
   disabled: string;
 }
 
+/**
+ * Valid slot/state keys for `PhoneField` utility classes.
+ */
 export type PhoneFieldClassKey = keyof PhoneFieldClasses;
 
 /**
@@ -46,6 +49,9 @@ export function getPhoneFieldUtilityClass(slot: string): string {
   return generateUtilityClass(phoneFieldName, slot);
 }
 
+/**
+ * Utility class map for the `PhoneField` component.
+ */
 const phoneFieldClasses: PhoneFieldClasses = generateUtilityClasses(
   phoneFieldName,
   [

@@ -44,6 +44,7 @@ export interface DialogHook {
  * @returns The dialog manager functions
  */
 export default function useDialogs(): DialogHook {
+  /** Dialog manager from the nearest `DialogsProvider`. */
   const ctx = useContext(dialogsContext);
 
   if (ctx === undefined) {
@@ -52,24 +53,40 @@ export default function useDialogs(): DialogHook {
     );
   }
 
+  /** Generic open/close methods and any slot overrides set on the provider. */
   const { open, close, slots: Components } = ctx;
 
+  /**
+   * Components for the built-in variants, defaulting to the library dialogs.
+   */
   const {
     Alert = AlertDialog,
     Confirm = ConfirmDialog,
     Prompt = PromptDialog,
   } = Components;
 
+  /**
+   * Opens the alert dialog slot with `msg`; `onClose` is passed as an open
+   * option rather than a dialog prop.
+   */
   const alert = useEventCallback<OpenAlertDialog>(
     (msg, { onClose, ...options } = {}) =>
       open(Alert, { ...options, msg }, { onClose })
   );
 
+  /**
+   * Opens the confirm dialog slot with `msg`; `onClose` is passed as an open
+   * option rather than a dialog prop.
+   */
   const confirm = useEventCallback<OpenConfirmDialog>(
     (msg, { onClose, ...options } = {}) =>
       open(Confirm, { ...options, msg }, { onClose })
   );
 
+  /**
+   * Opens the prompt dialog slot with `msg`; `onClose` is passed as an open
+   * option rather than a dialog prop.
+   */
   const prompt = useEventCallback<OpenPromptDialog>(
     (msg, { onClose, ...options } = {}) =>
       open(Prompt, { ...options, msg }, { onClose })

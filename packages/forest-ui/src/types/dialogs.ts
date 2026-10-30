@@ -1,5 +1,8 @@
 import { PortalProps } from "@mui/material/Portal";
 
+/**
+ * Options for opening a dialog.
+ */
 export interface OpenDialogOptions<R> {
   /**
    * A function that is called before closing the dialog closes. The dialog

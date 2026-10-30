@@ -55,7 +55,9 @@ export default function ConfirmDialog({
   onClose,
   container,
 }: ConfirmDialogProps) {
+  /** Loading state and click handler that resolves the dialog with `false`. */
   const [cancelBtnLoading, handleCancelBtn] = useLoading(() => onClose(false));
+  /** Loading state and click handler that resolves the dialog with `true`. */
   const [okBtnLoading, handleOkBtn] = useLoading(() => onClose(true));
 
   return (

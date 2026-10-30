@@ -6,6 +6,9 @@ import { ReactNode, useCallback, useContext, useMemo } from "react";
 import notiContext, { Noti, NotiContentOptions } from "../contexts/notiContext";
 import isHtml from "../utils/isHtml";
 
+/**
+ * Notification methods and state returned by {@link useNoti}.
+ */
 interface UseNotiReturn {
   /**
    * Add a notification of an error object. The function will infer the message,
@@ -55,6 +58,13 @@ interface UseNotiReturn {
   };
 }
 
+/**
+ * Adds, closes, and removes notifications, and exposes the committed
+ * notifications and Noti drawer state.
+ *
+ * @returns The notification methods and state.
+ * @throws If called outside a `NotiProvider`.
+ */
 export default function useNoti(): UseNotiReturn {
   /**
    * Used to display the added notification
@@ -72,6 +82,7 @@ export default function useNoti(): UseNotiReturn {
     );
   }
 
+  /** Notification state and setters from the provider. */
   const { setStaged, setCommitted, committed, drawerOpen, toggleDrawerOpen } =
     context;
 
@@ -79,6 +90,7 @@ export default function useNoti(): UseNotiReturn {
    * Formats the notification prior to being displayed
    */
   const formatNotification = useCallback((notification: Noti) => {
+    /** The formatted notification text. */
     let content = "";
     if (notification.code) {
       content += `[Code: ${notification.code}] - `;
@@ -119,6 +131,7 @@ export default function useNoti(): UseNotiReturn {
    */
   const display = useCallback(
     (notification: Noti) => {
+      /** The rendered notification content. */
       let body: ReactNode | null = null;
       if (
         typeof notification.message === "string" &&
@@ -159,7 +172,9 @@ export default function useNoti(): UseNotiReturn {
       message: Noti["message"],
       options?: Partial<NotiContentOptions>
     ): Noti["key"] => {
+      /** Unique key of the new notification. */
       const identifier = Date.now() + Math.random();
+      /** The notification to stage and display. */
       const notification: Noti = {
         date: Date.now(),
         message,
@@ -181,7 +196,9 @@ export default function useNoti(): UseNotiReturn {
    */
   const addError = useCallback(
     (err: unknown): Noti["key"] => {
+      /** Unique key of the new notification. */
       const identifier = Date.now() + Math.random();
+      /** The error notification, with defaults for non-object errors. */
       let notification: Noti = {
         date: Date.now(),
         message: "Unknown error",
@@ -192,7 +209,9 @@ export default function useNoti(): UseNotiReturn {
       };
 
       if (typeof err === "object" && err !== null) {
+        /** The error code, if present. */
         const code: string = "code" in err ? (err.code as string) : "";
+        /** The error message, defaulting to a network error. */
         let message: string | string[] = "Network Error";
         if ("message" in err) {
           message = err.message as typeof message;

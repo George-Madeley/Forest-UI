@@ -65,8 +65,11 @@ export interface Dms extends Ddm {
  * Maps the coordinate format name to its value type.
  */
 export interface CoordinateFormatMap {
+  /** Decimal degrees. */
   decimal: Decimal;
+  /** Degrees and decimal minutes. */
   DDM: Ddm;
+  /** Degrees, minutes, and seconds. */
   DMS: Dms;
 }
 
@@ -113,8 +116,11 @@ export const toDecimal = (
   coordinate: number,
   direction: Direction
 ): Decimal => {
+  /** Magnitude in decimal degrees; the sign is carried by the cardinal. */
   const degrees = Math.abs(coordinate);
+  /** Cardinal used for zero and positive values (north or east). */
   const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
+  /** Cardinal used for negative values (south or west). */
   const negCardinal: Cardinal = direction === "lat" ? "S" : "W";
 
   return {
@@ -157,11 +163,16 @@ export const isDecimal = (
  * @returns A DDM coordinate.
  */
 export const toDdm = (coordinate: number, direction: Direction): Ddm => {
+  /** Unsigned value in decimal degrees; the sign is carried by the cardinal. */
   const absolute = Math.abs(coordinate);
+  /** Whole-degree part of the value. */
   const degrees = Math.floor(absolute);
+  /** Fractional degrees converted to decimal minutes (0 to <60). */
   const minutes = (absolute - degrees) * 60;
 
+  /** Cardinal used for zero and positive values (north or east). */
   const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
+  /** Cardinal used for negative values (south or west). */
   const negCardinal: Cardinal = direction === "lat" ? "S" : "W";
 
   return {
@@ -179,6 +190,7 @@ export const toDdm = (coordinate: number, direction: Direction): Ddm => {
  * @returns The serialized DDM value.
  */
 export const serializeDdm = (coordinate: Ddm, decimalPlaces = 4): string => {
+  /** Minutes fixed to `decimalPlaces`, zero-padded to at least 5 chars. */
   const minutes = coordinate.minutes
     .toFixed(decimalPlaces)
     .toString()
@@ -210,13 +222,20 @@ export const isDdm = (coordinate: Decimal | Ddm | Dms): coordinate is Ddm => {
  * @returns A DMS coordinate.
  */
 export const toDms = (coordinate: number, direction: Direction): Dms => {
+  /** Unsigned value in decimal degrees; the sign is carried by the cardinal. */
   const absolute = Math.abs(coordinate);
+  /** Whole-degree part of the value. */
   const degrees = Math.floor(absolute);
+  /** Fractional degrees as decimal minutes, kept to derive the seconds. */
   const minutesNotTruncated = (absolute - degrees) * 60;
+  /** Whole-minute part of the value. */
   const minutes = Math.floor(minutesNotTruncated);
+  /** Leftover fraction of a minute as whole seconds (truncated). */
   const seconds = Math.floor((minutesNotTruncated - minutes) * 60);
 
+  /** Cardinal used for zero and positive values (north or east). */
   const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
+  /** Cardinal used for negative values (south or west). */
   const negCardinal: Cardinal = direction === "lat" ? "S" : "W";
 
   return {
@@ -234,7 +253,9 @@ export const toDms = (coordinate: number, direction: Direction): Dms => {
  * @returns The serialized DMS value.
  */
 export const serializeDms = (coordinate: Dms): string => {
+  /** Whole minutes zero-padded to two digits. */
   const minutes = coordinate.minutes.toString().padStart(2, "0");
+  /** Seconds rounded to an integer and zero-padded to two digits. */
   const seconds = coordinate.seconds.toFixed().padStart(2, "0");
   return `${coordinate.degrees}°${minutes}'${seconds}"${coordinate.cardinal}`;
 };
@@ -262,6 +283,7 @@ export const isDms = (coordinate: Decimal | Ddm | Dms): coordinate is Dms => {
  * @returns The numeric value, or NaN if the object cannot be converted.
  */
 export const toNumber = (coordinate: Decimal | Ddm | Dms): number => {
+  /** Unsigned value in decimal degrees, before the cardinal sign is applied. */
   let value = NaN;
 
   if (isDms(coordinate)) {
@@ -312,6 +334,7 @@ export const serialize = (
   coordinate: Decimal | Dms | Ddm,
   decimalPlaces = 4
 ): string => {
+  /** Output string for whichever format the coordinate matches. */
   let serializedValue = "";
 
   if (isDms(coordinate)) {
@@ -332,6 +355,7 @@ export const serialize = (
  * @returns The signed numeric display text for the field.
  */
 export const toDecimalDisplayString = (value: Decimal): string => {
+  /** Sign prefix for south/west cardinals so the field shows a signed number. */
   const minus = isCardinalNegative(value.cardinal) ? "-" : "";
   return `${minus}${String(value.degrees)}`;
 };
@@ -343,6 +367,7 @@ export const toDecimalDisplayString = (value: Decimal): string => {
  * @returns The signed degrees display text.
  */
 export const toDmsDegreesDisplayString = (value: Dms): string => {
+  /** Sign prefix for south/west cardinals so the field shows a signed number. */
   const minus = isCardinalNegative(value.cardinal) ? "-" : "";
   return `${minus}${String(Math.floor(value.degrees))}`;
 };
@@ -354,6 +379,7 @@ export const toDmsDegreesDisplayString = (value: Dms): string => {
  * @returns The signed degrees display text.
  */
 export const toDdmDegreesDisplayString = (value: Ddm): string => {
+  /** Sign prefix for south/west cardinals so the field shows a signed number. */
   const minus = isCardinalNegative(value.cardinal) ? "-" : "";
   return `${minus}${String(Math.floor(value.degrees))}`;
 };

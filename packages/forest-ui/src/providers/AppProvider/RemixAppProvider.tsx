@@ -15,7 +15,9 @@ import AppProvider, { AppProviderProps } from "./AppProvider";
  * @extends AppProvider
  */
 export default function RemixAppProvider(props: AppProviderProps) {
+  /** Current pathname and raw search string. */
   const { pathname, search } = useLocation();
+  /** React Router's navigate function. */
   const navigate = useNavigate();
 
   /**

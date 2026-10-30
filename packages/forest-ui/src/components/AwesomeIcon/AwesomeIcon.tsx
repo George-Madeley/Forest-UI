@@ -45,6 +45,7 @@ const AwesomeIconRoot = styled(SvgIcon, {
  */
 const AwesomeIcon = forwardRef<SVGSVGElement, AwesomeIconProps>(
   function MuiAwesomeIcon(inProps, ref) {
+    /** Theme-resolved props, split into the icon, slot props and the remaining `SvgIcon` props. */
     const { icon, slotProps, ...svgProps } = useThemeProps({
       props: inProps,
       name: awesomeIconName,

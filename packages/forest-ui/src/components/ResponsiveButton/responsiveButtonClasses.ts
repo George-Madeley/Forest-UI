@@ -26,6 +26,9 @@ export interface ResponsiveButtonClasses {
   icon: string;
 }
 
+/**
+ * Valid slot/state keys for `ResponsiveButton` utility classes.
+ */
 export type ResponsiveButtonClassKey = keyof ResponsiveButtonClasses;
 
 /**

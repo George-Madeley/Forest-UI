@@ -32,6 +32,9 @@ export interface ToggleFormClasses {
   outlined: string;
 }
 
+/**
+ * Valid slot/state keys for `ToggleForm` utility classes.
+ */
 export type ToggleFormClassKey = keyof ToggleFormClasses;
 
 /**

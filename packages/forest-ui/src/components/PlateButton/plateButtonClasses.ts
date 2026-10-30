@@ -17,6 +17,9 @@ export interface PlateButtonClasses {
   root: string;
 }
 
+/**
+ * Valid slot/state keys for `PlateButton` utility classes.
+ */
 export type PlateButtonClassKey = keyof PlateButtonClasses;
 
 /**
@@ -28,6 +31,9 @@ export function getPlateButtonUtilityClass(slot: string): string {
   return generateUtilityClass(plateButtonName, slot);
 }
 
+/**
+ * Utility class map for the `PlateButton` component.
+ */
 const plateButtonClasses: PlateButtonClasses = generateUtilityClasses(
   plateButtonName,
   ["root"] satisfies PlateButtonClassKey[]

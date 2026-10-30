@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for a crossed-out live movie, the off variant of `LiveMovieIcon`. */
 const LiveMovieOffIcon = createSvgIcon(
   <svg
     fill="currentColor"

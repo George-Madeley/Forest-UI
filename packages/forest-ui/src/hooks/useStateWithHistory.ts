@@ -100,6 +100,7 @@ export default function useStateWithHistory<T extends Serializable>(
   const set = useCallback(
     (newValue: T | ((prev: T) => T)) => {
       setValue((prev) => {
+        /** New state, with function updaters applied to the previous value. */
         const resolvedValue: T =
           typeof newValue === "function" ? newValue(prev) : newValue;
         if (historyRef.current[pointerRef.current] !== resolvedValue) {

@@ -81,23 +81,28 @@ export const CoordinateDmsField = forwardRef<
   HTMLDivElement,
   CoordinateDmsFieldProps
 >(function CoordinateDmsField(inProps, ref) {
+  /** Props merged with theme `defaultProps` for `ForestCoordinateDMSField`. */
   const props = useThemeProps({
     props: inProps,
     name: "ForestCoordinateDMSField",
   });
 
+  /** Remaining `TextField` props are forwarded to every subfield. */
   const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
     props;
 
+  /** Raw degrees input text; a leading "-" encodes an S/W cardinal. */
   const [degreesText, setDegreesText] = useState(
     () =>
       `${isCardinalNegative(value.cardinal) ? "-" : ""}${Math.floor(
         value.degrees
       )}`
   );
+  /** Raw whole-minutes input text; may be "" mid-edit. */
   const [minutesText, setMinutesText] = useState(() =>
     String(Math.floor(value.minutes))
   );
+  /** Raw whole-seconds input text; may be "" mid-edit. */
   const [secondsText, setSecondsText] = useState(() =>
     String(Math.floor(value.seconds))
   );
@@ -108,19 +113,24 @@ export const CoordinateDmsField = forwardRef<
    */
   const lastEmittedValue = useRef<Dms>(value);
 
+  /** Upper bound for absolute degrees: 90 for latitude, 180 for longitude. */
   const maxDegrees = direction === "lat" ? 90 : 180;
 
+  /** Formats whole degrees with a "-" prefix for S/W cardinals. */
   const formatDegrees = (coordinate: Dms) =>
     `${isCardinalNegative(coordinate.cardinal) ? "-" : ""}${Math.floor(
       coordinate.degrees
     )}`;
 
+  /** Formats minutes as a whole number. */
   const formatMinutes = (coordinate: Dms) =>
     String(Math.floor(coordinate.minutes));
 
+  /** Formats seconds as a whole number; any fraction is truncated. */
   const formatSeconds = (coordinate: Dms) =>
     String(Math.floor(coordinate.seconds));
 
+  /** Field-wise equality; `value` may be a new object on every render. */
   const valuesAreEqual = (left: Dms, right: Dms) =>
     left.degrees === right.degrees &&
     left.minutes === right.minutes &&
@@ -145,14 +155,23 @@ export const CoordinateDmsField = forwardRef<
     lastEmittedValue.current = value;
   }, [value]);
 
+  /**
+   * Records `nextValue` as self-emitted before calling `onChange`, so the sync
+   * effect does not overwrite the text the user is typing.
+   */
   const emitChange = (nextValue: Dms) => {
     lastEmittedValue.current = nextValue;
     onChange(nextValue);
   };
 
+  /**
+   * Accepts an optionally signed integer and emits it once it is within
+   * `maxDegrees`; the sign sets the cardinal (S/W when negative).
+   */
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text from the degrees input. */
     const raw = event.target.value;
 
     // Allow intermediate values such as "", "-", and "12".
@@ -167,7 +186,9 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
+    /** Whether the user entered a southern/western coordinate. */
     const isNegative = raw.startsWith("-");
+    /** Absolute degrees; the sign is carried by the cardinal instead. */
     const degrees = Math.abs(Number(raw));
 
     if (Number.isNaN(degrees) || degrees > maxDegrees) {
@@ -182,9 +203,14 @@ export const CoordinateDmsField = forwardRef<
     });
   };
 
+  /**
+   * Accepts digits only and emits whole minutes in [0, 60). Ignored when
+   * degrees are already at `maxDegrees`.
+   */
   const handleMinutesChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text from the minutes input. */
     const raw = event.target.value;
 
     if (!/^\d*$/.test(raw)) {
@@ -198,6 +224,7 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
+    /** Whole minutes parsed from `raw`. */
     const minutes = Math.floor(Number(raw));
 
     if (Number.isNaN(minutes) || minutes >= 60 || value.degrees >= maxDegrees) {
@@ -210,9 +237,14 @@ export const CoordinateDmsField = forwardRef<
     });
   };
 
+  /**
+   * Accepts digits only and emits whole seconds in [0, 60). Ignored when
+   * degrees are already at `maxDegrees`.
+   */
   const handleSecondsChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text from the seconds input. */
     const raw = event.target.value;
 
     if (!/^\d*$/.test(raw)) {
@@ -226,6 +258,7 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
+    /** Whole seconds parsed from `raw`. */
     const seconds = Math.floor(Number(raw));
 
     if (
@@ -243,12 +276,14 @@ export const CoordinateDmsField = forwardRef<
     });
   };
 
+  /** Discards invalid or unemitted text by reformatting from `value`. */
   const restoreValue = () => {
     setDegreesText(formatDegrees(value));
     setMinutesText(formatMinutes(value));
     setSecondsText(formatSeconds(value));
   };
 
+  /** Restores committed text on blur, then calls the caller's `onBlur`. */
   const handleBlur = (
     event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {

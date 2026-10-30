@@ -2,6 +2,11 @@
 
 import { useCallback, useState } from "react";
 
+/**
+ * Value returned by {@link useArray}: the array state plus immutable update helpers.
+ *
+ * @typeParam S - Type of the array elements.
+ */
 interface UseArrayReturn<S> {
   /**
    * the current array state
@@ -51,16 +56,22 @@ interface UseArrayReturn<S> {
 export default function useArray<S>(
   initialState: S[] | (() => S[])
 ): UseArrayReturn<S> {
+  /** Array state and its raw setter, exposed as `set`. */
   const [array, setArray] = useState(initialState);
 
+  /** Appends `element` to the end of the array. */
   const push = useCallback((element: S) => {
     setArray((a) => [...a, element]);
   }, []);
 
+  /** Keeps only the elements for which `callback` returns a truthy value. */
   const filter = useCallback((callback: Parameters<S[]["filter"]>[0]) => {
     setArray((a) => a.filter(callback));
   }, []);
 
+  /**
+   * Replaces the element at `index` with `newElement`; the length is unchanged.
+   */
   const update = useCallback((index: number, newElement: S) => {
     setArray((a) => [
       ...a.slice(0, index),
@@ -69,10 +80,12 @@ export default function useArray<S>(
     ]);
   }, []);
 
+  /** Removes the element at `index`, shifting later elements down. */
   const remove = useCallback((index: number) => {
     setArray((a) => [...a.slice(0, index), ...a.slice(index + 1, a.length)]);
   }, []);
 
+  /** Empties the array. */
   const clear = useCallback(() => {
     setArray([]);
   }, []);

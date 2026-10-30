@@ -140,6 +140,12 @@ export function getDrawerSxTransitionMixin(
   property: string
 ) {
   return {
+    /**
+     * Builds the transition using the theme's sharp easing and enter/leave duration.
+     *
+     * @param theme - Active MUI theme.
+     * @returns CSS `transition` value.
+     */
     transition: (theme: Theme) =>
       theme.transitions.create(property, {
         easing: theme.transitions.easing.sharp,
@@ -226,6 +232,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
      * Theme-resolved props for this component name.
      */
     const props = useThemeProps({ props: inProps, name: dashboardListName });
+    /** Resolved props with defaults for depth, popover mode, icons, size and slots. */
     const {
       depth = 0,
       isPopover = false,
@@ -305,6 +312,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
         ctx: NavigationPageItemVisibility
       ): boolean => {
         if (typeof item.disabled === "function") {
+          /** Predicate result; a string is a disabled reason and counts as disabled. */
           const resolved = item.disabled(ctx);
           return typeof resolved === "string" ? true : Boolean(resolved);
         }
@@ -350,6 +358,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
 
     // Adjusted during render rather than in an effect so groups added after
     // mount (e.g. from async data) never paint collapsed for a frame.
+    /** Auto-expand candidates not yet expanded automatically in this instance. */
     const newAutoExpandItemIds = autoExpandItemIds.filter(
       (itemId) => !autoExpandedItemIds.has(itemId)
     );

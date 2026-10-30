@@ -9,6 +9,7 @@ import downloadContext from "../contexts/downloadContext";
  * @returns The `handleDownload()` callback
  */
 export default function useDownload() {
+  /** Value of the nearest `DownloadProvider`, or `undefined` outside one. */
   const context = useContext(downloadContext);
 
   if (!context) {

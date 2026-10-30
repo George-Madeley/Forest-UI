@@ -6,8 +6,16 @@ import {
   RouteParams,
 } from "../types/navigation";
 
+/** Matches a whole `:param`, `$param` or `[param]` segment. `[...slug]` catch-alls are excluded. */
 const DYNAMIC_SEGMENT_REGEX = /^(?::.+|\$.+|\[[^\].]+\])$/;
 
+/**
+ * Splits a path into its segments, dropping empty ones from leading, trailing
+ * or repeated slashes.
+ *
+ * @param path - Path to split.
+ * @returns The non-empty segments.
+ */
 const toSegments = (path: string) => path.split("/").filter(Boolean);
 
 /**
@@ -47,12 +55,15 @@ function matchSegments(
   pathname: string,
   prefix: boolean
 ): string[] | null {
+  /** Segments of the route pattern. */
   const pattern = toSegments(href);
+  /** Segments of the pathname being matched. */
   const actual = toSegments(pathname);
 
   if (actual.length < pattern.length) return null;
   if (!prefix && actual.length !== pattern.length) return null;
 
+  /** Whether every pattern segment is dynamic or equals its pathname counterpart. */
   const matches = pattern.every(
     (segment, i) => isDynamicSegment(segment) || segment === actual[i]
   );
@@ -78,9 +89,21 @@ export function matchesRoute(href: string, pathname: string, prefix = false) {
   return matchSegments(href, pathname, prefix) !== null;
 }
 
+/**
+ * Strips the dynamic syntax from a segment.
+ *
+ * @param segment - A dynamic segment.
+ * @returns The parameter name, e.g. `id` for `:id`, `$id` or `[id]`.
+ */
 const getParamName = (segment: string) =>
   segment.startsWith("[") ? segment.slice(1, -1) : segment.slice(1);
 
+/**
+ * URI-decodes a pathname segment.
+ *
+ * @param segment - Raw pathname segment.
+ * @returns The decoded segment, or the raw one when it is malformed.
+ */
 const decodeSegment = (segment: string) => {
   try {
     return decodeURIComponent(segment);
@@ -112,9 +135,11 @@ export function getRouteParams<THref extends string>(
   href: THref,
   pathname: string
 ): RouteParams<THref> | undefined {
+  /** Pathname segments covered by `href`, aligned by index with its segments. */
   const values = matchSegments(href, pathname, true);
   if (!values) return undefined;
 
+  /** Decoded param values keyed by param name. */
   const params: Record<string, string> = {};
   toSegments(href).forEach((segment, i) => {
     if (isDynamicSegment(segment)) {
@@ -141,6 +166,7 @@ export function getRouteParams<THref extends string>(
 export function resolveRoute(href: string, pathname: string): string {
   if (!isDynamicRoute(href)) return href;
 
+  /** Pathname segments covered by `href`, including the concrete param values. */
   const segments = matchSegments(href, pathname, true);
   return segments ? `/${segments.join("/")}` : href;
 }
@@ -180,6 +206,7 @@ export const getItemTitle = (
   if (!isPageItem(item)) return item.title;
   if (typeof item.title !== "function") return item.title ?? item.href;
 
+  /** Params for the title callback; `undefined` without a matching pathname. */
   const params =
     pathname === undefined ? undefined : getRouteParams(item.href, pathname);
   return params ? item.title(params) : item.href;
@@ -217,6 +244,7 @@ export function isItemActive(
   item: NavigationPageItem,
   pathname: string
 ): boolean {
+  /** Matching strategy and route of the item. */
   const { match = "exact", href } = item;
 
   if (match === "exact") return matchesRoute(href, pathname);
@@ -242,9 +270,11 @@ export function matchPath<TRoute extends string>(
   navigation: LayoutNavigation<TRoute>,
   path: string
 ): NavigationPageItem<TRoute> | null {
+  /** FIFO queue of items still to visit; used as a queue for breadth-first order. */
   const stack: NavigationItem<TRoute>[] = [...navigation];
 
   while (stack.length) {
+    /** Next item to check; non-null because the loop runs only while `stack` is non-empty. */
     const item = stack.shift()!;
     if (!isPageItem(item)) continue;
 
@@ -304,6 +334,7 @@ export function filterNavigation<TRoute extends string>(
     if (!predicate(item)) return [];
     if (!item.children) return [item];
 
+    /** Filtered children; an empty result turns the item into a leaf. */
     const children = filterNavigation(item.children, predicate);
     return [{ ...item, children: children.length ? children : undefined }];
   });

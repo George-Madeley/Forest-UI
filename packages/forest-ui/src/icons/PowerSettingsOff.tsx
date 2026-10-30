@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for a crossed-out power symbol, the off variant of the Material `PowerSettingsNew` icon. */
 const PowerSettingsOffIcon = createSvgIcon(
   <svg
     fill="currentColor"

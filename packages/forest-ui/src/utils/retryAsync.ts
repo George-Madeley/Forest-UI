@@ -13,7 +13,9 @@ export default async function retryAsync<T>(
   retries = 3,
   delayMs?: number
 ): Promise<T> {
+  /** Number of failed attempts so far. */
   let attempt = 0;
+  /** Result of the first successful attempt; `undefined` until one succeeds. */
   let res: T | undefined = undefined;
   while (attempt < retries) {
     try {

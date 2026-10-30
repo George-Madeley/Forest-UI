@@ -122,8 +122,10 @@ const PhoneFieldCountryOption = styled(MenuItem, {
  */
 export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
   function PhoneField(inProps, ref) {
+    /** Props merged with theme default props for `phoneFieldName`. */
     const props = useThemeProps({ props: inProps, name: phoneFieldName });
 
+    /** PhoneField-only props; `textFieldProps` is forwarded to the `TextField`. */
     const {
       value,
       onChange,
@@ -132,6 +134,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       ...textFieldProps
     } = props;
 
+    /** Formatted input state and country selection from `usePhoneInput`. */
     const {
       inputValue,
       handlePhoneValueChange,
@@ -148,6 +151,11 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       // mount/reset, which marks consuming forms (e.g. React Hook Form)
       // as dirty even though the user made no changes.
       disableDialCodePrefill,
+      /**
+       * Reports the E.164 phone number to the consumer.
+       *
+       * @param data - Phone data emitted by `usePhoneInput`.
+       */
       onChange: (data) => onChange(data.phone),
     });
 
@@ -209,6 +217,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
                   value={country.iso2}
                 >
                   {defaultCountries.map((c) => {
+                    /** Country tuple parsed into ISO2 code, name and dial code. */
                     const optionCountry = parseCountry(c);
                     return (
                       <PhoneFieldCountryOption

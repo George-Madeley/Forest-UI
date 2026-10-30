@@ -60,16 +60,19 @@ export const CoordinateDecimalField = forwardRef<
   HTMLDivElement,
   CoordinateDecimalFieldProps
 >(function DecimalCoordinateField(inProps, ref) {
+  /** Incoming props merged with the theme's default props. */
   const props = useThemeProps({
     props: inProps,
     name: "ForestCoordinateDecimalField",
   });
 
+  /** `onBlur` is chained after the text reset; the rest go to the TextField. */
   const { direction, value, onChange, onBlur, ...textFieldProps } = props;
 
   // Local, free-form text the user is actively editing. This lets the input
   // sit in "invalid but in-progress" states (e.g. "-", "", "-1.") without
   // being immediately overwritten by the controlled `value` prop.
+  /** In-progress input text; may hold partial entries such as `-` or `1.`. */
   const [text, setText] = useState<string>(() => toDecimalDisplayString(value));
 
   // Keep local text in sync when the value changes from outside (e.g. reset,
@@ -79,11 +82,19 @@ export const CoordinateDecimalField = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value.degrees, value.cardinal]);
 
+  /** Largest accepted absolute degrees: 90 for latitude, 180 for longitude. */
   const maxDegrees = direction === "lat" ? 90 : 180;
 
+  /**
+   * Filters input to signed-decimal text and emits a new value once the text
+   * is a complete, in-range number.
+   *
+   * @param event - The input change event.
+   */
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    /** Unvalidated text currently in the input. */
     const raw = event.target.value;
 
     // Only allow characters relevant to a signed decimal number. Anything
@@ -100,10 +111,13 @@ export const CoordinateDecimalField = forwardRef<
       return;
     }
 
+    /** A leading minus maps to the south/west cardinal. */
     const isNegative = raw.startsWith("-");
+    /** Cardinal derived from the sign and the field direction. */
     const cardinal: Cardinal =
       direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E";
 
+    /** Unsigned degrees parsed from the text; the sign lives in `cardinal`. */
     const degrees = Math.abs(Number(raw));
     if (Number.isNaN(degrees)) {
       return;

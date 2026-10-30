@@ -7,11 +7,21 @@ import Tooltip from "@mui/material/Tooltip";
 import useAppTheme from "../../hooks/useAppTheme";
 import useSsr from "../../hooks/useSsr";
 
+/**
+ * Icon button that toggles the app theme between light and dark mode.
+ *
+ * @returns The toggle button, or `null` if the theme has only one color scheme.
+ */
 export default function ThemeSwitcher() {
+  /** True during SSR and hydration, when the client theme mode is not yet known. */
   const isSsr = useSsr();
 
+  /** Resolved light/dark mode, its setter, and whether the theme has both schemes. */
   const { themeMode, setThemeMode, isDualTheme } = useAppTheme();
 
+  /**
+   * Flips the stored theme mode between light and dark.
+   */
   const toggleMode = () => {
     setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
   };

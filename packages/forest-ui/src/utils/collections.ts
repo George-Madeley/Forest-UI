@@ -1,3 +1,4 @@
+/** String keys of `P`, excluding number and symbol keys. */
 type PropertiesOf<P> = Extract<keyof P, string>;
 
 /**
@@ -14,6 +15,7 @@ export function mapProperties<U, V>(
 ): Record<string, V> {
   return Object.fromEntries(
     Object.entries(obj).flatMap((entry) => {
+      /** The mapped entry, or `null` to omit it. */
       const mapped = mapper(entry);
       return mapped ? [mapped] : [];
     })

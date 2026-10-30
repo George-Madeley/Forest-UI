@@ -366,6 +366,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
      */
     const props = useThemeProps({ props: inProps, name: dashboardItemName });
 
+    /** Item props with defaults; `href` falls back to the item's path. */
     const {
       item,
       href = getItemPath(item),
@@ -422,6 +423,12 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
       nestedNavigationCollapseSx = {
         ml: 0.5,
         transform: `rotate(${expanded ? 0 : -90}deg)`,
+        /**
+         * Builds a short sharp-eased transition for the chevron rotation.
+         *
+         * @param theme - Active MUI theme.
+         * @returns CSS `transition` value.
+         */
         transition: (theme: Theme) =>
           theme.transitions.create("transform", {
             easing: theme.transitions.easing.sharp,
@@ -481,7 +488,9 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
           ref={ref}
           {...(item.children && dashboard.drawerState === "mini"
             ? {
+                /** Opens this item's mini-drawer flyout. */
                 onMouseEnter: () => setHoveredMiniSidebarItemId(id),
+                /** Closes the mini-drawer flyout. */
                 onMouseLeave: () => setHoveredMiniSidebarItemId(null),
               }
             : {})}

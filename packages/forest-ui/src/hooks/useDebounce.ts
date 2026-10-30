@@ -17,6 +17,10 @@ export default function useDebounce(
   delay: number,
   dependencies: DependencyList
 ) {
+  /**
+   * Timer controls; `reset` restarts the delay so `callback` fires only once
+   * dependencies stop changing.
+   */
   const { reset, clear } = useTimeout(callback, delay);
   useEffect(reset, [...dependencies, reset]);
   useEffect(clear, [clear]);

@@ -10,7 +10,12 @@ import { useCallback, useEffect, useRef } from "react";
  * @returns reset and clear functions
  */
 export default function useTimeout(callback: () => unknown, delay: number) {
+  /**
+   * Latest callback, read when the timer fires so a changed callback does not
+   * restart it.
+   */
   const callbackRef = useRef<() => unknown>(callback);
+  /** Id of the pending timeout, or `null` before the first `set`. */
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**

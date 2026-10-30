@@ -2,6 +2,7 @@
 
 import { createSvgIcon } from "@mui/material/utils";
 
+/** Material UI SvgIcon for a crossed-out magnet, the off variant of `MagnetOnIcon`. */
 const MagnetOffIcon = createSvgIcon(
   <svg
     fill="currentColor"

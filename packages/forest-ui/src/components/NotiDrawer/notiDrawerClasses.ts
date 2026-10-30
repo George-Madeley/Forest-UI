@@ -47,6 +47,9 @@ export interface NotiDrawerClasses {
   clearButton: string;
 }
 
+/**
+ * Valid slot/state keys for `NotiDrawer` utility classes.
+ */
 export type NotiDrawerClassKey = keyof NotiDrawerClasses;
 
 /**
@@ -58,6 +61,9 @@ export function getNotiDrawerUtilityClass(slot: string): string {
   return generateUtilityClass(notiDrawerName, slot);
 }
 
+/**
+ * Utility class map for the `NotiDrawer` component.
+ */
 const notiDrawerClasses: NotiDrawerClasses = generateUtilityClasses(
   notiDrawerName,
   [

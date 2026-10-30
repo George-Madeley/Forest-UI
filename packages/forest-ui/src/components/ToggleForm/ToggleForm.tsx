@@ -89,6 +89,13 @@ interface ToggleFormOwnerState extends ToggleFormProps {
 const ToggleFormRoot = styled(Stack, {
   name: toggleFormName,
   slot: "root",
+  /**
+   * Applies theme style overrides for the root and the active variant.
+   *
+   * @param props - Props of the styled component, including `ownerState`.
+   * @param styles - Style overrides registered for this component.
+   * @returns Root and variant override styles.
+   */
   overridesResolver: (props, styles) => [
     styles.root,
     styles[(props.ownerState as ToggleFormOwnerState).variant],
@@ -133,11 +140,13 @@ const ToggleFormContent = styled(Stack, {
  */
 export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
   function ToggleForm(inProps, ref) {
+    /** Props merged with theme default props for `toggleFormName`. */
     const props = useThemeProps({
       props: inProps,
       name: toggleFormName,
     });
 
+    /** ToggleForm-only props; `stackProps` is forwarded to the root `Stack`. */
     const {
       header,
       open,
@@ -149,8 +158,10 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
       ...stackProps
     } = props;
 
+    /** Styling state passed to the styled slots, with `variant` defaulted. */
     const ownerState: ToggleFormOwnerState = { ...props, variant };
 
+    /** Collapse component, using the `collapse` slot override when provided. */
     const CollapseSlot = slots?.collapse ?? ToggleFormCollapse;
 
     return (

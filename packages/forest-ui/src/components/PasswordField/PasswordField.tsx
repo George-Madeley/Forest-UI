@@ -121,12 +121,19 @@ const PasswordFieldStrength = styled("div", {
 const PasswordFieldSegment = styled("div", {
   name: passwordFieldName,
   slot: "segment",
+  /**
+   * Keeps the segment threshold `value` off the DOM element.
+   *
+   * @param prop - Prop name being forwarded.
+   * @returns `false` for `value`, `true` otherwise.
+   */
   shouldForwardProp: (prop) => prop !== "value",
 })<{ ownerState: PasswordFieldOwnerState; value: ZXCVBNScore }>(({
   theme,
   ownerState,
   value,
 }) => {
+  /** Segment colour; stays the divider colour until the score reaches this segment. */
   let backgroundColor = (theme.vars ?? theme).palette.divider;
   if (
     ownerState.passwordStrength !== null &&
@@ -166,8 +173,10 @@ const PasswordFieldSegment = styled("div", {
  */
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField(inProps, ref) {
+    /** Props merged with theme default props for `passwordFieldName`. */
     const props = useThemeProps({ props: inProps, name: passwordFieldName });
 
+    /** PasswordField-only props; `textFieldProps` is forwarded to the `TextField`. */
     const {
       showStrength,
       helperText,
@@ -193,6 +202,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         textFieldProps.value ? zxcvbn(String(textFieldProps.value)).score : null
       );
 
+    /** Styling state passed to the styled slots. */
     const ownerState: PasswordFieldOwnerState = {
       ...props,
       passwordStrength,

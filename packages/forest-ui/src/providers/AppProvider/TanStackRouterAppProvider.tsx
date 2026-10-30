@@ -12,8 +12,15 @@ import { Navigate, Router } from "../../types/router";
 import { mapProperties } from "../../utils/collections";
 import AppProvider, { AppProviderProps } from "./AppProvider";
 
+/**
+ * `Link` adapter for the {@link Router}; maps the `history` option to
+ * TanStack Router's `replace` prop.
+ */
 const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   function LinkRef(props, ref) {
+    /**
+     * `history` is not a valid anchor attribute, so it is split off before spreading.
+     */
     const { href, history, ...rest } = props;
     return (
       <TanStackRouterLink
@@ -26,10 +33,18 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   }
 );
 
+/**
+ * {@link AppProvider} adapter for TanStack Router.
+ *
+ * @param props - {@link AppProviderProps}
+ * @returns The app wrapped in an {@link AppProvider} wired to TanStack Router.
+ */
 export default function TanStackRouterAppProvider(props: AppProviderProps) {
+  /** Current pathname and parsed search object. */
   const { pathname, search } = useLocation();
 
   // TansStack Router's search automatically parses stringified values, which is incompatible with our standard implementation.
+  /** Current search parameters, with each value re-serialised as JSON. */
   const searchParams = useMemo(
     () =>
       new URLSearchParams(
@@ -41,8 +56,10 @@ export default function TanStackRouterAppProvider(props: AppProviderProps) {
     [search]
   );
 
+  /** TanStack Router's navigate function. */
   const navigate = useNavigate();
 
+  /** {@link Navigate} implementation that maps the `history` option to a push or replace. */
   const navigateImpl = useCallback<Navigate>(
     (url, { history = "auto" } = {}) => {
       if (history === "auto" || history === "push") {
@@ -56,6 +73,7 @@ export default function TanStackRouterAppProvider(props: AppProviderProps) {
     [navigate]
   );
 
+  /** {@link Router} passed to {@link AppProvider}. */
   const routerImpl = useMemo<Router>(
     () => ({
       pathname,
