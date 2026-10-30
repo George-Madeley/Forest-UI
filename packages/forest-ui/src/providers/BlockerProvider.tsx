@@ -48,11 +48,9 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
    * on the first matching condition.
    */
   const blocker = useBlocker((args) => {
-    console.log("Checkingh");
     blockerHandlerRef.current = null;
-    for (const [tag, { condition, onBlock }] of blockersRef.current) {
+    for (const [, { condition, onBlock }] of blockersRef.current) {
       if (condition(args)) {
-        console.log(tag);
         blockerHandlerRef.current = onBlock;
         return true;
       }
@@ -65,19 +63,15 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
    * blocked-navigation handling flow.
    */
   useEffect(() => {
-    console.log("here");
     if (blocker.state !== "blocked") return;
-    console.log("here 1");
     if (handlingRef.current) return;
 
-    console.log("here 2");
     /** Handler of the blocker that matched, captured by the predicate above. */
     const onBlock = blockerHandlerRef.current;
     if (onBlock === null) {
       blocker.reset();
       return;
     }
-    console.log("here 3");
 
     handlingRef.current = true;
     (async () => {
