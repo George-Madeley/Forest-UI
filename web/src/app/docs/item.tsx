@@ -1,4 +1,9 @@
-import { LayoutNavigation } from "@forest/ui/types/navigation";
+import {
+  LayoutNavigation,
+  NavigationItem,
+  NavigationPageItem,
+} from "@forest/ui/types/navigation";
+import { getItemTitle } from "@forest/ui/utils/navigation";
 
 import { forestUiApiSymbols } from "~/gen/api/forestUiApiIndex";
 import { DocsRoute } from "~/types/api";
@@ -15,6 +20,18 @@ import { modulesNavItem } from "./lib/modules/item";
 import { stylesNavItem } from "./lib/styles/item";
 import { utilsNavItem } from "./lib/utils/item";
 
+const API_NAV_ID = "api";
+
+function toHeaderSection(
+  navItem: NavigationPageItem<DocsRoute>
+): LayoutNavigation<DocsRoute> {
+  return [
+    { kind: "divider" },
+    { kind: "header", title: getItemTitle(navItem) },
+    ...(navItem.children ?? []),
+  ];
+}
+
 export const forestUiNavItem: LayoutNavigation<DocsRoute> = [
   {
     kind: "header",
@@ -26,32 +43,37 @@ export const forestUiNavItem: LayoutNavigation<DocsRoute> = [
   {
     kind: "divider",
   },
-  { kind: "header", title: "Forest UI" },
   {
-    title: "Contents",
+    id: "forest-ui",
+    title: "Forest UI",
     href: "/docs/lib",
+    children: [
+      { title: "Contents", href: "/docs/lib" },
+      ...[
+        componentsNavItem,
+        hooksNavItem,
+        modulesNavItem,
+        stylesNavItem,
+        utilsNavItem,
+      ].flatMap(toHeaderSection),
+    ],
   },
-  componentsNavItem,
-  hooksNavItem,
-  modulesNavItem,
-  stylesNavItem,
-  utilsNavItem,
   {
-    kind: "divider",
+    id: API_NAV_ID,
+    title: "API",
+    href: apiCategories[0].href,
+    children: apiCategories.flatMap<NavigationItem<DocsRoute>>((category) =>
+      isSingleModuleCategory(category)
+        ? [{ title: category.title, href: category.href }]
+        : [
+            { kind: "header", title: category.title },
+            ...category.modules.map((module) => ({
+              title: module.title,
+              href: module.href,
+            })),
+          ]
+    ),
   },
-  { kind: "header", title: "API Reference" },
-  ...apiCategories.map((category) =>
-    isSingleModuleCategory(category)
-      ? { title: category.title, href: category.href }
-      : {
-          title: category.title,
-          href: category.href,
-          children: category.modules.map((module) => ({
-            title: module.title,
-            href: module.href,
-          })),
-        }
-  ),
 ];
 
 export const flatForestUiNavItem = flattenNavigation(forestUiNavItem);
@@ -76,12 +98,7 @@ function buildPageSearchOptions(
 }
 
 const pageSearchOptions = buildPageSearchOptions(
-  forestUiNavItem.slice(
-    0,
-    forestUiNavItem.findIndex(
-      (item) => item.kind === "header" && item.title === "API Reference"
-    )
-  )
+  forestUiNavItem.filter((item) => !("id" in item && item.id === API_NAV_ID))
 );
 export const pageTitles = new Map<string, string>(
   pageSearchOptions.map((option) => [option.href, option.title])

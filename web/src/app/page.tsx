@@ -77,7 +77,7 @@ export default function Page() {
             ]}
             items={[
               {
-                title: "Docs",
+                title: "UI",
                 href: "/docs/lib" satisfies Route,
               },
               {
