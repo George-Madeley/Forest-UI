@@ -111,7 +111,7 @@ export default defineConfig([
       "jsdoc/require-jsdoc": [
         "warn",
         {
-          publicOnly: true,
+          publicOnly: false,
           require: {
             ArrowFunctionExpression: true,
             ClassDeclaration: true,
@@ -119,7 +119,8 @@ export default defineConfig([
             FunctionExpression: true,
           },
           contexts: [
-            "VariableDeclaration",
+            "VariableDeclaration:not(ExportNamedDeclaration > VariableDeclaration, ForOfStatement > VariableDeclaration, ForInStatement > VariableDeclaration)",
+            "ExportNamedDeclaration:has(> VariableDeclaration)",
             "TSInterfaceDeclaration",
             "TSTypeAliasDeclaration",
             "TSEnumDeclaration",
