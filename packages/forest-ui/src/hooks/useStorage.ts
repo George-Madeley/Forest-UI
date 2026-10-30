@@ -35,11 +35,7 @@ export default function useStorage<T extends Serializable>(
       /** Raw JSON stored under `key`, or `null` if unset. */
       const jsonValue = storageObject.getItem(key);
       if (jsonValue !== null) {
-        /**
-         * Parsed stored value; falsy values are ignored in favour of `initialState`.
-         */
-        const value = JSON.parse(jsonValue);
-        if (value) return value;
+        return JSON.parse(jsonValue);
       }
     }
 
