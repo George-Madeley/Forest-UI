@@ -32,16 +32,32 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
 
     /**
      * Click handler that routes client-side when a router is present, otherwise
-     * the caller's `onClick` so the browser navigates natively.
+     * the caller's `onClick` so the browser navigates natively. Cross-origin
+     * links, modified clicks, and new-tab or download targets are left to the
+     * browser.
      */
     const handleLinkClick = useMemo(() => {
       if (!routerContext) {
         return onClick;
       }
       return (event: MouseEvent<HTMLAnchorElement>) => {
-        event.preventDefault();
         /** Absolute URL resolved by the browser from the anchor's `href`. */
         const url = new URL(event.currentTarget.href);
+        if (
+          url.origin !== window.location.origin ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          (event.currentTarget.target &&
+            event.currentTarget.target !== "_self") ||
+          event.currentTarget.hasAttribute("download")
+        ) {
+          onClick?.(event);
+          return;
+        }
+        event.preventDefault();
         routerContext.navigate(url.pathname, { history });
         onClick?.(event);
       };
