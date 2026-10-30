@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import Link from "../../components/Link";
 import { Navigate, Router } from "../../types/router";
-import { mapProperties } from "../../utils/collections";
 import AppProvider, { AppProviderProps } from "./AppProvider";
 
 /**
@@ -15,27 +14,12 @@ import AppProvider, { AppProviderProps } from "./AppProvider";
  * @extends AppProvider
  */
 export default function RemixAppProvider(props: AppProviderProps) {
-  /** Current pathname and raw search string. */
-  const { pathname, search } = useLocation();
+  /** Current pathname. */
+  const { pathname } = useLocation();
+  /** Current search parameters. */
+  const [searchParams] = useSearchParams();
   /** React Router's navigate function. */
   const navigate = useNavigate();
-
-  /**
-   * Url search params for the custom router
-   *
-   * TansStack Router's search automatically parses stringified values, which is
-   * incompatible with our standard implementation.
-   */
-  const searchParams = useMemo(
-    () =>
-      new URLSearchParams(
-        mapProperties(search, ([key, value]: [key: string, value: unknown]) => [
-          key,
-          JSON.stringify(value),
-        ])
-      ),
-    [search]
-  );
 
   /**
    * Navigate implementation for the toolpad/cire `Navigate` interface
