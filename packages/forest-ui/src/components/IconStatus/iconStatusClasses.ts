@@ -72,9 +72,16 @@ export type IconStatusClassKey = keyof IconStatusClasses;
  * @param slot - The slot name to generate a class for.
  * @returns The generated utility class name.
  */
-export function getIconButtonUtilityClass(slot: string): string {
+export function getIconStatusUtilityClass(slot: string): string {
   return generateUtilityClass(iconStatusName, slot);
 }
+
+/**
+ * Misnamed alias of {@link getIconStatusUtilityClass}.
+ *
+ * @deprecated Use {@link getIconStatusUtilityClass} instead.
+ */
+export const getIconButtonUtilityClass = getIconStatusUtilityClass;
 
 /**
  * Utility class map for the `IconStatus` component.
