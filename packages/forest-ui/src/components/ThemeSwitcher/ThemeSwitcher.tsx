@@ -20,10 +20,11 @@ export default function ThemeSwitcher() {
   const { themeMode, setThemeMode, isDualTheme } = useAppTheme();
 
   /**
-   * Flips the stored theme mode between light and dark.
+   * Switches to the opposite of the mode on screen. The stored mode may be
+   * `"system"`, so it cannot be flipped directly.
    */
   const toggleMode = () => {
-    setThemeMode((prev) => (prev === "dark" ? "light" : "dark"));
+    setThemeMode(themeMode === "dark" ? "light" : "dark");
   };
 
   return isDualTheme ? (
