@@ -190,13 +190,20 @@ export const toDdm = (coordinate: number, direction: Direction): Ddm => {
  * @returns The serialized DDM value.
  */
 export const serializeDdm = (coordinate: Ddm, decimalPlaces = 4): string => {
-  /** Minutes fixed to `decimalPlaces`, zero-padded to at least 5 chars. */
-  const minutes = coordinate.minutes
+  /** Minutes rounded to `decimalPlaces`; may reach 60 and need carrying. */
+  const roundedMinutes = Number(coordinate.minutes.toFixed(decimalPlaces));
+  /** Whether rounding produced 60 minutes, which carries into the degrees. */
+  const carry = roundedMinutes >= 60;
+  /** Two integer digits, plus the point and `decimalPlaces` decimals if any. */
+  const width = decimalPlaces > 0 ? 3 + decimalPlaces : 2;
+  /** Minutes fixed to `decimalPlaces` and zero-padded to two integer digits. */
+  const minutes = (carry ? 0 : roundedMinutes)
     .toFixed(decimalPlaces)
-    .toString()
-    .padStart(5, "0");
+    .padStart(width, "0");
+  /** Degrees, incremented when the minutes carried. */
+  const degrees = coordinate.degrees + (carry ? 1 : 0);
 
-  return `${coordinate.degrees}°${minutes}'${coordinate.cardinal}`;
+  return `${degrees}°${minutes}'${coordinate.cardinal}`;
 };
 
 /**
@@ -230,8 +237,8 @@ export const toDms = (coordinate: number, direction: Direction): Dms => {
   const minutesNotTruncated = (absolute - degrees) * 60;
   /** Whole-minute part of the value. */
   const minutes = Math.floor(minutesNotTruncated);
-  /** Leftover fraction of a minute as whole seconds (truncated). */
-  const seconds = Math.floor((minutesNotTruncated - minutes) * 60);
+  /** Leftover fraction of a minute as seconds, fraction kept. */
+  const seconds = (minutesNotTruncated - minutes) * 60;
 
   /** Cardinal used for zero and positive values (north or east). */
   const posCardinal: Cardinal = direction === "lat" ? "N" : "E";
@@ -253,11 +260,21 @@ export const toDms = (coordinate: number, direction: Direction): Dms => {
  * @returns The serialized DMS value.
  */
 export const serializeDms = (coordinate: Dms): string => {
-  /** Whole minutes zero-padded to two digits. */
-  const minutes = coordinate.minutes.toString().padStart(2, "0");
-  /** Seconds rounded to an integer and zero-padded to two digits. */
-  const seconds = coordinate.seconds.toFixed().padStart(2, "0");
-  return `${coordinate.degrees}°${minutes}'${seconds}"${coordinate.cardinal}`;
+  /** Seconds rounded to an integer; 60 carries into the minutes. */
+  let seconds = Math.round(coordinate.seconds);
+  /** Whole minutes; 60 carries into the degrees. */
+  let minutes = coordinate.minutes;
+  /** Whole degrees after any carry. */
+  let degrees = coordinate.degrees;
+  if (seconds >= 60) {
+    seconds -= 60;
+    minutes += 1;
+  }
+  if (minutes >= 60) {
+    minutes -= 60;
+    degrees += 1;
+  }
+  return `${degrees}°${String(minutes).padStart(2, "0")}'${String(seconds).padStart(2, "0")}"${coordinate.cardinal}`;
 };
 
 /**
