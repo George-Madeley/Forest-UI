@@ -427,3 +427,42 @@ export const isSignedIntegerText = (value: string): boolean =>
  */
 export const isUnsignedDecimalText = (value: string): boolean =>
   /^\d*\.?\d*$/.test(value);
+
+/**
+ * Computes the geographic centre (centroid) of a set of points. Averages them
+ * as 3D unit vectors, so points either side of the antimeridian (e.g. +179°
+ * and -179°) are centred correctly.
+ *
+ * @param latitudes - Latitudes in degrees (-90 to 90).
+ * @param longitudes - Longitudes in degrees (-180 to 180), in the same order.
+ * @returns The centre in degrees, or `null` if the arrays are empty or differ
+ * in length.
+ */
+export function geographicCenter(
+  latitudes: number[],
+  longitudes: number[]
+): { latitude: number; longitude: number } | null {
+  if (latitudes.length !== longitudes.length || latitudes.length === 0)
+    return null;
+
+  /** Sum of the points as unit vectors. */
+  const sum = latitudes.reduce(
+    (acc, latDeg, i) => {
+      /** Latitude in radians. */
+      const lat = (latDeg * Math.PI) / 180;
+      /** Longitude in radians. */
+      const lng = (longitudes[i] * Math.PI) / 180;
+      return {
+        x: acc.x + Math.cos(lat) * Math.cos(lng),
+        y: acc.y + Math.cos(lat) * Math.sin(lng),
+        z: acc.z + Math.sin(lat),
+      };
+    },
+    { x: 0, y: 0, z: 0 }
+  );
+
+  return {
+    latitude: (Math.atan2(sum.z, Math.hypot(sum.x, sum.y)) * 180) / Math.PI,
+    longitude: (Math.atan2(sum.y, sum.x) * 180) / Math.PI,
+  };
+}
