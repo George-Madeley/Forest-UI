@@ -10,3 +10,175 @@ export function definedOptions<T extends object>(options: T): T {
     Object.entries(options).filter(([, value]) => value !== undefined)
   ) as T;
 }
+
+/**
+ * A position as `[latitude, longitude]` in decimal degrees.
+ */
+export type GeoMapPosition = [lat: number, lng: number];
+
+/**
+ * A circle with its radius in metres.
+ */
+export interface GeoMapCircleShape {
+  /** Shape type. */
+  type: "circle";
+  /** Centre of the circle. */
+  center: GeoMapPosition;
+  /** Radius in metres. */
+  radius: number;
+}
+
+/**
+ * A closed polygon. The first vertex is not repeated at the end.
+ */
+export interface GeoMapPolygonShape {
+  /** Shape type. */
+  type: "polygon";
+  /** Vertices in order. */
+  positions: GeoMapPosition[];
+}
+
+/**
+ * An open line through a series of positions.
+ */
+export interface GeoMapPolylineShape {
+  /** Shape type. */
+  type: "polyline";
+  /** Points in order. */
+  positions: GeoMapPosition[];
+}
+
+/**
+ * A rectangle aligned to lines of latitude and longitude.
+ */
+export interface GeoMapRectangleShape {
+  /** Shape type. */
+  type: "rectangle";
+  /** South-west and north-east corners. */
+  bounds: [southWest: GeoMapPosition, northEast: GeoMapPosition];
+}
+
+/**
+ * Any shape that GeoMap can draw and edit.
+ */
+export type GeoMapShape =
+  | GeoMapCircleShape
+  | GeoMapPolygonShape
+  | GeoMapPolylineShape
+  | GeoMapRectangleShape;
+
+/**
+ * Converts a shape to a GeoJSON feature. GeoJSON has no circle, so a circle
+ * becomes a `Point` with a `radius` property in metres.
+ * @param shape - The shape to convert.
+ * @returns The GeoJSON feature, with `properties.shape` set to the shape type.
+ */
+export function toGeoJSON(shape: GeoMapShape): GeoJSON.Feature {
+  /**
+   * Swaps a position to GeoJSON's `[longitude, latitude]` order.
+   * @param position - The position to swap.
+   * @returns The GeoJSON position.
+   */
+  const lngLat = (position: GeoMapPosition) => [position[1], position[0]];
+  switch (shape.type) {
+    case "circle":
+      return {
+        type: "Feature",
+        properties: { shape: "circle", radius: shape.radius },
+        geometry: { type: "Point", coordinates: lngLat(shape.center) },
+      };
+    case "polygon":
+      return {
+        type: "Feature",
+        properties: { shape: "polygon" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[...shape.positions, shape.positions[0]].map(lngLat)],
+        },
+      };
+    case "polyline":
+      return {
+        type: "Feature",
+        properties: { shape: "polyline" },
+        geometry: {
+          type: "LineString",
+          coordinates: shape.positions.map(lngLat),
+        },
+      };
+    case "rectangle": {
+      /** Edges of the rectangle. */
+      const [[south, west], [north, east]] = shape.bounds;
+      return {
+        type: "Feature",
+        properties: { shape: "rectangle" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [west, south],
+              [east, south],
+              [east, north],
+              [west, north],
+              [west, south],
+            ],
+          ],
+        },
+      };
+    }
+  }
+}
+
+/**
+ * Converts a GeoJSON feature made by {@link toGeoJSON} back to a shape. Other
+ * `Polygon`, `LineString`, and `Point` (with a `radius` property) features are
+ * also accepted.
+ * @param feature - The GeoJSON feature.
+ * @returns The shape, or `null` if the feature can't be represented.
+ */
+export function fromGeoJSON(feature: GeoJSON.Feature): GeoMapShape | null {
+  /**
+   * Swaps a GeoJSON position to `[latitude, longitude]` order.
+   * @param position - The GeoJSON position.
+   * @returns The position.
+   */
+  const latLng = (position: GeoJSON.Position): GeoMapPosition => [
+    position[1],
+    position[0],
+  ];
+  /** The feature's geometry. */
+  const geometry = feature.geometry;
+  switch (geometry?.type) {
+    case "Point": {
+      /** Radius from the feature's properties. */
+      const radius = Number(feature.properties?.radius);
+      return Number.isFinite(radius)
+        ? { type: "circle", center: latLng(geometry.coordinates), radius }
+        : null;
+    }
+    case "LineString":
+      return {
+        type: "polyline",
+        positions: geometry.coordinates.map(latLng),
+      };
+    case "Polygon": {
+      /** Outer ring without its closing position. */
+      const ring = geometry.coordinates[0]?.slice(0, -1).map(latLng) ?? [];
+      if (feature.properties?.shape === "rectangle" && ring.length === 4) {
+        /** Latitudes of the corners. */
+        const lats = ring.map((p) => p[0]);
+        /** Longitudes of the corners. */
+        const lngs = ring.map((p) => p[1]);
+        return {
+          type: "rectangle",
+          bounds: [
+            [Math.min(...lats), Math.min(...lngs)],
+            [Math.max(...lats), Math.max(...lngs)],
+          ],
+        };
+      }
+      return { type: "polygon", positions: ring };
+    }
+    default:
+      return null;
+  }
+}

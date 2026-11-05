@@ -1,8 +1,14 @@
 "use client";
 
 import NavigationIcon from "@mui/icons-material/Navigation";
-import { styled, useThemeProps } from "@mui/material/styles";
-import { divIcon, latLng, LatLngExpression, PointTuple } from "leaflet";
+import { styled, useTheme, useThemeProps } from "@mui/material/styles";
+import {
+  divIcon,
+  latLng,
+  latLngBounds,
+  LatLngExpression,
+  PointTuple,
+} from "leaflet";
 import { ReactNode, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Circle, Marker, Polyline, Popup, Tooltip } from "react-leaflet";
@@ -58,6 +64,12 @@ export interface GeoMapDeviceProps {
    * @default "primary"
    */
   color?: GeoMapColor;
+  /**
+   * Colour of the icon: a palette key or any CSS colour. Defaults to a colour
+   * that contrasts with `color` for `"pin"` and `"puck"`, and to `color` for
+   * `"none"`.
+   */
+  iconColor?: GeoMapColor;
   /**
    * Width of the marker in pixels.
    * @default 32 for "pin" and "none", 24 for "puck"
@@ -127,6 +139,8 @@ interface GeoMapDeviceOwnerState {
   size: number;
   /** Resolved marker colour. */
   color: string;
+  /** Resolved icon colour. */
+  iconColor: string;
   /** Heading in degrees. */
   heading?: number;
 }
@@ -167,7 +181,6 @@ const GeoMapDeviceRoot = styled("div", {
       border: `2px solid ${(theme.vars ?? theme).palette.common.white}`,
       boxShadow: (theme.vars ?? theme).shadows[3],
       boxSizing: "border-box",
-      color: (theme.vars ?? theme).palette.common.white,
     }),
   };
 });
@@ -176,9 +189,9 @@ const GeoMapDeviceRoot = styled("div", {
 const GeoMapDeviceIcon = styled("div", {
   name: geoMapDeviceName,
   slot: "Icon",
-})<{ ownerState: GeoMapDeviceOwnerState }>(({ theme, ownerState }) => {
-  /** Resolved marker style, width, and heading. */
-  const { variant, size, heading } = ownerState;
+})<{ ownerState: GeoMapDeviceOwnerState }>(({ ownerState }) => {
+  /** Resolved marker style, width, heading, and icon colour. */
+  const { variant, size, heading, iconColor } = ownerState;
   /** Diameter of the circle holding the icon in a pin's head. */
   const headSize = size * 0.6;
   return {
@@ -186,6 +199,7 @@ const GeoMapDeviceIcon = styled("div", {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    color: iconColor,
     "& > img, & > .ForestGeoMapDevice-tinted": {
       width: "100%",
       height: "100%",
@@ -201,8 +215,7 @@ const GeoMapDeviceIcon = styled("div", {
       height: headSize,
       transform: "translate(-50%, -50%)",
       borderRadius: "50%",
-      backgroundColor: (theme.vars ?? theme).palette.common.white,
-      fontSize: headSize * 0.75,
+      fontSize: headSize,
       overflow: "hidden",
     }),
     ...(variant === "puck" && {
@@ -219,13 +232,12 @@ const GeoMapDeviceIcon = styled("div", {
 });
 
 /** Small dot shown when there is no icon. */
-const GeoMapDeviceDot = styled("span")(({ theme }) => ({
+const GeoMapDeviceDot = styled("span")({
   width: "40%",
   height: "40%",
   borderRadius: "50%",
   backgroundColor: "currentColor",
-  boxShadow: `0 0 0 2px ${(theme.vars ?? theme).palette.common.white}`,
-}));
+});
 
 /**
  * A device on the map, with an optional popup, tooltip, accuracy circle, and
@@ -258,9 +270,13 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
     autoFocus,
   } = themedProps;
   /** Shared map state. */
-  const { map, focus, setFocus } = useGeoMap();
+  const { map, focus, setFocus, registerFeature } = useGeoMap();
+  /** Active MUI theme. */
+  const theme = useTheme();
   /** Resolved marker colour. */
   const color = useGeoMapColor(themedProps.color ?? "primary");
+  /** Resolved `iconColor` prop, used only when it is set. */
+  const explicitIconColor = useGeoMapColor(themedProps.iconColor ?? "primary");
   /** Resolved marker style. */
   const variant: GeoMapDeviceVariant =
     themedProps.variant ?? (heading === undefined ? "pin" : "puck");
@@ -312,6 +328,21 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
     [onClick, id]
   );
 
+  useEffect(
+    () =>
+      registerFeature({
+        id: `device:${id}`,
+        kind: "device",
+        /**
+         * Returns the device's position as bounds.
+         * @returns The bounds, or `null` while hidden or without a position.
+         */
+        getBounds: () =>
+          hidden || !markerPosition ? null : latLngBounds([markerPosition]),
+      }),
+    [registerFeature, id, hidden, markerPosition]
+  );
+
   /** Whether the device had a position on the previous render. */
   const hadPosition = useRef(false);
   useEffect(() => {
@@ -353,8 +384,27 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
     return markerPosition ? [...points, markerPosition] : points;
   }, [trail, trailLength, markerPosition]);
 
-  /** Owner state for the styled slots. */
-  const ownerState: GeoMapDeviceOwnerState = { variant, size, color, heading };
+  /** Icon colour: explicit, the marker colour, or one contrasting with it. */
+  let iconColor = explicitIconColor;
+  if (themedProps.iconColor === undefined) {
+    if (variant === "none") iconColor = color;
+    else {
+      try {
+        iconColor = theme.palette.getContrastText(color);
+      } catch {
+        // getContrastText only parses hex, rgb(), hsl(), and color().
+        iconColor = "#fff";
+      }
+    }
+  }
+  /** Styling state passed to the styled slots. */
+  const ownerState: GeoMapDeviceOwnerState = {
+    variant,
+    size,
+    color,
+    iconColor,
+    heading,
+  };
 
   /** Icon content. */
   let content: ReactNode = icon;

@@ -131,6 +131,46 @@ const GeoMapRoot = styled("div", {
       fontSize: theme.typography.body2.fontSize,
       outline: "none",
     },
+    [`& .leaflet-container.${geoMapClasses.drawing}`]: {
+      cursor: "crosshair",
+    },
+    [`& .${geoMapClasses.handle}`]: {
+      width: "100%",
+      height: "100%",
+      boxSizing: "border-box",
+      borderRadius: "50%",
+      border: "2px solid currentColor",
+      backgroundColor: palette.background.paper,
+      boxShadow: (theme.vars ?? theme).shadows[1],
+      cursor: "move",
+    },
+    [`& .${geoMapClasses.handleMidpoint}`]: {
+      opacity: 0.7,
+    },
+    [`& .${geoMapClasses.handleSelected}`]: {
+      backgroundColor: "currentColor",
+    },
+    "& .leaflet-top.leaflet-center, & .leaflet-bottom.leaflet-center": {
+      left: "50%",
+      transform: "translateX(-50%)",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+    },
+    "& .leaflet-center .leaflet-control": {
+      float: "none",
+      clear: "none",
+    },
+    "& .leaflet-middle": {
+      position: "absolute",
+      top: "50%",
+      transform: "translateY(-50%)",
+      zIndex: 1000,
+      pointerEvents: "none",
+    },
+    "& .leaflet-middle .leaflet-control + .leaflet-control": {
+      marginTop: 10,
+    },
     "& .leaflet-div-icon": {
       background: "transparent",
       border: "none",

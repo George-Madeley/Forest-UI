@@ -1,24 +1,77 @@
 "use client";
 
-import { Control, ControlPosition, DomEvent, DomUtil } from "leaflet";
+import {
+  Control,
+  ControlPosition,
+  DomEvent,
+  DomUtil,
+  Map as LeafletMap,
+} from "leaflet";
 import { ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import useGeoMap from "../../hooks/useGeoMap";
 
 /**
- * Where a GeoMap control is placed. `"none"` renders it in place, outside of
- * the map, while still sharing the provider's state.
+ * Positions Leaflet lacks, centred along an edge of the map.
  */
-export type GeoMapControlPosition = ControlPosition | "none";
+export type GeoMapControlEdgePosition =
+  | "topcenter"
+  | "bottomcenter"
+  | "middleleft"
+  | "middleright";
+
+/**
+ * Where a GeoMap control is placed: a corner, the middle of an edge, or
+ * `"none"` to render it in place, outside of the map, while still sharing the
+ * provider's state.
+ */
+export type GeoMapControlPosition =
+  | ControlPosition
+  | GeoMapControlEdgePosition
+  | "none";
+
+/**
+ * Layout direction of controls with several buttons.
+ */
+export type GeoMapControlOrientation = "horizontal" | "vertical";
+
+/** Leaflet class pairs of the extra control positions. */
+const edgePositions: Record<GeoMapControlEdgePosition, [string, string]> = {
+  topcenter: ["top", "center"],
+  bottomcenter: ["bottom", "center"],
+  middleleft: ["middle", "left"],
+  middleright: ["middle", "right"],
+};
+
+/**
+ * Adds containers for the extra control positions to a map, once.
+ * @param map - The Leaflet map.
+ */
+function addEdgePositions(map: LeafletMap) {
+  /** Leaflet's private control containers. */
+  const internals = map as unknown as {
+    _controlCorners: Record<string, HTMLElement>;
+    _controlContainer: HTMLElement;
+  };
+  for (const [position, [vertical, horizontal]] of Object.entries(
+    edgePositions
+  )) {
+    if (internals._controlCorners[position]) continue;
+    internals._controlCorners[position] = DomUtil.create(
+      "div",
+      `leaflet-${vertical} leaflet-${horizontal}`,
+      internals._controlContainer
+    );
+  }
+}
 
 /**
  * GeoMap Control Props
  */
 export interface GeoMapControlProps {
   /**
-   * Corner of the map to place the control in, or `"none"` to render it in
-   * place.
+   * Where to place the control, or `"none"` to render it in place.
    * @default "topright"
    */
   position?: GeoMapControlPosition;
@@ -42,8 +95,9 @@ export default function GeoMapControl(props: GeoMapControlProps) {
 
   useEffect(() => {
     if (!map || position === "none") return;
+    addEdgePositions(map);
     /** The Leaflet control hosting the content. */
-    const control = new Control({ position });
+    const control = new Control({ position: position as ControlPosition });
     /**
      * Creates the control's container.
      * @returns The container element.
@@ -67,4 +121,20 @@ export default function GeoMapControl(props: GeoMapControlProps) {
 
   if (position === "none") return props.children;
   return container ? createPortal(props.children, container) : null;
+}
+
+/**
+ * Returns the tooltip placement that points into the map for a control's
+ * buttons.
+ * @param position - Where the control is placed.
+ * @param orientation - Layout direction of the control's buttons.
+ * @returns The tooltip placement.
+ */
+export function getControlTooltipPlacement(
+  position: GeoMapControlPosition,
+  orientation: GeoMapControlOrientation
+): "top" | "bottom" | "left" | "right" {
+  if (orientation === "horizontal")
+    return position.startsWith("bottom") ? "top" : "bottom";
+  return position.endsWith("right") ? "left" : "right";
 }

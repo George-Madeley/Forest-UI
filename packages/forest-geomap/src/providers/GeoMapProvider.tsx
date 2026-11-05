@@ -1,13 +1,23 @@
 "use client";
 
 import useControlled from "@mui/utils/useControlled";
-import type { Map as LeafletMap } from "leaflet";
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { latLngBounds, LeafletKeyboardEvent, Map as LeafletMap } from "leaflet";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import geoMapContext, {
   GeoMapContextValue,
   GeoMapDrawMode,
+  GeoMapFeatureEntry,
+  GeoMapFitOptions,
   GeoMapLayerEntry,
+  GeoMapSelectedVertex,
 } from "../contexts/geoMapContext";
 
 /**
@@ -109,6 +119,87 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     state: "drawMode",
   });
 
+  /** Registered shapes and devices, keyed by id. Read on demand. */
+  const features = useRef(new Map<string, GeoMapFeatureEntry>());
+
+  /**
+   * Registers a shape or device.
+   * @param entry - The feature to register.
+   * @returns a function that unregisters the feature.
+   */
+  const registerFeature = useCallback((entry: GeoMapFeatureEntry) => {
+    features.current.set(entry.id, entry);
+    return () => {
+      if (features.current.get(entry.id) === entry)
+        features.current.delete(entry.id);
+    };
+  }, []);
+
+  /**
+   * Fits the registered features into view.
+   * @param options - Which features to fit and how.
+   * @returns `false` if there was nothing to fit.
+   */
+  const fitFeatures = useCallback(
+    (options?: GeoMapFitOptions) => {
+      if (!map) return false;
+      /** Kinds of feature to include. */
+      const kinds = options?.kinds ?? ["shape", "device"];
+      /** Combined bounds of the features. */
+      const bounds = latLngBounds([]);
+      for (const feature of features.current.values()) {
+        if (!kinds.includes(feature.kind)) continue;
+        /** Bounds of this feature. */
+        const featureBounds = feature.getBounds();
+        if (featureBounds?.isValid()) bounds.extend(featureBounds);
+      }
+      if (!bounds.isValid()) return false;
+      /** Padding in pixels. */
+      const padding = options?.padding ?? 20;
+      map.fitBounds(bounds, {
+        padding: [padding, padding],
+        maxZoom: options?.maxZoom ?? 16,
+      });
+      return true;
+    },
+    [map]
+  );
+
+  /** The selected vertex of an editable shape. */
+  const [selectedVertex, setSelectedVertex] =
+    useState<GeoMapSelectedVertex | null>(null);
+
+  /** Deletes the selected vertex through its shape. */
+  const deleteSelectedVertex = useCallback(() => {
+    if (!selectedVertex) return;
+    features.current
+      .get(selectedVertex.shape)
+      ?.deleteVertex?.(selectedVertex.index);
+    setSelectedVertex(null);
+  }, [selectedVertex]);
+
+  useEffect(() => {
+    if (!map || !selectedVertex) return;
+    /** Clears the selection when the map is clicked. */
+    const clear = () => setSelectedVertex(null);
+    /**
+     * Deletes or deselects the vertex from the keyboard.
+     * @param event - The keyboard event.
+     */
+    const onKeyDown = (event: LeafletKeyboardEvent) => {
+      /** The pressed key. */
+      const key = event.originalEvent.key;
+      if (key === "Delete" || key === "Backspace") deleteSelectedVertex();
+      else if (key === "Escape") clear();
+    };
+    map.on("click", clear);
+    map.on("keydown", onKeyDown);
+    return () => {
+      map.off("click", clear);
+      map.off("keydown", onKeyDown);
+    };
+  }, [map, selectedVertex, deleteSelectedVertex]);
+
   /** Chosen base layer if registered, otherwise the first base layer. */
   const baseLayer = layers.some((l) => l.base && l.name === chosenBaseLayer)
     ? chosenBaseLayer
@@ -161,6 +252,11 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
         setDrawModeState(mode);
         onDrawModeChange?.(mode);
       },
+      registerFeature,
+      fitFeatures,
+      selectedVertex,
+      setSelectedVertex,
+      deleteSelectedVertex,
     }),
     [
       map,
@@ -175,6 +271,10 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
       onBaseLayerChange,
       onFocusChange,
       onDrawModeChange,
+      registerFeature,
+      fitFeatures,
+      selectedVertex,
+      deleteSelectedVertex,
     ]
   );
 

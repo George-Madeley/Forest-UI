@@ -1,6 +1,6 @@
 "use client";
 
-import type { Layer, Map as LeafletMap } from "leaflet";
+import type { LatLngBounds, Layer, Map as LeafletMap } from "leaflet";
 import { createContext } from "react";
 
 /**
@@ -53,6 +53,68 @@ export interface GeoMapLayerEntry {
 }
 
 /**
+ * Kinds of feature that can be fitted into view.
+ */
+export type GeoMapFeatureKind = "shape" | "device";
+
+/**
+ * A shape or device registered with a `GeoMapProvider`.
+ */
+export interface GeoMapFeatureEntry {
+  /**
+   * Unique id of the feature.
+   */
+  id: string;
+  /**
+   * The kind of feature.
+   */
+  kind: GeoMapFeatureKind;
+  /**
+   * Returns the feature's current bounds, or `null` if it has none.
+   */
+  getBounds: () => LatLngBounds | null;
+  /**
+   * Removes a vertex from an editable polygon or polyline.
+   */
+  deleteVertex?: (index: number) => void;
+}
+
+/**
+ * A selected vertex of an editable shape.
+ */
+export interface GeoMapSelectedVertex {
+  /**
+   * Id of the shape.
+   */
+  shape: string;
+  /**
+   * Index of the vertex.
+   */
+  index: number;
+}
+
+/**
+ * Options of {@link GeoMapContextValue.fitFeatures}.
+ */
+export interface GeoMapFitOptions {
+  /**
+   * Kinds of feature to fit.
+   * @default ["shape", "device"]
+   */
+  kinds?: GeoMapFeatureKind[];
+  /**
+   * Padding around the features in pixels.
+   * @default 20
+   */
+  padding?: number;
+  /**
+   * Maximum zoom level to fit to, so a single point isn't zoomed in fully.
+   * @default 16
+   */
+  maxZoom?: number;
+}
+
+/**
  * Shared state of a `GeoMap`, provided by `GeoMapProvider`.
  */
 export interface GeoMapContextValue {
@@ -98,6 +160,28 @@ export interface GeoMapContextValue {
    * Switches the active drawing tool.
    */
   setDrawMode: (mode: GeoMapDrawMode | null) => void;
+  /**
+   * Registers a shape or device so it can be fitted into view.
+   * @returns a function that unregisters the feature.
+   */
+  registerFeature: (entry: GeoMapFeatureEntry) => () => void;
+  /**
+   * Fits the registered shapes and/or devices into view.
+   * @returns `false` if there was nothing to fit.
+   */
+  fitFeatures: (options?: GeoMapFitOptions) => boolean;
+  /**
+   * The selected vertex of an editable shape.
+   */
+  selectedVertex: GeoMapSelectedVertex | null;
+  /**
+   * Selects a vertex, or clears the selection with `null`.
+   */
+  setSelectedVertex: (vertex: GeoMapSelectedVertex | null) => void;
+  /**
+   * Deletes the selected vertex, if its shape allows it.
+   */
+  deleteSelectedVertex: () => void;
 }
 
 /**

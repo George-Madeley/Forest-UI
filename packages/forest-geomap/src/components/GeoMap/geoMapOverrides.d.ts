@@ -10,7 +10,14 @@ type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMap: "root" | "map" | "focused";
+    ForestGeoMap:
+      | "root"
+      | "map"
+      | "focused"
+      | "drawing"
+      | "handle"
+      | "handleMidpoint"
+      | "handleSelected";
   }
 
   interface ComponentsPropsList {

@@ -8,6 +8,13 @@ import type { LatLngTuple } from "leaflet";
 import { useEffect, useState } from "react";
 
 import GeoMap from "@forest/geomap/components/GeoMap";
+import GeoMapCircle from "@forest/geomap/components/GeoMapCircle";
+import GeoMapDraw from "@forest/geomap/components/GeoMapDraw";
+import GeoMapDrawControl from "@forest/geomap/components/GeoMapDrawControl";
+import GeoMapFitBoundsControl from "@forest/geomap/components/GeoMapFitBoundsControl";
+import GeoMapPolygon from "@forest/geomap/components/GeoMapPolygon";
+import GeoMapPolyline from "@forest/geomap/components/GeoMapPolyline";
+import GeoMapRectangle from "@forest/geomap/components/GeoMapRectangle";
 import GeoMapDevice from "@forest/geomap/components/GeoMapDevice";
 import GeoMapFocusControl from "@forest/geomap/components/GeoMapFocusControl";
 import GeoMapLayerControl from "@forest/geomap/components/GeoMapLayerControl";
@@ -18,6 +25,7 @@ import GeoMapWmsLayer from "@forest/geomap/components/GeoMapWmsLayer";
 import GeoMapWmtsLayer from "@forest/geomap/components/GeoMapWmtsLayer";
 import useGeoMap from "@forest/geomap/hooks/useGeoMap";
 import GeoMapProvider from "@forest/geomap/providers/GeoMapProvider";
+import { GeoMapShape, toGeoJSON } from "@forest/geomap/utils/geoMap";
 
 function MapState() {
   const { map, baseLayer, layers, focus, drawMode } = useGeoMap();
@@ -56,8 +64,96 @@ function useSimulatedDevice(hasFix: boolean) {
   return { position: hasFix ? position : null, heading, trail };
 }
 
+type Zone = GeoMapShape & { id: string };
+
+const initialZones: Zone[] = [
+  { id: "zone-circle", type: "circle", center: [51.53, -0.05], radius: 1500 },
+  {
+    id: "zone-polygon",
+    type: "polygon",
+    positions: [
+      [51.47, -0.02],
+      [51.49, 0.03],
+      [51.45, 0.05],
+    ],
+  },
+  {
+    id: "zone-line",
+    type: "polyline",
+    positions: [
+      [51.44, -0.25],
+      [51.46, -0.2],
+      [51.45, -0.15],
+    ],
+  },
+  {
+    id: "zone-rect",
+    type: "rectangle",
+    bounds: [
+      [51.55, -0.22],
+      [51.58, -0.16],
+    ],
+  },
+];
+
+let nextZone = 0;
+
+function ZoneShape(props: {
+  zone: Zone;
+  editable: boolean;
+  onChange: (zone: Zone) => void;
+}) {
+  const { zone, editable } = props;
+  const onChange = (shape: GeoMapShape) =>
+    props.onChange({ ...shape, id: zone.id });
+  const common = { id: zone.id, editable, onChange, popup: zone.id } as const;
+  switch (zone.type) {
+    case "circle":
+      return (
+        <GeoMapCircle
+          {...common}
+          center={zone.center}
+          onChange={onChange}
+          radius={zone.radius}
+        />
+      );
+    case "polygon":
+      return (
+        <GeoMapPolygon
+          {...common}
+          maxVertices={8}
+          onChange={onChange}
+          positions={zone.positions}
+        />
+      );
+    case "polyline":
+      return (
+        <GeoMapPolyline
+          {...common}
+          color="warning"
+          dashed
+          onChange={onChange}
+          positions={zone.positions}
+        />
+      );
+    case "rectangle":
+      return (
+        <GeoMapRectangle
+          {...common}
+          bounds={zone.bounds}
+          color="info"
+          onChange={onChange}
+        />
+      );
+  }
+}
+
 export default function Page() {
   const [hasFix, setHasFix] = useState(true);
+  const [zones, setZones] = useState<Zone[]>(initialZones);
+  const [editable, setEditable] = useState(true);
+  const updateZone = (zone: Zone) =>
+    setZones((prev) => prev.map((z) => (z.id === zone.id ? zone : z)));
   const me = useSimulatedDevice(hasFix);
   return (
     <Stack spacing={2}>
@@ -147,6 +243,30 @@ export default function Page() {
             position={[51.51, -0.2]}
             variant="none"
           />
+          {zones.map((zone) => (
+            <ZoneShape
+              editable={editable}
+              key={zone.id}
+              onChange={updateZone}
+              zone={zone}
+            />
+          ))}
+          <GeoMapDraw
+            maxVertices={8}
+            onCreate={(shape) =>
+              setZones((prev) => [
+                ...prev,
+                { ...shape, id: `drawn-${nextZone++}` },
+              ])
+            }
+          />
+          <GeoMapDrawControl
+            modes={["circle", "polygon", "rectangle", "polyline"]}
+            onClear={() => setZones([])}
+            orientation="horizontal"
+            position="bottomcenter"
+          />
+          <GeoMapFitBoundsControl />
           <GeoMapFocusControl deviceId="me" disabled={!me.position} />
           <GeoMapLayerControl />
           <GeoMapLoadingIndicator />
@@ -156,7 +276,19 @@ export default function Page() {
           <Button onClick={() => setHasFix((f) => !f)} variant="outlined">
             {hasFix ? "Lose fix" : "Regain fix"}
           </Button>
+          <Button onClick={() => setEditable((e) => !e)} variant="outlined">
+            {editable ? "Lock shapes" : "Edit shapes"}
+          </Button>
         </Stack>
+        <Typography
+          component="pre"
+          sx={{ fontSize: 11, maxHeight: 200, overflow: "auto" }}
+          variant="body2"
+        >
+          {zones
+            .map((z) => `${z.id}: ${JSON.stringify(toGeoJSON(z).geometry)}`)
+            .join("\n")}
+        </Typography>
         <GeoMapLoadingIndicator position="none" color="secondary" />
       </GeoMapProvider>
     </Stack>

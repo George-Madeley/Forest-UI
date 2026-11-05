@@ -23,6 +23,22 @@ export interface GeoMapClasses {
    * The root of the `GeoMap` component while it has keyboard/mouse focus
    */
   focused: string;
+  /**
+   * The map container while a shape is being drawn
+   */
+  drawing: string;
+  /**
+   * A drag handle of an editable shape
+   */
+  handle: string;
+  /**
+   * A handle that inserts a vertex when dragged
+   */
+  handleMidpoint: string;
+  /**
+   * A selected vertex handle
+   */
+  handleSelected: string;
 }
 
 /**
@@ -46,6 +62,10 @@ const geoMapClasses: GeoMapClasses = generateUtilityClasses(geoMapName, [
   "root",
   "map",
   "focused",
+  "drawing",
+  "handle",
+  "handleMidpoint",
+  "handleSelected",
 ] satisfies GeoMapClassKey[]);
 
 export default geoMapClasses;
