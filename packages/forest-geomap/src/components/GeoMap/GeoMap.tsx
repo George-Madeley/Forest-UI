@@ -66,6 +66,12 @@ export interface GeoMapProps {
    */
   scrollWheelZoom?: boolean | "focus";
   /**
+   * Whether to show Leaflet's own zoom buttons. Prefer `GeoMapZoomControl`,
+   * which follows the MUI theme.
+   * @default false
+   */
+  zoomControl?: boolean;
+  /**
    * Prefix of the attribution control. `false` removes it.
    * @default '<a href="https://leafletjs.com">Leaflet</a>'
    */
@@ -308,6 +314,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
           ref={(instance: LeafletMap | null) => setMap(instance)}
           scrollWheelZoom={scrollWheelZoom === true}
           zoom={props.zoom ?? 2}
+          zoomControl={props.zoomControl ?? false}
         >
           {props.children}
         </MapContainer>

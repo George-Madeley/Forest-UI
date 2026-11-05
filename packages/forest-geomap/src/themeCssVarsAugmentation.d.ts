@@ -1,5 +1,6 @@
 import type {} from "./components/GeoMap/geoMapOverrides";
 import type {} from "./components/GeoMapCircle/geoMapCircleOverrides";
+import type {} from "./components/GeoMapCoordinates/geoMapCoordinatesOverrides";
 import type {} from "./components/GeoMapDevice/geoMapDeviceOverrides";
 import type {} from "./components/GeoMapDownloadControl/geoMapDownloadControlOverrides";
 import type {} from "./components/GeoMapDraw/geoMapDrawOverrides";
@@ -13,6 +14,8 @@ import type {} from "./components/GeoMapPolygon/geoMapPolygonOverrides";
 import type {} from "./components/GeoMapPolyline/geoMapPolylineOverrides";
 import type {} from "./components/GeoMapRasterLayer/geoMapRasterLayerOverrides";
 import type {} from "./components/GeoMapRectangle/geoMapRectangleOverrides";
+import type {} from "./components/GeoMapScaleControl/geoMapScaleControlOverrides";
 import type {} from "./components/GeoMapVectorLayer/geoMapVectorLayerOverrides";
 import type {} from "./components/GeoMapWmsLayer/geoMapWmsLayerOverrides";
 import type {} from "./components/GeoMapWmtsLayer/geoMapWmtsLayerOverrides";
+import type {} from "./components/GeoMapZoomControl/geoMapZoomControlOverrides";

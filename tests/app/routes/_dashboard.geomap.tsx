@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 
 import GeoMap from "@forest/geomap/components/GeoMap";
 import GeoMapCircle from "@forest/geomap/components/GeoMapCircle";
+import GeoMapCoordinates from "@forest/geomap/components/GeoMapCoordinates";
 import GeoMapDownloadControl from "@forest/geomap/components/GeoMapDownloadControl";
 import GeoMapDraw from "@forest/geomap/components/GeoMapDraw";
 import GeoMapDrawControl from "@forest/geomap/components/GeoMapDrawControl";
@@ -17,6 +18,8 @@ import GeoMapOfflineList from "@forest/geomap/components/GeoMapOfflineList";
 import GeoMapPolygon from "@forest/geomap/components/GeoMapPolygon";
 import GeoMapPolyline from "@forest/geomap/components/GeoMapPolyline";
 import GeoMapRectangle from "@forest/geomap/components/GeoMapRectangle";
+import GeoMapScaleControl from "@forest/geomap/components/GeoMapScaleControl";
+import GeoMapZoomControl from "@forest/geomap/components/GeoMapZoomControl";
 import GeoMapDevice from "@forest/geomap/components/GeoMapDevice";
 import GeoMapFocusControl from "@forest/geomap/components/GeoMapFocusControl";
 import GeoMapLayerControl from "@forest/geomap/components/GeoMapLayerControl";
@@ -273,6 +276,9 @@ export default function Page() {
           <GeoMapFitBoundsControl />
           <GeoMapFocusControl deviceId="me" disabled={!me.position} />
           <GeoMapLayerControl />
+          <GeoMapZoomControl />
+          <GeoMapScaleControl unit="both" />
+          <GeoMapCoordinates format="DMS" source="cursor" />
           {/* Small limit: public tile servers forbid bulk downloads. */}
           <GeoMapDownloadControl maxTiles={300} />
           <GeoMapLoadingIndicator />
@@ -286,6 +292,7 @@ export default function Page() {
             {editable ? "Lock shapes" : "Edit shapes"}
           </Button>
         </Stack>
+        <GeoMapCoordinates format="DDM" position="none" />
         <GeoMapOfflineList />
         <Typography
           component="pre"
