@@ -103,7 +103,10 @@ export default defineConfig([
     },
   },
   {
-    files: ["packages/forest-ui/src/**/*.{ts,tsx}"],
+    files: [
+      "packages/forest-geomap/src/**/*.{ts,tsx}",
+      "packages/forest-ui/src/**/*.{ts,tsx}",
+    ],
     ignores: ["**/*.d.ts"],
     plugins: { jsdoc: pluginJsdoc },
     settings: { jsdoc: { mode: "typescript" } },

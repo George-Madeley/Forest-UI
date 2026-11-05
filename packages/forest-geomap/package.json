@@ -1,0 +1,87 @@
+{
+  "author": "George Madeley",
+  "description": "GeoMap: a modular Leaflet map for React, themed with MUI and built on @forest/ui. Layers, devices, shapes, drawing, controls, and offline maps.",
+  "devDependencies": {
+    "@forest/ui": "workspace:*",
+    "@types/leaflet": "^1.9.22",
+    "@types/node": "^25.1.0",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "glob": "^13.0.0",
+    "leaflet": "^1.9.4",
+    "protomaps-leaflet": "^5.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-leaflet": "^5.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.10",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs",
+      "types": "./dist/types/index.d.ts"
+    },
+    "./*": {
+      "import": "./dist/esm/*.mjs",
+      "require": "./dist/cjs/*.cjs",
+      "types": "./dist/types/*.d.ts"
+    },
+    "./components/*": {
+      "import": "./dist/esm/components/*/index.mjs",
+      "require": "./dist/cjs/components/*/index.cjs",
+      "types": "./dist/types/components/*/index.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "react",
+    "react-component",
+    "forest",
+    "leaflet",
+    "map",
+    "geomap"
+  ],
+  "license": "ISC",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "name": "@forest/geomap",
+  "peerDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@forest/ui": "workspace:^",
+    "@mui/icons-material": "^9.4.0",
+    "@mui/material": "^9.4.0",
+    "@mui/system": "^9.4.0",
+    "leaflet": "^1.9.4",
+    "protomaps-leaflet": "^5.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-leaflet": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "protomaps-leaflet": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "scripts": {
+    "build": "tsc -b --noEmit && vite build",
+    "clean": "rm -rf dist",
+    "dev": "vite build --watch"
+  },
+  "type": "module",
+  "types": "./dist/types/index.d.ts",
+  "version": "1.0.0"
+}

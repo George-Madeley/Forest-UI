@@ -7,6 +7,10 @@ export default defineConfig({
   plugins: [devtoolsJson(), reactRouter()],
   resolve: {
     alias: {
+      "@forest/geomap": resolve(
+        import.meta.dirname,
+        "../packages/forest-geomap/src"
+      ),
       "@forest/ui": resolve(import.meta.dirname, "../packages/forest-ui/src"),
     },
     tsconfigPaths: true,
@@ -23,7 +27,7 @@ export default defineConfig({
     ],
     // Prevent pre-bundling the @forest-ui as we are including this library via
     // git submodules and not NPM
-    exclude: ["@forest/ui"],
+    exclude: ["@forest/geomap", "@forest/ui"],
   },
   server: {
     host: "0.0.0.0",

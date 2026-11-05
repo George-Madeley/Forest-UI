@@ -15,6 +15,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
+      "@forest/geomap": ["./packages/forest-geomap/src"],
       "@forest/ui": ["./packages/forest-ui/src"]
     },
     "strict": true,
@@ -26,6 +27,7 @@
     "**/build",
     "**/node_modules",
     "docs/export",
+    "./packages/forest-geomap/src",
     "./packages/forest-ui/src"
   ]
 }

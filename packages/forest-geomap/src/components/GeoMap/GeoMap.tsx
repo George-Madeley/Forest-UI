@@ -1,0 +1,297 @@
+"use client";
+
+import {
+  alpha,
+  styled,
+  SxProps,
+  Theme,
+  useThemeProps,
+} from "@mui/material/styles";
+import type {
+  LatLngBoundsExpression,
+  LatLngExpression,
+  Map as LeafletMap,
+  MapOptions,
+} from "leaflet";
+import {
+  FocusEvent,
+  forwardRef,
+  ReactNode,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { MapContainer } from "react-leaflet";
+
+import geoMapContext from "../../contexts/geoMapContext";
+import useGeoMap from "../../hooks/useGeoMap";
+import GeoMapProvider from "../../providers/GeoMapProvider";
+import geoMapClasses, { geoMapName } from "./geoMapClasses";
+
+/**
+ * GeoMap Props
+ */
+export interface GeoMapProps {
+  /**
+   * Initial centre of the map. Later changes are ignored; move the map through
+   * `useGeoMap().map` instead.
+   * @default [0, 0]
+   */
+  center?: LatLngExpression;
+  /**
+   * Initial zoom level. Later changes are ignored.
+   * @default 2
+   */
+  zoom?: number;
+  /**
+   * Minimum zoom level of the map.
+   * @default 2
+   */
+  minZoom?: number;
+  /**
+   * Maximum zoom level of the map.
+   * @default 18
+   */
+  maxZoom?: number;
+  /**
+   * Bounds the user can't pan outside of. `false` removes the limit.
+   * @default [[-89.999, -179.999], [89.999, 179.999]]
+   */
+  maxBounds?: LatLngBoundsExpression | false;
+  /**
+   * Scroll-wheel zooming. With `"focus"`, the map only zooms on scroll once
+   * it has been clicked or tabbed into, so the page can scroll past it.
+   * @default true
+   */
+  scrollWheelZoom?: boolean | "focus";
+  /**
+   * Prefix of the attribution control. `false` removes it.
+   * @default '<a href="https://leafletjs.com">Leaflet</a>'
+   */
+  attributionPrefix?: string | false;
+  /**
+   * Further Leaflet map options. Like `center` and `zoom`, these are only read
+   * when the map is created.
+   */
+  mapOptions?: Omit<
+    MapOptions,
+    "center" | "zoom" | "minZoom" | "maxZoom" | "maxBounds" | "scrollWheelZoom"
+  >;
+  /**
+   * Layers, devices, shapes, and controls to render inside the map.
+   */
+  children?: ReactNode;
+  /**
+   * Class name applied to the root element.
+   */
+  className?: string;
+  /**
+   * System prop for styling the root element.
+   */
+  sx?: SxProps<Theme>;
+}
+
+/** Keeps the map off the poles and the antimeridian, where tiles wrap. */
+const defaultMaxBounds: LatLngBoundsExpression = [
+  [-89.999, -179.999],
+  [89.999, 179.999],
+];
+
+/** Styling state passed to the styled slots. */
+interface GeoMapOwnerState extends GeoMapProps {
+  /** Whether the map currently has focus. */
+  focused: boolean;
+}
+
+/** Root slot. Themes Leaflet's own controls, popups, and tooltips. */
+const GeoMapRoot = styled("div", {
+  name: geoMapName,
+  slot: "Root",
+})<{ ownerState: GeoMapOwnerState }>(({ theme }) => {
+  /** Palette, as CSS variables when the theme provides them. */
+  const palette = (theme.vars ?? theme).palette;
+  /** Dark-mode Paper elevation overlay. */
+  const paperOverlay = theme.vars?.overlays[4];
+  return {
+    position: "relative",
+    width: "100%",
+    height: 400,
+    borderRadius: (theme.vars ?? theme).shape.borderRadius,
+    overflow: "hidden",
+    [`&.${geoMapClasses.focused}`]: {
+      outline: `2px solid ${palette.primary.main}`,
+      outlineOffset: -2,
+    },
+    "& .leaflet-container": {
+      width: "100%",
+      height: "100%",
+      backgroundColor: palette.background.default,
+      fontFamily: theme.typography.fontFamily,
+      fontSize: theme.typography.body2.fontSize,
+      outline: "none",
+    },
+    "& .leaflet-div-icon": {
+      background: "transparent",
+      border: "none",
+    },
+    "& .leaflet-bar": {
+      border: "none",
+      boxShadow: (theme.vars ?? theme).shadows[2],
+      borderRadius: (theme.vars ?? theme).shape.borderRadius,
+      overflow: "hidden",
+    },
+    "& .leaflet-bar a": {
+      backgroundColor: palette.background.paper,
+      backgroundImage: paperOverlay,
+      color: palette.text.primary,
+      borderBottomColor: palette.divider,
+      "&:hover": {
+        backgroundColor: palette.background.paper,
+        backgroundImage: `linear-gradient(${palette.action.hover}, ${palette.action.hover})`,
+      },
+      "&.leaflet-disabled": {
+        color: palette.text.disabled,
+      },
+    },
+    "& .leaflet-control-attribution": {
+      backgroundColor: theme.vars
+        ? `rgba(${theme.vars.palette.background.paperChannel} / 0.8)`
+        : alpha(theme.palette.background.paper, 0.8),
+      color: palette.text.secondary,
+      "& a": {
+        color: palette.primary.main,
+      },
+    },
+    "& .leaflet-popup-content-wrapper, & .leaflet-popup-tip": {
+      backgroundColor: palette.background.paper,
+      backgroundImage: paperOverlay,
+      color: palette.text.primary,
+      boxShadow: (theme.vars ?? theme).shadows[4],
+    },
+    "& .leaflet-popup-content": {
+      fontSize: theme.typography.body2.fontSize,
+    },
+    "& .leaflet-container a.leaflet-popup-close-button": {
+      color: palette.text.secondary,
+    },
+    "& .leaflet-tooltip": {
+      backgroundColor: palette.background.paper,
+      color: palette.text.primary,
+      borderColor: palette.divider,
+      boxShadow: (theme.vars ?? theme).shadows[1],
+    },
+  };
+});
+
+/** `GeoMap` body; expects a `GeoMapProvider` above it. */
+const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
+  function GeoMapInner(inProps, ref) {
+    /** Props merged with theme default props for `ForestGeoMap`. */
+    const props = useThemeProps({ props: inProps, name: geoMapName });
+    /** Shared map state. */
+    const { map, setMap } = useGeoMap();
+    /** Root element, observed for size changes. */
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    /** Whether focus is inside the map. */
+    const [focused, setFocused] = useState(false);
+
+    /** Scroll-wheel zoom mode with its default applied. */
+    const scrollWheelZoom = props.scrollWheelZoom ?? true;
+    /** Attribution prefix with its default applied. */
+    const attributionPrefix =
+      props.attributionPrefix ??
+      '<a href="https://leafletjs.com" target="_blank">Leaflet</a>';
+
+    useEffect(() => {
+      if (!map || scrollWheelZoom !== "focus") return;
+      if (focused) map.scrollWheelZoom.enable();
+      else map.scrollWheelZoom.disable();
+    }, [map, scrollWheelZoom, focused]);
+
+    useEffect(() => {
+      map?.attributionControl?.setPrefix(attributionPrefix);
+    }, [map, attributionPrefix]);
+
+    useEffect(() => {
+      /** Root element at the time the effect runs. */
+      const root = rootRef.current;
+      if (!map || !root) return;
+      /** Re-measures the map when its container resizes. */
+      const observer = new ResizeObserver(() => map.invalidateSize());
+      observer.observe(root);
+      return () => observer.disconnect();
+    }, [map]);
+
+    /**
+     * Clears focus once it leaves the map entirely.
+     * @param event - The blur event from the root element.
+     */
+    const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+    };
+
+    /** Styling state passed to the styled slots. */
+    const ownerState = { ...props, focused };
+    /** Whether to show the focus outline. */
+    const showFocus = scrollWheelZoom === "focus" && focused;
+
+    return (
+      <GeoMapRoot
+        className={[
+          geoMapClasses.root,
+          showFocus ? geoMapClasses.focused : "",
+          props.className ?? "",
+        ].join(" ")}
+        onBlur={onBlur}
+        onFocus={() => setFocused(true)}
+        ownerState={ownerState}
+        ref={(node: HTMLDivElement | null) => {
+          rootRef.current = node;
+          if (typeof ref === "function") ref(node);
+          else if (ref) ref.current = node;
+        }}
+        sx={props.sx}
+      >
+        <MapContainer
+          {...props.mapOptions}
+          center={props.center ?? [0, 0]}
+          className={geoMapClasses.map}
+          maxBounds={
+            props.maxBounds === false
+              ? undefined
+              : (props.maxBounds ?? defaultMaxBounds)
+          }
+          maxBoundsViscosity={props.mapOptions?.maxBoundsViscosity ?? 1}
+          maxZoom={props.maxZoom ?? 18}
+          minZoom={props.minZoom ?? 2}
+          ref={(instance: LeafletMap | null) => setMap(instance)}
+          scrollWheelZoom={scrollWheelZoom === true}
+          zoom={props.zoom ?? 2}
+        >
+          {props.children}
+        </MapContainer>
+      </GeoMapRoot>
+    );
+  }
+);
+
+/**
+ * Renders a Leaflet map themed with MUI. Compose it with layer, device, shape,
+ * and control components. Shares state with the nearest `GeoMapProvider`, or
+ * creates its own if there is none.
+ *
+ * Requires `leaflet/dist/leaflet.css` to be imported by the app, and must only
+ * render on the client because Leaflet accesses `window` on import.
+ */
+const GeoMap = forwardRef<HTMLDivElement, GeoMapProps>(
+  function GeoMap(props, ref) {
+    /** The nearest provider, if any. */
+    const context = useContext(geoMapContext);
+    /** The map, to be wrapped in a provider when there isn't one. */
+    const map = <GeoMapInner {...props} ref={ref} />;
+    return context ? map : <GeoMapProvider>{map}</GeoMapProvider>;
+  }
+);
+
+export default GeoMap;

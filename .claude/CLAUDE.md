@@ -9,6 +9,7 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn lint` / `yarn lint:fix`: ESLint + Prettier for the whole repo
 - `yarn workspace @forest/ui build`: `tsc -b` typecheck + Vite library build to `packages/forest-ui/dist`
 - `yarn workspace @forest/ui dev`: Vite watch build
+- `yarn workspace @forest/geomap build` / `dev`: the same for the GeoMap library
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
@@ -26,12 +27,13 @@ The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist.
   - `src/overrides.ts` adds global prototype extensions (`String.prototype.toTitleCase`, `Object.explicitEntries`, `Number.clamp`, ...) and is imported for its side effects.
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
+- `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
   - Docs pages live under `web/src/app/docs/lib/<category>/<Name>/` with `page.tsx`, `item.tsx`, and `_examples/`.
   - `web/src/gen/` is generated output (the dependency table of `@forest/ui`). Don't edit it by hand.
   - Webpack supports `?raw` imports for showing example source.
-- `tests`: imports `@forest/ui` from source through a Vite alias, so changes show up without a library build.
-- The root `tsconfig.json` maps `@forest/ui` to `packages/forest-ui/src`.
+- `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
+- The root `tsconfig.json` maps `@forest/ui` and `@forest/geomap` to their `src` folders.
 
 ## Conventions
 

@@ -3,6 +3,7 @@ import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import DescriptionIcon from "@mui/icons-material/Description";
 import LayersIcon from "@mui/icons-material/Layers";
+import MapIcon from "@mui/icons-material/Map";
 import { Navigation } from "@forest/ui/types/navigation";
 import { RoutePath } from "./routes";
 
@@ -63,5 +64,10 @@ export const navigation: Navigation<RoutePath> = [
     href: "/integrations",
     title: "Integrations",
     icon: <LayersIcon />,
+  },
+  {
+    href: "/geomap",
+    title: "GeoMap",
+    icon: <MapIcon />,
   },
 ];

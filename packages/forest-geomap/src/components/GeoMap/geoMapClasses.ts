@@ -1,0 +1,51 @@
+import generateUtilityClass from "@mui/utils/generateUtilityClass";
+import generateUtilityClasses from "@mui/utils/generateUtilityClasses";
+
+/**
+ * The component name used for theming, generating utility classes, and
+ * registering theme overrides.
+ */
+export const geoMapName = "ForestGeoMap" as const;
+
+/**
+ * HTML/CSS classes to access parts of the `GeoMap` component
+ */
+export interface GeoMapClasses {
+  /**
+   * The root of the `GeoMap` component
+   */
+  root: string;
+  /**
+   * The Leaflet map container
+   */
+  map: string;
+  /**
+   * The root of the `GeoMap` component while it has keyboard/mouse focus
+   */
+  focused: string;
+}
+
+/**
+ * Valid slot/state keys for `GeoMap` utility classes.
+ */
+export type GeoMapClassKey = keyof GeoMapClasses;
+
+/**
+ * Generate a utility class name for a given `GeoMap` slot.
+ * @param slot - The slot name to generate a class for.
+ * @returns The generated utility class name.
+ */
+export function getGeoMapUtilityClass(slot: string): string {
+  return generateUtilityClass(geoMapName, slot);
+}
+
+/**
+ * Utility class map for the `GeoMap` component.
+ */
+const geoMapClasses: GeoMapClasses = generateUtilityClasses(geoMapName, [
+  "root",
+  "map",
+  "focused",
+] satisfies GeoMapClassKey[]);
+
+export default geoMapClasses;
