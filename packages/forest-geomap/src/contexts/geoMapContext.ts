@@ -3,6 +3,8 @@
 import type { LatLngBounds, Layer, Map as LeafletMap } from "leaflet";
 import { createContext } from "react";
 
+import type { GeoMapOfflineSource } from "../utils/geoMapTiles";
+
 /**
  * Drawing tools that `GeoMap` can put the map into.
  */
@@ -50,6 +52,10 @@ export interface GeoMapLayerEntry {
    * Mount order of the layer, used to keep the layer list stable.
    */
   order: number;
+  /**
+   * How to download the layer's tiles, if it supports offline use.
+   */
+  offline?: GeoMapOfflineSource;
 }
 
 /**

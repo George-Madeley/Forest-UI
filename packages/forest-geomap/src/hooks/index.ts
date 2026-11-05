@@ -4,5 +4,7 @@ export { default as useGeoMapColor } from "./useGeoMapColor";
 export * from "./useGeoMapColor";
 export { default as useGeoMapLayer } from "./useGeoMapLayer";
 export * from "./useGeoMapLayer";
+export { default as useGeoMapOffline } from "./useGeoMapOffline";
+export * from "./useGeoMapOffline";
 export { default as useGeoMapShape } from "./useGeoMapShape";
 export * from "./useGeoMapShape";

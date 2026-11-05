@@ -5,6 +5,8 @@ import { GridLayer, Layer } from "leaflet";
 import { useEffect, useMemo } from "react";
 
 import { GeoMapLayerKind } from "../contexts/geoMapContext";
+import type { GeoMapOfflineStrategy } from "../utils/geoMapOffline";
+import type { GeoMapOfflineSource } from "../utils/geoMapTiles";
 import useGeoMap from "./useGeoMap";
 
 /**
@@ -63,6 +65,15 @@ export interface GeoMapLayerProps {
    * @default 1 for base layers, 10 for overlays
    */
   zIndex?: number;
+  /**
+   * Loads tiles saved for offline use, under this layer's `name`.
+   * `"cache-first"` uses saved tiles before the network; `"network-first"`
+   * only uses them when the network fails. Save tiles with
+   * `GeoMapDownloadControl` or `useGeoMapOffline`. PMTiles vector layers can't
+   * be saved.
+   * @default false
+   */
+  offline?: GeoMapOfflineStrategy | false;
 }
 
 /** Source of mount order for registered layers. */
@@ -74,11 +85,13 @@ let nextOrder = 0;
  * @param layer - The Leaflet layer. Memoise it; a new instance re-registers.
  * @param kind - The kind of layer.
  * @param props - The layer component's props.
+ * @param offline - How to download the layer's tiles, if it supports it.
  */
 export default function useGeoMapLayer(
   layer: Layer,
   kind: GeoMapLayerKind,
-  props: GeoMapLayerProps
+  props: GeoMapLayerProps,
+  offline?: GeoMapOfflineSource
 ): void {
   /** Shared map state. */
   const { registerLayer } = useGeoMap();
@@ -117,6 +130,7 @@ export default function useGeoMapLayer(
         },
         layer,
         order,
+        offline,
       }),
     [
       registerLayer,
@@ -129,6 +143,7 @@ export default function useGeoMapLayer(
       onVisibleChange,
       layer,
       order,
+      offline,
     ]
   );
 

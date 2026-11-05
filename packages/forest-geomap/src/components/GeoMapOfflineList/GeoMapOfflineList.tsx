@@ -1,0 +1,206 @@
+"use client";
+
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import IconButton from "@mui/material/IconButton";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemText from "@mui/material/ListItemText";
+import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
+import Typography from "@mui/material/Typography";
+import { useContext, useEffect, useState } from "react";
+
+import geoMapContext from "../../contexts/geoMapContext";
+import {
+  deleteLayerTiles,
+  estimateStorage,
+  GeoMapStoredLayer,
+  listStoredLayers,
+  subscribeTiles,
+} from "../../utils/geoMapTileStore";
+import geoMapOfflineListClasses, {
+  geoMapOfflineListName,
+} from "./geoMapOfflineListClasses";
+
+/**
+ * Text of the offline list.
+ */
+export interface GeoMapOfflineListLabels {
+  /** Shown when nothing is saved. */
+  empty: string;
+  /** Describes a saved layer. */
+  details: (layer: GeoMapStoredLayer, size: string) => string;
+  /** Describes storage usage. */
+  storage: (usage: string, quota: string) => string;
+  /** Accessible label of a delete button. */
+  delete: (title: string) => string;
+}
+
+/**
+ * GeoMap Offline List Props
+ */
+export interface GeoMapOfflineListProps {
+  /**
+   * Whether to show how much browser storage is used.
+   * @default true
+   */
+  showStorage?: boolean;
+  /**
+   * Replaces the default English text.
+   */
+  labels?: Partial<GeoMapOfflineListLabels>;
+  /**
+   * Class name applied to the root element.
+   */
+  className?: string;
+  /**
+   * System prop for styling the root element.
+   */
+  sx?: SxProps<Theme>;
+}
+
+/**
+ * Formats a size in bytes.
+ * @param bytes - The size.
+ * @returns The size in B, KB, MB, or GB.
+ */
+function formatBytes(bytes: number): string {
+  /** Units, smallest first. */
+  const units = ["B", "KB", "MB", "GB"];
+  /** Index of the unit to use. */
+  let unit = 0;
+  /** Size in the chosen unit. */
+  let size = bytes;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit++;
+  }
+  return `${size.toFixed(unit ? 1 : 0)} ${units[unit]}`;
+}
+
+/** Default text. */
+const defaultLabels: GeoMapOfflineListLabels = {
+  empty: "No maps saved for offline use.",
+  /** Describes a saved layer. */
+  details: (layer, size) =>
+    `${layer.count.toLocaleString()} tiles · ${size} · zoom ${layer.minZoom}–${layer.maxZoom}`,
+  /** Describes storage usage. */
+  storage: (usage, quota) => `Using ${usage} of ${quota} browser storage`,
+  /** Accessible label of a delete button. */
+  delete: (title) => `Delete ${title}`,
+};
+
+/** Root slot. */
+const GeoMapOfflineListRoot = styled("div", {
+  name: geoMapOfflineListName,
+  slot: "Root",
+})({});
+
+/**
+ * Lists the layers saved for offline use, with their size and a delete
+ * button. Can be rendered anywhere; inside a `GeoMapProvider` it shows layer
+ * titles instead of names.
+ */
+export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
+  /** Props merged with theme default props. */
+  const themedProps: GeoMapOfflineListProps = useThemeProps({
+    props: inProps,
+    name: geoMapOfflineListName,
+  });
+  /** Text of the list. */
+  const labels = { ...defaultLabels, ...themedProps.labels };
+  /** Registered layers, for their titles. */
+  const registered = useContext(geoMapContext)?.layers ?? [];
+  /** Saved layers. */
+  const [stored, setStored] = useState<GeoMapStoredLayer[] | null>(null);
+  /** Storage usage and quota. */
+  const [storage, setStorage] = useState<{
+    usage: number;
+    quota: number;
+  } | null>(null);
+  /** Whether to show storage usage. */
+  const showStorage = themedProps.showStorage ?? true;
+
+  useEffect(() => {
+    /** Whether the effect is still current. */
+    let current = true;
+    /** Re-reads the saved layers and storage usage. */
+    const refresh = () => {
+      listStoredLayers()
+        .then((layers) => current && setStored(layers))
+        .catch(() => current && setStored([]));
+      estimateStorage()
+        .then((estimate) => current && setStorage(estimate))
+        .catch(() => current && setStorage(null));
+    };
+    refresh();
+    /** Stops listening for changes. */
+    const unsubscribe = subscribeTiles(refresh);
+    return () => {
+      current = false;
+      unsubscribe();
+    };
+  }, []);
+
+  return (
+    <GeoMapOfflineListRoot
+      className={[
+        geoMapOfflineListClasses.root,
+        themedProps.className ?? "",
+      ].join(" ")}
+      sx={themedProps.sx}
+    >
+      {stored?.length === 0 && (
+        <Typography
+          className={geoMapOfflineListClasses.empty}
+          color="text.secondary"
+          variant="body2"
+        >
+          {labels.empty}
+        </Typography>
+      )}
+      {stored && stored.length > 0 && (
+        <List dense disablePadding>
+          {stored.map((layer) => {
+            /** Title of the layer, if it is registered. */
+            const title =
+              registered.find((l) => l.name === layer.layer)?.title ??
+              layer.layer;
+            return (
+              <ListItem
+                className={geoMapOfflineListClasses.item}
+                disableGutters
+                key={layer.layer}
+                secondaryAction={
+                  <IconButton
+                    aria-label={labels.delete(title)}
+                    edge="end"
+                    onClick={() => deleteLayerTiles(layer.layer)}
+                  >
+                    <DeleteOutlinedIcon />
+                  </IconButton>
+                }
+              >
+                <ListItemText
+                  primary={title}
+                  secondary={labels.details(layer, formatBytes(layer.size))}
+                />
+              </ListItem>
+            );
+          })}
+        </List>
+      )}
+      {showStorage && storage && (
+        <Typography
+          className={geoMapOfflineListClasses.storage}
+          color="text.secondary"
+          variant="caption"
+        >
+          {labels.storage(
+            formatBytes(storage.usage),
+            formatBytes(storage.quota)
+          )}
+        </Typography>
+      )}
+    </GeoMapOfflineListRoot>
+  );
+}

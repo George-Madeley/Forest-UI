@@ -9,9 +9,11 @@ import { useEffect, useState } from "react";
 
 import GeoMap from "@forest/geomap/components/GeoMap";
 import GeoMapCircle from "@forest/geomap/components/GeoMapCircle";
+import GeoMapDownloadControl from "@forest/geomap/components/GeoMapDownloadControl";
 import GeoMapDraw from "@forest/geomap/components/GeoMapDraw";
 import GeoMapDrawControl from "@forest/geomap/components/GeoMapDrawControl";
 import GeoMapFitBoundsControl from "@forest/geomap/components/GeoMapFitBoundsControl";
+import GeoMapOfflineList from "@forest/geomap/components/GeoMapOfflineList";
 import GeoMapPolygon from "@forest/geomap/components/GeoMapPolygon";
 import GeoMapPolyline from "@forest/geomap/components/GeoMapPolyline";
 import GeoMapRectangle from "@forest/geomap/components/GeoMapRectangle";
@@ -162,6 +164,7 @@ export default function Page() {
           <GeoMapRasterLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             name="osm"
+            offline="cache-first"
             title="OpenStreetMap"
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
@@ -181,6 +184,7 @@ export default function Page() {
             attribution='&copy; <a href="https://www.terrestris.de">terrestris</a>, OpenStreetMap'
             layers="OSM-WMS"
             name="wms"
+            offline="network-first"
             title="terrestris (WMS)"
             url="https://ows.terrestris.de/osm/service"
           />
@@ -269,6 +273,8 @@ export default function Page() {
           <GeoMapFitBoundsControl />
           <GeoMapFocusControl deviceId="me" disabled={!me.position} />
           <GeoMapLayerControl />
+          {/* Small limit: public tile servers forbid bulk downloads. */}
+          <GeoMapDownloadControl maxTiles={300} />
           <GeoMapLoadingIndicator />
         </GeoMap>
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
@@ -280,6 +286,7 @@ export default function Page() {
             {editable ? "Lock shapes" : "Edit shapes"}
           </Button>
         </Stack>
+        <GeoMapOfflineList />
         <Typography
           component="pre"
           sx={{ fontSize: 11, maxHeight: 200, overflow: "auto" }}

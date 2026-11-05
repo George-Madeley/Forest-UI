@@ -6,6 +6,11 @@ import { useMemo } from "react";
 
 import useGeoMapLayer, { GeoMapLayerProps } from "../../hooks/useGeoMapLayer";
 import { definedOptions } from "../../utils/geoMap";
+import {
+  enableOfflineTiles,
+  templateTileUrl,
+  tileLayerOfflineSource,
+} from "../../utils/geoMapOffline";
 
 /**
  * GeoMap WMTS Layer Props
@@ -95,6 +100,8 @@ export default function GeoMapWmtsLayer(inProps: GeoMapWmtsLayerProps) {
   /** Zoom-to-identifier mapping. */
   const { tileMatrix } = themedProps;
 
+  /** Name tiles are saved under, and the offline strategy. */
+  const { name, offline } = themedProps;
   /** The Leaflet layer, recreated when its options change. */
   const layer = useMemo(() => {
     /** Extra parameters. */
@@ -121,7 +128,8 @@ export default function GeoMapWmtsLayer(inProps: GeoMapWmtsLayerProps) {
       });
       /** `GetTile` URL template with per-tile placeholders. */
       const template = `${url}${url.includes("?") ? "&" : "?"}${query}&TILEMATRIX={TileMatrix}&TILEROW={y}&TILECOL={x}`;
-      return tileLayer(
+      /** The new layer. */
+      const created = tileLayer(
         template,
         definedOptions({
           attribution,
@@ -132,9 +140,12 @@ export default function GeoMapWmtsLayer(inProps: GeoMapWmtsLayerProps) {
           TileMatrix,
         } as object)
       );
+      if (offline) enableOfflineTiles(created, name, offline);
+      return created;
     }
 
-    return tileLayer(
+    /** The new layer. */
+    const created = tileLayer(
       url.replaceAll("{TileRow}", "{y}").replaceAll("{TileCol}", "{x}"),
       definedOptions({
         ...extra,
@@ -149,6 +160,8 @@ export default function GeoMapWmtsLayer(inProps: GeoMapWmtsLayerProps) {
         TileMatrix,
       } as object)
     );
+    if (offline) enableOfflineTiles(created, name, offline);
+    return created;
   }, [
     url,
     layerId,
@@ -163,8 +176,17 @@ export default function GeoMapWmtsLayer(inProps: GeoMapWmtsLayerProps) {
     maxZoom,
     params,
     tileMatrix,
+    name,
+    offline,
   ]);
 
-  useGeoMapLayer(layer, "wmts", themedProps);
+  /** How to download the layer's tiles, when offline use is enabled. */
+  const offlineSource = useMemo(
+    () =>
+      offline ? tileLayerOfflineSource(layer, templateTileUrl) : undefined,
+    [layer, offline]
+  );
+
+  useGeoMapLayer(layer, "wmts", themedProps, offlineSource);
   return null;
 }

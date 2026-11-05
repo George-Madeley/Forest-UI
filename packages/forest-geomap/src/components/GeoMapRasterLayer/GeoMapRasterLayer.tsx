@@ -6,6 +6,11 @@ import { useMemo } from "react";
 
 import useGeoMapLayer, { GeoMapLayerProps } from "../../hooks/useGeoMapLayer";
 import { definedOptions } from "../../utils/geoMap";
+import {
+  enableOfflineTiles,
+  templateTileUrl,
+  tileLayerOfflineSource,
+} from "../../utils/geoMapOffline";
 
 /**
  * GeoMap Raster Layer Props
@@ -56,35 +61,47 @@ export default function GeoMapRasterLayer(inProps: GeoMapRasterLayerProps) {
   /** `subdomains` as a stable string for memoisation. */
   const subdomains = [themedProps.subdomains ?? "abc"].flat().join(",");
 
+  /** Name tiles are saved under, and the offline strategy. */
+  const { name, offline } = themedProps;
   /** The Leaflet layer, recreated when its options change. */
-  const layer = useMemo(
-    () =>
-      tileLayer(
-        url,
-        definedOptions({
-          attribution,
-          minZoom,
-          maxZoom,
-          maxNativeZoom,
-          tileSize,
-          tms,
-          subdomains: subdomains.includes(",")
-            ? subdomains.split(",")
-            : subdomains,
-        })
-      ),
-    [
+  const layer = useMemo(() => {
+    /** The new layer. */
+    const created = tileLayer(
       url,
-      attribution,
-      minZoom,
-      maxZoom,
-      maxNativeZoom,
-      tileSize,
-      tms,
-      subdomains,
-    ]
+      definedOptions({
+        attribution,
+        minZoom,
+        maxZoom,
+        maxNativeZoom,
+        tileSize,
+        tms,
+        subdomains: subdomains.includes(",")
+          ? subdomains.split(",")
+          : subdomains,
+      })
+    );
+    if (offline) enableOfflineTiles(created, name, offline);
+    return created;
+  }, [
+    url,
+    attribution,
+    minZoom,
+    maxZoom,
+    maxNativeZoom,
+    tileSize,
+    tms,
+    subdomains,
+    name,
+    offline,
+  ]);
+
+  /** How to download the layer's tiles, when offline use is enabled. */
+  const offlineSource = useMemo(
+    () =>
+      offline ? tileLayerOfflineSource(layer, templateTileUrl) : undefined,
+    [layer, offline]
   );
 
-  useGeoMapLayer(layer, "raster", themedProps);
+  useGeoMapLayer(layer, "raster", themedProps, offlineSource);
   return null;
 }
