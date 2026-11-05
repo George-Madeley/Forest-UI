@@ -1,9 +1,15 @@
 import "leaflet/dist/leaflet.css";
 
+import SensorsIcon from "@mui/icons-material/Sensors";
+import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { LatLngTuple } from "leaflet";
+import { useEffect, useState } from "react";
 
 import GeoMap from "@forest/geomap/components/GeoMap";
+import GeoMapDevice from "@forest/geomap/components/GeoMapDevice";
+import GeoMapFocusControl from "@forest/geomap/components/GeoMapFocusControl";
 import GeoMapLayerControl from "@forest/geomap/components/GeoMapLayerControl";
 import GeoMapLoadingIndicator from "@forest/geomap/components/GeoMapLoadingIndicator";
 import GeoMapRasterLayer from "@forest/geomap/components/GeoMapRasterLayer";
@@ -27,7 +33,32 @@ function MapState() {
   );
 }
 
+const centre: LatLngTuple = [51.5, -0.12];
+
+/** Moves a device around a circle once per second. */
+function useSimulatedDevice(hasFix: boolean) {
+  const [step, setStep] = useState(0);
+  const [trail, setTrail] = useState<LatLngTuple[]>([]);
+  useEffect(() => {
+    const timer = setInterval(() => setStep((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const angle = (step * Math.PI) / 60;
+  const position: LatLngTuple = [
+    centre[0] + 0.02 * Math.cos(angle),
+    centre[1] + 0.03 * Math.sin(angle),
+  ];
+  const heading = (90 - (angle * 180) / Math.PI + 360) % 360;
+  useEffect(() => {
+    if (hasFix) setTrail((t) => [...t.slice(-100), position]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, hasFix]);
+  return { position: hasFix ? position : null, heading, trail };
+}
+
 export default function Page() {
+  const [hasFix, setHasFix] = useState(true);
+  const me = useSimulatedDevice(hasFix);
   return (
     <Stack spacing={2}>
       <GeoMapProvider>
@@ -75,10 +106,57 @@ export default function Page() {
             title="Sea marks"
             url="https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png"
           />
+          <GeoMapDevice
+            accuracy={150}
+            autoFocus
+            heading={me.heading}
+            id="me"
+            popup={
+              <>
+                <b>This device</b>
+                <br />
+                {me.position?.map((v) => v.toFixed(5)).join(", ")}
+              </>
+            }
+            position={me.position}
+            title="This device"
+            trail={me.trail}
+            trailLength={30}
+          />
+          <GeoMapDevice
+            color="secondary"
+            icon={<SensorsIcon fontSize="inherit" />}
+            id="sensor"
+            popup="Sensor (pin with MUI icon)"
+            position={[51.52, -0.1]}
+            tooltip="Sensor"
+          />
+          <GeoMapDevice
+            color="#e65100"
+            id="unit-7"
+            position={[51.48, -0.16]}
+            tooltip="Unit 7"
+            tooltipPermanent
+          />
+          <GeoMapDevice
+            color="success"
+            heading={45}
+            icon={<SensorsIcon fontSize="inherit" />}
+            id="none-variant"
+            popup="variant none, rotated 45°"
+            position={[51.51, -0.2]}
+            variant="none"
+          />
+          <GeoMapFocusControl deviceId="me" disabled={!me.position} />
           <GeoMapLayerControl />
           <GeoMapLoadingIndicator />
         </GeoMap>
-        <MapState />
+        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+          <MapState />
+          <Button onClick={() => setHasFix((f) => !f)} variant="outlined">
+            {hasFix ? "Lose fix" : "Regain fix"}
+          </Button>
+        </Stack>
         <GeoMapLoadingIndicator position="none" color="secondary" />
       </GeoMapProvider>
     </Stack>

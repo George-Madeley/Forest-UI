@@ -1,4 +1,6 @@
 import type {} from "./components/GeoMap/geoMapOverrides";
+import type {} from "./components/GeoMapDevice/geoMapDeviceOverrides";
+import type {} from "./components/GeoMapFocusControl/geoMapFocusControlOverrides";
 import type {} from "./components/GeoMapLayerControl/geoMapLayerControlOverrides";
 import type {} from "./components/GeoMapLoadingIndicator/geoMapLoadingIndicatorOverrides";
 import type {} from "./components/GeoMapRasterLayer/geoMapRasterLayerOverrides";

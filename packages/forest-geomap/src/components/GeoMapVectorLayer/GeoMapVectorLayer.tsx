@@ -1,10 +1,11 @@
 "use client";
 
-import { useColorScheme, useTheme, useThemeProps } from "@mui/material/styles";
+import { useThemeProps } from "@mui/material/styles";
 import type { Layer } from "leaflet";
 import { LabelRule, leafletLayer, PaintRule } from "protomaps-leaflet";
 import { useMemo } from "react";
 
+import { useGeoMapColorScheme } from "../../hooks/useGeoMapColor";
 import useGeoMapLayer, { GeoMapLayerProps } from "../../hooks/useGeoMapLayer";
 import { definedOptions } from "../../utils/geoMap";
 
@@ -69,13 +70,8 @@ export default function GeoMapVectorLayer(inProps: GeoMapVectorLayerProps) {
     props: inProps,
     name: "ForestGeoMapVectorLayer",
   });
-  /** Active MUI theme, for its palette mode. */
-  const theme = useTheme();
-  /** Colour scheme selected by the user, if CSS theme variables are enabled. */
-  const { mode, systemMode } = useColorScheme();
-  /** Resolved light or dark mode. */
-  const colorScheme =
-    (mode === "system" ? systemMode : mode) ?? theme.palette.mode;
+  /** Active light or dark colour scheme. */
+  const colorScheme = useGeoMapColorScheme();
 
   /** Layer options, destructured for memoisation. */
   const {
