@@ -1,0 +1,65 @@
+import DashboardLayout from "@forest/ui/components/DashboardLayout";
+import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
+import Stack from "@mui/material/Stack";
+import { PropsWithChildren } from "react";
+
+import DocumentContainer from "~/components/layout/DocumentContainer";
+import LibrarySwitcher from "~/components/layout/LibrarySwitcher";
+import LibrarySearch from "~/components/LibrarySearch";
+import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryNavigation } from "~/utils/docsLibrary";
+
+interface DocsLayoutProps extends PropsWithChildren {
+  /**
+   * The library these docs belong to.
+   */
+  library: DocsLibraryId;
+  /**
+   * The library's navigation and search.
+   */
+  docs: DocsLibraryNavigation;
+}
+
+/**
+ * The docs dashboard of one library, with its own navigation and search, and a
+ * switcher to the other libraries' docs.
+ */
+export default function DocsLayout(props: DocsLayoutProps) {
+  const library = docsLibraries.find((item) => item.id === props.library);
+
+  return (
+    <DashboardLayout
+      branding={{ title: library?.title, homeUrl: "/", logo: library?.icon }}
+      disableCollapsibleSidebar
+      drawerExpandedWidth={240}
+      hideIcons
+      navigation={props.docs.navigation}
+      size="small"
+      slots={{
+        appTitle: <LibrarySwitcher current={props.library} />,
+        toolbarActions: (
+          <Stack direction="row" sx={{ flex: 1 }}>
+            <Stack sx={{ flex: 1, alignItems: "center" }}>
+              <LibrarySearch
+                options={props.docs.searchOptions}
+                sx={{
+                  maxWidth: { xs: "100%", sm: "75%", md: "50%" },
+                  minWidth: { xs: 0, md: "300px" },
+                }}
+              />
+            </Stack>
+            <ThemeSwitcher />
+          </Stack>
+        ),
+      }}
+    >
+      <DocumentContainer
+        hideIcons
+        navigation={props.docs.navigation}
+        routeNavigationMap={props.docs.flatNavigation}
+      >
+        {props.children}
+      </DocumentContainer>
+    </DashboardLayout>
+  );
+}

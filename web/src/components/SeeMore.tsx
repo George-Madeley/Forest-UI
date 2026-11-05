@@ -4,7 +4,7 @@ import type { Route } from "next";
 
 import ApiPageLinks from "~/components/api/ApiPageLinks";
 import SectionHeading from "~/components/layout/SectionHeading";
-import { apiModules } from "~/utils/api";
+import { allApiModules } from "~/utils/api";
 
 interface SeeMoreProps {
   /**
@@ -18,7 +18,7 @@ interface SeeMoreProps {
  * values and types the guide covers.
  */
 export default function SeeMore(props: SeeMoreProps) {
-  const modules = apiModules.filter((module) =>
+  const modules = allApiModules.filter((module) =>
     module.symbols.some((symbol) => symbol.guideHref === props.href)
   );
   if (!modules.length) return null;

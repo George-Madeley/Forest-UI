@@ -7,24 +7,36 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
-import { dependencies } from "~/gen/deps/forestUiDeps";
+import { dependencies as forestGeoMapDependencies } from "~/gen/deps/forestGeoMapDeps";
+import { dependencies as forestUiDependencies } from "~/gen/deps/forestUiDeps";
+import { ApiLibraryId } from "~/utils/api";
 
-type File = keyof typeof dependencies;
+/**
+ * Third-party dependencies of each library source file.
+ */
+const dependencies: Record<
+  ApiLibraryId,
+  Record<string, Record<string, string>>
+> = {
+  ui: forestUiDependencies,
+  geomap: forestGeoMapDependencies,
+};
 
 interface DependencyTableProps {
-  file: File | File[];
+  library: ApiLibraryId;
+  /**
+   * Library source files, relative to the library `src`.
+   */
+  file: string | string[];
 }
 
 export default function DependencyTable(props: DependencyTableProps) {
-  const fileDeps: Record<string, string> = Array.isArray(props.file)
-    ? props.file.reduce(
-        (acc, curr) => ({
-          ...acc,
-          ...dependencies[curr],
-        }),
-        {} as Record<string, string>
-      )
-    : dependencies[props.file];
+  const fileDeps: Record<string, string> = [props.file]
+    .flat()
+    .reduce(
+      (acc, curr) => ({ ...acc, ...dependencies[props.library][curr] }),
+      {} as Record<string, string>
+    );
 
   const depEntries = Object.entries(fileDeps);
 

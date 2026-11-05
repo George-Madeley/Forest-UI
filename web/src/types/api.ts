@@ -1,10 +1,13 @@
 import type { Route } from "next";
 
 /**
- * Route of an API page. Next's `Route` excludes dynamic routes unless given
- * a literal, so API hrefs are typed separately.
+ * Route of an API page, e.g. `/docs/forest-ui/api/components/PlateButton`. Next's
+ * `Route` excludes dynamic routes unless given a literal, so API hrefs are
+ * typed separately.
  */
-export type ApiHref = `/docs/api/${string}`;
+export type ApiHref =
+  | `/docs/forest-ui/api/${string}`
+  | `/docs/forest-geomap/api/${string}`;
 
 /**
  * Route of any docs page.
@@ -12,7 +15,7 @@ export type ApiHref = `/docs/api/${string}`;
 export type DocsRoute = Route | ApiHref;
 
 /**
- * Kind of an exported `@forest/ui` symbol.
+ * Kind of an exported library symbol.
  */
 export type ApiKind =
   | "component"
@@ -26,7 +29,7 @@ export type ApiKind =
   | "enum";
 
 /**
- * An exported `@forest/ui` symbol and where it is documented.
+ * An exported library symbol and where it is documented.
  */
 export interface ApiSymbol {
   name: string;
@@ -49,7 +52,11 @@ export interface ApiSymbol {
    */
   source: string;
   /**
-   * Shortest public import path, relative to `@forest/ui`.
+   * Package the symbol is imported from, e.g. `@forest/ui`.
+   */
+  packageName: string;
+  /**
+   * Shortest public import path, relative to `packageName`.
    */
   importPath: string;
   /**

@@ -26,13 +26,15 @@ import branding from "~/styles/branding";
 
 import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
+import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
 import Navbar from "./_components/NavBar";
-import { componentsNavItem } from "./docs/lib/components/item";
-import { hooksNavItem } from "./docs/lib/hooks/item";
-import { modulesNavItem } from "./docs/lib/modules/item";
-import { stylesNavItem } from "./docs/lib/styles/item";
-import { utilsNavItem } from "./docs/lib/utils/item";
+import { geoMapGuideItems } from "./docs/forest-geomap/item";
+import { componentsNavItem } from "./docs/forest-ui/components/item";
+import { hooksNavItem } from "./docs/forest-ui/hooks/item";
+import { modulesNavItem } from "./docs/forest-ui/modules/item";
+import { stylesNavItem } from "./docs/forest-ui/styles/item";
+import { utilsNavItem } from "./docs/forest-ui/utils/item";
 
 const getBackgroundDots = (fill?: string, dotSize = 2, spacing = 30) => {
   return {
@@ -75,11 +77,8 @@ export default function Page() {
                 <GitHubIcon />
               </IconButton>,
             ]}
+            docsMenu
             items={[
-              {
-                title: "UI",
-                href: "/docs/lib" satisfies Route,
-              },
               {
                 title: "Source Code",
                 href: GITHUB_LINK,
@@ -97,7 +96,9 @@ export default function Page() {
               <Button
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
-                href={"/docs/getting-started/Overview" satisfies Route}
+                href={
+                  "/docs/forest-ui/getting-started/Overview" satisfies Route
+                }
                 sx={{ mt: 5 }}
                 variant="contained"
               >
@@ -155,7 +156,7 @@ export default function Page() {
               <Button
                 component={NextLink}
                 endIcon={<ArrowForwardIcon />}
-                href={"/docs" satisfies Route}
+                href={"/docs/forest-ui" satisfies Route}
                 variant="contained"
               >
                 Explore all Features
@@ -200,6 +201,7 @@ export default function Page() {
             ]}
             heading="Components designed for our products"
           />
+          <GeoMapShowcase />
           <Footer
             actions={[
               <IconButton
@@ -232,6 +234,10 @@ export default function Page() {
                   stylesNavItem,
                   utilsNavItem,
                 ],
+              },
+              {
+                title: "Forest GeoMap",
+                links: geoMapGuideItems,
               },
               {
                 title: "Support",

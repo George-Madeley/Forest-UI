@@ -1,0 +1,149 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
+import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
+import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+import getPageId from "~/utils/getPageId";
+
+import DisabledExample from "./_examples/IconStatus-disabled";
+import disabledExample from "./_examples/IconStatus-disabled?raw";
+import IconPositionExample from "./_examples/IconStatus-iconPosition";
+import iconPositionExample from "./_examples/IconStatus-iconPosition?raw";
+import IconSizeExample from "./_examples/IconStatus-iconSize";
+import iconSizeExample from "./_examples/IconStatus-iconSize?raw";
+import SizeExample from "./_examples/IconStatus-size";
+import sizeExample from "./_examples/IconStatus-size?raw";
+import UsageExample from "./_examples/IconStatus-usage";
+import usageExample from "./_examples/IconStatus-usage?raw";
+
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
+  return (
+    <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="IconStatus"
+        overridePath="/components/IconStatus/iconStatusOverrides"
+      />
+      <Typography variant="subtitle1">
+        <Code>IconStatus</Code> is a responsive component that renders takes in
+        a heading, caption, icon, and color. The component styles the icon to
+        match the given color and organises the layout of the component.
+      </Typography>
+      <Divider />
+      <Stack spacing={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
+          <Typography>
+            The usage way to use <Code>IconStatus</Code> is to provide the four
+            required props:
+          </Typography>
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
+          <Typography>
+            <Code>IconStatus</Code> takes in one of four colors:
+          </Typography>
+          <List>
+            <BulletListItem>
+              <Code>&quot;success&quot;</Code> for active or successful
+              operations.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;warning&quot;</Code> for processes that are about to
+              begin.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;error&quot;</Code> for processes that have failed or
+              where an error has occurred.
+            </BulletListItem>
+            <BulletListItem>
+              <Code>&quot;disabled&quot;</Code> for inactive process
+            </BulletListItem>
+          </List>
+          <Typography>
+            All of these colors are already apart of the MUI theme.
+          </Typography>
+          <Alert severity="warning">
+            <AlertTitle>
+              Be aware of <Code>&quot;disabled&quot;</Code>
+            </AlertTitle>
+            The <Code>&quot;disabled&quot;</Code> options where a process or
+            operation is inactive. If you want to disable the whole{" "}
+            <Code>IconStatus</Code> to inform the user that this
+            process/operation is currently not supported, use the{" "}
+            <Code>disabled</Code> prop.
+          </Alert>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-disabled`} level={2}>
+            Disabled
+          </SectionHeading>
+          <Typography>
+            You can pass in a <Code>disabled</Code> flag which will style not
+            just the icon but the text to show that the <Code>IconStatus</Code>{" "}
+            is disabled.
+          </Typography>
+          <CodePreview code={disabledExample} language="tsx">
+            <DisabledExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-size`} level={2}>
+            Size
+          </SectionHeading>
+          <Typography>
+            As the screen size changes, so does the layout of the{" "}
+            <Code>IconStatus</Code>. However, the size can be fixed with the{" "}
+            <Code>size</Code> prop.
+          </Typography>
+          <CodePreview code={sizeExample} language="tsx">
+            <SizeExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-position`} level={2}>
+            Icon Position and Size
+          </SectionHeading>
+          <Typography>
+            You can also change the position of the icon. By default, it is
+            positioned at the start but it can be position in the center or at
+            the end.
+          </Typography>
+          <Alert severity="warning">
+            <AlertTitle>
+              Center when <Code>size</Code> is <Code>&quot;small&quot;</Code>
+            </AlertTitle>
+            The icon cannot be rendered in the center whilst <Code>size</Code>{" "}
+            is <Code>&quot;small&quot;</Code> (implicitly or explicitly
+            defined), instead, the icon is positioned at the start. To resolve
+            this, ensure you set <Code>size</Code> to{" "}
+            <Code>&quot;medium&quot;</Code>.
+          </Alert>
+          <CodePreview code={iconPositionExample} language="tsx">
+            <IconPositionExample />
+          </CodePreview>
+          <Typography>
+            You can also modify the amount of space that is taken up by the icon
+            by using the <Code>iconSize</Code> prop.
+          </Typography>
+          <CodePreview code={iconSizeExample} language="tsx">
+            <IconSizeExample />
+          </CodePreview>
+        </Stack>
+      </Stack>
+      <SeeMore href="/docs/forest-ui/components/IconStatus" />
+    </Stack>
+  );
+}

@@ -16,6 +16,11 @@ import CodeBlock from "../code/CodeBlock";
 export interface MuiEnhancedDialogProps {
   overridePath: string;
   componentName: string;
+  /**
+   * Package the component belongs to.
+   * @default "@forest/ui"
+   */
+  packageName?: string;
 }
 
 export default function MuiEnhancedDialog({
@@ -24,6 +29,7 @@ export default function MuiEnhancedDialog({
   payload,
 }: DialogProps<MuiEnhancedDialogProps, void>) {
   const { overridePath, componentName } = payload;
+  const packageName = payload.packageName ?? "@forest/ui";
   return (
     <Dialog fullWidth maxWidth="md" onClose={() => onClose()} open={open}>
       <DialogTitle>
@@ -38,14 +44,13 @@ export default function MuiEnhancedDialog({
             the same file as you have defined your theme.
           </Typography>
           <CodeBlock language="typescript">
-            {`import type {} from "@forest/ui${overridePath}";`}
+            {`import type {} from "${packageName}${overridePath}";`}
           </CodeBlock>
           <Typography>
             or if you want all component theme augmentations:
           </Typography>
           <CodeBlock language="typescript">
-            import type &#123;&#125; from
-            &quot;@forest/ui/themeCssVarsAugmentation&quot;;
+            {`import type {} from "${packageName}/themeCssVarsAugmentation";`}
           </CodeBlock>
           <Typography>
             Now, you can override the default values of the

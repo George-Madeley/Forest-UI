@@ -29,8 +29,10 @@ The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
-  - Docs pages live under `web/src/app/docs/lib/<category>/<Name>/` with `page.tsx`, `item.tsx`, and `_examples/`.
-  - `web/src/gen/` is generated output (the dependency table of `@forest/ui`). Don't edit it by hand.
+  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`. A switcher in the title moves between them (`~/constants/libraries.tsx`).
+  - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, and `_examples/`. Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
+  - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui` and `@forest/geomap`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
+  - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
   - Webpack supports `?raw` imports for showing example source.
 - `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
 - The root `tsconfig.json` maps `@forest/ui` and `@forest/geomap` to their `src` folders.

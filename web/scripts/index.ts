@@ -1,9 +1,11 @@
+import { rmSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
-import { createForestUiContext } from "./forestUi";
 import { generateApi } from "./generateApi";
 import { generateDependencies } from "./generateDependencies";
+import { getDocsLibraries } from "./libraries";
+import { createLibraryContext } from "./library";
 
 /**
  * Absolute file path for this module.
@@ -29,10 +31,13 @@ const workspaceRoot = join(appRoot, "..");
  * Runs all generation tasks required before Next config export/build:
  * 1) dependency analysis output
  * 2) learn notes/content generation
- * 3) @forest/ui API reference (search index, nav, and API pages)
+ * 3) API reference of each library (search index, nav, and API pages)
  */
 export async function runPrebuildGenerators(): Promise<void> {
-  const libSrcDir = join(workspaceRoot, "packages", "forest-ui", "src");
-  await generateDependencies(appRoot, libSrcDir);
-  await generateApi(appRoot, createForestUiContext(appRoot, libSrcDir));
+  for (const dir of ["api", "deps"])
+    rmSync(join(appRoot, "src", "gen", dir), { recursive: true, force: true });
+  for (const library of getDocsLibraries(workspaceRoot)) {
+    await generateDependencies(appRoot, library.srcDir, library.id);
+    await generateApi(appRoot, createLibraryContext(appRoot, library));
+  }
 }

@@ -14,13 +14,18 @@ type MuiEnhancedChipProps = ChipProps & MuiEnhancedDialogProps;
 export default function MuiEnhancedChip({
   overridePath,
   componentName,
+  packageName,
   ...chipProps
 }: MuiEnhancedChipProps) {
   const dialogs = useDialogs();
 
   const handleClick = () => {
     console.log("click");
-    dialogs.open(MuiEnhancedDialog, { overridePath, componentName });
+    dialogs.open(MuiEnhancedDialog, {
+      overridePath,
+      componentName,
+      packageName,
+    });
   };
 
   return (

@@ -1,0 +1,152 @@
+import { join } from "path";
+
+/**
+ * A library documented on the docs site, with its generated API reference.
+ */
+export interface DocsLibraryConfig {
+  /**
+   * Prefix of the generated files and exports, e.g. `forestUi` for
+   * `src/gen/api/forestUiApiIndex.ts` and `forestUiApiSymbols`.
+   */
+  id: string;
+  /**
+   * Package name used in import examples, e.g. `@forest/ui`.
+   */
+  packageName: string;
+  /**
+   * Absolute path to the library's `src` folder.
+   */
+  srcDir: string;
+  /**
+   * Route of the library's docs, e.g. `/docs/forest-ui`. Guide pages live at
+   * `<docsRoute>/<name>` or `<docsRoute>/<category>/<Name>`, and API pages at
+   * `<docsRoute>/api`.
+   */
+  docsRoute: string;
+  /**
+   * Library paths (relative to `src`, without extension) documented by a docs
+   * page in addition to the default `<category>/<Name>` match.
+   */
+  extraSources: Record<string, string[]>;
+}
+
+/**
+ * Returns the libraries whose API reference is generated.
+ *
+ * @param workspaceRoot - Absolute path to the repository root.
+ * @returns Library configs.
+ */
+export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
+  return [
+    {
+      id: "forestUi",
+      packageName: "@forest/ui",
+      srcDir: join(workspaceRoot, "packages", "forest-ui", "src"),
+      docsRoute: "/docs/forest-ui",
+      extraSources: {
+        "/docs/forest-ui/components/CoordinateField": [
+          "components/CoordinateDdmField",
+          "components/CoordinateDecimalField",
+          "components/CoordinateDmsField",
+          "utils/coordinates",
+        ],
+        "/docs/forest-ui/components/DashboardLayout": [
+          "components/DashboardItem",
+          "components/DashboardList",
+          "contexts/dashboardContext",
+          "hooks/useDashboard",
+        ],
+        "/docs/forest-ui/components/Icons": ["icons", "types/icon"],
+        "/docs/forest-ui/modules/app": [
+          "providers/AppProvider",
+          "providers/RouterProvider",
+          "contexts/routerContext",
+          "hooks/useRouter",
+          "components/Link",
+          "types/router",
+        ],
+        "/docs/forest-ui/modules/blocker": [
+          "providers/BlockerProvider",
+          "contexts/blockerContext",
+          "hooks/useBlocker",
+        ],
+        "/docs/forest-ui/modules/dialogs": [
+          "providers/DialogsProvider",
+          "contexts/dialogsContext",
+          "hooks/useDialogs",
+          "components/Dialogs",
+          "types/dialogs",
+        ],
+        "/docs/forest-ui/modules/download": [
+          "providers/DownloadProvider",
+          "contexts/downloadContext",
+          "hooks/useDownload",
+        ],
+        "/docs/forest-ui/modules/noti": [
+          "providers/NotiProvider",
+          "contexts/notiContext",
+          "hooks/useNoti",
+          "components/NotiAlert",
+          "components/NotiDrawer",
+        ],
+        "/docs/forest-ui/styles/mesh": ["styles/getMesh"],
+        "/docs/forest-ui/utils/navigation": ["types/navigation"],
+      },
+    },
+    {
+      id: "forestGeoMap",
+      packageName: "@forest/geomap",
+      srcDir: join(workspaceRoot, "packages", "forest-geomap", "src"),
+      docsRoute: "/docs/forest-geomap",
+      extraSources: {
+        "/docs/forest-geomap/map": [
+          "components/GeoMap",
+          "providers/GeoMapProvider",
+          "contexts/geoMapContext",
+          "hooks/useGeoMap",
+          "hooks/useGeoMapColor",
+        ],
+        "/docs/forest-geomap/controls": [
+          "components/GeoMapControl",
+          "components/GeoMapCoordinates",
+          "components/GeoMapScaleControl",
+          "components/GeoMapZoomControl",
+        ],
+        "/docs/forest-geomap/devices": [
+          "components/GeoMapDevice",
+          "components/GeoMapFocusControl",
+        ],
+        "/docs/forest-geomap/layers": [
+          "components/GeoMapLayerControl",
+          "components/GeoMapLoadingIndicator",
+          "components/GeoMapRasterLayer",
+          "components/GeoMapVectorLayer",
+          "components/GeoMapWmsLayer",
+          "components/GeoMapWmtsLayer",
+          "hooks/useGeoMapLayer",
+        ],
+        "/docs/forest-geomap/offline": [
+          "components/GeoMapDownloadControl",
+          "components/GeoMapOfflineList",
+          "hooks/useGeoMapOffline",
+          "utils/geoMapOffline",
+          "utils/geoMapTileStore",
+          "utils/geoMapTiles",
+        ],
+        "/docs/forest-geomap/shapes": [
+          "components/GeoMapCircle",
+          "components/GeoMapDraw",
+          "components/GeoMapDrawControl",
+          "components/GeoMapFitBoundsControl",
+          "components/GeoMapHandle",
+          "components/GeoMapPolygon",
+          "components/GeoMapPolyline",
+          "components/GeoMapRectangle",
+          "components/GeoMapVertexHandles",
+          "hooks/useGeoMapShape",
+          "utils/geoMap",
+        ],
+      },
+    },
+  ];
+}

@@ -1,0 +1,112 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
+import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
+import CodePreview from "~/components/code/CodePreview";
+import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+import getPageId from "~/utils/getPageId";
+
+import { UsageExample } from "./_examples";
+import usageExample from "./_examples/GeoMapOffline-usage?raw";
+
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
+  return (
+    <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="GeoMapDownloadControl"
+        overridePath="/components/GeoMapDownloadControl/geoMapDownloadControlOverrides"
+        packageName="@forest/geomap"
+      />
+      <Typography variant="subtitle1">
+        Map tiles can be saved in the browser (IndexedDB) so maps can be viewed
+        without a network connection. This works for raster, WMS, WMTS, and
+        vector layers.
+      </Typography>
+      <Alert severity="warning">
+        <AlertTitle>Check the tile server&apos;s usage policy</AlertTitle>
+        Many public tile servers, including OpenStreetMap&apos;s, forbid bulk
+        downloads. Save tiles from your own servers, and keep{" "}
+        <Code>maxTiles</Code> low for public ones. Servers must also allow
+        cross-origin requests (CORS).
+      </Alert>
+      <Divider />
+      <Stack spacing={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
+          <Typography>
+            Set <Code>offline</Code> on a layer to load its saved tiles. Tiles
+            are saved under the layer&apos;s <Code>name</Code>.
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;cache-first&quot;</Code> uses saved tiles and the
+                network for the rest.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;network-first&quot;</Code> uses the network and
+                falls back to saved tiles when it fails.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>GeoMapDownloadControl</Code> saves the current view of the
+            active base layer between two zoom levels. It shows the number of
+            tiles first, and refuses downloads over <Code>maxTiles</Code>.{" "}
+            <Code>GeoMapOfflineList</Code> lists what is saved and how much
+            storage it uses. Zoom in to a small area before downloading in this
+            example.
+          </Typography>
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
+          <Alert severity="info">
+            Vector layers save their data tiles up to <Code>maxDataZoom</Code>{" "}
+            (15 by default) and reuse them at higher zooms, so deep zoom levels
+            cost nothing extra. Layers loading a PMTiles archive can&apos;t be
+            saved.
+          </Alert>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-hook`} level={1}>
+            Your own download UI
+          </SectionHeading>
+          <Typography>
+            <Code>useGeoMapOffline(layerName?)</Code> provides what the control
+            uses: <Code>estimate</Code>, <Code>download</Code>,{" "}
+            <Code>cancel</Code>, <Code>clear</Code>, <Code>progress</Code>, and{" "}
+            <Code>savedCount</Code>. Without a <Code>layerName</Code> it uses
+            the active base layer.
+          </Typography>
+          <CodeBlock language="tsx">
+            {`const offline = useGeoMapOffline("osm");
+
+offline.estimate(12, 14); // tiles needed for the current view
+await offline.download({ minZoom: 12, maxZoom: 14 });`}
+          </CodeBlock>
+          <Typography>
+            Outside React, <Code>downloadTiles</Code> from{" "}
+            <Code>@forest/ui/utils/geoMapOffline</Code> and the store functions
+            in <Code>@forest/ui/utils/geoMapTileStore</Code> do the same.
+          </Typography>
+        </Stack>
+      </Stack>
+      <SeeMore href="/docs/forest-geomap/offline" />
+    </Stack>
+  );
+}

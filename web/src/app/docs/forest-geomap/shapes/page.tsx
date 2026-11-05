@@ -1,0 +1,155 @@
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+
+import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
+import CodePreview from "~/components/code/CodePreview";
+import SectionHeading from "~/components/layout/SectionHeading";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+import getPageId from "~/utils/getPageId";
+
+import { DrawingExample, EditingExample, UsageExample } from "./_examples";
+import drawingExample from "./_examples/GeoMapShapes-drawing?raw";
+import editingExample from "./_examples/GeoMapShapes-editing?raw";
+import usageExample from "./_examples/GeoMapShapes-usage?raw";
+
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
+  return (
+    <Stack spacing={4}>
+      <MuiEnhancedChip
+        componentName="GeoMapDrawControl"
+        overridePath="/components/GeoMapDrawControl/geoMapDrawControlOverrides"
+        packageName="@forest/geomap"
+      />
+      <Typography variant="subtitle1">
+        <Code>GeoMapCircle</Code>, <Code>GeoMapPolygon</Code>,{" "}
+        <Code>GeoMapPolyline</Code>, and <Code>GeoMapRectangle</Code> draw
+        shapes such as geozones. Users can edit them with drag handles and draw
+        new ones with <Code>GeoMapDraw</Code>.
+      </Typography>
+      <Divider />
+      <Stack spacing={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
+          <Typography>
+            Positions are <Code>[latitude, longitude]</Code> pairs and circle
+            radii are in metres. Every shape takes its own <Code>color</Code> (a
+            palette key or any CSS colour, primary by default),{" "}
+            <Code>dashed</Code>, <Code>weight</Code>, <Code>fillOpacity</Code>,{" "}
+            <Code>popup</Code>, <Code>tooltip</Code>, <Code>hidden</Code>, and{" "}
+            <Code>onClick</Code>. To change the default for every shape of a
+            type, set its <Code>defaultProps</Code> in the theme.
+          </Typography>
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-editing`} level={1}>
+            Editing
+          </SectionHeading>
+          <Typography>
+            With <Code>editable</Code>, shapes show drag handles and report
+            changes through <Code>onChange</Code> when a handle is dropped.
+            Coordinates are not rounded.
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                Circles: drag the centre to move the circle and the east handle
+                to resize it.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                Polygons and lines: drag a vertex to move it, drag the faded
+                handle between two vertices to add one, and right-click a vertex
+                to delete it. You can also click a vertex to select it, then
+                press Delete or use the draw control&apos;s delete button.{" "}
+                <Code>minVertices</Code> and <Code>maxVertices</Code> limit the
+                vertex count.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>Rectangles: drag a corner to resize.</Typography>
+            </BulletListItem>
+          </List>
+          <CodePreview code={editingExample} language="tsx">
+            <EditingExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-drawing`} level={1}>
+            Drawing
+          </SectionHeading>
+          <Typography>
+            <Code>GeoMapDrawControl</Code> chooses a drawing tool and{" "}
+            <Code>GeoMapDraw</Code> lets the user draw it. Finished shapes are
+            passed to <Code>onCreate</Code>; store them and render them
+            yourself. <Code>modes</Code> limits the tools on offer.
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                Circles and rectangles take two clicks: the centre or a corner,
+                then the edge or opposite corner.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                Polygons and lines take a click per vertex. Finish by clicking
+                the first vertex (polygons) or the last point (lines), or by
+                pressing Enter.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                Right-click or Backspace removes the last point. Escape cancels
+                the shape, and a second Escape stops drawing.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>GeoMapFitBoundsControl</Code> (or{" "}
+            <Code>useGeoMap().fitFeatures()</Code>) zooms to the shapes and/or
+            devices on the map. <Code>toGeoJSON</Code> and{" "}
+            <Code>fromGeoJSON</Code> from <Code>@forest/ui/utils/geoMap</Code>{" "}
+            convert shapes; a circle becomes a <Code>Point</Code> with a{" "}
+            <Code>radius</Code> property.
+          </Typography>
+          <CodePreview code={drawingExample} language="tsx">
+            <DrawingExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-custom`} level={1}>
+            Custom shapes
+          </SectionHeading>
+          <Typography>
+            <Code>GeoMapHandle</Code>, <Code>GeoMapVertexHandles</Code>, and{" "}
+            <Code>useGeoMapShape</Code> provide the handles, styling, and
+            registration the built-in shapes use, for building your own editable
+            shapes.
+          </Typography>
+          <CodeBlock language="tsx">
+            {`<GeoMapHandle
+  color="#1976d2"
+  position={[51.5, -0.09]}
+  onDragEnd={(position) => setPoint(position)}
+/>`}
+          </CodeBlock>
+        </Stack>
+      </Stack>
+      <SeeMore href="/docs/forest-geomap/shapes" />
+    </Stack>
+  );
+}

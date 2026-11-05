@@ -3,7 +3,6 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "fs";
@@ -217,21 +216,23 @@ function analyzeDependencies(targetDir: string): DependencyMap {
 }
 
 /**
- * Runs dependency analysis and writes generated output to src/gen/deps/forestUiDeps.ts.
+ * Runs dependency analysis and writes generated output to
+ * src/gen/deps/<id>Deps.ts.
  *
  * @param appRoot - Absolute path to the Next.js app root.
- * @param targetDir - Optional source directory to analyze.
+ * @param targetDir - Source directory to analyze.
+ * @param id - Prefix of the generated file, e.g. `forestUi`.
  */
 export async function generateDependencies(
   appRoot: string,
-  targetDir = join(appRoot, "src")
+  targetDir: string,
+  id: string
 ): Promise<void> {
   console.log(`Analyzing dependencies in: ${targetDir}\n`);
 
   const result = analyzeDependencies(targetDir);
 
   const depsDir = join(appRoot, "src", "gen", "deps");
-  if (existsSync(depsDir)) rmSync(depsDir, { recursive: true, force: true });
   mkdirSync(depsDir, { recursive: true });
 
   const output = await prettier.format(
@@ -239,6 +240,6 @@ export async function generateDependencies(
     { parser: "babel-ts" }
   );
 
-  writeFileSync(join(depsDir, "forestUiDeps.ts"), output, "utf-8");
+  writeFileSync(join(depsDir, `${id}Deps.ts`), output, "utf-8");
   console.log("✅ Dependency analysis complete");
 }

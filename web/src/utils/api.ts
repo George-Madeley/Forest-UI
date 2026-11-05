@@ -1,5 +1,13 @@
+import { forestGeoMapApiDocs } from "~/gen/api/forestGeoMapApiDocs";
+import { forestGeoMapApiSymbols } from "~/gen/api/forestGeoMapApiIndex";
+import { forestUiApiDocs } from "~/gen/api/forestUiApiDocs";
 import { forestUiApiSymbols } from "~/gen/api/forestUiApiIndex";
-import { ApiHref, ApiKind, ApiSymbol } from "~/types/api";
+import { ApiDoc, ApiHref, ApiKind, ApiSymbol } from "~/types/api";
+
+/**
+ * Libraries with a generated API reference.
+ */
+export type ApiLibraryId = "ui" | "geomap";
 
 export interface ApiModule {
   /**
@@ -25,6 +33,32 @@ export interface ApiCategory {
   modules: ApiModule[];
 }
 
+/**
+ * Exports and API page root of each library.
+ */
+const apiLibraries: Record<
+  ApiLibraryId,
+  { base: string; symbols: ApiSymbol[] }
+> = {
+  ui: { base: "/docs/forest-ui/api", symbols: forestUiApiSymbols },
+  geomap: { base: "/docs/forest-geomap/api", symbols: forestGeoMapApiSymbols },
+};
+
+/**
+ * Every documented export of every library.
+ */
+export const allApiSymbols: ApiSymbol[] = Object.values(apiLibraries).flatMap(
+  (library) => library.symbols
+);
+
+/**
+ * Reference docs of every export, keyed by `ApiSymbol.href`.
+ */
+export const allApiDocs: Record<string, ApiDoc> = {
+  ...forestUiApiDocs,
+  ...forestGeoMapApiDocs,
+};
+
 const kindOrder: ApiKind[] = [
   "component",
   "hook",
@@ -41,12 +75,16 @@ function toTitle(segment: string): string {
   return segment.charAt(0).toUpperCase() + segment.slice(1);
 }
 
-function createModule(path: string, symbols: ApiSymbol[]): ApiModule {
+function createModule(
+  base: string,
+  path: string,
+  symbols: ApiSymbol[]
+): ApiModule {
   const title = path.split("/").at(-1) ?? path;
   return {
     path,
     title: path.includes("/") ? title : toTitle(title),
-    href: `/docs/api/${path}`,
+    href: `${base}/${path}` as ApiHref,
     symbols: symbols.toSorted(
       (a, b) =>
         Number(b.name === title) - Number(a.name === title) ||
@@ -57,23 +95,48 @@ function createModule(path: string, symbols: ApiSymbol[]): ApiModule {
 }
 
 /**
- * The `@forest/ui` API grouped by source layout: category folder, then module.
+ * A library's API grouped by source layout: category folder, then module.
  * A category whose only module is itself (e.g. `icons`) shares its page.
+ *
+ * @param library - The library.
+ * @returns The library's API categories.
  */
-export const apiCategories: ApiCategory[] = Object.entries(
-  Object.groupBy(forestUiApiSymbols, (symbol) => symbol.module.split("/")[0])
-).map(([category, categorySymbols = []]) => ({
-  path: category,
-  title: toTitle(category),
-  href: `/docs/api/${category}`,
-  modules: Object.entries(
-    Object.groupBy(categorySymbols, (symbol) => symbol.module)
-  ).map(([module, symbols = []]) => createModule(module, symbols)),
-}));
+function groupApi(library: ApiLibraryId): ApiCategory[] {
+  const { base, symbols } = apiLibraries[library];
+  return Object.entries(
+    Object.groupBy(symbols, (symbol) => symbol.module.split("/")[0])
+  ).map(([category, categorySymbols = []]) => ({
+    path: category,
+    title: toTitle(category),
+    href: `${base}/${category}` as ApiHref,
+    modules: Object.entries(
+      Object.groupBy(categorySymbols, (symbol) => symbol.module)
+    ).map(([module, moduleSymbols = []]) =>
+      createModule(base, module, moduleSymbols)
+    ),
+  }));
+}
 
-export const apiModules: ApiModule[] = apiCategories.flatMap(
-  (category) => category.modules
-);
+/**
+ * API categories of each library.
+ */
+export const apiCategories: Record<ApiLibraryId, ApiCategory[]> = {
+  ui: groupApi("ui"),
+  geomap: groupApi("geomap"),
+};
+
+/**
+ * API modules of each library.
+ */
+export const apiModules: Record<ApiLibraryId, ApiModule[]> = {
+  ui: apiCategories.ui.flatMap((category) => category.modules),
+  geomap: apiCategories.geomap.flatMap((category) => category.modules),
+};
+
+/**
+ * API modules of every library.
+ */
+export const allApiModules: ApiModule[] = Object.values(apiModules).flat();
 
 /**
  * Whether a category is a single module sharing its path, e.g. `icons`.

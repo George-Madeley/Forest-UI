@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, writeFileSync } from "fs";
 import { join, posix, sep } from "path";
 import prettier from "prettier";
 import ts from "typescript";
@@ -14,11 +14,11 @@ import type {
 } from "../src/types/api";
 import {
   collectExports,
-  ForestUiContext,
-  ForestUiExport,
   getImport,
   getModule,
-} from "./forestUi";
+  LibraryContext,
+  LibraryExport,
+} from "./library";
 
 /**
  * Utility types that wrap a base type without renaming it.
@@ -34,7 +34,7 @@ const wrapperTypes = new Set([
 /**
  * Generator state shared while documenting symbols.
  */
-interface ApiContext extends ForestUiContext {
+interface ApiContext extends LibraryContext {
   /**
    * API page anchor of each library export.
    */
@@ -209,7 +209,7 @@ function getExtends(symbol: ts.Symbol, context: ApiContext): ApiExtends[] {
 /**
  * Whether a symbol is declared in library source (not an external package).
  */
-function isLibSymbol(symbol: ts.Symbol, context: ForestUiContext): boolean {
+function isLibSymbol(symbol: ts.Symbol, context: LibraryContext): boolean {
   return (symbol.declarations ?? []).some(
     (declaration) => !!context.toSource(declaration.getSourceFile().fileName)
   );
@@ -226,7 +226,7 @@ function isLibSymbol(symbol: ts.Symbol, context: ForestUiContext): boolean {
 function describeMember(
   symbol: ts.Symbol,
   owner: ts.Symbol,
-  context: ForestUiContext
+  context: LibraryContext
 ): ApiMember {
   const { checker } = context;
   const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
@@ -257,7 +257,7 @@ function describeMember(
 function getMembers(
   type: ts.Type,
   owner: ts.Symbol,
-  context: ForestUiContext
+  context: LibraryContext
 ): ApiMember[] {
   return context.checker
     .getPropertiesOfType(type)
@@ -324,8 +324,8 @@ function describeSignature(
  * module, otherwise the declared type of its first parameter.
  */
 function findPropsSymbol(
-  component: ForestUiExport,
-  moduleExports: ForestUiExport[],
+  component: LibraryExport,
+  moduleExports: LibraryExport[],
   context: ApiContext
 ): ts.Symbol | null {
   const named = moduleExports.find(
@@ -363,9 +363,9 @@ function findPropsSymbol(
  * `<name>Name` theme name in the same module (matched case-insensitively).
  */
 function findCssClasses(
-  component: ForestUiExport,
-  moduleExports: ForestUiExport[],
-  context: ForestUiContext
+  component: LibraryExport,
+  moduleExports: LibraryExport[],
+  context: LibraryContext
 ): ApiDoc["cssClasses"] {
   const find = (suffix: string) =>
     moduleExports.find(
@@ -398,9 +398,9 @@ function findCssClasses(
  * Documents a single export according to its kind.
  */
 function describeSymbol(
-  entry: ForestUiExport,
+  entry: LibraryExport,
   kind: ApiKind,
-  moduleExports: ForestUiExport[],
+  moduleExports: LibraryExport[],
   context: ApiContext
 ): ApiDoc {
   const { checker } = context;
@@ -499,18 +499,19 @@ async function writeGenerated(path: string, source: string): Promise<void> {
 }
 
 /**
- * Documents every export of `@forest/ui` and writes:
- * - src/gen/api/forestUiApiIndex.ts: symbols and their pages (search, nav)
- * - src/gen/api/forestUiApiDocs.ts: reference docs rendered by the API pages
+ * Documents every export of a library and writes, for a library with id `x`:
+ * - src/gen/api/xApiIndex.ts: symbols and their pages (search, nav)
+ * - src/gen/api/xApiDocs.ts: reference docs rendered by the API pages
  *
  * @param appRoot - Absolute web app root.
  * @param context - Generator context.
  */
 export async function generateApi(
   appRoot: string,
-  context: ForestUiContext
+  context: LibraryContext
 ): Promise<void> {
-  console.log("Documenting @forest/ui API");
+  const { id, packageName, docsRoute } = context.library;
+  console.log(`Documenting ${packageName} API`);
 
   const exports = collectExports(context);
   const apiContext: ApiContext = {
@@ -518,14 +519,14 @@ export async function generateApi(
     hrefs: new Map(
       exports.map((entry) => [
         entry.symbol,
-        `/docs/api/${getModule(entry.source)}#${entry.name}`,
+        `${docsRoute}/api/${getModule(entry.source)}#${entry.name}`,
       ])
     ),
     warnings: new Map(
       context.staleSources.length
         ? [
             [
-              "Stale `extraSources` entries in scripts/forestUi.ts",
+              `Stale ${packageName} \`extraSources\` entries in scripts/libraries.ts`,
               context.staleSources,
             ],
           ]
@@ -544,7 +545,7 @@ export async function generateApi(
     if (!guideHref)
       warn(
         apiContext,
-        "Exports without a guide page (add one, or map it in `extraSources`)",
+        `${packageName} exports without a guide page (add one, or map it in \`extraSources\`)`,
         `${entry.source}#${entry.name}`
       );
 
@@ -564,6 +565,7 @@ export async function generateApi(
       href,
       guideHref: guideHref as ApiSymbol["guideHref"],
       source: entry.source,
+      packageName,
       ...getImport(entry, context),
     });
     docs[href] = describeSymbol(
@@ -575,14 +577,13 @@ export async function generateApi(
   }
 
   const outDir = join(appRoot, "src", "gen", "api");
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
   await writeGenerated(
-    join(outDir, "forestUiApiIndex.ts"),
+    join(outDir, `${id}ApiIndex.ts`),
     `import type { ApiSymbol } from "~/types/api";
 
-export const forestUiApiSymbols = ${JSON.stringify(
+export const ${id}ApiSymbols = ${JSON.stringify(
       symbols.toSorted(
         (a, b) =>
           a.module.localeCompare(b.module) || a.name.localeCompare(b.name)
@@ -591,14 +592,14 @@ export const forestUiApiSymbols = ${JSON.stringify(
 `
   );
   await writeGenerated(
-    join(outDir, "forestUiApiDocs.ts"),
+    join(outDir, `${id}ApiDocs.ts`),
     `import type { ApiDoc } from "~/types/api";
 
-export const forestUiApiDocs: Record<string, ApiDoc> = ${JSON.stringify(docs)};
+export const ${id}ApiDocs: Record<string, ApiDoc> = ${JSON.stringify(docs)};
 `
   );
 
   for (const [heading, items] of apiContext.warnings)
     console.warn(`⚠️  ${heading}:\n  ${items.join("\n  ")}`);
-  console.log(`✅ Documented ${symbols.length} @forest/ui exports`);
+  console.log(`✅ Documented ${symbols.length} ${packageName} exports`);
 }

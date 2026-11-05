@@ -1,0 +1,33 @@
+import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
+
+import { componentsNavItem } from "./components/item";
+import { installationNavItem } from "./getting-started/Installation/item";
+import { overviewNavItem } from "./getting-started/Overview/item";
+import { usageNavItem } from "./getting-started/Usage/item";
+import { hooksNavItem } from "./hooks/item";
+import { modulesNavItem } from "./modules/item";
+import { stylesNavItem } from "./styles/item";
+import { utilsNavItem } from "./utils/item";
+
+/**
+ * Navigation and search of the Forest UI docs.
+ */
+export const uiDocs = createDocsLibrary(
+  [
+    { kind: "header", title: "Getting Started" },
+    overviewNavItem,
+    installationNavItem,
+    usageNavItem,
+    { kind: "divider" },
+    { kind: "header", title: "Forest UI" },
+    { title: "Contents", href: "/docs/forest-ui" },
+    ...[
+      componentsNavItem,
+      hooksNavItem,
+      modulesNavItem,
+      stylesNavItem,
+      utilsNavItem,
+    ].flatMap(toHeaderSection),
+  ],
+  "ui"
+);

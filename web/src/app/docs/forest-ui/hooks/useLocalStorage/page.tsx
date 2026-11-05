@@ -1,0 +1,87 @@
+import Alert from "@mui/material/Alert";
+import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Link from "next/link";
+
+import BulletListItem from "~/components/BulletListItem";
+import Code from "~/components/code/Code";
+import CodePreview from "~/components/code/CodePreview";
+import SectionHeading from "~/components/layout/SectionHeading";
+import SeeMore from "~/components/SeeMore";
+import getPageId from "~/utils/getPageId";
+
+import UsageExample from "./_examples/useLocalStorage-usage";
+import usageExample from "./_examples/useLocalStorage-usage?raw";
+
+export default async function Page() {
+  const pageId = await getPageId(__filename);
+
+  return (
+    <Stack spacing={4}>
+      <Stack spacing={2}>
+        <Typography variant="subtitle1">
+          The <Code>useLocalStorage</Code> is a hook that keeps a serializable
+          state value in sync with local storage.
+        </Typography>
+        <Alert severity="info">
+          If you prefer state to remain in-sync with session storage, please
+          see:
+          <Link
+            href="/docs/forest-ui/hooks/useSessionStorage"
+            style={{
+              color: "inherit",
+              textDecoration: "none",
+              fontWeight: 700,
+            }}
+          >
+            /docs/hooks/useSessionStorage
+          </Link>
+        </Alert>
+      </Stack>
+      <Divider />
+      <Stack spacing={2}>
+        <SectionHeading id={`${pageId}-api`}>API</SectionHeading>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-usage`} level={1}>
+            Usage
+          </SectionHeading>
+          <Typography>
+            <Code>useEventListener</Code> takes in two arguments:
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>key</Code> is the unique identifier of the state value
+                when stored in local storage,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>initialState</Code> the initial value of the state if no
+                found in local storage.
+              </Typography>
+            </BulletListItem>
+          </List>
+          <Typography>
+            <Code>useLocalStorage</Code> hook returns the state value, the
+            setter, and a method to remove the key-value pair from local storage
+            and set the state back to its initial value.
+          </Typography>
+          <Typography>
+            If <Code>useLocalStorage</Code> hook is used in multiple places with
+            the same key, the state values will remain in-sync with each other.
+            This also works across tabs. i.e., if the user has multiple tabs of
+            the same app open and makes a state change in one of them, all of
+            the tabs will acquire that new state value.
+          </Typography>
+          <CodePreview code={usageExample} language="tsx">
+            <UsageExample />
+          </CodePreview>
+        </Stack>
+      </Stack>
+      <SeeMore href="/docs/forest-ui/hooks/useLocalStorage" />
+    </Stack>
+  );
+}

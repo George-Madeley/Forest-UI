@@ -1,0 +1,114 @@
+import Alert from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import Link from "next/link";
+
+import Code from "~/components/code/Code";
+import CodeBlock from "~/components/code/CodeBlock";
+import SectionHeading from "~/components/layout/SectionHeading";
+
+import viteConfig from "./_examples/viteConfig-install?raw";
+
+export default function Page() {
+  return (
+    <Stack spacing={4}>
+      <Typography variant="subtitle1">
+        Add Forest GeoMap to a web app that already uses Forest UI.
+      </Typography>
+      <Alert severity="info">
+        <AlertTitle>Forest UI comes first</AlertTitle>
+        Forest GeoMap is built on Forest UI and lives in the same repository.
+        Follow the{" "}
+        <Link href="/docs/forest-ui/getting-started/Installation">
+          Forest UI installation
+        </Link>{" "}
+        first; the submodule it adds already contains GeoMap.
+      </Alert>
+      <Stack spacing={2}>
+        <SectionHeading id="dependencies">Dependencies</SectionHeading>
+        <Typography>
+          GeoMap draws maps with Leaflet. Install it and its React bindings:
+        </Typography>
+        <CodeBlock language="bash">
+          {"yarn add leaflet react-leaflet\nyarn add -D @types/leaflet"}
+        </CodeBlock>
+        <Typography>
+          Vector layers also need protomaps-leaflet. Skip it if you only use
+          raster, WMS, or WMTS layers:
+        </Typography>
+        <CodeBlock language="bash">yarn add protomaps-leaflet</CodeBlock>
+      </Stack>
+      <Stack spacing={2}>
+        <SectionHeading id="paths">Paths</SectionHeading>
+        <Typography>
+          Point the <Code>@forest/geomap</Code> alias at the submodule, next to{" "}
+          <Code>@forest/ui</Code>, in your <Code>tsconfig.json</Code>:
+        </Typography>
+        <CodeBlock language="json">
+          {JSON.stringify(
+            {
+              compilerOptions: {
+                paths: {
+                  "@forest/ui/*": [
+                    "/path/to/imports/forest-ui/packages/forest-ui/src/*",
+                  ],
+                  "@forest/geomap/*": [
+                    "/path/to/imports/forest-ui/packages/forest-geomap/src/*",
+                  ],
+                },
+              },
+              exclude: ["/path/to/imports/forest-ui/packages/**/*"],
+            },
+            null,
+            2
+          )}
+        </CodeBlock>
+        <Typography>and in your Vite config:</Typography>
+        <CodeBlock language="typescript">{viteConfig}</CodeBlock>
+      </Stack>
+      <Stack spacing={2}>
+        <SectionHeading id="stylesheet">Stylesheet</SectionHeading>
+        <Typography>
+          Import Leaflet&apos;s stylesheet once, for example in your root layout
+          or entry file:
+        </Typography>
+        <CodeBlock language="tsx">
+          {'import "leaflet/dist/leaflet.css";'}
+        </CodeBlock>
+      </Stack>
+      <Stack spacing={2}>
+        <SectionHeading id="theme">Theme</SectionHeading>
+        <Typography>
+          GeoMap components can be given default props and style overrides in
+          your MUI theme. To type them, add this import to the file that creates
+          your theme:
+        </Typography>
+        <CodeBlock language="typescript">
+          {'import type {} from "@forest/geomap/themeCssVarsAugmentation";'}
+        </CodeBlock>
+      </Stack>
+      <Stack spacing={2}>
+        <SectionHeading id="ssr">Server-side rendering</SectionHeading>
+        <Typography>
+          Leaflet reads <Code>window</Code> as soon as it is imported, so maps
+          must only render in the browser. Single-page apps need nothing extra.
+          With Next.js, or React Router with server rendering, load the
+          component containing your map on the client only:
+        </Typography>
+        <CodeBlock language="tsx">
+          {`"use client";
+
+import dynamic from "next/dynamic";
+
+const Map = dynamic(() => import("./Map"), { ssr: false });`}
+        </CodeBlock>
+      </Stack>
+      <Typography>
+        You can now import GeoMap components with the{" "}
+        <Code>@forest/geomap</Code> alias. Start with the{" "}
+        <Link href="/docs/forest-geomap/map">Map guide</Link>.
+      </Typography>
+    </Stack>
+  );
+}

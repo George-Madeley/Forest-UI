@@ -3,14 +3,14 @@ import type { Route } from "next";
 import NextLink from "next/link";
 
 import Code from "~/components/code/Code";
-import { forestUiApiSymbols } from "~/gen/api/forestUiApiIndex";
+import { allApiSymbols } from "~/utils/api";
 
 /**
  * API page of each exported name. Names exported more than once are left
  * out as the target would be ambiguous.
  */
 const hrefsByName = new Map(
-  forestUiApiSymbols
+  allApiSymbols
     .filter(
       (symbol, _, symbols) =>
         symbols.filter((other) => other.name === symbol.name).length === 1
@@ -23,7 +23,7 @@ interface LinkedTypeProps {
 }
 
 /**
- * Renders a type as code, linking names of `@forest/ui` exports to their API
+ * Renders a type as code, linking names of library exports to their API
  * pages.
  */
 export default function LinkedType(props: LinkedTypeProps) {
