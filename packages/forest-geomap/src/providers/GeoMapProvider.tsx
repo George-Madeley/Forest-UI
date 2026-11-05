@@ -2,11 +2,12 @@
 
 import useControlled from "@mui/utils/useControlled";
 import type { Map as LeafletMap } from "leaflet";
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 
 import geoMapContext, {
   GeoMapContextValue,
   GeoMapDrawMode,
+  GeoMapLayerEntry,
 } from "../contexts/geoMapContext";
 
 /**
@@ -69,8 +70,25 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
   /** The Leaflet map registered by `GeoMap`. */
   const [map, setMap] = useState<LeafletMap | null>(null);
 
-  /** Active base layer. */
-  const [baseLayer, setBaseLayerState] = useControlled({
+  /** Registered layers, sorted by mount order. */
+  const [layers, setLayers] = useState<GeoMapLayerEntry[]>([]);
+
+  /**
+   * Registers a layer, replacing any with the same name.
+   * @param entry - The layer to register.
+   * @returns a function that unregisters the layer.
+   */
+  const registerLayer = useCallback((entry: GeoMapLayerEntry) => {
+    setLayers((prev) =>
+      [...prev.filter((l) => l.name !== entry.name), entry].sort(
+        (a, b) => a.order - b.order
+      )
+    );
+    return () => setLayers((prev) => prev.filter((l) => l !== entry));
+  }, []);
+
+  /** Chosen base layer, which may not be registered. */
+  const [chosenBaseLayer, setBaseLayerState] = useControlled({
     controlled: props.baseLayer,
     default: props.defaultBaseLayer ?? null,
     name: "GeoMapProvider",
@@ -91,6 +109,21 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     state: "drawMode",
   });
 
+  /** Chosen base layer if registered, otherwise the first base layer. */
+  const baseLayer = layers.some((l) => l.base && l.name === chosenBaseLayer)
+    ? chosenBaseLayer
+    : (layers.find((l) => l.base)?.name ?? null);
+
+  useEffect(() => {
+    if (!map) return;
+    for (const entry of layers) {
+      /** Whether the layer should currently be on the map. */
+      const show = entry.base ? entry.name === baseLayer : entry.visible;
+      if (show && !map.hasLayer(entry.layer)) map.addLayer(entry.layer);
+      else if (!show && map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
+    }
+  }, [map, layers, baseLayer]);
+
   /** Change callbacks, destructured so the memo can depend on them. */
   const { onBaseLayerChange, onFocusChange, onDrawModeChange } = props;
 
@@ -99,6 +132,8 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     () => ({
       map,
       setMap,
+      layers,
+      registerLayer,
       baseLayer,
       /**
        * Switches the active base layer.
@@ -129,6 +164,8 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     }),
     [
       map,
+      layers,
+      registerLayer,
       baseLayer,
       focus,
       drawMode,

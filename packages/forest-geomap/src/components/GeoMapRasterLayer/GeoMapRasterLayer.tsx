@@ -1,0 +1,90 @@
+"use client";
+
+import { useThemeProps } from "@mui/material/styles";
+import { tileLayer } from "leaflet";
+import { useMemo } from "react";
+
+import useGeoMapLayer, { GeoMapLayerProps } from "../../hooks/useGeoMapLayer";
+import { definedOptions } from "../../utils/geoMap";
+
+/**
+ * GeoMap Raster Layer Props
+ */
+export interface GeoMapRasterLayerProps extends GeoMapLayerProps {
+  /**
+   * XYZ tile URL template, e.g.
+   * `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. Supports `{s}`, `{z}`,
+   * `{x}`, `{y}`, and `{r}`.
+   */
+  url: string;
+  /**
+   * Subdomains substituted for `{s}` in `url`.
+   * @default "abc"
+   */
+  subdomains?: string | string[];
+  /**
+   * Highest zoom level the server provides tiles for. Tiles are upscaled
+   * beyond it.
+   */
+  maxNativeZoom?: number;
+  /**
+   * Tile size in pixels.
+   * @default 256
+   */
+  tileSize?: number;
+  /**
+   * Whether the server uses TMS tile numbering, where `y` counts from the
+   * south.
+   * @default false
+   */
+  tms?: boolean;
+}
+
+/**
+ * An XYZ raster tile layer, such as OpenStreetMap. Render inside a `GeoMap` or
+ * `GeoMapProvider`.
+ */
+export default function GeoMapRasterLayer(inProps: GeoMapRasterLayerProps) {
+  /** Props merged with theme default props. */
+  const themedProps: GeoMapRasterLayerProps = useThemeProps({
+    props: inProps,
+    name: "ForestGeoMapRasterLayer",
+  });
+  /** Layer options, destructured for memoisation. */
+  const { url, attribution, minZoom, maxZoom, maxNativeZoom, tileSize, tms } =
+    themedProps;
+  /** `subdomains` as a stable string for memoisation. */
+  const subdomains = [themedProps.subdomains ?? "abc"].flat().join(",");
+
+  /** The Leaflet layer, recreated when its options change. */
+  const layer = useMemo(
+    () =>
+      tileLayer(
+        url,
+        definedOptions({
+          attribution,
+          minZoom,
+          maxZoom,
+          maxNativeZoom,
+          tileSize,
+          tms,
+          subdomains: subdomains.includes(",")
+            ? subdomains.split(",")
+            : subdomains,
+        })
+      ),
+    [
+      url,
+      attribution,
+      minZoom,
+      maxZoom,
+      maxNativeZoom,
+      tileSize,
+      tms,
+      subdomains,
+    ]
+  );
+
+  useGeoMapLayer(layer, "raster", themedProps);
+  return null;
+}

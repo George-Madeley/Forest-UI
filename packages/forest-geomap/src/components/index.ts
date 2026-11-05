@@ -1,2 +1,14 @@
 export { default as GeoMap } from "./GeoMap";
 export * from "./GeoMap";
+export { default as GeoMapControl } from "./GeoMapControl";
+export * from "./GeoMapControl";
+export { default as GeoMapLayerControl } from "./GeoMapLayerControl";
+export * from "./GeoMapLayerControl";
+export { default as GeoMapLoadingIndicator } from "./GeoMapLoadingIndicator";
+export * from "./GeoMapLoadingIndicator";
+export { default as GeoMapRasterLayer } from "./GeoMapRasterLayer";
+export * from "./GeoMapRasterLayer";
+export { default as GeoMapWmsLayer } from "./GeoMapWmsLayer";
+export * from "./GeoMapWmsLayer";
+export { default as GeoMapWmtsLayer } from "./GeoMapWmtsLayer";
+export * from "./GeoMapWmtsLayer";
