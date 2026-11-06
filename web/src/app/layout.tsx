@@ -1,5 +1,4 @@
 import "./globals.css";
-import "katex/dist/katex.min.css";
 
 import NextAppProvider from "@forest/ui/providers/AppProvider/NextAppProvider";
 import DialogsProvider from "@forest/ui/providers/DialogsProvider";

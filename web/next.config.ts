@@ -2,8 +2,6 @@ import createMDX from "@next/mdx";
 import { readFileSync } from "fs";
 import type { NextConfig } from "next";
 import { resolve } from "path";
-import rehypeKatex from "rehype-katex";
-import remarkMath from "remark-math";
 
 import { runPrebuildGenerators } from "./scripts";
 
@@ -87,14 +85,10 @@ export default async function config(): Promise<NextConfig> {
   };
 
   /**
-   * MDX wrapper with math support via remark/rehype plugins.
+   * MDX wrapper, so `.md` and `.mdx` files can be pages.
    */
   const withMDX = createMDX({
     extension: /\.(md|mdx)$/,
-    options: {
-      remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
-    },
   });
 
   return withMDX(nextConfig);
