@@ -104,7 +104,11 @@ await offline.download({ minZoom: 12, maxZoom: 14 });`}
             Outside React, <Code>downloadTiles</Code> from{" "}
             <Code>@forest/geomap/utils/geoMapOffline</Code> and the store
             functions in <Code>@forest/geomap/utils/geoMapTileStore</Code> do
-            the same.
+            the same. <Code>@forest/geomap/utils/geoMapTiles</Code>, which
+            counts and lists the tiles an area needs, and the tile store
+            don&apos;t import Leaflet, so they can also be imported on the
+            server. <Code>geoMapOffline</Code> imports Leaflet, so it only runs
+            in the browser.
           </Typography>
           <Typography>
             Downloaded tiles are saved in batches, one transaction each. If a

@@ -111,6 +111,20 @@ import dynamic from "next/dynamic";
 
 const Map = dynamic(() => import("./Map"), { ssr: false });`}
         </CodeBlock>
+        <Typography>
+          These modules don&apos;t import Leaflet, so they can be imported on
+          the server, e.g. to convert shapes or count tiles in a route handler.
+          Import them by their own path, not from <Code>@forest/geomap</Code>:
+        </Typography>
+        <CodeBlock language="typescript">
+          {`import { fromGeoJSON, toGeoJSON } from "@forest/geomap/utils/geoMap";
+import { countOfflineTiles, latLngToTile } from "@forest/geomap/utils/geoMapTiles";
+import { tileKey } from "@forest/geomap/utils/geoMapTileStore";`}
+        </CodeBlock>
+        <Typography>
+          The tile store&apos;s functions use IndexedDB, so call them in the
+          browser; importing the module on the server is safe.
+        </Typography>
       </Stack>
       <Typography>
         You can now import GeoMap components with the{" "}
