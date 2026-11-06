@@ -1,3 +1,5 @@
+"use client";
+
 import NextLink from "next/link.js";
 import { useRouter } from "next/router.js";
 import { forwardRef, useCallback, useMemo } from "react";

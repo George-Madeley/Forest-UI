@@ -66,7 +66,8 @@ export default function Page() {
             import &#123; IconStatus &#125; from &quot;@forest/ui&quot;;
           </Code>
           , works without any optional peer dependencies installed, and bundlers
-          drop everything you don&apos;t use.
+          drop everything you don&apos;t use. It also works from React Server
+          Components: components, hooks, and contexts are client modules.
         </Typography>
         <Typography>
           Modules that need an optional peer dependency are not exported from{" "}

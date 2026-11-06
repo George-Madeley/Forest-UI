@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext } from "react";
 import { BlockerFunction, Location } from "react-router";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
 import { useBlocker } from "react-router";
 

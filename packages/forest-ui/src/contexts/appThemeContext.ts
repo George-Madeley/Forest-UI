@@ -1,3 +1,5 @@
+"use client";
+
 import { PaletteMode } from "@mui/material/styles";
 import { createContext, Dispatch, SetStateAction } from "react";
 

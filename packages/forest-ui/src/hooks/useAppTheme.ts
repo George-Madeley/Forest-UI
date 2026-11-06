@@ -1,3 +1,5 @@
+"use client";
+
 import { Theme, useTheme } from "@mui/material/styles";
 import { useContext } from "react";
 

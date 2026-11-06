@@ -1,3 +1,5 @@
+"use client";
+
 import NextLink from "next/link.js";
 import { usePathname, useRouter, useSearchParams } from "next/navigation.js";
 import {
