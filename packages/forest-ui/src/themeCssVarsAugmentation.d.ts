@@ -1,3 +1,4 @@
+import type {} from "./components/Account/accountOverrides";
 import type {} from "./components/AwesomeIcon/awesomeIconOverrides";
 import type {} from "./components/CoordinateDdmField/coordinateDdmFieldOverrides";
 import type {} from "./components/CoordinateDecimalField/coordinateDecimalFieldOverrides";

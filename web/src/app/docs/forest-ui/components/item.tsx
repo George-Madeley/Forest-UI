@@ -2,6 +2,7 @@ import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
+import { accountNavItem } from "./Account/item";
 import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { dashboardLayoutNavItem } from "./DashboardLayout/item";
@@ -20,6 +21,7 @@ export const componentsNavItem: NavigationItemExt<Route> = {
   title: "Components",
   description: "A collection of Forest-UI components.",
   children: [
+    accountNavItem,
     awesomeIconNavItem,
     coordinateFieldNavItem,
     dashboardLayoutNavItem,

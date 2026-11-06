@@ -1,0 +1,236 @@
+"use client";
+
+import LogoutIcon from "@mui/icons-material/Logout";
+import { AvatarProps } from "@mui/material/Avatar";
+import Button, { ButtonProps } from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
+import IconButton, { IconButtonProps } from "@mui/material/IconButton";
+import Popover, { PopoverProps } from "@mui/material/Popover";
+import Stack from "@mui/material/Stack";
+import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
+import Tooltip from "@mui/material/Tooltip";
+import { useContext, useId, useState } from "react";
+
+import authenticationContext from "../../contexts/authenticationContext";
+import useSession from "../../hooks/useSession";
+import accountClasses, { accountName } from "./accountClasses";
+import AccountPreview from "./AccountPreview";
+
+/**
+ * Text shown by `Account`.
+ */
+export interface AccountLabels {
+  /** The sign-in button. */
+  signIn: string;
+  /** The sign-out button. */
+  signOut: string;
+  /** Tooltip and accessible name of the avatar button. */
+  account: string;
+}
+
+/**
+ * Props forwarded to each part of `Account`.
+ */
+export interface AccountSlotProps {
+  /** The sign-in button shown while signed out. */
+  signInButton?: Partial<ButtonProps>;
+  /** The avatar button that opens the popover. */
+  avatarButton?: Partial<IconButtonProps>;
+  /** Every avatar. */
+  avatar?: AvatarProps;
+  /** The popover. */
+  popover?: Partial<PopoverProps>;
+  /** The sign-out button. */
+  signOutButton?: Partial<ButtonProps>;
+}
+
+/**
+ * Account props.
+ */
+export interface AccountProps {
+  /** Replaces the default text. */
+  labels?: Partial<AccountLabels>;
+  /** Props forwarded to each part of the component. */
+  slotProps?: AccountSlotProps;
+  /** Class name applied to the root element. */
+  className?: string;
+  /** Styles applied to the root element. */
+  sx?: SxProps<Theme>;
+}
+
+/** Default text of `Account`. */
+const defaultLabels: AccountLabels = {
+  signIn: "Sign in",
+  signOut: "Sign out",
+  account: "Account",
+};
+
+/**
+ * Sign-in button shown while signed out.
+ */
+const AccountSignInButton = styled(Button, {
+  name: accountName,
+  slot: "signInButton",
+  /**
+   * Applies the root and sign-in button overrides.
+   *
+   * @param _props - Unused.
+   * @param styles - Style overrides registered for this component.
+   * @returns The override styles.
+   */
+  overridesResolver: (_props, styles) => [styles.root, styles.signInButton],
+})({ textTransform: "none" });
+
+/**
+ * Avatar button that opens the account popover.
+ */
+const AccountAvatarButton = styled(IconButton, {
+  name: accountName,
+  slot: "avatarButton",
+  /**
+   * Applies the root and avatar button overrides.
+   *
+   * @param _props - Unused.
+   * @param styles - Style overrides registered for this component.
+   * @returns The override styles.
+   */
+  overridesResolver: (_props, styles) => [styles.root, styles.avatarButton],
+})({ padding: 4 });
+
+/**
+ * Popover with the user's details and the sign-out button.
+ */
+const AccountPopover = styled(Popover, {
+  name: accountName,
+  slot: "popover",
+})({});
+
+/**
+ * Row holding the sign-out button.
+ */
+const AccountFooter = styled(Stack, {
+  name: accountName,
+  slot: "footer",
+})(({ theme }) => ({
+  flexDirection: "row",
+  justifyContent: "flex-end",
+  padding: theme.spacing(1),
+}));
+
+/**
+ * Sign-out button.
+ */
+const AccountSignOutButton = styled(Button, {
+  name: accountName,
+  slot: "signOutButton",
+})({ textTransform: "none" });
+
+/**
+ * Shows the signed-in user's avatar, which opens a popover with their details
+ * and a sign-out button, or a sign-in button while signed out. Reads the
+ * session and sign-in actions passed to `AppProvider`. Renders nothing when
+ * signed out without `authentication`.
+ *
+ * @param inProps - The component props.
+ * @returns The account element.
+ */
+export default function Account(inProps: AccountProps) {
+  /** Props merged with theme default props for `ForestAccount`. */
+  const themedProps: AccountProps = useThemeProps({
+    props: inProps,
+    name: accountName,
+  });
+  /** Props forwarded to the parts, and the root's class name and styles. */
+  const { slotProps, className, sx } = themedProps;
+  /** Text of the component. */
+  const labels = { ...defaultLabels, ...themedProps.labels };
+  /** The current session. */
+  const session = useSession();
+  /** Sign-in and sign-out actions, if provided. */
+  const authentication = useContext(authenticationContext);
+  /** Element the popover is anchored to while open. */
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  /** Id linking the avatar button to the popover. */
+  const popoverId = useId();
+
+  /** Class names of the root element. */
+  const rootClassName = (slot: string) =>
+    [accountClasses.root, slot, className ?? ""].join(" ");
+
+  /** The signed-in user, if any. */
+  const user = session?.user;
+  if (!user) {
+    if (!authentication) return null;
+    return (
+      <AccountSignInButton
+        disableElevation
+        onClick={() => authentication.signIn()}
+        size="small"
+        sx={sx}
+        variant="contained"
+        {...slotProps?.signInButton}
+        className={rootClassName(accountClasses.signInButton)}
+      >
+        {labels.signIn}
+      </AccountSignInButton>
+    );
+  }
+
+  /** Whether the popover is open. */
+  const open = anchorEl !== null;
+
+  return (
+    <>
+      <Tooltip title={labels.account}>
+        <AccountAvatarButton
+          aria-controls={open ? popoverId : undefined}
+          aria-expanded={open}
+          aria-haspopup="true"
+          aria-label={labels.account}
+          onClick={(event) => setAnchorEl(event.currentTarget)}
+          sx={sx}
+          {...slotProps?.avatarButton}
+          className={rootClassName(accountClasses.avatarButton)}
+        >
+          <AccountPreview avatarProps={slotProps?.avatar} user={user} />
+        </AccountAvatarButton>
+      </Tooltip>
+      <AccountPopover
+        anchorEl={anchorEl}
+        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+        id={popoverId}
+        onClose={() => setAnchorEl(null)}
+        open={open}
+        transformOrigin={{ horizontal: "right", vertical: "top" }}
+        {...slotProps?.popover}
+        className={accountClasses.popover}
+      >
+        <AccountPreview
+          avatarProps={slotProps?.avatar}
+          user={user}
+          variant="expanded"
+        />
+        {authentication && (
+          <>
+            <Divider />
+            <AccountFooter className={accountClasses.footer}>
+              <AccountSignOutButton
+                onClick={() => {
+                  setAnchorEl(null);
+                  authentication.signOut();
+                }}
+                size="small"
+                startIcon={<LogoutIcon />}
+                variant="outlined"
+                {...slotProps?.signOutButton}
+                className={accountClasses.signOutButton}
+              >
+                {labels.signOut}
+              </AccountSignOutButton>
+            </AccountFooter>
+          </>
+        )}
+      </AccountPopover>
+    </>
+  );
+}
