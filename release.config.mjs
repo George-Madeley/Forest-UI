@@ -47,7 +47,7 @@ export default {
         // upcoming version before releasing.
         verifyReleaseCmd: "echo ${nextRelease.version} > .release-version",
         prepareCmd:
-          "ts-node ./scripts/sync-versions ${nextRelease.version} && ts-node ./scripts/sync-issue-templates ${nextRelease.version} && yarn",
+          "ts-node ./scripts/sync-versions ${nextRelease.version} && ts-node ./scripts/sync-issue-templates ${nextRelease.version} && yarn install --no-immutable",
       },
     ],
     [
