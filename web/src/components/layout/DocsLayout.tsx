@@ -41,7 +41,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
           <Stack direction="row" sx={{ flex: 1 }}>
             <Stack sx={{ flex: 1, alignItems: "center" }}>
               <LibrarySearch
-                options={props.docs.searchOptions}
+                indexUrl={`${library?.href}/search.json`}
                 sx={{
                   maxWidth: { xs: "100%", sm: "75%", md: "50%" },
                   minWidth: { xs: 0, md: "300px" },

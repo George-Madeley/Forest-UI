@@ -11,7 +11,7 @@ import { SxProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import { useForkRef } from "@mui/material/utils";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import {
   DocsSearchOption,
@@ -21,7 +21,10 @@ import {
 } from "~/utils/docsSearch";
 
 interface LibrarySearchProps {
-  options: DocsSearchOption[];
+  /**
+   * URL of the library's search index, fetched when the box is first used.
+   */
+  indexUrl: string;
   sx?: SxProps;
 }
 
@@ -99,6 +102,20 @@ function TagHighlightInput({
 export default function LibrarySearch(props: LibrarySearchProps) {
   const router = useRouter();
   const [inputValue, setInputValue] = useState("");
+  const [options, setOptions] = useState<DocsSearchOption[] | null>(null);
+  const loading = useRef(false);
+
+  const loadIndex = useCallback(async () => {
+    if (options || loading.current) return;
+    loading.current = true;
+    try {
+      const response = await fetch(props.indexUrl);
+      if (response.ok) setOptions(await response.json());
+    } finally {
+      // Allows a retry on the next focus if the request failed.
+      loading.current = false;
+    }
+  }, [options, props.indexUrl]);
 
   return (
     <Autocomplete
@@ -114,6 +131,8 @@ export default function LibrarySearch(props: LibrarySearchProps) {
         option.title === value.title &&
         option.kind === value.kind
       }
+      loading={!options}
+      loadingText="Loading search…"
       noOptionsText={`No results. Filter with ${Object.keys(docsSearchTags)
         .map((tag) => `${tag}:`)
         .join(" ")}`}
@@ -122,10 +141,12 @@ export default function LibrarySearch(props: LibrarySearchProps) {
         setInputValue("");
         router.push(option.href);
       }}
+      onFocus={loadIndex}
       onInputChange={(_, value, reason) => {
         if (reason !== "selectOption") setInputValue(value);
       }}
-      options={props.options}
+      onOpen={loadIndex}
+      options={options ?? []}
       renderInput={(params) => (
         <TextField
           {...params}
