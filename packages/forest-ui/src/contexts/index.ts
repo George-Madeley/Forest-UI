@@ -1,13 +1,9 @@
-export { default as blockerContext } from "./blockerContext";
-export * from "./blockerContext";
 export { default as dashboardContext } from "./dashboardContext";
 export * from "./dashboardContext";
 export { default as dialogsContext } from "./dialogsContext";
 export * from "./dialogsContext";
 export { default as downloadContext } from "./downloadContext";
 export * from "./downloadContext";
-export { default as notiContext } from "./notiContext";
-export * from "./notiContext";
 export { default as routerContext } from "./routerContext";
 export * from "./routerContext";
 export { default as windowContext } from "./windowContext";

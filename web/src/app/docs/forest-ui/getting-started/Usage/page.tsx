@@ -3,10 +3,39 @@ import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
 import SectionHeading from "~/components/layout/SectionHeading";
+
+/** Modules left out of `@forest/ui` because they need an optional peer. */
+const deepImportOnly: [path: string, needs: string][] = [
+  [
+    "@forest/ui/components/AwesomeIcon",
+    "@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome",
+  ],
+  ["@forest/ui/components/InfoLabel", "notistack"],
+  ["@forest/ui/components/NotiAlert", "notistack"],
+  ["@forest/ui/components/PasswordField", "zxcvbn"],
+  ["@forest/ui/components/PhoneField", "react-international-phone"],
+  ["@forest/ui/contexts/blockerContext", "react-router"],
+  ["@forest/ui/contexts/notiContext", "notistack"],
+  ["@forest/ui/hooks/useBlocker", "react-router"],
+  ["@forest/ui/hooks/useNoti", "notistack"],
+  [
+    "@forest/ui/modules/grpc",
+    "nice-grpc-web, nice-grpc-common, @tanstack/react-query",
+  ],
+  ["@forest/ui/providers/BlockerProvider", "react-router"],
+  ["@forest/ui/providers/DownloadProvider", "react-router"],
+  ["@forest/ui/providers/NotiProvider", "notistack"],
+];
 
 export default function Page() {
   return (
@@ -32,18 +61,42 @@ export default function Page() {
         <SectionHeading id="optimizations">Optimizations</SectionHeading>
         <Typography variant="h5">Optimizations</Typography>
         <Typography>
-          You may have noticed that you get dependency errors if you import
-          directly from <Code>@forest/ui</Code> i.e.:{" "}
-        </Typography>
-        <Code>import &#123; InfoLabel &#125; from &quot;@forest/ui&quot;;</Code>
-        <Typography>
-          without installing all of the peer-dependencies that all the component
-          require. This is because you are unintentionally importing every
-          function Forest-UI provides into your app then selecting the one to
-          use resulting in dependency issues.
+          Importing from <Code>@forest/ui</Code> itself, i.e.{" "}
+          <Code>
+            import &#123; IconStatus &#125; from &quot;@forest/ui&quot;;
+          </Code>
+          , works without any optional peer dependencies installed, and bundlers
+          drop everything you don&apos;t use.
         </Typography>
         <Typography>
-          To solve this, you need to use the direct imports of the files i.e.:
+          Modules that need an optional peer dependency are not exported from{" "}
+          <Code>@forest/ui</Code>. Import them from their own path, and install
+          the package they need:
+        </Typography>
+        <TableContainer>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell>Import from</TableCell>
+                <TableCell>Needs</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {deepImportOnly.map(([path, needs]) => (
+                <TableRow key={path}>
+                  <TableCell>
+                    <Code>{path}</Code>
+                  </TableCell>
+                  <TableCell>
+                    <Code>{needs}</Code>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Typography>
+          Direct imports are recommended for everything else too, i.e.:
         </Typography>
         <Code>
           import InfoLabel from &quot;@forest/ui/components/InfoLabel&quot;;

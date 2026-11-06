@@ -141,6 +141,9 @@
     "clean": "rm -rf dist",
     "dev": "vite build --watch"
   },
+  "sideEffects": [
+    "**/overrides.*"
+  ],
   "type": "module",
   "types": "./dist/types/index.d.ts",
   "version": "1.0.0"
