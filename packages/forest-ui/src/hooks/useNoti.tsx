@@ -77,7 +77,7 @@ export default function useNoti(): UseNotiReturn {
 
   if (context === undefined) {
     throw new Error(
-      "`useNotification()` hook can only be called within a Notification Provider"
+      "`useNoti()` hook can only be called within a `NotiProvider`"
     );
   }
 
