@@ -12,7 +12,7 @@ import type {} from "./components/NotiAlert/notiAlertOverrides";
 import type {} from "./components/NotiDrawer/notiDrawerOverrides";
 import type {} from "./components/PageContainer/pageContainerOverrides";
 import type {} from "./components/PasswordField/passwordFieldOverrides";
-import type {} from "./components/PasswordField/phoneFieldOverrides";
+import type {} from "./components/PhoneField/phoneFieldOverrides";
 import type {} from "./components/PlateButton/plateButtonOverrides";
 import type {} from "./components/ResponsiveButton/responsiveButtonOverrides";
 import type {} from "./components/ToggleForm/toggleFormOverrides";
