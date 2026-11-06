@@ -29,6 +29,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -127,6 +128,8 @@ export interface DashboardLayoutProps<
   navigation: LayoutNavigation<TRoute>;
   /**
    * Whether the sidebar should start collapsed in desktop size screens.
+   * Until the user opens or closes the drawer, it follows this default for the
+   * current viewport, including after server rendering.
    *
    * @defaultValue false
    */
@@ -484,14 +487,25 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
     const hasTransitions = isSm && (!props.disableCollapsibleSidebar || isMd);
 
     /**
+     * Drawer state for the current viewport before the user changes it.
+     */
+    const defaultDrawerState: DrawerState =
+      viewport !== "desktop"
+        ? "collapsed"
+        : props.disableCollapsibleSidebar || !props.defaultSidebarCollapsed
+          ? "expanded"
+          : "mini";
+
+    /**
      * Primary drawer state.
      */
-    const [drawerState, setDrawerState] = useState<DrawerState>(() => {
-      if (viewport !== "desktop") return "collapsed";
-      if (props.disableCollapsibleSidebar) return "expanded";
-      if (props.defaultSidebarCollapsed) return "mini";
-      return "expanded";
-    });
+    const [drawerState, setDrawerState] =
+      useState<DrawerState>(defaultDrawerState);
+
+    /**
+     * Whether the drawer has been opened or closed since mount.
+     */
+    const drawerChangedRef = useRef(false);
 
     /**
      * Whether drawer is currently expanded/open.
@@ -520,6 +534,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      */
     const setDrawerExpanded: Dispatch<SetStateAction<boolean>> = useCallback(
       (value) => {
+        drawerChangedRef.current = true;
         setDrawerState((prev) => {
           switch (viewport) {
             case "desktop": {
@@ -545,13 +560,19 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
     );
 
     /**
-     * Normalizes drawer state after viewport changes.
+     * Normalizes drawer state after viewport changes. Until the drawer is
+     * changed, it follows the default for the viewport, as `useMediaQuery`
+     * reports `false` during server rendering and hydration.
      */
     useEffect(() => {
+      if (!drawerChangedRef.current) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setDrawerState(defaultDrawerState);
+        return;
+      }
       if (!drawerExpanded) {
         switch (viewport) {
           case "desktop":
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setDrawerState((prev) => {
               if (props.disableCollapsibleSidebar) return "expanded";
               return prev === "collapsed" ? "mini" : prev;
@@ -563,7 +584,12 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
             break;
         }
       }
-    }, [drawerExpanded, props.disableCollapsibleSidebar, viewport]);
+    }, [
+      defaultDrawerState,
+      drawerExpanded,
+      props.disableCollapsibleSidebar,
+      viewport,
+    ]);
 
     /**
      * Tracks expanded transition completion.

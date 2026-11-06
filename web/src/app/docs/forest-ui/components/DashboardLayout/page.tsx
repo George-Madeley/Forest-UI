@@ -110,6 +110,8 @@ export default async function Page() {
             Set <Code>defaultSidebarCollapsed</Code> to start the desktop drawer
             in its mini state, or <Code>disableCollapsibleSidebar</Code> to
             force the drawer to remain fully expanded on desktop and tablet.
+            Until the user opens or closes the drawer, it follows the default
+            for the current screen size, including after server rendering.
           </Typography>
 
           <CodePreview code={collapsibleExample} language="tsx">
