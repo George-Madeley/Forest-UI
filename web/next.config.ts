@@ -34,9 +34,12 @@ export default async function config(): Promise<NextConfig> {
   }
 
   /**
-   * Root package metadata for embedding app version at build/runtime.
+   * Workspace root package metadata. semantic-release versions the root
+   * package, so it holds the released version.
    */
-  const rootPkg = JSON.parse(readFileSync("./package.json", "utf8"));
+  const rootPkg = JSON.parse(
+    readFileSync(resolve(process.cwd(), "..", "package.json"), "utf8")
+  );
 
   /**
    * Application version exposed to the browser via NEXT_PUBLIC_APP_VERSION.
