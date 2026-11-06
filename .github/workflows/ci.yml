@@ -34,13 +34,31 @@ jobs:
         run: yarn lint
 
       - name: Build
-        run: yarn workspaces foreach -Ap --topological-dev run build
+        run: |
+          # The docs site is built by the Dockerize stage.
+          yarn workspaces foreach -Ap --topological-dev --exclude web run build
 
+      - name: Version
+        run: |
+          # A dry run writes the upcoming version to .release-version. On
+          # branches that don't release, use the current version.
+          rm -f .release-version && yarn release --dry-run
+          if [ -f .release-version ]; then
+            version=$(cat .release-version)
+          else
+            version=$(node -p "require('./package.json').version")
+          fi
+          echo "Image version: $version"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Before release, so a failing image stops the release.
       - name: Dockerize
         run: |
-          docker build -f Dockerfile.deploy -t forest/ui:latest .
-          docker run --rm forest/ui:latest -h
-          docker save forest/ui:latest | gzip > forest_ui-latest-docker.tar.gz
+          docker build -f Dockerfile.deploy --build-arg APP_VERSION=$APP_VERSION -t forest/ui:$APP_VERSION -t forest/ui:latest .
+          ./scripts/docker-smoke-test.sh forest/ui:$APP_VERSION
+          docker save forest/ui:$APP_VERSION forest/ui:latest | gzip > forest_ui-$APP_VERSION-docker.tar.gz
 
       - name: Upload the Docker image
         uses: actions/upload-artifact@v4

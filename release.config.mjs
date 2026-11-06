@@ -43,6 +43,9 @@ export default {
     [
       "@semantic-release/exec",
       {
+        // Also runs in `--dry-run`, so CI can tag the Docker image with the
+        // upcoming version before releasing.
+        verifyReleaseCmd: "echo ${nextRelease.version} > .release-version",
         prepareCmd:
           "ts-node ./scripts/sync-versions ${nextRelease.version} && yarn",
       },

@@ -41,8 +41,10 @@ export default async function config(): Promise<NextConfig> {
 
   /**
    * Application version exposed to the browser via NEXT_PUBLIC_APP_VERSION.
+   * CI sets `APP_VERSION` to the upcoming release when it builds the image
+   * before the release bumps package.json.
    */
-  const appVersion = rootPkg.version ?? "0.0.0";
+  const appVersion = process.env.APP_VERSION || rootPkg.version || "0.0.0";
 
   /**
    * Base Next.js configuration, prior to MDX wrapping.
