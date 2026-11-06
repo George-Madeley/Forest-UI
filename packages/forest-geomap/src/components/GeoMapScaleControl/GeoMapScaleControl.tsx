@@ -169,6 +169,8 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
 
   useEffect(() => {
     if (!map) return;
+    /** Bars last shown, to skip identical updates. */
+    let last: ScaleBar[] | null = null;
     /** Measures the map and rebuilds the bars. */
     const update = () => {
       /** Vertical centre of the map. */
@@ -193,12 +195,21 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
             "mi"
           )
         );
+      if (
+        last?.length === next.length &&
+        last.every(
+          (bar, i) => bar.label === next[i].label && bar.width === next[i].width
+        )
+      )
+        return;
+      last = next;
       setBars(next);
     };
     update();
-    map.on("move zoom resize", update);
+    // As Leaflet's scale control does, rather than on every frame of a pan.
+    map.on("zoomend moveend resize", update);
     return () => {
-      map.off("move zoom resize", update);
+      map.off("zoomend moveend resize", update);
     };
   }, [map, maxWidth, unit]);
 

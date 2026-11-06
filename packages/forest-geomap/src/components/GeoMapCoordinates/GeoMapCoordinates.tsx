@@ -105,13 +105,31 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
     if (!map) return;
     /** Whether the pointer is over the map. */
     let pointer: { lat: number; lng: number } | null = null;
+    /** Position last shown, to skip identical updates. */
+    let last: { lat: number; lng: number; zoom: number } | null = null;
+    /** Pending animation frame, so updates happen at most once per frame. */
+    let frame: number | null = null;
     /** Shows the pointer or the centre. */
-    const update = () => {
+    const show = () => {
+      frame = null;
       /** The map's centre. */
       const center = map.getCenter();
       /** The position to show. */
       const shown = pointer ?? { lat: center.lat, lng: center.lng };
-      setView({ ...shown, zoom: map.getZoom() });
+      /** The zoom level. */
+      const zoom = map.getZoom();
+      if (
+        last?.lat === shown.lat &&
+        last.lng === shown.lng &&
+        last.zoom === zoom
+      )
+        return;
+      last = { ...shown, zoom };
+      setView(last);
+    };
+    /** Schedules an update for the next frame. */
+    const update = () => {
+      frame ??= requestAnimationFrame(show);
     };
     /**
      * Follows the pointer.
@@ -126,13 +144,14 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
       pointer = null;
       update();
     };
-    update();
+    show();
     map.on("move zoomend", update);
     if (source === "cursor") {
       map.on("mousemove", onMouseMove);
       map.on("mouseout", onMouseOut);
     }
     return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
       map.off("move zoomend", update);
       map.off("mousemove", onMouseMove);
       map.off("mouseout", onMouseOut);

@@ -1,7 +1,7 @@
 "use client";
 
 import type { LatLngBounds, PathOptions } from "leaflet";
-import { ReactNode, useEffect, useId, useMemo } from "react";
+import { ReactNode, useEffect, useId, useMemo, useState } from "react";
 
 import useGeoMap from "./useGeoMap";
 import useGeoMapColor, { GeoMapColor } from "./useGeoMapColor";
@@ -123,14 +123,52 @@ export default function useGeoMapShape<Shape>(
 }
 
 /**
- * Returns `value`, keeping the same instance while its JSON is unchanged. Stops
- * react-leaflet from moving layers, and interrupting drags, when a parent
- * re-renders with equal but new arrays.
- * @param value - A JSON-serialisable value.
- * @returns A value-stable copy of `value`.
+ * Compares numbers, strings, and nested arrays and plain objects of them.
+ * @param a - First value.
+ * @param b - Second value.
+ * @returns `true` if the values are equal element by element.
+ */
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a))
+    return (
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((item, index) => sameValue(item, b[index]))
+    );
+  if (
+    !a ||
+    !b ||
+    typeof a !== "object" ||
+    typeof b !== "object" ||
+    Array.isArray(b)
+  )
+    return false;
+  /** Keys of `a`. */
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) =>
+      sameValue(
+        (a as Record<string, unknown>)[key],
+        (b as Record<string, unknown>)[key]
+      )
+    )
+  );
+}
+
+/**
+ * Returns `value`, keeping the previous instance while it is equal element by
+ * element. Stops react-leaflet from moving layers, and interrupting drags,
+ * when a parent re-renders with equal but new arrays. Treat `value` as
+ * immutable; changes made in place are not detected.
+ * @param value - Numbers, or nested arrays and plain objects of them.
+ * @returns `value`, or an equal earlier instance.
  */
 export function useStableValue<T>(value: T): T {
-  /** JSON of the value. */
-  const json = JSON.stringify(value);
-  return useMemo(() => JSON.parse(json) as T, [json]);
+  /** The instance last returned. */
+  const [stable, setStable] = useState(value);
+  if (stable === value || sameValue(stable, value)) return stable;
+  setStable(value);
+  return value;
 }

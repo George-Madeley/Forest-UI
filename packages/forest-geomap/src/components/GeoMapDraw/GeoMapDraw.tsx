@@ -219,11 +219,6 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
       setPoints(next);
     };
 
-    /**
-     * Tracks the mouse for the preview.
-     * @param event - The mouse event.
-     */
-    const onMouseMove = (event: LeafletMouseEvent) => setCursor(event.latlng);
     /** Removes the last point. */
     const undo = () => setPoints((prev) => prev.slice(0, -1));
     /**
@@ -244,12 +239,10 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
     };
 
     map.on("click", onClick);
-    map.on("mousemove", onMouseMove);
     map.on("contextmenu", undo);
     map.on("keydown", onKeyDown);
     return () => {
       map.off("click", onClick);
-      map.off("mousemove", onMouseMove);
       map.off("contextmenu", undo);
       map.off("keydown", onKeyDown);
     };
@@ -264,6 +257,22 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
     maxVertices,
     snapDistance,
   ]);
+
+  /** Whether a shape is in progress, so the preview follows the mouse. */
+  const drawing = !!drawMode && points.length > 0;
+  useEffect(() => {
+    if (!map || !drawing) return;
+    /**
+     * Tracks the mouse for the preview.
+     * @param event - The mouse event.
+     */
+    const onMouseMove = (event: LeafletMouseEvent) => setCursor(event.latlng);
+    map.on("mousemove", onMouseMove);
+    return () => {
+      map.off("mousemove", onMouseMove);
+      setCursor(null);
+    };
+  }, [map, drawing]);
 
   /** Style of the shape in progress. */
   const pathOptions = useMemo<PathOptions>(

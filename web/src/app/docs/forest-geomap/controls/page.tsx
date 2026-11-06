@@ -64,7 +64,8 @@ export default async function Page() {
                 <Code>GeoMapScaleControl</Code>: a scale bar in{" "}
                 <Code>&quot;metric&quot;</Code>,{" "}
                 <Code>&quot;imperial&quot;</Code>, or{" "}
-                <Code>&quot;both&quot;</Code> units.
+                <Code>&quot;both&quot;</Code> units. It updates when the map
+                stops moving or zooming, as Leaflet&apos;s scale control does.
               </Typography>
             </BulletListItem>
             <BulletListItem>
@@ -73,7 +74,8 @@ export default async function Page() {
                 or, with <Code>source=&quot;cursor&quot;</Code>, the pointer, in{" "}
                 <Code>&quot;decimal&quot;</Code>, <Code>&quot;DDM&quot;</Code>,
                 or <Code>&quot;DMS&quot;</Code> format. Use{" "}
-                <Code>formatter</Code> for other formats such as MGRS.
+                <Code>formatter</Code> for other formats such as MGRS. The
+                readout updates at most once per animation frame.
               </Typography>
             </BulletListItem>
             <BulletListItem>
