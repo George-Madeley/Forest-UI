@@ -15,6 +15,7 @@ COPY .yarnrc.yml* ./
 COPY package.json yarn.lock ./
 
 # Copy all workspace package.json files
+COPY packages/forest-geomap/package.json ./packages/forest-geomap/
 COPY packages/forest-ui/package.json ./packages/forest-ui/
 COPY tests/package.json ./tests/
 COPY web/package.json ./web/
@@ -41,6 +42,7 @@ COPY . .
 # Build the Next.js app
 WORKDIR /app
 RUN yarn workspace @forest/ui build
+RUN yarn workspace @forest/geomap build
 RUN yarn workspace web build
 
 # Production image, copy all the files and run next

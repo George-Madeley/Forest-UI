@@ -34,7 +34,7 @@ jobs:
         run: yarn lint
 
       - name: Build
-        run: yarn workspaces foreach -Apt run build
+        run: yarn workspaces foreach -Ap --topological-dev run build
 
       - name: Dockerize
         run: |
