@@ -43,7 +43,9 @@ export default async function Page() {
             through <Code>useGeoMap().map</Code>. With{" "}
             <Code>scrollWheelZoom=&quot;focus&quot;</Code>, the scroll wheel
             only zooms once the map has been clicked, so the page can scroll
-            past it.
+            past it. Unlike <Code>center</Code> and <Code>zoom</Code>,{" "}
+            <Code>scrollWheelZoom</Code> can be changed after the map is
+            created.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

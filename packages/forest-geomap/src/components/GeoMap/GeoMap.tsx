@@ -10,13 +10,13 @@ import {
 import type {
   LatLngBoundsExpression,
   LatLngExpression,
-  Map as LeafletMap,
   MapOptions,
 } from "leaflet";
 import {
   FocusEvent,
   forwardRef,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -61,7 +61,8 @@ export interface GeoMapProps {
   maxBounds?: LatLngBoundsExpression | false;
   /**
    * Scroll-wheel zooming. With `"focus"`, the map only zooms on scroll once
-   * it has been clicked or tabbed into, so the page can scroll past it.
+   * it has been clicked or tabbed into, so the page can scroll past it. Can
+   * be changed after the map is created.
    * @default true
    */
   scrollWheelZoom?: boolean | "focus";
@@ -249,11 +250,26 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
       props.attributionPrefix ??
       '<a href="https://leafletjs.com" target="_blank">Leaflet</a>';
 
+    // MapContainer only reads `scrollWheelZoom` when the map is created.
     useEffect(() => {
-      if (!map || scrollWheelZoom !== "focus") return;
-      if (focused) map.scrollWheelZoom.enable();
+      if (!map) return;
+      if (scrollWheelZoom === true || (scrollWheelZoom === "focus" && focused))
+        map.scrollWheelZoom.enable();
       else map.scrollWheelZoom.disable();
     }, [map, scrollWheelZoom, focused]);
+
+    /**
+     * Stores the root element and forwards it to `ref`.
+     * @param node - The root element, or `null` on unmount.
+     */
+    const setRoot = useCallback(
+      (node: HTMLDivElement | null) => {
+        rootRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref]
+    );
 
     useEffect(() => {
       map?.attributionControl?.setPrefix(attributionPrefix);
@@ -292,11 +308,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
         onBlur={onBlur}
         onFocus={() => setFocused(true)}
         ownerState={ownerState}
-        ref={(node: HTMLDivElement | null) => {
-          rootRef.current = node;
-          if (typeof ref === "function") ref(node);
-          else if (ref) ref.current = node;
-        }}
+        ref={setRoot}
         sx={props.sx}
       >
         <MapContainer
@@ -311,7 +323,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
           maxBoundsViscosity={props.mapOptions?.maxBoundsViscosity ?? 1}
           maxZoom={props.maxZoom ?? 18}
           minZoom={props.minZoom ?? 2}
-          ref={(instance: LeafletMap | null) => setMap(instance)}
+          ref={setMap}
           scrollWheelZoom={scrollWheelZoom === true}
           zoom={props.zoom ?? 2}
           zoomControl={props.zoomControl ?? false}
