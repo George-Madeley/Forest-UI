@@ -1,10 +1,10 @@
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "fs";
+import { copyFileSync, mkdirSync, readFileSync } from "fs";
 import { glob } from "glob";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
 import preserveDirectives from "rollup-preserve-directives";
 import { fileURLToPath } from "url";
-import { defineConfig } from "vite";
+import { defineConfig, Plugin } from "vite";
 import dts, { PluginOptions as DtsPluginOptions } from "vite-plugin-dts";
 
 const packageJson = JSON.parse(
@@ -16,6 +16,7 @@ const peerDeps = [
   ...Object.keys(packageJson.peerDependencies || {}),
   "react/jsx-runtime",
   "react/jsx-dev-runtime",
+  "@emotion",
   "@mui",
   "@toolpad",
 ];
@@ -27,6 +28,29 @@ const dtsPluginOptions: DtsPluginOptions = {
   exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx"],
 };
 
+/**
+ * Copies hand-written declaration files, such as the `*Overrides.d.ts` theme
+ * augmentations, into `dist/types`. vite-plugin-dts only emits declarations
+ * for compiled files.
+ */
+function copyDeclarations(): Plugin {
+  return {
+    name: "copy-declarations",
+    apply: "build",
+    closeBundle() {
+      for (const file of glob.sync("src/**/*.d.ts")) {
+        const dest = resolve(
+          __dirname,
+          "dist/types",
+          file.replace(/^src[/\\]/, "")
+        );
+        mkdirSync(dirname(dest), { recursive: true });
+        copyFileSync(resolve(__dirname, file), dest);
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     preserveDirectives(),
@@ -37,6 +61,7 @@ export default defineConfig({
       ...dtsPluginOptions,
       outDir: "dist/types",
     }),
+    copyDeclarations(),
   ],
   build: {
     lib: {

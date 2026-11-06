@@ -87,6 +87,14 @@ export default function Page() {
         <CodeBlock language="typescript">
           {'import type {} from "@forest/geomap/themeCssVarsAugmentation";'}
         </CodeBlock>
+        <Typography>
+          To type a single component instead, import its overrides, for example:
+        </Typography>
+        <CodeBlock language="typescript">
+          {
+            'import type {} from "@forest/geomap/components/GeoMap/geoMapOverrides";'
+          }
+        </CodeBlock>
       </Stack>
       <Stack spacing={2}>
         <SectionHeading id="ssr">Server-side rendering</SectionHeading>
@@ -108,6 +116,11 @@ const Map = dynamic(() => import("./Map"), { ssr: false });`}
         You can now import GeoMap components with the{" "}
         <Code>@forest/geomap</Code> alias. Start with the{" "}
         <Link href="/docs/forest-geomap/map">Map guide</Link>.
+      </Typography>
+      <Typography>
+        The package has no side effects, so bundlers drop the components you
+        don&apos;t use, even when importing from <Code>@forest/geomap</Code>{" "}
+        itself.
       </Typography>
     </Stack>
   );
