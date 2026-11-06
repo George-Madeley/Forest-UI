@@ -146,7 +146,11 @@ export default async function Page() {
                   <TableCell>
                     Uses <Code>usePathname</Code>, <Code>useSearchParams</Code>,
                     and <Code>useRouter</Code> from <Code>next/navigation</Code>
-                    . Renders links with <Code>next/link</Code>.
+                    . Renders links with <Code>next/link</Code>.{" "}
+                    <Code>useSearchParams</Code> is read inside its own{" "}
+                    <Code>Suspense</Code> boundary, so prerendered pages keep
+                    their server-rendered content; <Code>searchParams</Code> is
+                    empty until the page hydrates.
                   </TableCell>
                 </TableRow>
                 <TableRow>

@@ -30,16 +30,16 @@ export default async function Page() {
             Usage
           </SectionHeading>
           <Typography>
-            The hook creates an object called <Code>windowSize</Code> that
-            contains the width and height of the browser window and sets the
-            initial state using the
-            <Code>window.innerWidth</Code> and <Code>window.innerHeight</Code>{" "}
-            properties.
+            The hook returns the width and height of the browser window, read
+            from <Code>window.innerWidth</Code> and{" "}
+            <Code>window.innerHeight</Code>, and updates them whenever the
+            window is resized.
           </Typography>
           <Typography>
-            It uses the <Code>useEventListener</Code> hook to add a resize event
-            listener to the window object and updates the state with the new
-            width and height of the window when the event occurs.
+            It is safe to use in server-rendered pages. There is no window on
+            the server, so the width and height are <Code>0</Code> during server
+            rendering and while the page hydrates, and the real size follows
+            immediately after.
           </Typography>
           <Typography>
             It returns the <Code>windowSize</Code> object, which contains the

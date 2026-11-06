@@ -1,6 +1,13 @@
 import NextLink from "next/link.js";
 import { usePathname, useRouter, useSearchParams } from "next/navigation.js";
-import { forwardRef, useCallback, useMemo } from "react";
+import {
+  forwardRef,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { LinkProps } from "../../components/Link";
 import { Navigate, Router } from "../../types/router";
@@ -27,13 +34,42 @@ const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   }
 );
 /**
+ * Reports the current search parameters.
+ *
+ * `useSearchParams` makes Next.js render the nearest `Suspense` boundary on the
+ * client only when a route is prerendered, so it is kept in this component and
+ * its own boundary instead of opting the whole app out of server rendering.
+ *
+ * @param props - Receives the search parameters whenever they change.
+ * @param props.onChange - Called with a copy of the search parameters.
+ * @returns Nothing.
+ */
+function SearchParamsReader(props: {
+  onChange: (searchParams: URLSearchParams) => void;
+}) {
+  /** Current search parameters. */
+  const searchParams = useSearchParams();
+  /** Change callback, destructured for the effect's dependencies. */
+  const { onChange } = props;
+
+  useEffect(() => {
+    onChange(new URLSearchParams(searchParams.toString()));
+  }, [searchParams, onChange]);
+
+  return null;
+}
+
+/**
  * @ignore - internal component.
  */
 export default function NextAppProviderApp(props: AppProviderProps) {
   /** Current pathname. */
   const pathname = usePathname();
-  /** Current search parameters. */
-  const searchParams = useSearchParams();
+  /**
+   * Current search parameters. Empty during server rendering and hydration,
+   * then kept in sync by {@link SearchParamsReader}.
+   */
+  const [searchParams, setSearchParams] = useState(() => new URLSearchParams());
   /** Next.js app router navigation methods. */
   const { push, replace } = useRouter();
 
@@ -64,5 +100,12 @@ export default function NextAppProviderApp(props: AppProviderProps) {
     [pathname, navigate, searchParams]
   );
 
-  return <AppProvider {...props} router={routerImpl} />;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <SearchParamsReader onChange={setSearchParams} />
+      </Suspense>
+      <AppProvider {...props} router={routerImpl} />
+    </>
+  );
 }

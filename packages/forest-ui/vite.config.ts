@@ -16,6 +16,7 @@ const peerDeps = [
   ...Object.keys(packageJson.peerDependencies || {}),
   "react/jsx-runtime",
   "react/jsx-dev-runtime",
+  "@emotion",
   "@mui",
   "@toolpad",
 ];

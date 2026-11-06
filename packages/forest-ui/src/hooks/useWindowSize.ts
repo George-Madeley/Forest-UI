@@ -1,40 +1,41 @@
 "use client";
 
-import { useState } from "react";
-
-import useEventListener from "./useEventListener";
+import { useMemo, useSyncExternalStore } from "react";
 
 /**
- * Allows a component to keep track of the current size of
- * the browser window.
+ * Subscribes to the window's `"resize"` event.
  *
- * The hook creates an object called windowSize that contains the width and
- * height of the browser window and sets the initial state using the
- * `window.innerWidth` and `window.innerHeight` properties.
+ * @param onChange - Called whenever the window is resized.
+ * @returns A function that unsubscribes.
+ */
+function subscribe(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+/**
+ * Allows a component to keep track of the current size of the browser window.
  *
- * It uses the useEventListener hook to add a resize event listener to the
- * window object and updates the state with the new width and height of the
- * window when the event occurs.
+ * The size updates whenever the window is resized. During server rendering,
+ * and while the page hydrates, there is no window, so the width and height are
+ * `0`; the real size follows immediately after hydration.
  *
  * @returns the windowSize object, which contains the current width and height
  * of the browser window.
  */
 export default function useWindowSize() {
-  /**
-   * State value to store the window size
-   */
-  const [windowSize, setWindowSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
+  /** Current window width. */
+  const width = useSyncExternalStore(
+    subscribe,
+    () => window.innerWidth,
+    () => 0
+  );
+  /** Current window height. */
+  const height = useSyncExternalStore(
+    subscribe,
+    () => window.innerHeight,
+    () => 0
+  );
 
-  /**
-   * Subscribe the to `"resize"` event and update the state when the event is
-   * triggered
-   */
-  useEventListener("resize", () => {
-    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-  });
-
-  return windowSize;
+  return useMemo(() => ({ width, height }), [width, height]);
 }
