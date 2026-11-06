@@ -3,6 +3,10 @@
 import { Theme } from "@mui/material/styles";
 import { PropsWithChildren } from "react";
 
+import authenticationContext, {
+  Authentication,
+} from "../../contexts/authenticationContext";
+import sessionContext, { Session } from "../../contexts/sessionContext";
 import windowContext from "../../contexts/windowContext";
 import { Router } from "../../types/router";
 import AppThemeProvider from "../AppThemeProvider";
@@ -44,6 +48,15 @@ export interface AppProviderProps extends PropsWithChildren {
    * @defaultValue "toolpad-mode"
    */
   modeStorageKey?: string;
+  /**
+   * The current session, read with `useSession` and shown by `Account`. Pass
+   * `null` while signed out.
+   */
+  session?: Session | null;
+  /**
+   * Sign-in and sign-out actions, used by `Account` and `useAuthentication`.
+   */
+  authentication?: Authentication;
 }
 
 /**
@@ -51,7 +64,8 @@ export interface AppProviderProps extends PropsWithChildren {
  * Use a router-specific adapter instead to have `router` built for you.
  *
  * @param props - {@link AppProviderProps}
- * @returns The children wrapped in the window, router and theme providers.
+ * @returns The children wrapped in the window, session, router and theme
+ * providers.
  */
 export default function AppProvider(props: AppProviderProps) {
   /** Color scheme storage key, falling back to the default. */
@@ -62,17 +76,21 @@ export default function AppProvider(props: AppProviderProps) {
 
   return (
     <windowContext.Provider value={props.appWindow}>
-      <RouterProvider router={props.router}>
-        <AppThemeProvider
-          appWindow={props.appWindow}
-          colorSchemeStorageKey={colorSchemeStorageKey}
-          modeStorageKey={modeStorageKey}
-          nonce={props.nonce}
-          theme={props.theme}
-        >
-          {props.children}
-        </AppThemeProvider>
-      </RouterProvider>
+      <authenticationContext.Provider value={props.authentication ?? null}>
+        <sessionContext.Provider value={props.session ?? null}>
+          <RouterProvider router={props.router}>
+            <AppThemeProvider
+              appWindow={props.appWindow}
+              colorSchemeStorageKey={colorSchemeStorageKey}
+              modeStorageKey={modeStorageKey}
+              nonce={props.nonce}
+              theme={props.theme}
+            >
+              {props.children}
+            </AppThemeProvider>
+          </RouterProvider>
+        </sessionContext.Provider>
+      </authenticationContext.Provider>
     </windowContext.Provider>
   );
 }

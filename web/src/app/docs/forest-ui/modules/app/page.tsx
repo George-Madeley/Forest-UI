@@ -21,6 +21,7 @@ import nextAppUsageExample from "./_examples/AppProvider-nextApp?raw";
 import nextPagesUsageExample from "./_examples/AppProvider-nextPages?raw";
 import reactRouterUsageExample from "./_examples/AppProvider-reactRouter?raw";
 import remixUsageExample from "./_examples/AppProvider-remix?raw";
+import sessionExample from "./_examples/AppProvider-session?raw";
 import tanStackUsageExample from "./_examples/AppProvider-tanStack?raw";
 import usageExample from "./_examples/AppProvider-usage?raw";
 import { appNavItem } from "./item";
@@ -118,6 +119,41 @@ export default async function Page() {
           </Typography>
 
           <CodePreview code={usageExample} language="tsx" />
+        </Stack>
+
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-session`} level={1}>
+            Session and authentication
+          </SectionHeading>
+
+          <Typography>
+            Pass the signed-in user as <Code>session</Code> and your sign-in and
+            sign-out functions as <Code>authentication</Code>. Every router
+            adapter accepts them too. <Code>session</Code> holds an optional{" "}
+            <Code>user</Code> with <Code>id</Code>, <Code>name</Code>,{" "}
+            <Code>email</Code>, and <Code>image</Code>; pass <Code>null</Code>{" "}
+            while signed out. Memoise both values so components using them only
+            re-render when they change.
+          </Typography>
+          <List dense>
+            <BulletListItem>
+              <Typography>
+                <Code>useSession()</Code> returns the session, or{" "}
+                <Code>null</Code> when none is provided. Extend{" "}
+                <Code>Session</Code> with your own fields and read them with{" "}
+                <Code>useSession&lt;MySession&gt;()</Code>.
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>useAuthentication()</Code> returns <Code>signIn</Code> and{" "}
+                <Code>signOut</Code>, and throws if <Code>authentication</Code>{" "}
+                wasn&apos;t provided.
+              </Typography>
+            </BulletListItem>
+          </List>
+
+          <CodePreview code={sessionExample} language="tsx" />
         </Stack>
 
         <Stack spacing={2}>
