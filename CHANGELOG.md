@@ -1,3 +1,121 @@
+## [2.0.0](https://github.com/George-Madeley/Forest-UI/compare/v1.7.0...v2.0.0) (2026-11-06)
+
+### ⚠ BREAKING CHANGES
+
+- **forest-ui:** the modules listed above are no longer exported from `@forest/ui`. Import them from their own path instead, e.g. `import PasswordField from "@forest/ui/components/PasswordField"`.
+- **forest-ui:** string notifications containing HTML now render as plain text. Pass `{ html: true }` to `addNoti` for trusted HTML content.
+
+### Features
+
+- **forest-geomap:** add GeoMap layers, layer registry, layer control and loading indicator ([925ec1c](https://github.com/George-Madeley/Forest-UI/commit/925ec1c061e4ae4f3f5e221dda1fd7248e971d69))
+- **forest-geomap:** add GeoMap offline tile caching, download control and offline list ([f3cd093](https://github.com/George-Madeley/Forest-UI/commit/f3cd093b95502169ebe14aa27fd0dfaabd0792e4))
+- **forest-geomap:** add GeoMap shapes, shape editing, drawing, draw and fit-bounds controls ([b995101](https://github.com/George-Madeley/Forest-UI/commit/b9951017bd15b8a24e2e0fc02f4d1187284ea376))
+- **forest-geomap:** add GeoMap zoom, scale and coordinates controls ([79f1139](https://github.com/George-Madeley/Forest-UI/commit/79f11396e63579c2e9c40e533c2897c7d97a3a86))
+- **forest-geomap:** add GeoMapDevice, focus/follow behaviour and GeoMapFocusControl ([44e6912](https://github.com/George-Madeley/Forest-UI/commit/44e6912c494a20870b72be25eeb70b9ee8bda90e))
+- **forest-geomap:** create @forest/geomap package with GeoMap root component, provider, hook and context ([6ede6ac](https://github.com/George-Madeley/Forest-UI/commit/6ede6accf8d6499a90f88a4c49b94a4e65c7c50b))
+- **forest-ui:** add a sectioned ToggleForm variant and space nested open forms apart ([b18ce31](https://github.com/George-Madeley/Forest-UI/commit/b18ce31bfe7ae59188b696a6bc96382985f12eda))
+- **forest-ui:** add Account component showing the signed-in user with sign-in and sign-out ([2dd530f](https://github.com/George-Madeley/Forest-UI/commit/2dd530fe0dbdd59df96cb631fb4e53bd94b8a571))
+- **forest-ui:** add geographicCenter coordinate utility ([b324dbf](https://github.com/George-Madeley/Forest-UI/commit/b324dbfa338a69374ca1120c2989748be205e849))
+- **forest-ui:** add session and authentication to AppProvider with useSession and useAuthentication ([0b6ece0](https://github.com/George-Madeley/Forest-UI/commit/0b6ece0ff3fc4c27f0e92a6faa389fd82aeb55c3))
+- **forest-ui:** add toSorted and EnumLabelCollection.from to label collections ([15eff1f](https://github.com/George-Madeley/Forest-UI/commit/15eff1f72105c56296b141e65bd9de98bc4da131))
+- implement Number.clamp, toFixedDown and withUnits ([6f3cc04](https://github.com/George-Madeley/Forest-UI/commit/6f3cc04e0c7d060b970f6bd18f1ce433284f07ee))
+
+### Fixes
+
+- added emotion caching to AppThemeProvider ([67909ee](https://github.com/George-Madeley/Forest-UI/commit/67909ee007560a31db93a67cffed511a5cf88536))
+- **forest-geomap:** apply scrollWheelZoom changes after the map is created and keep GeoMap's refs stable ([6c24922](https://github.com/George-Madeley/Forest-UI/commit/6c249220926e8600b4eccc74f134f2915b61dd97))
+- **forest-geomap:** clear a shape's vertex selection when a vertex is added or removed ([6a4647e](https://github.com/George-Madeley/Forest-UI/commit/6a4647ea7c6373df70c63c3777abc64425718ee8))
+- **forest-geomap:** count downloaded tiles as done only once committed, and batch tile store reads and writes ([4739bb8](https://github.com/George-Madeley/Forest-UI/commit/4739bb8f159a18461440960b5ef278123eddebef))
+- **forest-geomap:** free saved-tile object URLs on abort and build offline tile URLs as Leaflet does ([0c6f03f](https://github.com/George-Madeley/Forest-UI/commit/0c6f03f7c3071e708f61b3eb72fcb17b0ec7619e))
+- **forest-geomap:** handle empty and closed GeoJSON rings and remove layers replaced by a duplicate name ([07b8827](https://github.com/George-Madeley/Forest-UI/commit/07b88273db39dcc1268abbed74bdecbc7b5f0827))
+- **forest-geomap:** keep the GeoMap context and layer registrations stable when change callbacks are inline ([b66c249](https://github.com/George-Madeley/Forest-UI/commit/b66c24945e11b3f7c196b8d76fce2b344841687d))
+- **forest-geomap:** refresh GeoMapOfflineList one read at a time and at most every 2 seconds ([56190d8](https://github.com/George-Madeley/Forest-UI/commit/56190d8ef9c204f3e056a0f1611940eb24a45739))
+- **forest-geomap:** ship theme override declarations and declare side effects and missing dependencies ([d14d394](https://github.com/George-Madeley/Forest-UI/commit/d14d394df30c132453a8d5ec4f9a4b8242115be6))
+- **forest-geomap:** snap edit handles back to their position when an edit is rejected ([703c37d](https://github.com/George-Madeley/Forest-UI/commit/703c37d15c522781fa51b3a87e55ea856203e1f5))
+- **forest-geomap:** throttle coordinate, scale and draw-preview updates and compare stable values without JSON ([168c54f](https://github.com/George-Madeley/Forest-UI/commit/168c54f2c9fc0e46825f3954c612995250a67303))
+- **forest-ui:** cancel timers on unmount and make storage hooks hydration-safe ([2450650](https://github.com/George-Madeley/Forest-UI/commit/2450650e0f37ea4f578b51e8ba1b4c07fff4954e))
+- **forest-ui:** declare @mui/utils as a peer dependency ([6a03aef](https://github.com/George-Madeley/Forest-UI/commit/6a03aef782356583c014f8b05ea550dff75763e9))
+- **forest-ui:** define global helpers as non-enumerable properties ([c0cdeec](https://github.com/George-Madeley/Forest-UI/commit/c0cdeecb12732cde6b6a06e8b4af77902ab093f6))
+- **forest-ui:** keep Next.js app-router pages server-rendered ([ef0d89a](https://github.com/George-Madeley/Forest-UI/commit/ef0d89a41e4acacb27a1cdd9b1e8eb43fd945cb6))
+- **forest-ui:** keep useToggle's overloaded type so toggleValue can be passed as an event handler ([f0dce4e](https://github.com/George-Madeley/Forest-UI/commit/f0dce4ebb90666b4d5603b444a0c121d26323b66))
+- **forest-ui:** make Link, PageContainer and useActivePage work without a router, keep query and hash ([e42aa2d](https://github.com/George-Madeley/Forest-UI/commit/e42aa2ddc6d96daa8a5d4c8c4738fdb5ca44bb52))
+- **forest-ui:** mark contexts, hooks and providers as client modules ([b6146bc](https://github.com/George-Madeley/Forest-UI/commit/b6146bcddc508e82274f9351647b37e3db9f1db7))
+- **forest-ui:** memoise provider context values and stop gRPC options leaking into queries ([400816b](https://github.com/George-Madeley/Forest-UI/commit/400816bb5424535744c80985be863ab462dfe352))
+- **forest-ui:** name useNoti and NotiProvider in useNoti's missing-provider error ([58ffe1b](https://github.com/George-Madeley/Forest-UI/commit/58ffe1b22cb5fd8387d9831e82dc4a7f3e4d0a55))
+- **forest-ui:** register PhoneField theme overrides in the theme augmentation ([8d1a19e](https://github.com/George-Madeley/Forest-UI/commit/8d1a19eaa50a2edd037a0f7bf3931b4ab30c97a9))
+- **forest-ui:** restore the @forest/ui build after PromptDialog's event type change ([ce130a1](https://github.com/George-Madeley/Forest-UI/commit/ce130a1c07a74edc7f547796fcca24f30e16dcdd))
+- **forest-ui:** ship theme augmentation types in dist ([7bbd6b5](https://github.com/George-Madeley/Forest-UI/commit/7bbd6b53d931b5c7d37813776fc7bfd77fb28138))
+- **forest-ui:** start the DashboardLayout sidebar in its viewport default after server rendering ([5321226](https://github.com/George-Madeley/Forest-UI/commit/5321226041495391cb872f79a22c74e2fb6f4f01))
+- **forest-ui:** type PromptDialog's submit handler with SyntheticEvent so it compiles with older React types ([39c73d0](https://github.com/George-Madeley/Forest-UI/commit/39c73d074be6e0e7a2b6bf732d34fe56d0662ba8))
+- call the latest callback ([89e929f](https://github.com/George-Madeley/Forest-UI/commit/89e929f6e1d24e27f06d1de4f214f218775e1a36))
+- **coordinates:** pad and carry DDM/DMS values, keep fractional seconds ([cd71383](https://github.com/George-Madeley/Forest-UI/commit/cd713838f848d41d92de8745b0571478f96e52b8))
+- dashboard items with no visible children are now rendered as items and not dropdowns ([b709e4a](https://github.com/George-Madeley/Forest-UI/commit/b709e4abdda65ae274c9a5dbbc58e51210f2111f))
+- Dashboard lists can now be auto-expanded when list entries are dynamically fetched at runtime ([b1a4e9d](https://github.com/George-Madeley/Forest-UI/commit/b1a4e9d2e90cf0e1eefeeb72cf4ea1d08dc0cbe8))
+- keep falsy stored values on load ([adf09ab](https://github.com/George-Madeley/Forest-UI/commit/adf09ab5d03e2810836a21222857ea615d7d1dac))
+- let the browser handle external and modified clicks ([4bdcb3d](https://github.com/George-Madeley/Forest-UI/commit/4bdcb3de4296547692650105f9264e5e5bcfa1ee))
+- merge tooltip slot props and fix classes name ([a52a427](https://github.com/George-Madeley/Forest-UI/commit/a52a4275d663d807dea414e2449892f850f23a28))
+- read search params with useSearchParams ([182430b](https://github.com/George-Madeley/Forest-UI/commit/182430b0fd302b321433921c000b00d47dc046ac))
+- remove debug console logs ([b2c23cf](https://github.com/George-Madeley/Forest-UI/commit/b2c23cfaf30342ea0ea330c2019a24b1b1c58926))
+- rename getIconButtonUtilityClass to getIconStatusUtilityClass ([02de102](https://github.com/George-Madeley/Forest-UI/commit/02de102baa2eb38849794d5032cc4c687bc12819))
+- stop props overriding the adapter's router ([6ad3eed](https://github.com/George-Madeley/Forest-UI/commit/6ad3eeda88b1ff31aa83ee00f386aa4f6a369877))
+- title resolvers now receive all dynamic route params as an object ([67c2acd](https://github.com/George-Madeley/Forest-UI/commit/67c2acd81199187db5fffb839226f8633346de45))
+- toggle from the mode on screen ([97871e5](https://github.com/George-Madeley/Forest-UI/commit/97871e5d3934f74662b38467a2087697663df803))
+- **web:** give every docs page its own title and description ([3ee24a1](https://github.com/George-Madeley/Forest-UI/commit/3ee24a159145b1b585007d3b26c0f2116237547e))
+- **web:** show the released version in the footer instead of v0.0.0 ([01a19c8](https://github.com/George-Madeley/Forest-UI/commit/01a19c8de456998d7114af241d5dc58d4aa6c53b))
+- **web:** stop exposing getPageId as a server action, import motion/react, and fix stale docs link text ([4c39712](https://github.com/George-Madeley/Forest-UI/commit/4c397124b82508ccc43a845faaaff8cd1b0072fe))
+
+### Performance Improvements
+
+- **web:** highlight code with PrismLight and register only the languages the docs use ([8f45970](https://github.com/George-Madeley/Forest-UI/commit/8f4597079f71c4b48b52dbd88c64225f270acb0a))
+- **web:** load each library's docs search index on first use instead of embedding it in every page ([6c70bd3](https://github.com/George-Madeley/Forest-UI/commit/6c70bd3f355c07419b5ae957e5b2838988ba960f))
+- **web:** load the home page's GeoMap demo only when it nears the viewport ([f2ce531](https://github.com/George-Madeley/Forest-UI/commit/f2ce5317a13cd2747ef9276e2ca867b73a22f5c7))
+- **web:** remove unused KaTeX stylesheet and math plugins ([487641b](https://github.com/George-Madeley/Forest-UI/commit/487641b52a469b8d7b0c858cdcf7ba036046ba61))
+- **web:** skip API and dependency generation when its inputs are unchanged ([735674d](https://github.com/George-Madeley/Forest-UI/commit/735674d01b8421b26bc5c00559ed540642647521))
+
+### Documentation
+
+- add missing JSDoc to @forest/ui ([80571ae](https://github.com/George-Madeley/Forest-UI/commit/80571ae853bdea350ca1590cfca95f3f28aca14e))
+- added API pages ([e70f643](https://github.com/George-Madeley/Forest-UI/commit/e70f6436a442810ba346e5c7731b5d9a9119c57b))
+- added props table ([36a1267](https://github.com/George-Madeley/Forest-UI/commit/36a12678ae03fb8f2fef86ae4aa9154084a0c8fd))
+- added search bar to library pages ([62b2b9d](https://github.com/George-Madeley/Forest-UI/commit/62b2b9d79d6db64686c58d352fa2d5f78ea61229))
+- restructure sidebar navigation into collapsible groups ([078ecdc](https://github.com/George-Madeley/Forest-UI/commit/078ecdc860c0074b23359f6a5a70bab01b172556))
+- search bar now includes tag-based searching ([68be298](https://github.com/George-Madeley/Forest-UI/commit/68be298b0ec28f5f3283372c1d32ce3d48bc8ef7))
+- **web:** document which GeoMap modules can be imported on the server ([1b10e82](https://github.com/George-Madeley/Forest-UI/commit/1b10e82fd693dfefa3deacd685f9c14e2b0d0b96))
+- **web:** split docs into per-library dashboards and add Forest GeoMap section ([fe7c615](https://github.com/George-Madeley/Forest-UI/commit/fe7c615af6c9b065e1bc2ceac135107e5dc18a95))
+
+### Styles
+
+- require JSDoc on non-exported items ([bc7e2c4](https://github.com/George-Madeley/Forest-UI/commit/bc7e2c457c8ce7a974be1a1f6edb529e03abd6e5))
+
+### Chores
+
+- add GitHub PR and feature request templates and sync issue template versions on release ([8c093b8](https://github.com/George-Madeley/Forest-UI/commit/8c093b894444e869bf927eaa6c4bb04e4906a474))
+- added claude support ([2c16081](https://github.com/George-Madeley/Forest-UI/commit/2c160818963feeed13ec9e122f201c5d0027360f))
+- ran claude init ([d06dcc4](https://github.com/George-Madeley/Forest-UI/commit/d06dcc47ec6aaf1d038bb3ceb39c65f5ea567999))
+
+### Build
+
+- **forest-geomap:** fixed unsyned yarn lock file ([5c050b3](https://github.com/George-Madeley/Forest-UI/commit/5c050b3af55d7eba2eae3ecb97e2696e479cc3a1))
+- **forest-geomap:** update yarn.lock for the @mui/utils peer and rollup-preserve-directives devDependency ([d7f5c47](https://github.com/George-Madeley/Forest-UI/commit/d7f5c47e6061bd2ce82cd02ec7d9bb9857823476))
+- fixed dependency issues ([5888696](https://github.com/George-Madeley/Forest-UI/commit/5888696c601fcd557db8f94d98004edc1038ef5d))
+- report missing documentation ([ddf9fa2](https://github.com/George-Madeley/Forest-UI/commit/ddf9fa24fc7bd60a3d781438a471cd5467b9775a))
+- **web:** upgrade Next.js to 16.4.5 ([c488a8e](https://github.com/George-Madeley/Forest-UI/commit/c488a8ea410cbaf4297d2afb78de419683633180))
+
+### CI/CD
+
+- added script to sync package.json version with the root ([86d408f](https://github.com/George-Madeley/Forest-UI/commit/86d408f280c16f3c528bbe7d6d222ac2188f7e66))
+- **forest-geomap:** build @forest/geomap in CI and the deploy image ([ba5ab76](https://github.com/George-Madeley/Forest-UI/commit/ba5ab76865567c5fa4c1a4cda7826a2364988c50))
+- changelog now formatted after generation ([3e0ab72](https://github.com/George-Madeley/Forest-UI/commit/3e0ab727006dea85c2454d78096c32ed10b95d9d))
+- drop unused build-stage packages from Dockerfile.deploy and cache Yarn downloads ([95b9d16](https://github.com/George-Madeley/Forest-UI/commit/95b9d16fdcae560e8eca385ebd219dec2c964f15))
+- exclude .git, .devcontainer and the playground from the Docker build context ([dd34f26](https://github.com/George-Madeley/Forest-UI/commit/dd34f26d5d550ee511d28052a49390a3b36871bb))
+- let the release prepare step update yarn.lock ([f83486b](https://github.com/George-Madeley/Forest-UI/commit/f83486baba98002492b21f053444786a2802d85c))
+- tag and smoke-test the Docker image with the upcoming version before releasing ([a736a6a](https://github.com/George-Madeley/Forest-UI/commit/a736a6a627e990fb7915c53ebb6c2d5cec3dd6a5))
+
+### breaking
+
+- **forest-ui:** declare sideEffects and export optional-peer modules only by deep import ([f47f353](https://github.com/George-Madeley/Forest-UI/commit/f47f3535b7ea64ded56b61d63bc13552dbfe913c))
+- **forest-ui:** render notification HTML only when opted in with `html` ([5aac8f0](https://github.com/George-Madeley/Forest-UI/commit/5aac8f013f90ffc8e0457dd5664fdb8ab4674b1e))
+
 ## [1.7.0](https://github.com/George-Madeley/Forest-UI/compare/v1.6.0...v1.7.0) (2026-09-27)
 
 ### Features

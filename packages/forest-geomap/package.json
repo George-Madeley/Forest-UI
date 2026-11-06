@@ -2,7 +2,7 @@
   "author": "George Madeley",
   "description": "GeoMap: a modular Leaflet map for React, themed with MUI and built on @forest/ui. Layers, devices, shapes, drawing, controls, and offline maps.",
   "devDependencies": {
-    "@forest/ui": "workspace:*",
+    "@forest/ui": "workspace:^2.0.0",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^25.1.0",
     "@types/react": "^19.2.10",
@@ -61,7 +61,7 @@
   "peerDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@forest/ui": "workspace:^",
+    "@forest/ui": "workspace:^2.0.0",
     "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
     "@mui/system": "^9.4.0",
@@ -89,5 +89,5 @@
   "sideEffects": false,
   "type": "module",
   "types": "./dist/types/index.d.ts",
-  "version": "1.0.0"
+  "version": "2.0.0"
 }

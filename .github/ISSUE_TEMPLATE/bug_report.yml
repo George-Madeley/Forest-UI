@@ -27,6 +27,7 @@ body:
       description: What version of the library were you running?
       options:
         - Unreleased
+        - v2.0.0
         - v1.7.0
         - v1.6.0
         - v1.5.2
