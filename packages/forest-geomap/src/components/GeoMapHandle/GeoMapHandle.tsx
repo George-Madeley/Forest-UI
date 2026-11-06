@@ -7,7 +7,7 @@ import {
   LeafletEvent,
   Marker as LeafletMarker,
 } from "leaflet";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Marker } from "react-leaflet";
 
 import { GeoMapPosition } from "../../utils/geoMap";
@@ -70,7 +70,8 @@ function draggedPosition(event: LeafletEvent): GeoMapPosition {
 
 /**
  * A draggable handle for editing shapes. Use it to build custom editable
- * shapes. Render inside a `GeoMap`.
+ * shapes. Render inside a `GeoMap`. When dropped, the handle returns to
+ * `position` unless the parent updates it, so rejected edits snap back.
  */
 export default function GeoMapHandle(props: GeoMapHandleProps) {
   /** Latitude and longitude, compared by value. */
@@ -82,6 +83,17 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
 
   /** Marker position, stable while the coordinates are unchanged. */
   const position = useMemo(() => latLng(lat, lng), [lat, lng]);
+
+  /** The Leaflet marker. */
+  const markerRef = useRef<LeafletMarker>(null);
+  /** Number of drops, so each drop re-renders with the parent's update. */
+  const [drops, setDrops] = useState(0);
+  // Leaflet leaves a dropped marker where it was dropped. Move it to
+  // `position` after the drop's render: the new position if the parent
+  // accepted the edit, or back where it was if not.
+  useLayoutEffect(() => {
+    if (drops) markerRef.current?.setLatLng(position);
+  }, [drops, position]);
 
   /** Leaflet icon of the handle. */
   const icon = useMemo(() => {
@@ -116,7 +128,10 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
        * Reports the final position.
        * @param event - The drag end event.
        */
-      dragend: (event: LeafletEvent) => onDragEnd?.(draggedPosition(event)),
+      dragend: (event: LeafletEvent) => {
+        setDrops((count) => count + 1);
+        onDragEnd?.(draggedPosition(event));
+      },
       /** Reports the click. */
       click: () => onClick?.(),
       /** Reports the right-click. */
@@ -132,6 +147,7 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
       icon={icon}
       keyboard={false}
       position={position}
+      ref={markerRef}
       title={props.title}
       zIndexOffset={2000}
     />

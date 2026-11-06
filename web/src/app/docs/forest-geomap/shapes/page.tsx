@@ -60,7 +60,9 @@ export default async function Page() {
           <Typography>
             With <Code>editable</Code>, shapes show drag handles and report
             changes through <Code>onChange</Code> when a handle is dropped.
-            Coordinates are not rounded.
+            Coordinates are not rounded. The shape follows its props, so if{" "}
+            <Code>onChange</Code> doesn&apos;t update them, the edit is rejected
+            and the handle snaps back.
           </Typography>
           <List dense>
             <BulletListItem>
