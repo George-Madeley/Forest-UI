@@ -30,6 +30,10 @@ export interface ToggleFormClasses {
    * The root element when `variant` is `"outlined"`.
    */
   outlined: string;
+  /**
+   * The root element when `variant` is `"sectioned"`.
+   */
+  sectioned: string;
 }
 
 /**
@@ -58,6 +62,7 @@ const toggleFormClasses: ToggleFormClasses = generateUtilityClasses(
     "content",
     "standard",
     "outlined",
+    "sectioned",
   ] satisfies ToggleFormClassKey[]
 );
 

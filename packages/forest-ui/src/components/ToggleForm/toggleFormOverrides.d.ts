@@ -17,7 +17,13 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestToggleForm: "root" | "collapse" | "content" | "standard" | "outlined";
+    ForestToggleForm:
+      | "root"
+      | "collapse"
+      | "content"
+      | "standard"
+      | "outlined"
+      | "sectioned";
   }
 
   interface ComponentsPropsList {

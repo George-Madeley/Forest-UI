@@ -13,8 +13,10 @@ import toggleFormClasses, { toggleFormName } from "./toggleFormClasses";
  * - `"standard"` — no border is rendered around the component (default).
  * - `"outlined"` — the component is wrapped in a border, which is only shown
  *   while the form is open.
+ * - `"sectioned"` — the content is shown behind an indented left rule, so each
+ *   level of nested sectioned forms adds a rule.
  */
-export type ToggleFormVariant = "standard" | "outlined";
+export type ToggleFormVariant = "standard" | "outlined" | "sectioned";
 
 /**
  * Slot overrides accepted by `ToggleForm`.
@@ -50,8 +52,9 @@ export interface ToggleFormProps extends StackProps {
    */
   header: ReactNode;
   /**
-   * Adds a left margin to the content. The margin is applied only when
-   * `nested` is true.
+   * Indents the content, and adds space below the form while it is open so
+   * stacked nested forms stay apart. Ignored for the content indent of the
+   * `"sectioned"` variant, which always indents.
    */
   nested?: boolean;
   /**
@@ -82,9 +85,8 @@ interface ToggleFormOwnerState extends ToggleFormProps {
 /**
  * Styled root `Stack` for `ToggleForm`.
  *
- * Implements the `"outlined"` / `"standard"` variants using MUI's `variants`
- * API so consumers can also register their own variants through
- * `theme.components.ForestToggleForm.variants`.
+ * Implements the `"outlined"` variant and the nested spacing. Consumers can
+ * register their own variants through `theme.components.ForestToggleForm.variants`.
  */
 const ToggleFormRoot = styled(Stack, {
   name: toggleFormName,
@@ -107,6 +109,7 @@ const ToggleFormRoot = styled(Stack, {
     borderWidth: ownerState.open ? "1px" : "0px",
     borderColor: (theme.vars ?? theme).palette.divider,
   }),
+  marginBottom: theme.spacing(ownerState.nested && ownerState.open ? 2 : 0),
 }));
 
 /**
@@ -123,10 +126,18 @@ const ToggleFormCollapse = styled(Collapse, {
 const ToggleFormContent = styled(Stack, {
   name: toggleFormName,
   slot: "content",
-})<{ ownerState: ToggleFormOwnerState }>(({ theme, ownerState }) => ({
-  paddingLeft: theme.spacing(ownerState.nested ? 2 : 0),
-  paddingRight: theme.spacing(ownerState.nested ? 2 : 0),
-}));
+})<{ ownerState: ToggleFormOwnerState }>(({ theme, ownerState }) =>
+  ownerState.variant === "sectioned"
+    ? {
+        borderLeft: `2px solid ${(theme.vars ?? theme).palette.divider}`,
+        marginLeft: theme.spacing(1),
+        paddingLeft: theme.spacing(2),
+      }
+    : {
+        paddingLeft: theme.spacing(ownerState.nested ? 2 : 0),
+        paddingRight: theme.spacing(ownerState.nested ? 2 : 0),
+      }
+);
 
 /**
  * Toggle Form is a collapsible stack of components that can be controlled via
@@ -150,6 +161,9 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
     const {
       header,
       open,
+      // Styling only; kept off the DOM.
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      nested,
       variant = "standard",
       slots,
       slotProps,

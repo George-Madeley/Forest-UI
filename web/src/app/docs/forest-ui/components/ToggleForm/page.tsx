@@ -20,6 +20,8 @@ import getPageId from "~/utils/getPageId";
 
 import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
 import nonBooleanExample from "./_examples/ToggleForm-nonBoolean?raw";
+import SectionedExample from "./_examples/ToggleForm-sectioned";
+import sectionedExample from "./_examples/ToggleForm-sectioned?raw";
 import UsageExample from "./_examples/ToggleForm-usage";
 import usageExample from "./_examples/ToggleForm-usage?raw";
 import VariantExample from "./_examples/ToggleForm-variant";
@@ -86,7 +88,7 @@ export default async function Page() {
           </SectionHeading>
 
           <Typography>
-            <Code>ToggleForm</Code> supports two variants via the{" "}
+            <Code>ToggleForm</Code> supports three variants via the{" "}
             <Code>variant</Code> prop:
           </Typography>
 
@@ -104,11 +106,27 @@ export default async function Page() {
                 <Code>open</Code>.
               </Typography>
             </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                <Code>&quot;sectioned&quot;</Code> — the content is shown behind
+                an indented rule on its left. Each level of nested sectioned
+                forms adds a rule, so deep forms stay easy to follow.
+              </Typography>
+            </BulletListItem>
           </List>
 
           <CodePreview code={variantExample} language="tsx">
             <VariantExample />
           </CodePreview>
+
+          <CodePreview code={sectionedExample} language="tsx">
+            <SectionedExample />
+          </CodePreview>
+
+          <Typography>
+            With <Code>nested</Code>, the content is indented and an open form
+            leaves space below it, so stacked forms stay apart.
+          </Typography>
 
           <Typography>
             Additional custom variants can be registered through the theme using
