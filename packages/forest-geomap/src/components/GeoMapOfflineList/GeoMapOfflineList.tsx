@@ -95,6 +95,9 @@ const GeoMapOfflineListRoot = styled("div", {
   slot: "Root",
 })({});
 
+/** Minimum time between refreshes of the list, in milliseconds. */
+const refreshInterval = 2000;
+
 /**
  * Lists the layers saved for offline use, with their size and a delete
  * button. Can be rendered anywhere; inside a `GeoMapProvider` it shows layer
@@ -123,20 +126,57 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
   useEffect(() => {
     /** Whether the effect is still current. */
     let current = true;
+    /** Whether a refresh is reading the store. */
+    let running = false;
+    /** Whether the store changed during the running refresh. */
+    let pending = false;
+    /** When the last refresh started. */
+    let lastRun = 0;
+    /** Scheduled refresh. */
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    // Reading every tile is slow, and downloads change the store several times
+    // a second, so refreshes run one at a time and at most every few seconds.
     /** Re-reads the saved layers and storage usage. */
-    const refresh = () => {
-      listStoredLayers()
-        .then((layers) => current && setStored(layers))
-        .catch(() => current && setStored([]));
-      estimateStorage()
-        .then((estimate) => current && setStorage(estimate))
-        .catch(() => current && setStorage(null));
+    const run = async () => {
+      if (running) {
+        pending = true;
+        return;
+      }
+      running = true;
+      lastRun = Date.now();
+      /** The saved layers and storage estimate. */
+      const [layers, estimate] = await Promise.allSettled([
+        listStoredLayers(),
+        estimateStorage(),
+      ]);
+      running = false;
+      if (!current) return;
+      setStored(layers.status === "fulfilled" ? layers.value : []);
+      setStorage(estimate.status === "fulfilled" ? estimate.value : null);
+      if (pending) {
+        pending = false;
+        schedule();
+      }
     };
-    refresh();
+    /** Refreshes now, or once the minimum interval has passed. */
+    const schedule = () => {
+      if (timer !== null) return;
+      timer = setTimeout(
+        () => {
+          timer = null;
+          run();
+        },
+        Math.max(0, lastRun + refreshInterval - Date.now())
+      );
+    };
+
+    run();
     /** Stops listening for changes. */
-    const unsubscribe = subscribeTiles(refresh);
+    const unsubscribe = subscribeTiles(schedule);
     return () => {
       current = false;
+      if (timer !== null) clearTimeout(timer);
       unsubscribe();
     };
   }, []);

@@ -69,7 +69,8 @@ export default async function Page() {
             active base layer between two zoom levels. It shows the number of
             tiles first, and refuses downloads over <Code>maxTiles</Code>.{" "}
             <Code>GeoMapOfflineList</Code> lists what is saved and how much
-            storage it uses. Zoom in to a small area before downloading in this
+            storage it uses, refreshing at most every 2 seconds while tiles are
+            being saved. Zoom in to a small area before downloading in this
             example.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
