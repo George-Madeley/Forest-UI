@@ -46,9 +46,9 @@ export default async function Page() {
 
           <Typography>
             <Code>useActivePage</Code> reads the current pathname from the
-            router context (via <Code>useRouter</Code>) and matches it against a
-            supplied <Code>LayoutNavigation</Code> tree using{" "}
-            <Code>matchPath</Code>. When a match is found, it returns:
+            router context and matches it against a supplied{" "}
+            <Code>LayoutNavigation</Code> tree using <Code>matchPath</Code>.
+            When a match is found, it returns:
           </Typography>
 
           <List dense>
@@ -84,11 +84,9 @@ export default async function Page() {
           </Typography>
 
           <Typography>
-            <Code>useActivePage</Code> must be used within a component tree
-            wrapped by a router-aware provider (such as <Code>AppProvider</Code>{" "}
-            or one of its framework-specific wrappers), since it relies on{" "}
-            <Code>useRouter</Code> internally. Calling it outside of a{" "}
-            <Code>RouterProvider</Code> throws an error.
+            The pathname comes from a router-aware provider (such as{" "}
+            <Code>AppProvider</Code> or one of its framework-specific wrappers).
+            Without a router, the hook matches against <Code>/</Code>.
           </Typography>
         </Stack>
 

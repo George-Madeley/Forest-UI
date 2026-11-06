@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 
+import routerContext from "../contexts/routerContext";
 import { LayoutNavigation, NavigationPageItem } from "../types/navigation";
 import {
   getItemPath,
@@ -9,7 +10,6 @@ import {
   isPageItem,
   matchPath,
 } from "../utils/navigation";
-import useRouter from "./useRouter";
 
 /**
  * Represents the currently active navigation page and its location within the
@@ -125,16 +125,11 @@ export default function useActivePage<TRoute extends string = string>(
   navigation: LayoutNavigation<TRoute>
 ): ActivePage<TRoute> | null {
   /**
-   * Router state used to obtain the current pathname.
-   */
-  const routerContext = useRouter();
-
-  /**
    * Current URL pathname used to find the active navigation page.
    *
-   * Falls back to `/` when the router does not provide a pathname.
+   * Falls back to `/` when there is no router or it provides no pathname.
    */
-  const pathname = (routerContext.pathname ?? "/") as string;
+  const pathname = (useContext(routerContext)?.pathname ?? "/") as string;
 
   return useMemo<ActivePage<TRoute> | null>(() => {
     /**

@@ -14,11 +14,12 @@ import {
   HTMLAttributes,
   PropsWithChildren,
   ReactNode,
+  useContext,
   useState,
 } from "react";
 
+import routerContext from "../../contexts/routerContext";
 import useActivePage from "../../hooks/useActivePage";
-import useRouter from "../../hooks/useRouter";
 import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
 import { getItemTitle, resolveRoute } from "../../utils/navigation";
 import { default as ForestLink } from "../Link";
@@ -239,7 +240,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
     const activePage = useActivePage(props.navigation);
 
     /** Current router pathname, falling back to the site root. */
-    const pathname = useRouter().pathname ?? "/";
+    const pathname = useContext(routerContext)?.pathname ?? "/";
 
     /**
      * Toggles whether collapsed breadcrumbs are expanded.

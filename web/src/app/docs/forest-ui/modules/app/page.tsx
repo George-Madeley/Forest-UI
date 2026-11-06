@@ -108,7 +108,9 @@ export default async function Page() {
             At a minimum, <Code>AppProvider</Code> requires a <Code>theme</Code>
             . When no <Code>router</Code> is supplied, components that rely on
             routing (such as navigation or breadcrumbs) will simply have no
-            active page.
+            active page, and <Code>Link</Code> renders a native link. With a
+            router, <Code>Link</Code> navigates client-side and keeps the
+            link&apos;s query string and hash.
           </Typography>
 
           <CodePreview code={usageExample} language="tsx" />

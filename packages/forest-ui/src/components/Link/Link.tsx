@@ -1,6 +1,12 @@
-import { AnchorHTMLAttributes, forwardRef, MouseEvent, useMemo } from "react";
+import {
+  AnchorHTMLAttributes,
+  forwardRef,
+  MouseEvent,
+  useContext,
+  useMemo,
+} from "react";
 
-import useRouter from "../../hooks/useRouter";
+import routerContext from "../../contexts/routerContext";
 
 /**
  * @ignore - internal component.
@@ -13,8 +19,8 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    */
   history?: "auto" | "push" | "replace";
   /**
-   * The URL to link to. When a router is provided, only its pathname is used
-   * for client-side navigation.
+   * The URL to link to. When a router is provided, same-origin URLs are
+   * navigated client-side, keeping their query string and hash.
    */
   href: string;
 }
@@ -28,7 +34,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     /** Link-specific props; `rest` is forwarded to the `<a>` element. */
     const { children, href, onClick, history, ...rest } = props;
     /** Router adapter from `RouterProvider`, or falsy when no router is provided. */
-    const routerContext = useRouter();
+    const router = useContext(routerContext);
 
     /**
      * Click handler that routes client-side when a router is present, otherwise
@@ -37,7 +43,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
      * browser.
      */
     const handleLinkClick = useMemo(() => {
-      if (!routerContext) {
+      if (!router) {
         return onClick;
       }
       return (event: MouseEvent<HTMLAnchorElement>) => {
@@ -58,10 +64,10 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
           return;
         }
         event.preventDefault();
-        routerContext.navigate(url.pathname, { history });
+        router.navigate(url.pathname + url.search + url.hash, { history });
         onClick?.(event);
       };
-    }, [routerContext, onClick, history]);
+    }, [router, onClick, history]);
 
     return (
       <a href={href} ref={ref} {...rest} onClick={handleLinkClick}>
