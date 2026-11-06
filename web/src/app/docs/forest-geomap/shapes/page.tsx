@@ -74,7 +74,8 @@ export default async function Page() {
                 Polygons and lines: drag a vertex to move it, drag the faded
                 handle between two vertices to add one, and right-click a vertex
                 to delete it. You can also click a vertex to select it, then
-                press Delete or use the draw control&apos;s delete button.{" "}
+                press Delete or use the draw control&apos;s delete button.
+                Adding or deleting a vertex clears that shape&apos;s selection.{" "}
                 <Code>minVertices</Code> and <Code>maxVertices</Code> limit the
                 vertex count.
               </Typography>

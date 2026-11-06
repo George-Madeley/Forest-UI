@@ -77,6 +77,16 @@ export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
     ...positions.slice(index),
   ];
 
+  /**
+   * Commits vertices that were added or removed. Indices after the change
+   * shift, so this shape's vertex selection is cleared.
+   * @param next - The new vertices.
+   */
+  const commitResize = (next: GeoMapPosition[]) => {
+    if (selectedVertex?.shape === shapeId) setSelectedVertex(null);
+    onCommit(next);
+  };
+
   /** Number of edges that get a midpoint handle. */
   const edges =
     maxVertices !== undefined && positions.length >= maxVertices
@@ -94,7 +104,7 @@ export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
           onClick={() => setSelectedVertex({ shape: shapeId, index })}
           onContextMenu={() => {
             if (positions.length > minVertices)
-              onCommit(positions.filter((_, i) => i !== index));
+              commitResize(positions.filter((_, i) => i !== index));
           }}
           onDrag={(p) => onDraft(replace(index, p))}
           onDragEnd={(p) => onCommit(replace(index, p))}
@@ -114,7 +124,7 @@ export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
             color={color}
             key={`midpoint-${index}`}
             onDrag={(p) => onDraft(insert(index + 1, p))}
-            onDragEnd={(p) => onCommit(insert(index + 1, p))}
+            onDragEnd={(p) => commitResize(insert(index + 1, p))}
             position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}
             variant="midpoint"
           />
