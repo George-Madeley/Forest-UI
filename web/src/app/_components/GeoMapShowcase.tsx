@@ -16,7 +16,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { ComponentType, ReactNode, useState } from "react";
+import { ComponentType, ReactNode, useEffect, useRef, useState } from "react";
 
 import NextLink from "~/components/NextLink";
 
@@ -48,6 +48,33 @@ const DrawingDemo = dynamic(
     ),
   }
 );
+
+/**
+ * Whether an element has come near the viewport. Stays `true` once it has, so
+ * content mounted on first sight isn't unmounted when scrolled away.
+ *
+ * @param rootMargin - How far outside the viewport counts as near.
+ * @returns A ref for the element, and whether it has been near the viewport.
+ */
+function useSeen<T extends Element>(rootMargin: string) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (seen || !element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSeen(true);
+      },
+      { rootMargin }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [rootMargin, seen]);
+
+  return [ref, seen] as const;
+}
 
 interface ShowcaseFeature {
   id: string;
@@ -104,6 +131,9 @@ export default function GeoMapShowcase() {
   const selected =
     features.find((feature) => feature.id === selectedId) ?? features[0];
   const { Demo } = selected;
+  // The demos load Leaflet and public map tiles, so wait until the section is
+  // about to scroll into view.
+  const [mapRef, mapSeen] = useSeen<HTMLDivElement>("200px");
 
   return (
     <Stack component="section" sx={{ gap: { xs: 3, md: 5 } }}>
@@ -195,8 +225,12 @@ export default function GeoMapShowcase() {
             role="tabpanel"
             sx={{ borderRadius: 4, overflow: "hidden" }}
           >
-            <Box sx={{ height: { xs: 360, sm: 480, md: 540 } }}>
-              <Demo key={selected.id} />
+            <Box ref={mapRef} sx={{ height: { xs: 360, sm: 480, md: 540 } }}>
+              {mapSeen ? (
+                <Demo key={selected.id} />
+              ) : (
+                <Skeleton height="100%" variant="rectangular" width="100%" />
+              )}
             </Box>
             <Stack
               direction={{ xs: "column", sm: "row" }}
