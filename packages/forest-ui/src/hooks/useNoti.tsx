@@ -4,7 +4,6 @@ import { useSnackbar } from "notistack";
 import { ReactNode, useCallback, useContext, useMemo } from "react";
 
 import notiContext, { Noti, NotiContentOptions } from "../contexts/notiContext";
-import isHtml from "../utils/isHtml";
 
 /**
  * Notification methods and state returned by {@link useNoti}.
@@ -133,10 +132,7 @@ export default function useNoti(): UseNotiReturn {
     (notification: Noti) => {
       /** The rendered notification content. */
       let body: ReactNode | null = null;
-      if (
-        typeof notification.message === "string" &&
-        isHtml(notification.message)
-      ) {
+      if (notification.html && typeof notification.message === "string") {
         body = (
           <div dangerouslySetInnerHTML={{ __html: notification.message }} />
         );

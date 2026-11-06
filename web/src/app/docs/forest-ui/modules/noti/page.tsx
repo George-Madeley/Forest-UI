@@ -218,7 +218,18 @@ export default async function Page() {
                   staging or committed area.
                 </Typography>
               </BulletListItem>
+              <BulletListItem>
+                <Typography>
+                  <Code>html</Code>: Renders a string message as HTML. Without
+                  it, strings are shown as plain text, even if they contain
+                  markup.
+                </Typography>
+              </BulletListItem>
             </List>
+            <Alert severity="warning">
+              Only set <Code>html</Code> for content you control. Rendering
+              strings from users or servers as HTML lets them inject scripts.
+            </Alert>
           </Stack>
           <Stack>
             <SectionHeading id={`${pageId}-add-error-noti`} level={2}>
@@ -236,6 +247,7 @@ export default async function Page() {
               <Code>addErrorNoti()</Code> function which takes in a type{" "}
               <Code>unknown</Code>. The function performs all of the type
               checking for you and aims to display the error code and message.
+              The message is always shown as plain text.
             </Typography>
             <CodePreview code={addErrorExample} language="tsx">
               <AddErrorExample />
