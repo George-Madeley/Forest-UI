@@ -78,7 +78,10 @@ export default async function Page() {
             <Code>url</Code> supports <Code>{"{s}"}</Code>, <Code>{"{z}"}</Code>
             , <Code>{"{x}"}</Code>, and <Code>{"{y}"}</Code>, with{" "}
             <Code>subdomains</Code>, <Code>maxNativeZoom</Code>,{" "}
-            <Code>tileSize</Code>, and <Code>tms</Code>.
+            <Code>tileSize</Code>, and <Code>tms</Code>. Offline downloads build
+            the same URLs Leaflet does, including <Code>{"{r}"}</Code>,{" "}
+            <Code>{"{-y}"}</Code>, <Code>zoomOffset</Code>,{" "}
+            <Code>zoomReverse</Code>, and <Code>detectRetina</Code>.
           </Typography>
         </Stack>
         <Stack spacing={2}>

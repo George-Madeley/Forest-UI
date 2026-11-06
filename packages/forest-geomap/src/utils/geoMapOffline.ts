@@ -1,5 +1,6 @@
 import {
   bounds as toBounds,
+  Browser,
   Coords,
   CRS,
   DoneCallback,
@@ -83,19 +84,18 @@ export function enableOfflineTiles(
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = null;
     };
+    // Listeners, unlike `onload`/`onerror`, survive Leaflet aborting the tile,
+    // which replaces both and loads an empty image.
+    tile.addEventListener("load", release);
+    tile.addEventListener("error", release);
     /** Reports a loaded tile to Leaflet. */
-    const loaded = () => {
-      release();
-      internals._tileOnLoad.call(this, done, tile);
-    };
+    const loaded = () => internals._tileOnLoad.call(this, done, tile);
     /**
      * Reports a failed tile to Leaflet.
      * @param error - The load error.
      */
-    const failed = (error: unknown) => {
-      release();
+    const failed = (error: unknown) =>
       internals._tileOnError.call(this, done, tile, error);
-    };
     /**
      * Whether Leaflet dropped the tile while a saved copy was being read.
      * @returns `true` if the tile should no longer be loaded.
@@ -124,7 +124,6 @@ export function enableOfflineTiles(
         }
         /** Falls back to the network when the saved tile can't be shown. */
         tile.onerror = () => {
-          release();
           if (dropped()) return;
           tile.onerror = failed;
           tile.src = networkUrl;
@@ -152,10 +151,12 @@ export function enableOfflineTiles(
 }
 
 /**
- * Builds the URL of a tile of an XYZ-style tile layer without needing a map.
- * Supports `{s}`, `{x}`, `{y}`, `{z}`, `{r}`, `tms`, and function options.
+ * Builds the URL of a tile of an XYZ-style tile layer without needing a map,
+ * as Leaflet's `getTileUrl` would for a Web Mercator map. Supports `{s}`,
+ * `{x}`, `{y}`, `{-y}`, `{z}`, `{r}`, `tms`, `zoomOffset`, `zoomReverse`, and
+ * custom or function options, which take precedence as in Leaflet.
  * @param layer - The tile layer.
- * @param z - Tile zoom level.
+ * @param z - Tile zoom level, before `zoomOffset` and `zoomReverse`.
  * @param x - Column.
  * @param y - Row.
  * @returns The tile URL.
@@ -175,13 +176,18 @@ export function templateTileUrl(
     typeof options.tileSize === "number" ? options.tileSize : 256;
   /** Tiles per side at this zoom. */
   const n = Math.round((2 ** z * 256) / tileSize);
+  /** Row counted from the bottom, as TMS servers number them. */
+  const invertedY = n - 1 - y;
   return Util.template((layer as unknown as TileLayerInternals)._url, {
-    ...options,
-    r: options.detectRetina && window.devicePixelRatio > 1 ? "@2x" : "",
+    r: Browser.retina ? "@2x" : "",
     s: subdomains.length ? subdomains[Math.abs(x + y) % subdomains.length] : "",
     x,
-    y: options.tms ? n - 1 - y : y,
-    z,
+    y: options.tms ? invertedY : y,
+    "-y": invertedY,
+    z:
+      (options.zoomReverse ? (options.maxZoom ?? 18) - z : z) +
+      (options.zoomOffset ?? 0),
+    ...options,
   });
 }
 
