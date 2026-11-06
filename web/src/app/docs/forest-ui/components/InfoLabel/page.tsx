@@ -71,7 +71,7 @@ export default async function Page() {
               fontWeight: 700,
             }}
           >
-            /docs/modules/Noti
+            Noti
           </NextLink>
         </Alert>
       </Stack>
@@ -182,7 +182,7 @@ export default async function Page() {
                 fontWeight: 700,
               }}
             >
-              /docs/modules/Noti
+              Noti
             </NextLink>
           </Alert>
           <CodePreview code={variantsExample} language="tsx">

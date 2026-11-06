@@ -1,5 +1,3 @@
-"use server";
-
 import { basename, dirname } from "path";
 
 export default async function getPageId(filename: string) {

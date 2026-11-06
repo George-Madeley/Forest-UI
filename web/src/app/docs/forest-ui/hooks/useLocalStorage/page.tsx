@@ -31,7 +31,7 @@ export default async function Page() {
         </Typography>
         <Alert severity="info">
           If you prefer state to remain in-sync with session storage, please
-          see:
+          see:{" "}
           <Link
             href="/docs/forest-ui/hooks/useSessionStorage"
             style={{
@@ -40,7 +40,7 @@ export default async function Page() {
               fontWeight: 700,
             }}
           >
-            /docs/hooks/useSessionStorage
+            useSessionStorage
           </Link>
         </Alert>
       </Stack>

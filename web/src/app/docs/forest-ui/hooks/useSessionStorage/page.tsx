@@ -30,7 +30,7 @@ export default async function Page() {
           state value in sync with session storage.
         </Typography>
         <Alert severity="info">
-          If you prefer state to remain in-sync with local storage, please see:
+          If you prefer state to remain in-sync with local storage, please see:{" "}
           <Link
             href="/docs/forest-ui/hooks/useLocalStorage"
             style={{
@@ -39,7 +39,7 @@ export default async function Page() {
               fontWeight: 700,
             }}
           >
-            /docs/hooks/useLocalStorage
+            useLocalStorage
           </Link>
         </Alert>
       </Stack>

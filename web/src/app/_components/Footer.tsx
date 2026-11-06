@@ -12,7 +12,7 @@ import MenuItem from "@mui/material/MenuItem";
 import MenuList from "@mui/material/MenuList";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Fragment, ReactNode } from "react";
 
 import NextLink from "~/components/NextLink";
