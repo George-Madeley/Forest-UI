@@ -80,7 +80,8 @@ export default async function Page() {
           </SectionHeading>
           <Typography>
             The <Code>InfoLabel</Code> component wraps a given child with a info
-            button only requiring the info message to display.
+            button only requiring the info message to display. The info button
+            is reachable with the keyboard and labelled for screen readers.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

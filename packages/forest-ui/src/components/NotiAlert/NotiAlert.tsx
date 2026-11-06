@@ -92,6 +92,7 @@ const NotiAlert = forwardRef<HTMLDivElement, NotiAlertProps>(
                 ? props.action(props.id)
                 : props.action}
               <NotiAlertCloseButton
+                aria-label="Dismiss notification"
                 className={notiAlertClasses.closeButton}
                 color="inherit"
                 onClick={handleDismiss}

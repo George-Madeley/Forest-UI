@@ -355,10 +355,10 @@ const NotiWrapper = forwardRef<
       {...props}
       infoButton={
         <InfoLabelIconButton
+          aria-label="Show information"
           className={infoLabelClasses.button}
           onClick={handleClick}
           ownerState={{ hasInfo: !!props.info }}
-          tabIndex={-1}
         >
           <Icon severity={props.severity} slots={slots} />
         </InfoLabelIconButton>
@@ -409,10 +409,11 @@ const AlertWrapper = forwardRef<
         {...props}
         infoButton={
           <InfoLabelIconButton
+            aria-expanded={open}
+            aria-label={open ? "Hide information" : "Show information"}
             className={infoLabelClasses.button}
             onClick={handleClick}
             ownerState={{ hasInfo: !!props.info }}
-            tabIndex={-1}
           >
             <Icon cancel={open} severity={props.severity} slots={props.slots} />
           </InfoLabelIconButton>
@@ -495,10 +496,11 @@ const TooltipWrapper = forwardRef<
           }}
         >
           <InfoLabelIconButton
+            aria-expanded={open}
+            aria-label={open ? "Hide information" : "Show information"}
             className={infoLabelClasses.button}
             onClick={handleClick}
             ownerState={{ hasInfo: !!props.info }}
-            tabIndex={-1}
           >
             <Icon cancel={open} severity={props.severity} slots={props.slots} />
           </InfoLabelIconButton>

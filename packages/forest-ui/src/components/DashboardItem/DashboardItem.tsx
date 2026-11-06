@@ -16,9 +16,11 @@ import {
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import {
   ElementType,
+  FocusEvent,
   ForwardedRef,
   forwardRef,
   Fragment,
+  KeyboardEvent,
   ReactNode,
   useState,
 } from "react";
@@ -389,7 +391,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
     const dashboard = useDashboard();
 
     /**
-     * Tracks hovered item id in mini mode to control flyout visibility.
+     * Item id whose mini-mode flyout is open, via hover, focus or click.
      */
     const [hoveredMiniSidebarItemId, setHoveredMiniSidebarItemId] = useState<
       string | null
@@ -492,6 +494,26 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
                 onMouseEnter: () => setHoveredMiniSidebarItemId(id),
                 /** Closes the mini-drawer flyout. */
                 onMouseLeave: () => setHoveredMiniSidebarItemId(null),
+                /** Opens this item's mini-drawer flyout. */
+                onFocus: () => setHoveredMiniSidebarItemId(id),
+                /**
+                 * Closes the mini-drawer flyout once focus leaves the item
+                 * and its flyout.
+                 *
+                 * @param event - The blur event.
+                 */
+                onBlur: (event: FocusEvent<HTMLElement>) => {
+                  if (!event.currentTarget.contains(event.relatedTarget))
+                    setHoveredMiniSidebarItemId(null);
+                },
+                /**
+                 * Closes the mini-drawer flyout on Escape.
+                 *
+                 * @param event - The key event.
+                 */
+                onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+                  if (event.key === "Escape") setHoveredMiniSidebarItemId(null);
+                },
               }
             : {})}
         >
@@ -501,8 +523,14 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             onClick={
               !item.children || dashboard.drawerState !== "mini"
                 ? handleClick
-                : undefined
+                : () => setHoveredMiniSidebarItemId(id)
             }
+            {...(item.children && dashboard.drawerState === "mini"
+              ? {
+                  "aria-haspopup": true,
+                  "aria-expanded": id === hoveredMiniSidebarItemId,
+                }
+              : {})}
             ownerState={ownerState}
             selected={selected}
             {...(!item.children

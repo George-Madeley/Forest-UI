@@ -163,7 +163,9 @@ export default async function Page() {
             nested groups. On desktop with an expanded drawer, nested items
             expand inline via a collapsible section. In mini-drawer mode, nested
             items are instead shown in a flyout popover anchored beside the
-            parent item.
+            parent item. The flyout opens on hover, click or keyboard focus, and
+            closes when the pointer or focus leaves it, or on{" "}
+            <Code>Escape</Code>.
           </Typography>
 
           <Typography>

@@ -27,17 +27,15 @@ export default function ThemeSwitcher() {
     setThemeMode(themeMode === "dark" ? "light" : "dark");
   };
 
+  /** Describes what the button switches to. */
+  const label = isSsr
+    ? "Switch mode"
+    : `${themeMode === "dark" ? "Light" : "Dark"} mode`;
+
   return isDualTheme ? (
-    <Tooltip
-      enterDelay={1000}
-      title={
-        isSsr
-          ? "Switch mode"
-          : `${themeMode === "dark" ? "Light" : "Dark"} mode`
-      }
-    >
+    <Tooltip enterDelay={1000} title={label}>
       <div>
-        <IconButton color="primary" onClick={toggleMode}>
+        <IconButton aria-label={label} color="primary" onClick={toggleMode}>
           {isSsr || themeMode !== "dark" ? <DarkModeIcon /> : <LightModeIcon />}
         </IconButton>
       </div>

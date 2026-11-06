@@ -259,7 +259,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
               role: "presentation",
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton edge="end" onClick={handleVisibilityChange}>
+                  <IconButton
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    edge="end"
+                    onClick={handleVisibilityChange}
+                  >
                     {showPassword ? <VisibilityIcon /> : <VisibilityOffIcon />}
                   </IconButton>
                 </InputAdornment>

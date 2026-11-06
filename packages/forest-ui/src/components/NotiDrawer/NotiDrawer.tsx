@@ -160,6 +160,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
       <NotiDrawerContainer className={notiDrawerClasses.container} spacing={1}>
         <NotiDrawerHeader className={notiDrawerClasses.header} direction="row">
           <IconButton
+            aria-label="Close notifications"
             className={notiDrawerClasses.closeButton}
             onClick={() => toggleDrawerOpen(false)}
             sx={{ alignSelf: "start" }}
@@ -178,8 +179,10 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
            * centered without using absolute positioning.
            */}
           <IconButton
+            aria-hidden
             className={notiDrawerClasses.titlePlaceholder}
             sx={{ visibility: "hidden" }}
+            tabIndex={-1}
           >
             <CloseIcon />
           </IconButton>
