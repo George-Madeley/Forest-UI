@@ -1,6 +1,7 @@
 "use client";
 
 import useControlled from "@mui/utils/useControlled";
+import useEventCallback from "@mui/utils/useEventCallback";
 import { latLngBounds, LeafletKeyboardEvent, Map as LeafletMap } from "leaflet";
 import {
   ReactNode,
@@ -215,8 +216,32 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     }
   }, [map, layers, baseLayer]);
 
-  /** Change callbacks, destructured so the memo can depend on them. */
-  const { onBaseLayerChange, onFocusChange, onDrawModeChange } = props;
+  // Event callbacks keep the setters stable when the change callbacks are
+  // inline functions, so the context doesn't change on every parent render.
+  /**
+   * Switches the active base layer.
+   * @param name - Name of the base layer.
+   */
+  const setBaseLayer = useEventCallback((name: string | null) => {
+    setBaseLayerState(name);
+    props.onBaseLayerChange?.(name);
+  });
+  /**
+   * Sets the followed device.
+   * @param id - Id of the device.
+   */
+  const setFocus = useEventCallback((id: string | null) => {
+    setFocusState(id);
+    props.onFocusChange?.(id);
+  });
+  /**
+   * Sets the active drawing tool.
+   * @param mode - The drawing tool.
+   */
+  const setDrawMode = useEventCallback((mode: GeoMapDrawMode | null) => {
+    setDrawModeState(mode);
+    props.onDrawModeChange?.(mode);
+  });
 
   /** Context value, stable while the state is unchanged. */
   const value = useMemo<GeoMapContextValue>(
@@ -226,32 +251,11 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
       layers,
       registerLayer,
       baseLayer,
-      /**
-       * Switches the active base layer.
-       * @param name - Name of the base layer.
-       */
-      setBaseLayer: (name) => {
-        setBaseLayerState(name);
-        onBaseLayerChange?.(name);
-      },
+      setBaseLayer,
       focus,
-      /**
-       * Sets the followed device.
-       * @param id - Id of the device.
-       */
-      setFocus: (id) => {
-        setFocusState(id);
-        onFocusChange?.(id);
-      },
+      setFocus,
       drawMode,
-      /**
-       * Sets the active drawing tool.
-       * @param mode - The drawing tool.
-       */
-      setDrawMode: (mode) => {
-        setDrawModeState(mode);
-        onDrawModeChange?.(mode);
-      },
+      setDrawMode,
       registerFeature,
       fitFeatures,
       selectedVertex,
@@ -265,12 +269,9 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
       baseLayer,
       focus,
       drawMode,
-      setBaseLayerState,
-      setFocusState,
-      setDrawModeState,
-      onBaseLayerChange,
-      onFocusChange,
-      onDrawModeChange,
+      setBaseLayer,
+      setFocus,
+      setDrawMode,
       registerFeature,
       fitFeatures,
       selectedVertex,

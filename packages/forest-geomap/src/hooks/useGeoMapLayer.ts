@@ -1,6 +1,7 @@
 "use client";
 
 import useControlled from "@mui/utils/useControlled";
+import useEventCallback from "@mui/utils/useEventCallback";
 import { GridLayer, Layer } from "leaflet";
 import { useEffect, useMemo } from "react";
 
@@ -105,12 +106,22 @@ export default function useGeoMapLayer(
     state: "visible",
   });
 
-  /** Name and change callback, destructured for the effect's dependencies. */
-  const { name, onVisibleChange } = props;
+  /** Name of the layer. */
+  const { name } = props;
   /** Label shown in the layer control. */
   const title = props.title ?? name;
   /** Whether the layer is a base layer. */
   const base = props.base ?? true;
+
+  /**
+   * Shows or hides the overlay. Stable, so an inline `onVisibleChange` doesn't
+   * re-register the layer on every render.
+   * @param value - Whether the overlay is visible.
+   */
+  const setVisible = useEventCallback((value: boolean) => {
+    setVisibleState(value);
+    props.onVisibleChange?.(value);
+  });
 
   useEffect(
     () =>
@@ -120,14 +131,7 @@ export default function useGeoMapLayer(
         kind,
         base,
         visible,
-        /**
-         * Shows or hides the overlay.
-         * @param value - Whether the overlay is visible.
-         */
-        setVisible: (value) => {
-          setVisibleState(value);
-          onVisibleChange?.(value);
-        },
+        setVisible,
         layer,
         order,
         offline,
@@ -139,8 +143,7 @@ export default function useGeoMapLayer(
       kind,
       base,
       visible,
-      setVisibleState,
-      onVisibleChange,
+      setVisible,
       layer,
       order,
       offline,

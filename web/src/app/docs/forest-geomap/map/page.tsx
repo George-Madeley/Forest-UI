@@ -111,7 +111,9 @@ export default async function Page() {
                 <Code>drawMode</Code> with their setters: the active base layer,
                 the followed device, and the drawing tool. Each can be
                 controlled from the provider, e.g. <Code>focus</Code> with{" "}
-                <Code>onFocusChange</Code>.
+                <Code>onFocusChange</Code>. The setters keep the same identity
+                across renders, even when the change callbacks are inline
+                functions.
               </Typography>
             </BulletListItem>
             <BulletListItem>
