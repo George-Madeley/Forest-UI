@@ -2,6 +2,14 @@
 
 import { useCallback, useState } from "react";
 
+/** Toggles the value, or sets it when given a boolean. */
+interface ToggleValue {
+  /** Sets the value. */
+  (value: boolean): void;
+  /** Toggles the value. Can be passed directly as an event handler. */
+  (): void;
+}
+
 /**
  * Provides a boolean toggle state.
  *
@@ -16,7 +24,7 @@ export default function useToggle(initialValue: boolean) {
    * Toggle the boolean state from `true` to `false` and vice versa. If a value
    * is defined, it will use the given value. Stable across renders.
    */
-  const toggleValue = useCallback(
+  const toggleValue: ToggleValue = useCallback(
     (value?: boolean) =>
       setValue((prev) => (typeof value !== "boolean" ? !prev : value)),
     []
