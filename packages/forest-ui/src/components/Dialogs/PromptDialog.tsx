@@ -7,7 +7,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
-import { ReactNode, SubmitEvent, useState } from "react";
+import { ReactNode, SyntheticEvent, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -79,12 +79,14 @@ export default function PromptDialog({
            *
            * @param event - Form submit event from the paper element.
            */
-          onSubmit: async (event: SubmitEvent<HTMLDivElement>) => {
+          // `SyntheticEvent` rather than `SubmitEvent`, which only exists in
+          // @types/react 19.2 and later.
+          onSubmit: async (event: SyntheticEvent<HTMLFormElement>) => {
             event.preventDefault();
             try {
               setLoading(true);
               /** Data of the submitted form. */
-              const formData = new FormData(event.target);
+              const formData = new FormData(event.currentTarget);
               /** Submitted text, or an empty string when missing. */
               const value = String(formData.get(name) ?? "");
               await onClose(value);
