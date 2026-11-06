@@ -1387,7 +1387,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@forest/geomap@workspace:packages/forest-geomap":
+"@forest/geomap@workspace:*, @forest/geomap@workspace:packages/forest-geomap":
   version: 0.0.0-use.local
   resolution: "@forest/geomap@workspace:packages/forest-geomap"
   dependencies:
@@ -16811,6 +16811,7 @@ __metadata:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
+    "@forest/geomap": "workspace:*"
     "@forest/ui": "workspace:*"
     "@fortawesome/fontawesome-svg-core": "npm:^7.2.0"
     "@fortawesome/free-solid-svg-icons": "npm:^7.2.0"
