@@ -10,6 +10,7 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import AddExample from "./_examples/Noti-add";
@@ -20,6 +21,9 @@ import CloseExample from "./_examples/Noti-close";
 import closeExample from "./_examples/Noti-close?raw";
 import DrawerExample from "./_examples/Noti-drawer";
 import drawerExample from "./_examples/Noti-drawer?raw";
+import { notiNavItem } from "./item";
+
+export const metadata = pageMetadata(notiNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

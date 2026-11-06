@@ -9,7 +9,12 @@ import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
+
+import { downloadNavItem } from "./item";
+
+export const metadata = pageMetadata(downloadNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

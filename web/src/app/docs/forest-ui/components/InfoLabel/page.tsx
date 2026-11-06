@@ -14,6 +14,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import AlertPositionExample from "./_examples/InfoLabel-alertPosition";
@@ -34,6 +35,9 @@ import UsageExample from "./_examples/InfoLabel-usage";
 import usageExample from "./_examples/InfoLabel-usage?raw";
 import VariantsExample from "./_examples/InfoLabel-variants";
 import variantsExample from "./_examples/InfoLabel-variants?raw";
+import { infoLabelNavItem } from "./item";
+
+export const metadata = pageMetadata(infoLabelNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

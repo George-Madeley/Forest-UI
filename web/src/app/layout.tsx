@@ -11,7 +11,7 @@ import { ReactNode, Suspense } from "react";
 import theme from "~/styles/theme";
 
 export const metadata: Metadata = {
-  title: "Forest-UI",
+  title: { default: "Forest-UI", template: "%s | Forest-UI" },
   description:
     "A collection of React and TypeScript functions and components to aid to the development of web-based products",
   keywords: [

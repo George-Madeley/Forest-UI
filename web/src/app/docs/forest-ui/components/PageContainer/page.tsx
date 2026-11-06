@@ -15,6 +15,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
@@ -25,6 +26,9 @@ import ToolbarExample from "./_examples/PageContainer-toolbar";
 import toolbarExample from "./_examples/PageContainer-toolbar?raw";
 import UsageExample from "./_examples/PageContainer-usage";
 import usageExample from "./_examples/PageContainer-usage?raw";
+import { pageContainerNavItem } from "./item";
+
+export const metadata = pageMetadata(pageContainerNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

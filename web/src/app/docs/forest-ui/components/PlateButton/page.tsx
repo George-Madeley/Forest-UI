@@ -7,6 +7,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import ColorExample from "./_examples/PlateButton-color";
@@ -15,6 +16,9 @@ import StatesExample from "./_examples/PlateButton-states";
 import statesExample from "./_examples/PlateButton-states?raw";
 import UsageExample from "./_examples/PlateButton-usage";
 import usageExample from "./_examples/PlateButton-usage?raw";
+import { plateButtonNavItem } from "./item";
+
+export const metadata = pageMetadata(plateButtonNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

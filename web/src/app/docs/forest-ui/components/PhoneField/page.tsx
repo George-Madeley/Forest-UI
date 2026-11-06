@@ -10,12 +10,16 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/PhoneField-usage";
 import usageExample from "./_examples/PhoneField-usage?raw";
 import ValidateExample from "./_examples/PhoneField-validation";
 import validateExample from "./_examples/PhoneField-validation?raw";
+import { phoneFieldNavItem } from "./item";
+
+export const metadata = pageMetadata(phoneFieldNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

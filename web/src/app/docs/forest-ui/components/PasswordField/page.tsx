@@ -7,6 +7,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import StrengthExample from "./_examples/PasswordField-strength";
@@ -15,6 +16,9 @@ import UsageExample from "./_examples/PasswordField-usage";
 import usageExample from "./_examples/PasswordField-usage?raw";
 import ValidationExample from "./_examples/PasswordField-validation";
 import validationExample from "./_examples/PasswordField-validation?raw";
+import { passwordFieldNavItem } from "./item";
+
+export const metadata = pageMetadata(passwordFieldNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

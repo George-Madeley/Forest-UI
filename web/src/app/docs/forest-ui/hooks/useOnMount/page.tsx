@@ -8,12 +8,16 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import ResetExample from "./_examples/useOnMount-reset";
 import resetExample from "./_examples/useOnMount-reset?raw";
 import UsageExample from "./_examples/useOnMount-usage";
 import usageExample from "./_examples/useOnMount-usage?raw";
+import { useOnMountNavItem } from "./item";
+
+export const metadata = pageMetadata(useOnMountNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

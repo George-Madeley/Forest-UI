@@ -9,10 +9,14 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/ResponsiveButton-usage";
 import usageExample from "./_examples/ResponsiveButton-usage?raw";
+import { responsiveButtonNavItem } from "./item";
+
+export const metadata = pageMetadata(responsiveButtonNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

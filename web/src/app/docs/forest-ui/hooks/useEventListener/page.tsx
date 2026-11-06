@@ -8,10 +8,14 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/useEventListener-usage";
 import usageExample from "./_examples/useEventListener-usage?raw";
+import { useEventListenerNavItem } from "./item";
+
+export const metadata = pageMetadata(useEventListenerNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

@@ -11,12 +11,16 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { ServicesExample, UsageExample, VectorExample } from "./_examples";
 import servicesExample from "./_examples/GeoMapLayers-services?raw";
 import usageExample from "./_examples/GeoMapLayers-usage?raw";
 import vectorExample from "./_examples/GeoMapLayers-vector?raw";
+import { geoMapLayersNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapLayersNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

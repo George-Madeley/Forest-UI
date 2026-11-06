@@ -5,9 +5,12 @@ import { Route } from "next";
 
 import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { utilsNavItem } from "./item";
+
+export const metadata = pageMetadata(utilsNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

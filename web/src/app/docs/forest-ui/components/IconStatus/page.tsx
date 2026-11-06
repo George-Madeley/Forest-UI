@@ -11,6 +11,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import DisabledExample from "./_examples/IconStatus-disabled";
@@ -23,6 +24,9 @@ import SizeExample from "./_examples/IconStatus-size";
 import sizeExample from "./_examples/IconStatus-size?raw";
 import UsageExample from "./_examples/IconStatus-usage";
 import usageExample from "./_examples/IconStatus-usage?raw";
+import { iconStatusNavItem } from "./item";
+
+export const metadata = pageMetadata(iconStatusNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

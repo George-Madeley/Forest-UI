@@ -17,12 +17,16 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import FormatExample from "./_examples/CoordinateField-format";
 import formatExample from "./_examples/CoordinateField-format?raw";
 import UsageExample from "./_examples/CoordinateField-usage";
 import usageExample from "./_examples/CoordinateField-usage?raw";
+import { coordinateFieldNavItem } from "./item";
+
+export const metadata = pageMetadata(coordinateFieldNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

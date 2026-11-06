@@ -13,6 +13,11 @@ import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
 import { GITHUB_LINK } from "~/constants/link";
 import { NavigationItemExt } from "~/types/global";
+import { pageMetadata } from "~/utils/docsLibrary";
+
+import { overviewNavItem } from "./item";
+
+export const metadata = pageMetadata(overviewNavItem);
 
 export default function Page() {
   const linkTiles: NavigationItemExt<Route>[] = [

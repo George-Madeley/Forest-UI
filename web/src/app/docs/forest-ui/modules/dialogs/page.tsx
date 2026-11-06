@@ -15,6 +15,7 @@ import CodeBlock from "~/components/code/CodeBlock";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import AlertExample from "./_examples/dialogs-alert";
@@ -28,6 +29,9 @@ import PromptExample from "./_examples/dialogs-prompt";
 import promptExample from "./_examples/dialogs-prompt?raw";
 import UsageExample from "./_examples/dialogs-usage";
 import usageExample from "./_examples/dialogs-usage?raw";
+import { dialogsNavItem } from "./item";
+
+export const metadata = pageMetadata(dialogsNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

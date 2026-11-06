@@ -8,10 +8,14 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/Mesh-usage";
 import usageExample from "./_examples/Mesh-usage?raw";
+import { meshNavItem } from "./item";
+
+export const metadata = pageMetadata(meshNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

@@ -9,11 +9,15 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { FollowExample, UsageExample } from "./_examples";
 import followExample from "./_examples/GeoMapDevices-follow?raw";
 import usageExample from "./_examples/GeoMapDevices-usage?raw";
+import { geoMapDevicesNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapDevicesNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

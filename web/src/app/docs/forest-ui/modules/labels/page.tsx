@@ -8,6 +8,7 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import GetEnumLabelExample from "./_examples/labels-getEnumLabel";
@@ -16,6 +17,9 @@ import SelectExample from "./_examples/labels-select";
 import selectExample from "./_examples/labels-select?raw";
 import ToLabelExample from "./_examples/labels-toLabel";
 import toLabelExample from "./_examples/labels-toLabel?raw";
+import { labelsNavItem } from "./item";
+
+export const metadata = pageMetadata(labelsNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

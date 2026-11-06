@@ -10,12 +10,16 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import TileButton from "~/components/TileButton";
 import { NavigationItemExt } from "~/types/global";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { geoMapGuideItems } from "../../item";
 import { UsageExample } from "../../map/_examples";
 import usageExample from "../../map/_examples/GeoMap-usage?raw";
 import { geoMapInstallationNavItem } from "../Installation/item";
+import { geoMapOverviewNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapOverviewNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

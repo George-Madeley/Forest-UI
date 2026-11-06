@@ -12,10 +12,14 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { UsageExample } from "./_examples";
 import usageExample from "./_examples/GeoMapOffline-usage?raw";
+import { geoMapOfflineNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapOfflineNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

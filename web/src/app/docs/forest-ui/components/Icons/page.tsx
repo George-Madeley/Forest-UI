@@ -9,11 +9,15 @@ import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import IconList from "./_components/IconList";
 import tauriExample from "./_examples/Icons-tauri.sh?raw";
 import tutorialExample from "./_examples/Icons-tutorial?raw";
+import { iconsNavItem } from "./item";
+
+export const metadata = pageMetadata(iconsNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

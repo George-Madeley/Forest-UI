@@ -15,6 +15,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import BrandingExample from "./_examples/DashboardLayout-branding";
@@ -27,6 +28,9 @@ import ToolbarExample from "./_examples/DashboardLayout-toolbar";
 import toolbarExample from "./_examples/DashboardLayout-toolbar?raw";
 import UsageExample from "./_examples/DashboardLayout-usage";
 import usageExample from "./_examples/DashboardLayout-usage?raw";
+import { dashboardLayoutNavItem } from "./item";
+
+export const metadata = pageMetadata(dashboardLayoutNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

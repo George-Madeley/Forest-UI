@@ -13,6 +13,9 @@ import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
 import SectionHeading from "~/components/layout/SectionHeading";
+import { pageMetadata } from "~/utils/docsLibrary";
+
+import { usageNavItem } from "./item";
 
 /** Modules left out of `@forest/ui` because they need an optional peer. */
 const deepImportOnly: [path: string, needs: string][] = [
@@ -36,6 +39,8 @@ const deepImportOnly: [path: string, needs: string][] = [
   ["@forest/ui/providers/DownloadProvider", "react-router"],
   ["@forest/ui/providers/NotiProvider", "notistack"],
 ];
+
+export const metadata = pageMetadata(usageNavItem);
 
 export default function Page() {
   return (

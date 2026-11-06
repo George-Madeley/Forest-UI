@@ -6,6 +6,6 @@ import { NavigationItemExt } from "~/types/global";
 export const usageNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/getting-started/Usage",
   title: "Usage",
-  description: "How to use an optimize the Forest-UI package",
+  description: "How to use and optimize the Forest-UI package",
   icon: <DrawIcon />,
 };

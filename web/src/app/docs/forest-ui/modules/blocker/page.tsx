@@ -11,9 +11,13 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import usageExample from "./_examples/blocker-usage?raw";
+import { blockerNavItem } from "./item";
+
+export const metadata = pageMetadata(blockerNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

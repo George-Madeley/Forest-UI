@@ -7,8 +7,12 @@ import Link from "next/link";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
+import { pageMetadata } from "~/utils/docsLibrary";
 
 import viteConfig from "./_examples/viteConfig-install?raw";
+import { geoMapInstallationNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapInstallationNavItem);
 
 export default function Page() {
   return (

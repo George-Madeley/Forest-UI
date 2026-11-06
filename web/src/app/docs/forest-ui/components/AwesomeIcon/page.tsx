@@ -10,9 +10,13 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import usageExample from "./_examples/AwesomeIcon-usage?raw";
+import { awesomeIconNavItem } from "./item";
+
+export const metadata = pageMetadata(awesomeIconNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

@@ -6,8 +6,12 @@ import Typography from "@mui/material/Typography";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
+import { pageMetadata } from "~/utils/docsLibrary";
 
 import viteConfig from "./_examples/viteConfig-install?raw";
+import { installationNavItem } from "./item";
+
+export const metadata = pageMetadata(installationNavItem);
 
 export default function Page() {
   return (

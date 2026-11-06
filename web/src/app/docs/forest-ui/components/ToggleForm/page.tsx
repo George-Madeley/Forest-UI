@@ -15,6 +15,7 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
@@ -23,6 +24,9 @@ import UsageExample from "./_examples/ToggleForm-usage";
 import usageExample from "./_examples/ToggleForm-usage?raw";
 import VariantExample from "./_examples/ToggleForm-variant";
 import variantExample from "./_examples/ToggleForm-variant?raw";
+import { toggleFormNavItem } from "./item";
+
+export const metadata = pageMetadata(toggleFormNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

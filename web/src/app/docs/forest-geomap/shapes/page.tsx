@@ -10,12 +10,16 @@ import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import { DrawingExample, EditingExample, UsageExample } from "./_examples";
 import drawingExample from "./_examples/GeoMapShapes-drawing?raw";
 import editingExample from "./_examples/GeoMapShapes-editing?raw";
 import usageExample from "./_examples/GeoMapShapes-usage?raw";
+import { geoMapShapesNavItem } from "./item";
+
+export const metadata = pageMetadata(geoMapShapesNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

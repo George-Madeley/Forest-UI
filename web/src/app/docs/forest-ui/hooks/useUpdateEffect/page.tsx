@@ -8,10 +8,14 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import UsageExample from "./_examples/useUpdateEffect-usage";
 import usageExample from "./_examples/useUpdateEffect-usage?raw";
+import { useUpdateEffectNavItem } from "./item";
+
+export const metadata = pageMetadata(useUpdateEffectNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

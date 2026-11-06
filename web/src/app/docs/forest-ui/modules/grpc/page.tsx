@@ -12,11 +12,15 @@ import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import createGrpcExample from "./_examples/grpc-createGrpc?raw";
 import providerExample from "./_examples/grpc-provider?raw";
 import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
+import { grpcNavItem } from "./item";
+
+export const metadata = pageMetadata(grpcNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);

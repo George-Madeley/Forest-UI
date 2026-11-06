@@ -4,8 +4,11 @@ import {
   NavigationPageItem,
 } from "@forest/ui/types/navigation";
 import { getItemTitle } from "@forest/ui/utils/navigation";
+import type { Metadata } from "next";
 
+import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
 import { DocsRoute } from "~/types/api";
+import { NavigationItemExt } from "~/types/global";
 import {
   apiCategories,
   ApiLibraryId,
@@ -142,5 +145,57 @@ export function createDocsLibrary(
     pageTitles: new Map(
       pageSearchOptions.map((option) => [option.href, option.title])
     ),
+  };
+}
+
+/**
+ * Metadata of a docs page, from its navigation item.
+ *
+ * @param item - The page's navigation item.
+ * @returns The page's title and description, when they are plain text.
+ */
+export function pageMetadata(item: NavigationItemExt<string>): Metadata {
+  return {
+    title: typeof item.title === "string" ? item.title : undefined,
+    description:
+      typeof item.description === "string" ? item.description : undefined,
+  };
+}
+
+/**
+ * Metadata of a library's docs dashboard. Page titles are suffixed with the
+ * library's name.
+ *
+ * @param id - The library.
+ * @returns The library's title template and description.
+ */
+export function libraryMetadata(id: DocsLibraryId): Metadata {
+  /** The library. */
+  const library = docsLibraries.find((library) => library.id === id)!;
+  return {
+    title: { default: library.title, template: `%s | ${library.title}` },
+    description: library.description,
+  };
+}
+
+/**
+ * Metadata of an API reference page.
+ *
+ * @param library - The library.
+ * @param slug - Category or module path, split on `/`.
+ * @returns The page's title and description.
+ */
+export function apiMetadata(library: ApiLibraryId, slug: string[]): Metadata {
+  /** Category or module path. */
+  const path = slug.join("/");
+  /** The module or category at the path. */
+  const page =
+    apiModules[library].find((module) => module.path === path) ??
+    apiCategories[library].find((category) => category.path === path);
+  /** Name of the module or category. */
+  const title = page?.title ?? path;
+  return {
+    title: `${title} API`,
+    description: `API reference for ${title}.`,
   };
 }

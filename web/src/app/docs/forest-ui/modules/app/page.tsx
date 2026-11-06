@@ -14,6 +14,7 @@ import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import SeeMore from "~/components/SeeMore";
+import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
 import nextAppUsageExample from "./_examples/AppProvider-nextApp?raw";
@@ -22,6 +23,9 @@ import reactRouterUsageExample from "./_examples/AppProvider-reactRouter?raw";
 import remixUsageExample from "./_examples/AppProvider-remix?raw";
 import tanStackUsageExample from "./_examples/AppProvider-tanStack?raw";
 import usageExample from "./_examples/AppProvider-usage?raw";
+import { appNavItem } from "./item";
+
+export const metadata = pageMetadata(appNavItem);
 
 export default async function Page() {
   const pageId = await getPageId(__filename);
