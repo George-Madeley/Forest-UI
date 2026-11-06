@@ -1,6 +1,6 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useRef } from "react";
+import { PropsWithChildren, useCallback, useMemo, useRef } from "react";
 import { Link } from "react-router";
 
 import downloadContext from "../contexts/downloadContext";
@@ -41,8 +41,11 @@ export default function DownloadProvider(props: PropsWithChildren) {
     return false;
   }, []);
 
+  /** Context value, stable for the provider's lifetime. */
+  const value = useMemo(() => ({ handleDownload }), [handleDownload]);
+
   return (
-    <downloadContext.Provider value={{ handleDownload }}>
+    <downloadContext.Provider value={value}>
       {props.children}
       <Link ref={anchorRef} reloadDocument style={{ display: "none" }} to="" />
     </downloadContext.Provider>

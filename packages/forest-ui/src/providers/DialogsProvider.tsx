@@ -75,6 +75,9 @@ export interface DialogProviderProps extends PropsWithChildren {
   slots?: DialogSlots;
 }
 
+/** Default `slots`, shared so the context value stays memoised. */
+const emptySlots: NonNullable<DialogProviderProps["slots"]> = {};
+
 /**
  * Provider for Dialog stacks. The subtree of this component can use the `useDialogs` hook to
  * access the dialogs API. The dialogs are rendered in the order they are requested.
@@ -83,7 +86,7 @@ export default function DialogsProvider({
   children,
   unmountAfter = 1000,
   container,
-  slots = {},
+  slots = emptySlots,
 }: DialogProviderProps) {
   /**
    * Stack of opened dialogs

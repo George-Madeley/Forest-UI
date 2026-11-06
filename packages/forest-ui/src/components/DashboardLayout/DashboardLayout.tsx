@@ -28,6 +28,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -619,19 +620,32 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
       hasTransitions,
     };
 
+    /** Dashboard context value, stable while the layout state is unchanged. */
+    const dashboardValue = useMemo(
+      () => ({
+        drawerState,
+        viewport,
+        drawerExpanded,
+        hasCollapsed,
+        hasExpanded,
+        hasTransitions,
+        drawerExpandedWidth,
+        drawerMiniWidth,
+      }),
+      [
+        drawerState,
+        viewport,
+        drawerExpanded,
+        hasCollapsed,
+        hasExpanded,
+        hasTransitions,
+        drawerExpandedWidth,
+        drawerMiniWidth,
+      ]
+    );
+
     return (
-      <dashboardContext.Provider
-        value={{
-          drawerState,
-          viewport,
-          drawerExpanded,
-          hasCollapsed,
-          hasExpanded,
-          hasTransitions,
-          drawerExpandedWidth,
-          drawerMiniWidth,
-        }}
-      >
+      <dashboardContext.Provider value={dashboardValue}>
         <DashboardLayoutRoot
           className={[
             dashboardLayoutClasses.root,

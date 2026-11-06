@@ -43,14 +43,15 @@ export default function TanStackRouterAppProvider(props: AppProviderProps) {
   /** Current pathname and parsed search object. */
   const { pathname, search } = useLocation();
 
-  // TansStack Router's search automatically parses stringified values, which is incompatible with our standard implementation.
-  /** Current search parameters, with each value re-serialised as JSON. */
+  // TanStack Router parses search values as JSON, so non-string values are
+  // re-serialised; strings are kept as-is to avoid adding quotes.
+  /** Current search parameters. */
   const searchParams = useMemo(
     () =>
       new URLSearchParams(
         mapProperties(search, ([key, value]: [key: string, value: unknown]) => [
           key,
-          JSON.stringify(value),
+          typeof value === "string" ? value : JSON.stringify(value),
         ])
       ),
     [search]

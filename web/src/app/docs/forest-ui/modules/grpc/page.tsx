@@ -150,7 +150,11 @@ export default async function Page() {
             The <Code>GrpcProvider</Code> stores the gRPC client stub and
             providers and allows the developer to specify the endpoint. However,
             the provider offers additional props to modify how the data is
-            transmitted.
+            transmitted. The client is only recreated when <Code>url</Code>,{" "}
+            <Code>transport</Code> or <Code>defaultCallOptions</Code> change, so
+            keep object props such as <Code>transport</Code>,{" "}
+            <Code>defaultCallOptions</Code> and <Code>metadata</Code>{" "}
+            referentially stable (for example with <Code>useMemo</Code>).
           </Typography>
           <List dense>
             <BulletListItem>

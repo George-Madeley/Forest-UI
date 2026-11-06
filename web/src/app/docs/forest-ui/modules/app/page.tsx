@@ -274,7 +274,8 @@ export default async function Page() {
 
           <Typography>
             Use <Code>TanStackRouterAppProvider</Code> when using TanStack
-            Router.
+            Router. String search params are read as-is; other values are
+            JSON-encoded.
           </Typography>
 
           <CodePreview code={tanStackUsageExample} language="tsx" />

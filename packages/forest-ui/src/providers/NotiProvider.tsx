@@ -8,6 +8,7 @@ import {
   SetStateAction,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -75,6 +76,20 @@ export default function NotiProvider(
     disableCommitArea = false,
     ...snackbarProviderProps
   } = props;
+  /** Staging area offsets, compared by value so a new object each render is harmless. */
+  const offsetTop = scrollOffset?.top;
+  /** Right offset. */
+  const offsetRight = scrollOffset?.right;
+  /** Bottom offset. */
+  const offsetBottom = scrollOffset?.bottom;
+  /** Left offset. */
+  const offsetLeft = scrollOffset?.left;
+  /** Whether any offset is set; without one, there is no scroll work to do. */
+  const hasScrollOffset =
+    offsetTop !== undefined ||
+    offsetRight !== undefined ||
+    offsetBottom !== undefined ||
+    offsetLeft !== undefined;
 
   /**
    * List of all staged notifications. These are notifications that appear to
@@ -116,6 +131,7 @@ export default function NotiProvider(
    * overlap with a top navigational bar
    */
   const handleScroll = useCallback(() => {
+    if (!hasScrollOffset) return;
     /** Notistack's staging container; absent until a notification is shown. */
     const snackbarContainer = document.querySelector(
       ".notistack-SnackbarContainer"
@@ -148,9 +164,7 @@ export default function NotiProvider(
        * Downward shift while the page is scrolled less than `scrollOffset.top` px.
        */
       const topContribution =
-        scrollOffset?.top !== undefined
-          ? Math.max(0, scrollOffset.top - scrollY)
-          : 0;
+        offsetTop !== undefined ? Math.max(0, offsetTop - scrollY) : 0;
       // bottom: we produce a negative translateY while scrollFromBottom < offset.bottom
       // (i.e. when approaching the bottom). The sign is negative to move element upward
       // relative to its normal position when the bottom-constraint is active.
@@ -159,8 +173,8 @@ export default function NotiProvider(
        * document end.
        */
       const bottomContribution =
-        scrollOffset?.bottom !== undefined
-          ? -Math.max(0, scrollOffset.bottom - scrollFromBottom)
+        offsetBottom !== undefined
+          ? -Math.max(0, offsetBottom - scrollFromBottom)
           : 0;
 
       /** Net vertical shift in px applied to the staging area. */
@@ -171,16 +185,14 @@ export default function NotiProvider(
        * Rightward shift while the page is scrolled less than `scrollOffset.left` px.
        */
       const leftContribution =
-        scrollOffset?.left !== undefined
-          ? Math.max(0, scrollOffset.left - scrollX)
-          : 0;
+        offsetLeft !== undefined ? Math.max(0, offsetLeft - scrollX) : 0;
       /**
        * Leftward shift (negative) while within `scrollOffset.right` px of the
        * document's right edge.
        */
       const rightContribution =
-        scrollOffset?.right !== undefined
-          ? -Math.max(0, scrollOffset.right - scrollFromRight)
+        offsetRight !== undefined
+          ? -Math.max(0, offsetRight - scrollFromRight)
           : 0;
 
       /** Net horizontal shift in px applied to the staging area. */
@@ -188,7 +200,7 @@ export default function NotiProvider(
 
       element.style.transform = `translate(${translateX}px, ${translateY}px)`;
     }
-  }, [scrollOffset]);
+  }, [hasScrollOffset, offsetTop, offsetRight, offsetBottom, offsetLeft]);
 
   /**
    * Subscribes the `handleScroll()` function to the window "scroll" event. This
@@ -201,6 +213,7 @@ export default function NotiProvider(
    * Subscribes the `handleScroll()` function to the mutation observer.
    */
   useEffect(() => {
+    if (!hasScrollOffset) return;
     /**
      * Re-applies the offset whenever nodes are added, so newly staged
      * notifications are positioned before the next scroll.
@@ -216,20 +229,24 @@ export default function NotiProvider(
     return () => {
       observer.disconnect();
     };
-  }, [handleScroll]);
+  }, [hasScrollOffset, handleScroll]);
+
+  /** Context value, stable while the notifications and drawer are unchanged. */
+  const contextValue = useMemo(
+    () => ({
+      committed,
+      drawerOpen,
+      setCommitted: handleCommits,
+      setStaged,
+      snackbarRef,
+      staged,
+      toggleDrawerOpen,
+    }),
+    [committed, drawerOpen, handleCommits, staged, toggleDrawerOpen]
+  );
 
   return (
-    <notiContext.Provider
-      value={{
-        committed,
-        drawerOpen,
-        setCommitted: handleCommits,
-        setStaged,
-        snackbarRef,
-        staged,
-        toggleDrawerOpen,
-      }}
-    >
+    <notiContext.Provider value={contextValue}>
       <SnackbarProvider
         {...snackbarProviderProps}
         Components={{

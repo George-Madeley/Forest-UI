@@ -36,7 +36,8 @@ export default async function Page() {
             <Code>toggleValue</Code> that toggles the value between true and
             false. The function accepts one parameter. It sets the value to the
             parameter If the parameter is boolean. Otherwise, it toggles the
-            current value.
+            current value. <Code>toggleValue</Code> keeps the same identity
+            across renders, so it is safe to use in dependency arrays.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

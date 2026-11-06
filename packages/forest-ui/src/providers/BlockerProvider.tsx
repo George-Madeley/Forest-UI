@@ -1,6 +1,12 @@
 "use client";
 
-import { PropsWithChildren, useCallback, useEffect, useRef } from "react";
+import {
+  PropsWithChildren,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useBlocker } from "react-router";
 
 import blockerContext, { BlockerItem } from "../contexts/blockerContext";
@@ -89,9 +95,10 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
     })();
   }, [blocker]);
 
+  /** Context value, stable so `useBlocker` effects don't re-run on every render. */
+  const value = useMemo(() => ({ add, remove }), [add, remove]);
+
   return (
-    <blockerContext.Provider value={{ add, remove }}>
-      {children}
-    </blockerContext.Provider>
+    <blockerContext.Provider value={value}>{children}</blockerContext.Provider>
   );
 }

@@ -240,22 +240,33 @@ export default function createGrpc<
   function GrpcProvider(
     props: PropsWithChildren<GrpcProviderOptions<Service, UseGrpcMetadata>>
   ) {
-    /** Client bound to a channel for `props.url`; rebuilt whenever `props` changes. */
-    const grpcClient: Client<Service> = useMemo(() => {
-      return createClient(
-        service,
-        createChannel(props.url ?? "", props.transport),
-        props.defaultCallOptions
-      );
-    }, [props]);
+    /** Provider options, destructured so the client and value can be memoised. */
+    const { url, metadata, transport, defaultCallOptions } = props;
+    /** Client bound to a channel for `url`; rebuilt only when its options change. */
+    const grpcClient: Client<Service> = useMemo(
+      () =>
+        createClient(
+          service,
+          createChannel(url ?? "", transport),
+          defaultCallOptions
+        ),
+      [url, transport, defaultCallOptions]
+    );
+
+    /** Context value, stable while the client and metadata are unchanged. */
+    const value = useMemo(
+      () => ({
+        client: grpcClient,
+        url,
+        metadata,
+        transport,
+        defaultCallOptions,
+      }),
+      [grpcClient, url, metadata, transport, defaultCallOptions]
+    );
 
     return (
-      <grpcContext.Provider
-        value={{
-          client: grpcClient,
-          ...props,
-        }}
-      >
+      <grpcContext.Provider value={value}>
         {props.children}
       </grpcContext.Provider>
     );
@@ -307,7 +318,10 @@ export default function createGrpc<
     /** The client created by the provider. */
     const client = context.client;
     /** Provider metadata, overridden by any metadata passed in `options`. */
-    const { metadata: defaultMetadata } = Object.merge(context, options ?? {});
+    const { metadata: defaultMetadata } = Object.merge(
+      { metadata: context.metadata },
+      options ?? {}
+    );
 
     /**
      * Calls the method with the merged default metadata plus any per-call
@@ -376,7 +390,7 @@ export default function createGrpc<
      * and the rest is forwarded to `useMutation`.
      */
     const { metadata: defaultMetadata, ...useMutationOptions } = Object.merge(
-      context,
+      { metadata: context.metadata },
       options ?? {}
     );
 
@@ -458,7 +472,7 @@ export default function createGrpc<
       onSuccess,
       onError,
       ...useQueryOptions
-    } = Object.merge(context, options ?? {});
+    } = Object.merge({ metadata: context.metadata }, options ?? {});
 
     return useQuery({
       ...useQueryOptions,

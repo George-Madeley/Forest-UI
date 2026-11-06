@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 /**
  * Provides a boolean toggle state.
@@ -14,18 +14,13 @@ export default function useToggle(initialValue: boolean) {
 
   /**
    * Toggle the boolean state from `true` to `false` and vice versa. If a value
-   * is defined, it will use the given value.
+   * is defined, it will use the given value. Stable across renders.
    */
-  function toggleValue(value: boolean): void;
-
-  /**
-   * Toggle the boolean state from `true` to `false` and vice versa.
-   */
-  function toggleValue(): void;
-
-  function toggleValue(value?: boolean) {
-    setValue((prev) => (typeof value !== "boolean" ? !prev : value));
-  }
+  const toggleValue = useCallback(
+    (value?: boolean) =>
+      setValue((prev) => (typeof value !== "boolean" ? !prev : value)),
+    []
+  );
 
   return [value, toggleValue] as const;
 }

@@ -164,7 +164,8 @@ export default async function Page() {
                   <Code>scrollOffset</Code> Notification staging area positional
                   offsets. Uses if you need to make sure the staging area does
                   not overlap certain sections of the UI such as navigational
-                  bars.
+                  bars. When unset, no scroll listener or DOM observer is
+                  attached.
                 </Typography>
               </BulletListItem>
             </List>
