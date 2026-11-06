@@ -92,10 +92,28 @@ function settle<T>(request: IDBRequest<T>): Promise<T> {
 }
 
 /**
+ * Waits for a transaction to commit.
+ * @param transaction - The transaction.
+ * @returns Resolves once committed; rejects if it aborts or fails, such as when
+ * storage is full.
+ */
+function committed(transaction: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    /** Resolves once committed. */
+    transaction.oncomplete = () => resolve();
+    /** Rejects with the error. */
+    transaction.onerror = () => reject(transaction.error);
+    /** Rejects with the abort reason. */
+    transaction.onabort = () =>
+      reject(transaction.error ?? new DOMException("Aborted", "AbortError"));
+  });
+}
+
+/**
  * Runs an operation on the tile store.
  * @param mode - Transaction mode.
  * @param operation - Receives the store and returns a request.
- * @returns The request's result.
+ * @returns The request's result, once a `readwrite` transaction has committed.
  */
 async function withStore<T>(
   mode: IDBTransactionMode,
@@ -103,9 +121,17 @@ async function withStore<T>(
 ): Promise<T> {
   /** The database. */
   const db = await open();
-  return settle(
-    operation(db.transaction(storeName, mode).objectStore(storeName))
-  );
+  /** The transaction. */
+  const transaction = db.transaction(storeName, mode);
+  /** The request's result. */
+  const result = settle(operation(transaction.objectStore(storeName)));
+  if (mode === "readonly") return result;
+  /** Resolves once the write has committed. */
+  const done = committed(transaction);
+  // Both settle on failure; await both so neither rejection goes unhandled.
+  /** The request's result, once committed. */
+  const [value] = await Promise.all([result, done]);
+  return value;
 }
 
 /** Notifies listeners that the store changed, at most every 250 ms. */
@@ -168,22 +194,75 @@ export async function hasTile(
   );
 }
 
+/** A tile to save, without the fields derived from it. */
+export type GeoMapNewTile = Omit<
+  GeoMapStoredTile,
+  "key" | "size" | "createdAt"
+>;
+
 /**
  * Saves a tile, replacing any saved copy.
  * @param tile - The tile, without its key and size.
+ * @returns Resolves once the tile is committed.
  */
-export async function putTile(
-  tile: Omit<GeoMapStoredTile, "key" | "size" | "createdAt">
-): Promise<void> {
-  await withStore("readwrite", (store) =>
+export function putTile(tile: GeoMapNewTile): Promise<void> {
+  return putTiles([tile]);
+}
+
+/**
+ * Saves tiles in one transaction, replacing any saved copies. Either every
+ * tile is saved or, if the transaction aborts (for example, when storage is
+ * full), none are.
+ * @param tiles - The tiles, without their keys and sizes.
+ * @returns Resolves once the tiles are committed.
+ */
+export async function putTiles(tiles: GeoMapNewTile[]): Promise<void> {
+  if (!tiles.length) return;
+  /** The database. */
+  const db = await open();
+  /** The write transaction. */
+  const transaction = db.transaction(storeName, "readwrite");
+  /** Resolves once every tile is committed. */
+  const done = committed(transaction);
+  /** The tile store. */
+  const store = transaction.objectStore(storeName);
+  /** When the tiles were saved. */
+  const createdAt = Date.now();
+  for (const tile of tiles)
     store.put({
       ...tile,
       key: tileKey(tile.layer, tile.z, tile.x, tile.y),
       size: tile.data.size,
-      createdAt: Date.now(),
-    } satisfies GeoMapStoredTile)
-  );
+      createdAt,
+    } satisfies GeoMapStoredTile);
+  await done;
   notify();
+}
+
+/**
+ * Lists the keys of a layer's saved tiles at one zoom level, without reading
+ * their data.
+ * @param layer - Layer name.
+ * @param z - Zoom level.
+ * @returns The saved tiles' keys, as returned by {@link tileKey}.
+ */
+export async function storedTileKeys(
+  layer: string,
+  z: number
+): Promise<Set<string>> {
+  /** Every key at this zoom level starts with this. */
+  const prefix = `${layer}/${z}/`;
+  /** Keys in the prefix's range. */
+  const keys = await withStore("readonly", (store) =>
+    store.getAllKeys(IDBKeyRange.bound(prefix, `${prefix}\uffff`))
+  );
+  // A layer whose name continues past this prefix (e.g. "a/1" for layer "a",
+  // zoom 1) has more than two segments left.
+  return new Set(
+    (keys as string[]).filter((key) =>
+      /^\d+\/\d+$/.test(key.slice(prefix.length))
+    )
+  );
 }
 
 /**

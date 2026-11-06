@@ -15,7 +15,13 @@ import {
   rangeSize,
   span,
 } from "./geoMapTiles";
-import { getTile, hasTile, putTile } from "./geoMapTileStore";
+import {
+  GeoMapNewTile,
+  getTile,
+  putTiles,
+  storedTileKeys,
+  tileKey,
+} from "./geoMapTileStore";
 
 /**
  * Where a layer loads tiles from when it has saved copies.
@@ -279,6 +285,9 @@ export interface GeoMapDownloadOptions {
   onProgress?: (progress: GeoMapDownloadProgress) => void;
 }
 
+/** Number of downloaded tiles saved per transaction. */
+const saveBatchSize = 32;
+
 /**
  * Downloads and saves the tiles needed to view an area offline. Tile servers
  * must allow cross-origin requests (CORS). Check the server's usage policy
@@ -315,46 +324,77 @@ export async function downloadTiles(
     onProgress?.({ ...progress });
   };
 
+  /** Downloaded tiles waiting to be saved. */
+  let pending: GeoMapNewTile[] = [];
   /**
-   * Yields every tile to download.
-   * @yields The tile's zoom level, column, and row.
+   * Saves the pending tiles in one transaction. If it aborts, such as when
+   * storage is full, they all count as failed.
    */
-  function* tiles() {
-    for (const range of ranges)
-      for (const x of span(range.minX, range.maxX))
-        for (const y of span(range.minY, range.maxY))
-          yield [range.z, x, y] as const;
-  }
-  /** Shared queue of tiles. */
-  const queue = tiles();
+  const flush = async () => {
+    /** The tiles to save. */
+    const batch = pending;
+    pending = [];
+    if (!batch.length) return;
+    try {
+      await putTiles(batch);
+      progress.done += batch.length;
+    } catch {
+      progress.failed += batch.length;
+    }
+    report();
+  };
 
-  /** Downloads tiles from the queue until it is empty or cancelled. */
-  const worker = async () => {
-    for (const [z, x, y] of queue) {
-      if (signal?.aborted) return;
-      try {
-        if ((options.skipExisting ?? true) && (await hasTile(layer, z, x, y))) {
+  for (const range of ranges) {
+    if (signal?.aborted) break;
+    /** Keys of the tiles already saved at this zoom level. */
+    const existing =
+      (options.skipExisting ?? true)
+        ? await storedTileKeys(layer, range.z).catch(() => new Set<string>())
+        : new Set<string>();
+
+    /**
+     * Yields every tile of the range.
+     * @yields The tile's column and row.
+     */
+    function* tiles() {
+      for (const x of span(range.minX, range.maxX))
+        for (const y of span(range.minY, range.maxY)) yield [x, y] as const;
+    }
+    /** Shared queue of the range's tiles. */
+    const queue = tiles();
+
+    /** Downloads tiles from the queue until it is empty or cancelled. */
+    const worker = async () => {
+      for (const [x, y] of queue) {
+        if (signal?.aborted) return;
+        if (existing.has(tileKey(layer, range.z, x, y))) {
           progress.skipped++;
-        } else {
+          report();
+          continue;
+        }
+        try {
           /** URL of the tile. */
-          const url = source.getTileUrl(z, x, y);
+          const url = source.getTileUrl(range.z, x, y);
           /** Server response. */
           const response = await fetch(url, { signal });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          await putTile({ layer, z, x, y, url, data: await response.blob() });
-          progress.done++;
+          /** Tile data. */
+          const data = await response.blob();
+          pending.push({ layer, z: range.z, x, y, url, data });
+          if (pending.length >= saveBatchSize) await flush();
+        } catch {
+          if (signal?.aborted) return;
+          progress.failed++;
         }
-      } catch {
-        if (signal?.aborted) return;
-        progress.failed++;
+        report();
       }
-      report();
-    }
-  };
+    };
 
-  await Promise.all(
-    Array.from({ length: Math.max(1, options.concurrency ?? 6) }, worker)
-  );
+    await Promise.all(
+      Array.from({ length: Math.max(1, options.concurrency ?? 6) }, worker)
+    );
+  }
+  await flush();
   onProgress?.({ ...progress });
   return { ...progress, cancelled: signal?.aborted ?? false };
 }

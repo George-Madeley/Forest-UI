@@ -101,8 +101,17 @@ await offline.download({ minZoom: 12, maxZoom: 14 });`}
           </CodeBlock>
           <Typography>
             Outside React, <Code>downloadTiles</Code> from{" "}
-            <Code>@forest/ui/utils/geoMapOffline</Code> and the store functions
-            in <Code>@forest/ui/utils/geoMapTileStore</Code> do the same.
+            <Code>@forest/geomap/utils/geoMapOffline</Code> and the store
+            functions in <Code>@forest/geomap/utils/geoMapTileStore</Code> do
+            the same.
+          </Typography>
+          <Typography>
+            Downloaded tiles are saved in batches, one transaction each. If a
+            batch can&apos;t be saved, for example because the browser&apos;s
+            storage is full, its tiles count as <Code>failed</Code> rather than{" "}
+            <Code>done</Code>, so <Code>done</Code> only counts tiles that are
+            actually saved. To save tiles yourself, use <Code>putTiles</Code>{" "}
+            for many tiles at once; it resolves once they are committed.
           </Typography>
         </Stack>
       </Stack>
