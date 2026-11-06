@@ -7,7 +7,6 @@ RUN corepack enable
 
 # Install dependencies only when needed
 FROM base AS deps
-RUN apk add --no-cache libc6-compat git openssh-client
 
 # Copy everything needed for installation
 COPY .yarn ./.yarn
@@ -20,13 +19,12 @@ COPY packages/forest-ui/package.json ./packages/forest-ui/
 COPY tests/package.json ./tests/
 COPY web/package.json ./web/
 
-# Install dependencies
-RUN yarn install --immutable
+# Install dependencies. Yarn's global cache persists between builds, so
+# unchanged packages aren't downloaded again.
+RUN --mount=type=cache,target=/root/.yarn/berry/cache yarn install --immutable
 
 # Rebuild the source code only when needed
 FROM base AS builder
-
-RUN apk add --no-cache git openssh-client
 
 # Bring node_modules forward from deps stage
 COPY --from=deps /app/node_modules ./node_modules
