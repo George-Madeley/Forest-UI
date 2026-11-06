@@ -47,7 +47,7 @@ export default {
         // upcoming version before releasing.
         verifyReleaseCmd: "echo ${nextRelease.version} > .release-version",
         prepareCmd:
-          "ts-node ./scripts/sync-versions ${nextRelease.version} && yarn",
+          "ts-node ./scripts/sync-versions ${nextRelease.version} && ts-node ./scripts/sync-issue-templates ${nextRelease.version} && yarn",
       },
     ],
     [
@@ -74,6 +74,7 @@ export default {
           "packages/*/package.json",
           "web/package.json",
           "tests/package.json",
+          ".github/ISSUE_TEMPLATE/*.yml",
         ],
         message:
           "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
