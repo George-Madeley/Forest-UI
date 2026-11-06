@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef } from "react";
 
 /**
- * Calls a given callback after a given period of time has passed
+ * Calls a given callback after a given period of time has passed. A pending
+ * timeout is cleared when the component unmounts.
  *
  * @param callback - the callback to call
  * @param delay - the time to wait for
@@ -38,8 +39,11 @@ export default function useTimeout(callback: () => unknown, delay: number) {
   const clear = useCallback(() => {
     if (timeoutRef.current !== null) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
   }, []);
+
+  useEffect(() => clear, [clear]);
 
   /**
    * Resets the timeout

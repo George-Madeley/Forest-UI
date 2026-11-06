@@ -60,11 +60,10 @@ export default async function Page() {
           <Typography>
             <Code>useDebounce</Code> hook uses the <Code>useTimeout</Code> hook
             to create a timeout that will invoke callback function after the
-            specified delay. The <Code>useEffect</Code> hook is used to set the
-            timeout on mount and clear it on unmount. The first{" "}
-            <Code>useEffect</Code> will call the reset function when any
-            dependencies change, and the second <Code>useEffect</Code> call the
-            clear function when the component unmounts.
+            specified delay. A <Code>useEffect</Code> resets the timeout
+            whenever any dependency changes, and <Code>useTimeout</Code> clears
+            it when the component unmounts, so a pending call never fires after
+            unmount.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

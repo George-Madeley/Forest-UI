@@ -50,7 +50,8 @@ export default async function Page() {
           <Typography>
             The hook returns an object with two properties: <Code>reset</Code>{" "}
             and <Code>clear</Code>, functions that can be used to reset or clear
-            the timeout.
+            the timeout. A pending timeout is also cleared when the component
+            unmounts.
           </Typography>
           <Typography>
             The hook uses the <Code>useRef</Code> hook to create two references:{" "}

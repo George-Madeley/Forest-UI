@@ -4,120 +4,187 @@ import {
   Dispatch,
   SetStateAction,
   useCallback,
-  useEffect,
+  useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
 import { Serializable } from "../types/serializable";
+
+/** Event dispatched after a same-window write, as `storage` only fires in other windows. */
+const STORAGE_CHANGE_EVENT = "storage-change";
+
+/** Values kept in memory when the storage object is missing or throws. */
+const memoryStorage = new Map<string, string>();
+
+/**
+ * Reads a raw value, falling back to memory when storage is unavailable.
+ *
+ * @param storageObject - The storage to read from.
+ * @param key - The key to read.
+ * @returns The stored string, or `null` if unset.
+ */
+function readRaw(storageObject: Storage | undefined, key: string) {
+  try {
+    if (storageObject) return storageObject.getItem(key);
+  } catch {
+    // Storage can throw when blocked by browser privacy settings.
+  }
+  return memoryStorage.get(key) ?? null;
+}
+
+/**
+ * Writes or removes a raw value, falling back to memory when storage is
+ * unavailable.
+ *
+ * @param storageObject - The storage to write to.
+ * @param key - The key to write.
+ * @param raw - The string to store, or `null` to remove the key.
+ */
+function writeRaw(
+  storageObject: Storage | undefined,
+  key: string,
+  raw: string | null
+) {
+  try {
+    if (storageObject) {
+      if (raw === null) storageObject.removeItem(key);
+      else storageObject.setItem(key, raw);
+      return;
+    }
+  } catch {
+    // Storage can throw when blocked or full; keep the value in memory instead.
+  }
+  if (raw === null) memoryStorage.delete(key);
+  else memoryStorage.set(key, raw);
+}
 
 /**
  * Allows a component to sync state with storage and persist after refresh.
  *
  * If two components access storage with the same key, their states will remain
- * in sync with each other. If one component changes the state, the other will
- * re-render with that new state value.
+ * in sync with each other, including across tabs. If one component changes the
+ * state, the other will re-render with that new state value.
  *
- * @param key - THe unique key to assign to the state
- * @param initialState - The initial state value
+ * During server rendering and hydration the value is `initialState`; the
+ * stored value follows immediately after, so server and client markup match.
+ * `initialState` is not written to storage until the value is set. Stored
+ * values that are not valid JSON read as `initialState`.
+ *
+ * @param key - The unique key to assign to the state
+ * @param initialState - The value used when nothing is stored
  * @param storageObject - The storage object to save the data to.
- * @returns The value, setter, and remover to the remove the key from storage
+ * @returns The value, setter, and remover to remove the key from storage
  */
 export default function useStorage<T extends Serializable>(
   key: string,
   initialState: T | (() => T),
   storageObject: Storage | undefined
 ) {
+  /** `initialState`, resolved once so snapshots stay referentially stable. */
+  // eslint-disable-next-line react/hook-use-state -- only the lazily resolved initial value is needed
+  const [initialValue] = useState(initialState);
+  /** Last parsed value, reused while the stored string is unchanged. */
+  const cache = useRef<{ key: string; raw: string | null; value: T }>(null);
+
   /**
-   * Handles loading the state from storage
+   * Reads the current value from storage.
+   *
+   * @returns The stored value, or `initialValue` if unset or not valid JSON.
    */
-  const [value, setValue] = useState<T>(() => {
-    if (typeof window !== "undefined" && storageObject !== undefined) {
-      /** Raw JSON stored under `key`, or `null` if unset. */
-      const jsonValue = storageObject.getItem(key);
-      if (jsonValue !== null) {
-        return JSON.parse(jsonValue);
-      }
-    }
-
-    if (typeof initialState === "function") {
-      return initialState();
-    } else {
-      return initialState;
-    }
-  });
-
-  // Update state when storage changes (cross-tab/window)
-  useEffect(() => {
-    if (typeof window === "undefined" || !storageObject) return;
-
-    /**
-     * Syncs state from writes made in other tabs/windows. Falls back to
-     * `initialState` when the key is removed or the stored value is not valid JSON.
-     */
-    const handleStorage = (event: StorageEvent) => {
+  const read = useCallback((): T => {
+    /** The stored string. */
+    const raw = readRaw(storageObject, key);
+    if (cache.current?.key === key && cache.current.raw === raw)
+      return cache.current.value;
+    /** The parsed value. */
+    let value = initialValue;
+    if (raw !== null) {
       try {
-        if (event.storageArea === storageObject && event.key === key) {
-          if (event.newValue === null) {
-            setValue(initialState);
-          } else {
-            setValue(JSON.parse(event.newValue));
-          }
-        }
+        value = JSON.parse(raw);
       } catch {
-        setValue(initialState);
+        value = initialValue;
       }
-    };
-
-    window.addEventListener("storage", handleStorage);
-
-    // Custom event for same-window updates
-    /**
-     * Syncs state from `storage-change` events, which this hook dispatches for
-     * same-window writes since the native `storage` event only fires in other
-     * windows.
-     */
-    const handleCustomEvent = (event: Event) => {
-      /** Payload of the `storage-change` event: `{ key, value }`. */
-      const detail = (event as CustomEvent).detail;
-      if (detail.key === key) {
-        setValue(detail.value);
-      }
-    };
-    window.addEventListener("storage-change", handleCustomEvent);
-
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("storage-change", handleCustomEvent);
-    };
-  }, [initialState, key, storageObject]);
+    }
+    cache.current = { key, raw, value };
+    return value;
+  }, [initialValue, key, storageObject]);
 
   /**
-   * Keeps the value in sync with the storage
+   * Listens for writes to `key` in this window and others.
+   *
+   * @param onChange - Called when the stored value may have changed.
+   * @returns A function that stops listening.
    */
-  useEffect(() => {
-    if (typeof window === "undefined" || storageObject === undefined) return;
-    if (value === undefined) {
-      storageObject.removeItem(key);
-    } else {
-      storageObject.setItem(key, JSON.stringify(value));
-    }
-    // Dispatch custom event for same-window sync
-    window.dispatchEvent(
-      new CustomEvent("storage-change", {
-        detail: { key, value },
-      })
-    );
-  }, [key, value, storageObject]);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      /**
+       * Handles writes from other windows.
+       *
+       * @param event - The storage event.
+       */
+      const onStorage = (event: StorageEvent) => {
+        if (
+          event.storageArea === storageObject &&
+          (event.key === key || event.key === null)
+        )
+          onChange();
+      };
+      /**
+       * Handles writes from this window.
+       *
+       * @param event - The `storage-change` event, whose detail holds the key.
+       */
+      const onChangeEvent = (event: Event) => {
+        if ((event as CustomEvent<{ key: string }>).detail?.key === key)
+          onChange();
+      };
+      window.addEventListener("storage", onStorage);
+      window.addEventListener(STORAGE_CHANGE_EVENT, onChangeEvent);
+      return () => {
+        window.removeEventListener("storage", onStorage);
+        window.removeEventListener(STORAGE_CHANGE_EVENT, onChangeEvent);
+      };
+    },
+    [key, storageObject]
+  );
+
+  /** The current value. */
+  const value = useSyncExternalStore(subscribe, read, () => initialValue);
 
   /**
-   * Remove the value from storage
+   * Writes a value, or removes the key for `undefined`, and notifies every
+   * hook using the same key.
+   *
+   * @param next - The value to store.
    */
-  const remove = useCallback(() => {
-    if (typeof window !== "undefined" && storageObject !== undefined) {
-      storageObject.removeItem(key);
-    }
-    setValue(initialState);
-  }, [initialState, key, storageObject]);
+  const write = useCallback(
+    (next: T | undefined) => {
+      writeRaw(
+        storageObject,
+        key,
+        next === undefined ? null : JSON.stringify(next)
+      );
+      window.dispatchEvent(
+        new CustomEvent(STORAGE_CHANGE_EVENT, { detail: { key } })
+      );
+    },
+    [key, storageObject]
+  );
 
-  return [value, setValue as Dispatch<SetStateAction<T>>, remove] as const;
+  /** Sets the value, like a `useState` setter. */
+  const setValue = useCallback<Dispatch<SetStateAction<T>>>(
+    (action) =>
+      write(
+        typeof action === "function"
+          ? (action as (previous: T) => T)(read())
+          : action
+      ),
+    [read, write]
+  );
+
+  /** Removes the key from storage; the value returns to `initialState`. */
+  const remove = useCallback(() => write(undefined), [write]);
+
+  return [value, setValue, remove] as const;
 }

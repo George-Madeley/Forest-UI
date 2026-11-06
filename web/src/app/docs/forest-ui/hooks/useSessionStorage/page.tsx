@@ -47,7 +47,7 @@ export default async function Page() {
             Usage
           </SectionHeading>
           <Typography>
-            <Code>useEventListener</Code> takes in two arguments:
+            <Code>useSessionStorage</Code> takes in two arguments:
           </Typography>
           <List dense>
             <BulletListItem>
@@ -74,6 +74,14 @@ export default async function Page() {
             other. This also works across tabs. i.e., if the user has multiple
             tabs of the same app open and makes a state change in one of them,
             all of the tabs will acquire that new state value.
+          </Typography>
+          <Typography>
+            The hook is safe to use in server-rendered pages. During server
+            rendering and hydration it returns <Code>initialState</Code>, and
+            the stored value follows immediately after, so server and client
+            markup match. <Code>initialState</Code> is not written to session
+            storage until the value is set, and a stored value that is not valid
+            JSON reads as <Code>initialState</Code>.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />
