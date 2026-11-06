@@ -10,3 +10,10 @@
 
 .env*.local
 .DS_Store
+
+# Not needed in the image
+.git
+.devcontainer
+# Only the playground's package.json is needed, for the workspace install
+tests/*
+!tests/package.json
