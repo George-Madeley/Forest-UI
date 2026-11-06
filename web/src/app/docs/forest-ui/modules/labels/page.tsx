@@ -11,6 +11,8 @@ import SeeMore from "~/components/SeeMore";
 import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";
 
+import FromExample from "./_examples/labels-from";
+import fromExample from "./_examples/labels-from?raw";
 import GetEnumLabelExample from "./_examples/labels-getEnumLabel";
 import getEnumLabelExample from "./_examples/labels-getEnumLabel?raw";
 import SelectExample from "./_examples/labels-select";
@@ -146,8 +148,11 @@ export default async function Page() {
             containing one entry per member of the given object. Each entry
             contains the original key, value, and the formatted label. The
             collection can be indexed directly by enum value, and also supports{" "}
-            <Code>forEach</Code>, <Code>map</Code>, and <Code>filter</Code> for
-            looping over every generated label.
+            <Code>forEach</Code>, <Code>map</Code>, <Code>filter</Code>, and{" "}
+            <Code>toSorted</Code> for looping over every generated label.
+            Iteration follows the declaration order of the given object;{" "}
+            <Code>toSorted</Code> returns a new array sorted by the given
+            comparator, or by ascending value when none is given.
           </Typography>
           <CodePreview code={getEnumLabelExample} language="tsx">
             <GetEnumLabelExample />
@@ -191,6 +196,23 @@ export default async function Page() {
           </Typography>
           <CodePreview code={selectExample} language="tsx">
             <SelectExample />
+          </CodePreview>
+        </Stack>
+        <Stack spacing={2}>
+          <SectionHeading id={`${pageId}-from`} level={1}>
+            <Code>EnumLabelCollection.from</Code>
+          </SectionHeading>
+          <Typography>
+            Not every set of labels comes from an enum. For hand-written label
+            sets, such as a fixed list of selectable intervals, pass the enum
+            details straight to <Code>EnumLabelCollection.from</Code>. The
+            result is the same immutable, indexable collection returned by{" "}
+            <Code>getEnumLabel</Code>, keyed by each entry&apos;s{" "}
+            <Code>value</Code> and iterated in the order given. Duplicate values
+            throw a <Code>TypeError</Code>.
+          </Typography>
+          <CodePreview code={fromExample} language="tsx">
+            <FromExample />
           </CodePreview>
         </Stack>
       </Stack>

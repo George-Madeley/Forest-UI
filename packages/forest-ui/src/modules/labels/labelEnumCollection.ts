@@ -79,6 +79,16 @@ export type LabelEnumFilterCallback<TValue extends EnumValue> = (
 ) => boolean;
 
 /**
+ * A comparator used by {@link EnumLabelCollection.toSorted}.
+ *
+ * @typeParam TValue - The enum value type.
+ */
+export type LabelEnumCompareCallback<TValue extends EnumValue> = (
+  a: EnumDetails<TValue>,
+  b: EnumDetails<TValue>
+) => number;
+
+/**
  * A lookup object containing the details for every enum value.
  *
  * Every value in `TValue` is required to have a corresponding
@@ -140,6 +150,18 @@ export type IndexedLabelEnumCollection<TValue extends EnumValue> =
      * @returns An array containing the matching enum details.
      */
     filter(predicate: LabelEnumFilterCallback<TValue>): EnumDetails<TValue>[];
+
+    /**
+     * Creates a new array containing the enum details in sorted order. The
+     * collection itself is left untouched.
+     *
+     * @param compareFn - The comparator. Defaults to ascending enum value.
+     *
+     * @returns A sorted array of the enum details.
+     */
+    toSorted(
+      compareFn?: LabelEnumCompareCallback<TValue>
+    ): EnumDetails<TValue>[];
 
     /**
      * Returns a new collection with selected labels replaced.
@@ -252,6 +274,29 @@ export default class LabelEnumCollection<
   }
 
   /**
+   * Creates an indexed collection from hand-written enum details.
+   *
+   * Use this for label sets that are not generated from an enum-like object,
+   * such as a fixed list of selectable intervals. Entries keep the order they
+   * are given in.
+   *
+   * @typeParam TValue - The union of valid values.
+   *
+   * @param items - The enum details to include in the collection.
+   *
+   * @returns An indexed collection of the given details.
+   *
+   * @throws {@link TypeError}
+   * Thrown when duplicate values are supplied or when a value conflicts with a
+   * collection property such as `map` or `filter`.
+   */
+  static from<TValue extends EnumValue>(
+    items: readonly EnumDetails<TValue>[]
+  ): IndexedLabelEnumCollection<TValue> {
+    return new LabelEnumCollection(items) as IndexedLabelEnumCollection<TValue>;
+  }
+
+  /**
    * Gets the number of enum details in the collection.
    */
   get size(): number {
@@ -309,6 +354,26 @@ export default class LabelEnumCollection<
       (detail: EnumDetails<TValue>, index: number): boolean =>
         predicate(detail, index, this.#items)
     );
+  }
+
+  /**
+   * Creates a new array containing the enum details in sorted order. The
+   * collection itself is left untouched.
+   *
+   * Without a comparator, numeric values sort numerically and all other values
+   * sort by their string form.
+   *
+   * @param compareFn - The comparator. Defaults to ascending enum value.
+   *
+   * @returns A sorted array of the enum details.
+   */
+  toSorted(
+    compareFn: LabelEnumCompareCallback<TValue> = (a, b) =>
+      typeof a.value === "number" && typeof b.value === "number"
+        ? a.value - b.value
+        : String(a.value).localeCompare(String(b.value))
+  ): EnumDetails<TValue>[] {
+    return [...this.#items].sort(compareFn);
   }
 
   /**
