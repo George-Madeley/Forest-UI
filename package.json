@@ -5,7 +5,8 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
-    "@mui/system": "^9.4.0"
+    "@mui/system": "^9.4.0",
+    "@mui/utils": "^9.4.0"
   },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based products",
   "devDependencies": {
