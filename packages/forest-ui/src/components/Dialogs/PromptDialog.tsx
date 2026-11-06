@@ -81,12 +81,15 @@ export default function PromptDialog({
            */
           // `SyntheticEvent` rather than `SubmitEvent`, which only exists in
           // @types/react 19.2 and later.
-          onSubmit: async (event: SyntheticEvent<HTMLFormElement>) => {
+          onSubmit: async (event: SyntheticEvent<HTMLDivElement>) => {
             event.preventDefault();
             try {
               setLoading(true);
               /** Data of the submitted form. */
-              const formData = new FormData(event.currentTarget);
+              // The paper is typed as a div but rendered as the form.
+              const formData = new FormData(
+                event.currentTarget as unknown as HTMLFormElement
+              );
               /** Submitted text, or an empty string when missing. */
               const value = String(formData.get(name) ?? "");
               await onClose(value);
