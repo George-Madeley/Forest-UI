@@ -44,6 +44,9 @@
       "require": "./dist/cjs/components/*/index.cjs",
       "types": "./dist/types/components/*/index.d.ts"
     },
+    "./components/*Overrides": {
+      "types": "./dist/types/components/*Overrides.d.ts"
+    },
     "./icons": {
       "import": "./dist/esm/icons/index.mjs",
       "require": "./dist/cjs/icons/index.cjs",
