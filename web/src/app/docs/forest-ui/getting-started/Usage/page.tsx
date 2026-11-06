@@ -70,6 +70,13 @@ export default function Page() {
           Components: components, hooks, and contexts are client modules.
         </Typography>
         <Typography>
+          Some modules add helpers to built-in objects, such as{" "}
+          <Code>String.prototype.toTitleCase</Code>,{" "}
+          <Code>Number.prototype.clamp</Code> and <Code>Object.merge</Code>.
+          These are non-enumerable, so they don&apos;t show up in{" "}
+          <Code>for...in</Code> loops or <Code>Object.keys</Code>.
+        </Typography>
+        <Typography>
           Modules that need an optional peer dependency are not exported from{" "}
           <Code>@forest/ui</Code>. Import them from their own path, and install
           the package they need:

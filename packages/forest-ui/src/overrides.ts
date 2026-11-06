@@ -38,17 +38,38 @@ declare global {
 }
 
 /**
+ * Adds a non-enumerable property, so the helpers don't show up in `for...in`
+ * loops over strings, numbers or objects.
+ *
+ * @param target - The object to extend.
+ * @param key - The property name.
+ * @param value - The property value.
+ */
+function define<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+  value: T[K]
+) {
+  Object.defineProperty(target, key, {
+    value,
+    writable: true,
+    configurable: true,
+    enumerable: false,
+  });
+}
+
+/**
  * Capitalises the first character of every whitespace-separated word. The rest
  * of each word is left unchanged, so `"hELLO"` becomes `"HELLO"`.
  *
  * @returns The title-cased string.
  */
-String.prototype.toTitleCase = function (): string {
+define(String.prototype, "toTitleCase", function (this: string): string {
   return this.replace(
     /\w\S*/g,
     (word) => word.charAt(0).toUpperCase() + word.substr(1)
   );
-};
+});
 
 /**
  * A wrapper around `Object.entries()` which returns the same value but typed as
@@ -57,9 +78,11 @@ String.prototype.toTitleCase = function (): string {
  * @param obj - The object to get the entries of.
  * @returns A list of typed key-value pairs of the given object
  */
-Object.explicitEntries = function <T extends object>(obj: T): Entry<T>[] {
+define(Object, "explicitEntries", function <
+  T extends object,
+>(obj: T): Entry<T>[] {
   return Object.entries(obj) as [keyof T, T[keyof T]][];
-};
+});
 
 /**
  * A wrapper around `Object.values()` which returns the same value but types as
@@ -68,9 +91,11 @@ Object.explicitEntries = function <T extends object>(obj: T): Entry<T>[] {
  * @param obj - The object to get the values of.
  * @returns A list of typed values of the given object.
  */
-Object.explicitValues = function <T extends object>(obj: T): T[keyof T][] {
+define(Object, "explicitValues", function <
+  T extends object,
+>(obj: T): T[keyof T][] {
   return Object.values(obj) as T[keyof T][];
-};
+});
 
 /**
  * A wrapper around `Object.keys()` which returns the same value but types as
@@ -79,9 +104,11 @@ Object.explicitValues = function <T extends object>(obj: T): T[keyof T][] {
  * @param obj - THe object to get the keys of.
  * @returns A list of typed keys of the given object.
  */
-Object.explicitKeys = function <T extends object>(obj: T): (keyof T)[] {
+define(Object, "explicitKeys", function <
+  T extends object,
+>(obj: T): (keyof T)[] {
   return Object.keys(obj) as (keyof T)[];
-};
+});
 
 /**
  * Merges two objects of the same type together. This can be done with the
@@ -94,10 +121,10 @@ Object.explicitKeys = function <T extends object>(obj: T): (keyof T)[] {
  *
  * @returns the combined object
  */
-Object.merge = function <A extends object, B extends object>(
-  a: A,
-  b: B
-): Partial<A & B> {
+define(Object, "merge", function <
+  A extends object,
+  B extends object,
+>(a: A, b: B): Partial<A & B> {
   /** `a` without its `undefined` properties, so they cannot hide values from `b`. */
   const aNoUndefined = Object.fromEntries(
     Object.explicitEntries(a).filter(([, aValue]) => aValue !== undefined) as [
@@ -118,7 +145,7 @@ Object.merge = function <A extends object, B extends object>(
     ...bNoUndefined,
   };
   return res;
-};
+});
 
 /**
  * Truncates the number towards zero to `digits` decimal places, unlike
@@ -127,12 +154,16 @@ Object.merge = function <A extends object, B extends object>(
  * @param digits - Number of decimal places to keep.
  * @returns The truncated number.
  */
-Number.prototype.toFixedDown = function (digits: number): number {
-  /** Scale that moves the kept decimal places left of the point. */
-  const factor = 10 ** digits;
-  // toPrecision absorbs float error such as 0.29 * 100 = 28.999999999999996
-  return Math.trunc(Number((Number(this) * factor).toPrecision(15))) / factor;
-};
+define(
+  Number.prototype,
+  "toFixedDown",
+  function (this: number, digits: number): number {
+    /** Scale that moves the kept decimal places left of the point. */
+    const factor = 10 ** digits;
+    // toPrecision absorbs float error such as 0.29 * 100 = 28.999999999999996
+    return Math.trunc(Number((Number(this) * factor).toPrecision(15))) / factor;
+  }
+);
 
 /**
  * Restricts the number to the inclusive range `[min, max]`.
@@ -142,9 +173,13 @@ Number.prototype.toFixedDown = function (digits: number): number {
  * @returns `min` if the number is below it, `max` if above it, otherwise the
  * number.
  */
-Number.prototype.clamp = function (min: number, max: number): number {
-  return Math.min(Math.max(Number(this), min), max);
-};
+define(
+  Number.prototype,
+  "clamp",
+  function (this: number, min: number, max: number): number {
+    return Math.min(Math.max(Number(this), min), max);
+  }
+);
 
 /**
  * Formats a value followed by its unit, separated by a space.
@@ -155,9 +190,9 @@ Number.prototype.clamp = function (min: number, max: number): number {
  * @param obj.fixed - Number of decimal places; omit to keep the value as is.
  * @returns The formatted string, e.g. `"12.50 km"`.
  */
-Number.withUnits = function ({ val, unit, fixed }): string {
+define(Number, "withUnits", function ({ val, unit, fixed }): string {
   return `${fixed === undefined ? val : val.toFixed(fixed)} ${unit}`;
-};
+});
 
 // Empty export to allow these functions to accessed globally
 export {};
