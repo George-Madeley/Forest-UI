@@ -103,6 +103,29 @@ export default defineConfig([
     },
   },
   {
+    files: ["web/src/**/*.{ts,tsx}"],
+    ignores: ["web/src/components/NextLink.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              message:
+                'Import from "~/components/NextLink" so it can be passed to client components from server components.',
+            },
+          ],
+          patterns: [
+            { regex: "^@mui/[^/]+$" },
+            { regex: "^@toolpad/[^/]+$" },
+            { regex: "^@forest-ui/[^/]+$" },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: [
       "packages/forest-geomap/src/**/*.{ts,tsx}",
       "packages/forest-ui/src/**/*.{ts,tsx}",

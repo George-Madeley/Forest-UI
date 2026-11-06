@@ -6,13 +6,13 @@ import Link from "@mui/material/Link";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import NextLink from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import NextLink from "~/components/NextLink";
 import SeeMore from "~/components/SeeMore";
 import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";

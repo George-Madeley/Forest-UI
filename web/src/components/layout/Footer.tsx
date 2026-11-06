@@ -13,9 +13,9 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { CSSObject } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
+import NextLink from "~/components/NextLink";
 import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/link";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";

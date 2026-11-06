@@ -3,12 +3,12 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 
 import Code from "~/components/code/Code";
 import CodePreview from "~/components/code/CodePreview";
 import SectionHeading from "~/components/layout/SectionHeading";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import Link from "~/components/NextLink";
 import SeeMore from "~/components/SeeMore";
 import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";

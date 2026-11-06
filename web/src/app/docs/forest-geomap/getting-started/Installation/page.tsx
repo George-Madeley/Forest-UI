@@ -2,11 +2,11 @@ import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
+import Link from "~/components/NextLink";
 import { pageMetadata } from "~/utils/docsLibrary";
 
 import viteConfig from "./_examples/viteConfig-install?raw";

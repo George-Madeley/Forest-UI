@@ -4,7 +4,7 @@ import "katex/dist/katex.min.css";
 import NextAppProvider from "@forest/ui/providers/AppProvider/NextAppProvider";
 import DialogsProvider from "@forest/ui/providers/DialogsProvider";
 import LinearProgress from "@mui/material/LinearProgress";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import type { Metadata, Viewport } from "next";
 import { ReactNode, Suspense } from "react";
 

@@ -7,8 +7,7 @@ import {
   statSync,
   writeFileSync,
 } from "fs";
-import { dirname, join, relative } from "path";
-import { fileURLToPath } from "url";
+import { join, relative } from "path";
 
 import { generateApi } from "./generateApi";
 import { generateDependencies } from "./generateDependencies";
@@ -16,17 +15,7 @@ import { DocsLibraryConfig, getDocsLibraries } from "./libraries";
 import { createLibraryContext } from "./library";
 
 /**
- * Absolute file path for this module.
- */
-const __filename = fileURLToPath(import.meta.url);
-
-/**
- * Directory containing this module.
- */
-const __dirname = dirname(__filename);
-
-/**
- * App root path (assuming this file is scripts/generate/index.ts).
+ * App root path (the parent of this `scripts` folder).
  */
 const appRoot = join(__dirname, "..");
 

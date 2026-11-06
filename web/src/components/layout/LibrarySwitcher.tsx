@@ -4,9 +4,9 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import NextLink from "next/link";
 import { useState } from "react";
 
+import NextLink from "~/components/NextLink";
 import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
 
 import LibraryMenu from "./LibraryMenu";

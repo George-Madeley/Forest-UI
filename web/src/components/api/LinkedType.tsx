@@ -1,8 +1,8 @@
 import Link from "@mui/material/Link";
 import type { Route } from "next";
-import NextLink from "next/link";
 
 import Code from "~/components/code/Code";
+import NextLink from "~/components/NextLink";
 import { allApiSymbols } from "~/utils/api";
 
 /**

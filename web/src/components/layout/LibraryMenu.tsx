@@ -5,8 +5,8 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Menu, { MenuProps } from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import NextLink from "next/link";
 
+import NextLink from "~/components/NextLink";
 import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
 
 interface LibraryMenuProps {

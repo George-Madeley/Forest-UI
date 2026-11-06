@@ -21,11 +21,11 @@ import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
 import { Route } from "next";
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 
 import LibraryMenu from "~/components/layout/LibraryMenu";
+import NextLink from "~/components/NextLink";
 import { docsLibraries } from "~/constants/libraries";
 
 // override media queries injected by theme.mixins.toolbar

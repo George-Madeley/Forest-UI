@@ -3,9 +3,9 @@ import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Route } from "next";
-import NextLink from "next/link";
 
 import Error404 from "~/components/images/Error404";
+import NextLink from "~/components/NextLink";
 
 export default function NotFound() {
   return (

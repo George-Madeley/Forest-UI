@@ -13,8 +13,9 @@ import MenuList from "@mui/material/MenuList";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { motion } from "framer-motion";
-import NextLink from "next/link";
 import { Fragment, ReactNode } from "react";
+
+import NextLink from "~/components/NextLink";
 
 interface Menu {
   gridProps?: GridProps;

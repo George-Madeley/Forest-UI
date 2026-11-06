@@ -15,8 +15,8 @@ import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { Route } from "next";
-import NextLink from "next/link";
 
+import NextLink from "~/components/NextLink";
 import {
   FOREST_UI_REPO_ISSUES_LINK,
   GITHUB_LINK,

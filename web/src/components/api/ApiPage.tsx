@@ -2,13 +2,13 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Route } from "next";
-import NextLink from "next/link";
 import { notFound } from "next/navigation";
 
 import ApiPageLinks from "~/components/api/ApiPageLinks";
 import DependencyTable from "~/components/api/DependencyTable";
 import ExportSection from "~/components/api/ExportSection";
 import SectionHeading from "~/components/layout/SectionHeading";
+import NextLink from "~/components/NextLink";
 import {
   apiCategories,
   ApiLibraryId,

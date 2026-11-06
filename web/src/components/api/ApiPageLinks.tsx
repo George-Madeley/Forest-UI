@@ -1,9 +1,9 @@
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import type { Route } from "next";
-import NextLink from "next/link";
 
 import Code from "~/components/code/Code";
+import NextLink from "~/components/NextLink";
 import { ApiModule } from "~/utils/api";
 
 /**

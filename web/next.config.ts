@@ -60,6 +60,11 @@ export default async function config(): Promise<NextConfig> {
     env: {
       NEXT_PUBLIC_APP_VERSION: appVersion,
     },
+    images: {
+      // Next 16 only optimises local images with a query string when a pattern
+      // allows it.
+      localPatterns: [{ pathname: "/images/**", search: "" }],
+    },
     webpack: (webpackConfig) => {
       for (const [index, rule] of webpackConfig.module.rules.entries()) {
         if (!rule.test && rule.oneOf) {

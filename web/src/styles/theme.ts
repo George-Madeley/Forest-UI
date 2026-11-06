@@ -3,7 +3,8 @@
 import { alertClasses } from "@mui/material/Alert";
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
 import { typographyClasses } from "@mui/material/Typography";
-import NextLink from "next/link";
+
+import NextLink from "~/components/NextLink";
 
 const lightTheme: ColorSystemOptions = {
   palette: {

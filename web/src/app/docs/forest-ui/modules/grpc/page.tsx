@@ -5,12 +5,12 @@ import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import SectionHeading from "~/components/layout/SectionHeading";
+import Link from "~/components/NextLink";
 import SeeMore from "~/components/SeeMore";
 import { pageMetadata } from "~/utils/docsLibrary";
 import getPageId from "~/utils/getPageId";

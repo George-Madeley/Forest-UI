@@ -16,8 +16,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import NextLink from "next/link";
 import { ComponentType, ReactNode, useState } from "react";
+
+import NextLink from "~/components/NextLink";
 
 // Leaflet reads `window` when imported, so the demos only render in the browser.
 const LayersDemo = dynamic(

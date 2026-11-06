@@ -8,11 +8,11 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import NextLink from "next/link";
 import { Fragment } from "react";
 
 import Code from "~/components/code/Code";
 import SectionHeading from "~/components/layout/SectionHeading";
+import NextLink from "~/components/NextLink";
 import { Heading } from "~/contexts/tocContext";
 import { ApiExtends, ApiMember } from "~/types/api";
 
