@@ -125,9 +125,11 @@ export default async function Page() {
             <Code>GeoMapFitBoundsControl</Code> (or{" "}
             <Code>useGeoMap().fitFeatures()</Code>) zooms to the shapes and/or
             devices on the map. <Code>toGeoJSON</Code> and{" "}
-            <Code>fromGeoJSON</Code> from <Code>@forest/ui/utils/geoMap</Code>{" "}
-            convert shapes; a circle becomes a <Code>Point</Code> with a{" "}
-            <Code>radius</Code> property.
+            <Code>fromGeoJSON</Code> from{" "}
+            <Code>@forest/geomap/utils/geoMap</Code> convert shapes; a circle
+            becomes a <Code>Point</Code> with a <Code>radius</Code> property.
+            Shapes that cross the antimeridian (180° longitude) are not split,
+            so their longitudes can fall outside -180 to 180.
           </Typography>
           <CodePreview code={drawingExample} language="tsx">
             <DrawingExample />

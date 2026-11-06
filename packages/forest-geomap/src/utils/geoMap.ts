@@ -68,8 +68,20 @@ export type GeoMapShape =
   | GeoMapRectangleShape;
 
 /**
+ * Whether two positions are the same point.
+ * @param a - First position.
+ * @param b - Second position.
+ * @returns `true` if both coordinates are equal.
+ */
+function samePosition(a: ArrayLike<number>, b: ArrayLike<number>) {
+  return a[0] === b[0] && a[1] === b[1];
+}
+
+/**
  * Converts a shape to a GeoJSON feature. GeoJSON has no circle, so a circle
- * becomes a `Point` with a `radius` property in metres.
+ * becomes a `Point` with a `radius` property in metres. Positions are written
+ * as they are: shapes that cross the antimeridian are not split, so their
+ * longitudes may fall outside -180 to 180, unlike RFC 7946 recommends.
  * @param shape - The shape to convert.
  * @returns The GeoJSON feature, with `properties.shape` set to the shape type.
  */
@@ -87,15 +99,24 @@ export function toGeoJSON(shape: GeoMapShape): GeoJSON.Feature {
         properties: { shape: "circle", radius: shape.radius },
         geometry: { type: "Point", coordinates: lngLat(shape.center) },
       };
-    case "polygon":
+    case "polygon": {
+      /** The vertices. */
+      const positions = shape.positions;
+      /** Whether the ring already ends where it starts. */
+      const closed =
+        positions.length > 1 &&
+        samePosition(positions[0], positions[positions.length - 1]);
       return {
         type: "Feature",
         properties: { shape: "polygon" },
         geometry: {
           type: "Polygon",
-          coordinates: [[...shape.positions, shape.positions[0]].map(lngLat)],
+          coordinates: positions.length
+            ? [(closed ? positions : [...positions, positions[0]]).map(lngLat)]
+            : [],
         },
       };
+    }
     case "polyline":
       return {
         type: "Feature",
@@ -161,8 +182,14 @@ export function fromGeoJSON(feature: GeoJSON.Feature): GeoMapShape | null {
         positions: geometry.coordinates.map(latLng),
       };
     case "Polygon": {
-      /** Outer ring without its closing position. */
-      const ring = geometry.coordinates[0]?.slice(0, -1).map(latLng) ?? [];
+      /** Outer ring. */
+      const outer = geometry.coordinates[0] ?? [];
+      /** Outer ring without its closing position, if it has one. */
+      const ring = (
+        outer.length > 1 && samePosition(outer[0], outer[outer.length - 1])
+          ? outer.slice(0, -1)
+          : outer
+      ).map(latLng);
       if (feature.properties?.shape === "rectangle" && ring.length === 4) {
         /** Latitudes of the corners. */
         const lats = ring.map((p) => p[0]);

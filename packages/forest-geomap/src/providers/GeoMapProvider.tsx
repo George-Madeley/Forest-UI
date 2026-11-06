@@ -2,7 +2,12 @@
 
 import useControlled from "@mui/utils/useControlled";
 import useEventCallback from "@mui/utils/useEventCallback";
-import { latLngBounds, LeafletKeyboardEvent, Map as LeafletMap } from "leaflet";
+import {
+  latLngBounds,
+  Layer,
+  LeafletKeyboardEvent,
+  Map as LeafletMap,
+} from "leaflet";
 import {
   ReactNode,
   useCallback,
@@ -84,18 +89,32 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
   /** Registered layers, sorted by mount order. */
   const [layers, setLayers] = useState<GeoMapLayerEntry[]>([]);
 
+  /** Mount order of the component that owns each layer name. */
+  const layerOwners = useRef(new Map<string, number>());
+
   /**
    * Registers a layer, replacing any with the same name.
    * @param entry - The layer to register.
    * @returns a function that unregisters the layer.
    */
   const registerLayer = useCallback((entry: GeoMapLayerEntry) => {
+    /** Mount order of the component already using this name, if any. */
+    const owner = layerOwners.current.get(entry.name);
+    if (owner !== undefined && owner !== entry.order)
+      console.warn(
+        `GeoMap: more than one layer is named "${entry.name}". Layer names must be unique; the earlier layer is removed from the map.`
+      );
+    layerOwners.current.set(entry.name, entry.order);
     setLayers((prev) =>
       [...prev.filter((l) => l.name !== entry.name), entry].sort(
         (a, b) => a.order - b.order
       )
     );
-    return () => setLayers((prev) => prev.filter((l) => l !== entry));
+    return () => {
+      if (layerOwners.current.get(entry.name) === entry.order)
+        layerOwners.current.delete(entry.name);
+      setLayers((prev) => prev.filter((l) => l !== entry));
+    };
   }, []);
 
   /** Chosen base layer, which may not be registered. */
@@ -206,13 +225,29 @@ export default function GeoMapProvider(props: GeoMapProviderProps) {
     ? chosenBaseLayer
     : (layers.find((l) => l.base)?.name ?? null);
 
+  /** Layers this provider has added to the map. */
+  const addedLayers = useRef(new Set<Layer>());
+
   useEffect(() => {
     if (!map) return;
+    /** Layers that are registered. */
+    const registered = new Set(layers.map((entry) => entry.layer));
+    // A layer replaced by another of the same name is no longer registered.
+    for (const layer of addedLayers.current)
+      if (!registered.has(layer)) {
+        map.removeLayer(layer);
+        addedLayers.current.delete(layer);
+      }
     for (const entry of layers) {
       /** Whether the layer should currently be on the map. */
       const show = entry.base ? entry.name === baseLayer : entry.visible;
-      if (show && !map.hasLayer(entry.layer)) map.addLayer(entry.layer);
-      else if (!show && map.hasLayer(entry.layer)) map.removeLayer(entry.layer);
+      if (show && !map.hasLayer(entry.layer)) {
+        map.addLayer(entry.layer);
+        addedLayers.current.add(entry.layer);
+      } else if (!show && map.hasLayer(entry.layer)) {
+        map.removeLayer(entry.layer);
+        addedLayers.current.delete(entry.layer);
+      }
     }
   }, [map, layers, baseLayer]);
 

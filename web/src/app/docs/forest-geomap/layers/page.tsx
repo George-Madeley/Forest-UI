@@ -42,8 +42,9 @@ export default async function Page() {
           </SectionHeading>
           <Typography>
             Give every layer a unique <Code>name</Code> and a <Code>title</Code>{" "}
-            for the layer control. The first base layer is shown until the user
-            (or <Code>setBaseLayer</Code>) picks another. Set{" "}
+            for the layer control. A second layer with the same name replaces
+            the first and logs a warning. The first base layer is shown until
+            the user (or <Code>setBaseLayer</Code>) picks another. Set{" "}
             <Code>base=&#123;false&#125;</Code> to make an overlay, which the
             layer control can show and hide. <Code>GeoMapLoadingIndicator</Code>{" "}
             shows a progress bar while tiles load.
