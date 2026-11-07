@@ -21,7 +21,6 @@ export default defineConfig({
       "react-dom",
       "react/jsx-runtime",
       "@mui/material",
-      "@mui/system",
       "@emotion/react",
       "@emotion/styled",
     ],

@@ -64,8 +64,6 @@
     "@forest/ui": "workspace:^2.0.0",
     "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
-    "@mui/system": "^9.4.0",
-    "@mui/utils": "^9.4.0",
     "leaflet": "^1.9.4",
     "protomaps-leaflet": "^5.1.0",
     "react": "^19.1.0",

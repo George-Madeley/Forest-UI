@@ -1413,8 +1413,6 @@ __metadata:
     "@forest/ui": "workspace:^2.0.0"
     "@mui/icons-material": ^9.4.0
     "@mui/material": ^9.4.0
-    "@mui/system": ^9.4.0
-    "@mui/utils": ^9.4.0
     leaflet: ^1.9.4
     protomaps-leaflet: ^5.1.0
     react: ^19.1.0
@@ -1459,8 +1457,6 @@ __metadata:
     "@fortawesome/react-fontawesome": 0.2.6
     "@mui/icons-material": ^9.4.0
     "@mui/material": ^9.4.0
-    "@mui/system": ^9.4.0
-    "@mui/utils": ^9.4.0
     "@tanstack/react-query": ^5.90.6
     "@tanstack/react-router": "*"
     next: ^15.5.15 || ^16.0.0
@@ -8439,8 +8435,6 @@ __metadata:
     "@eslint/js": "npm:^9.39.1"
     "@mui/icons-material": "npm:^9.4.0"
     "@mui/material": "npm:^9.4.0"
-    "@mui/system": "npm:^9.4.0"
-    "@mui/utils": "npm:^9.4.0"
     "@next/eslint-plugin-next": "npm:^16.4.5"
     "@semantic-release/changelog": "npm:^6.0.3"
     "@semantic-release/commit-analyzer": "npm:^13.0.1"
