@@ -1,12 +1,10 @@
 "use client";
 
 import Grid, { GridProps } from "@mui/material/Grid";
-import { useTheme, useThemeProps } from "@mui/material/styles";
+import { styled, Theme, useTheme, useThemeProps } from "@mui/material/styles";
 import { SvgIconOwnProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import { Theme } from "@mui/system/createTheme";
-import styled from "@mui/system/styled";
-import useMediaQuery from "@mui/system/useMediaQuery";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { forwardRef, ReactNode } from "react";
 
 import { ExplicitExtract } from "../../types/utility";

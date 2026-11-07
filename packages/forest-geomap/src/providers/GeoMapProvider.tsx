@@ -1,7 +1,6 @@
 "use client";
 
-import useControlled from "@mui/utils/useControlled";
-import useEventCallback from "@mui/utils/useEventCallback";
+import { useControlled, useEventCallback } from "@mui/material/utils";
 import {
   latLngBounds,
   Layer,

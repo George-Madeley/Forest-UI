@@ -1,7 +1,13 @@
 "use client";
 
 import { CSSObject, Theme } from "@mui/material/styles";
-import { SystemCssProperties } from "@mui/system/styleFunctionSx";
+
+/**
+ * A mesh colour: any CSS colour, or a function that picks one from the theme.
+ */
+export type MeshColor<TTheme extends Theme = Theme> =
+  | string
+  | ((theme: TTheme) => string);
 
 /**
  * Generates a background mesh style
@@ -12,7 +18,7 @@ import { SystemCssProperties } from "@mui/system/styleFunctionSx";
  */
 export default function getMesh<TTheme extends Theme = Theme>(
   theme: TTheme,
-  colors: SystemCssProperties<TTheme>["color"][],
+  colors: MeshColor<TTheme>[],
   seed?: number
 ): Pick<
   CSSObject,

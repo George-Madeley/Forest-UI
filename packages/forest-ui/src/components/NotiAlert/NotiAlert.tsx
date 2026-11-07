@@ -4,8 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import Alert from "@mui/material/Alert";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import { useThemeProps } from "@mui/material/styles";
-import styled from "@mui/system/styled";
+import { styled, useThemeProps } from "@mui/material/styles";
 import { CustomContentProps, SnackbarContent, useSnackbar } from "notistack";
 import { forwardRef, useCallback } from "react";
 

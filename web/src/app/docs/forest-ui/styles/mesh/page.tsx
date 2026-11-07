@@ -46,7 +46,8 @@ export default async function Page() {
             <BulletListItem>
               <Typography>
                 <Code>colors</Code> is a list of colors for the mesh to pick
-                from. The function will select a random color from this list to
+                from: CSS colors, or functions that take the theme and return
+                one. The function will select a random color from this list to
                 color each <i>blob</i>,
               </Typography>
             </BulletListItem>
