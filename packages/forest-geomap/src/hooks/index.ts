@@ -8,3 +8,5 @@ export { default as useGeoMapOffline } from "./useGeoMapOffline";
 export * from "./useGeoMapOffline";
 export { default as useGeoMapShape } from "./useGeoMapShape";
 export * from "./useGeoMapShape";
+export { default as useGeoMapUserLocation } from "./useGeoMapUserLocation";
+export * from "./useGeoMapUserLocation";
