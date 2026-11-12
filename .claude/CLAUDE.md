@@ -19,6 +19,16 @@ There is no unit test runner. `tests/` is a manual playground app, not a test su
 The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist. Code generation
 (`web/scripts/`) runs automatically from `web/next.config.ts` on every dev/build.
 
+## Code intelligence (agent-lsp)
+
+The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-server. Prefer it to grep for navigation and renames. Call `start_lsp` per language first:
+
+| Language     | `root_dir`   | Needs                                   |
+| ------------ | ------------ | --------------------------------------- |
+| `typescript` | `/forest-ui` | `yarn install`; covers `.ts` and `.tsx` |
+
+- TypeScript answers from a syntax-only server until the project loads: hover shows `any` and references come back empty. Retry after a few seconds.
+
 ## Architecture
 
 - `packages/forest-ui` (`@forest/ui`): the React/MUI component library and the main product.

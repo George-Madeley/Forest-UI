@@ -94,6 +94,9 @@ RUN npm install -g @anthropic-ai/claude-code
 # OS libraries for the Chromium that the Playwright MCP server (@playwright/mcp in package.json) drives
 RUN npx --yes playwright install-deps chromium
 
+# Install Language Server Protocol MCP so that Claude can understand code using standard parsers (like clangd for C++) instead of grepping
+RUN npm install -g @blackwell-systems/agent-lsp typescript typescript-language-server
+
 # Set environment variable to skip automated update checks inside the container
 ENV DISABLE_AUTOUPDATER=1
 

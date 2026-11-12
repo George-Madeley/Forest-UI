@@ -3,6 +3,12 @@
     "playwright": {
       "command": "yarn",
       "args": ["playwright-mcp", "--headless", "--browser", "chromium"]
+    },
+    "agent-lsp": {
+      "command": "agent-lsp",
+      "args": [
+        "typescript:typescript-language-server,--stdio"
+      ]
     }
   }
 }
