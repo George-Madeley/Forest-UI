@@ -32,8 +32,8 @@ export default async function Page() {
       <Stack spacing={2}>
         <Typography variant="subtitle1">
           <Code>Account</Code> shows the signed-in user&apos;s avatar, which
-          opens a menu with their name, email, and a sign-out button. While
-          signed out, it shows a sign-in button.
+          opens a menu with their name, email, any items you add, and a sign-out
+          button. While signed out, it shows a sign-in button.
         </Typography>
       </Stack>
       <Divider />
@@ -92,8 +92,12 @@ export default async function Page() {
             button&apos;s tooltip and accessible name), and pass props to each
             part with <Code>slotProps</Code>: <Code>signInButton</Code>,{" "}
             <Code>avatarButton</Code>, <Code>avatar</Code>, <Code>popover</Code>
-            , and <Code>signOutButton</Code>. <Code>AccountPreview</Code> is
-            also exported to show a user elsewhere, for example in the sidebar.
+            , <Code>menu</Code>, and <Code>signOutButton</Code>. Add menu items,
+            such as <Code>MenuItem</Code>s, as <Code>children</Code>: they show
+            between the user&apos;s details and the sign-out button, and
+            clicking one closes the menu, so open dialogs from them with{" "}
+            <Code>useDialogs</Code>. <Code>AccountPreview</Code> is also
+            exported to show a user elsewhere, for example in the sidebar.
           </Typography>
         </Stack>
       </Stack>

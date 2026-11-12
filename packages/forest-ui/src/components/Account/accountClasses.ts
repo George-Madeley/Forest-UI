@@ -27,6 +27,8 @@ export interface AccountClasses {
   name: string;
   /** The user's email address. */
   email: string;
+  /** The menu holding the items passed as `children`. */
+  menu: string;
   /** The row holding the sign-out button. */
   footer: string;
   /** The sign-out button. */
@@ -59,6 +61,7 @@ const accountClasses: AccountClasses = generateUtilityClasses(accountName, [
   "preview",
   "name",
   "email",
+  "menu",
   "footer",
   "signOutButton",
 ] satisfies AccountClassKey[]);

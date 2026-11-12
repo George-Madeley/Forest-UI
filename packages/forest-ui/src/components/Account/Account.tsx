@@ -5,11 +5,12 @@ import { AvatarProps } from "@mui/material/Avatar";
 import Button, { ButtonProps } from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import IconButton, { IconButtonProps } from "@mui/material/IconButton";
+import MenuList, { MenuListProps } from "@mui/material/MenuList";
 import Popover, { PopoverProps } from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
-import { useContext, useId, useState } from "react";
+import { PropsWithChildren, useContext, useId, useState } from "react";
 
 import authenticationContext from "../../contexts/authenticationContext";
 import useSession from "../../hooks/useSession";
@@ -40,6 +41,8 @@ export interface AccountSlotProps {
   avatar?: AvatarProps;
   /** The popover. */
   popover?: Partial<PopoverProps>;
+  /** The menu holding `children`. */
+  menu?: Partial<MenuListProps>;
   /** The sign-out button. */
   signOutButton?: Partial<ButtonProps>;
 }
@@ -47,7 +50,7 @@ export interface AccountSlotProps {
 /**
  * Account props.
  */
-export interface AccountProps {
+export interface AccountProps extends PropsWithChildren {
   /** Replaces the default text. */
   labels?: Partial<AccountLabels>;
   /** Props forwarded to each part of the component. */
@@ -106,14 +109,20 @@ const AccountPopover = styled(Popover, {
 })({});
 
 /**
+ * Menu holding the items passed as `children`.
+ */
+const AccountMenu = styled(MenuList, {
+  name: accountName,
+  slot: "menu",
+})({});
+
+/**
  * Row holding the sign-out button.
  */
 const AccountFooter = styled(Stack, {
   name: accountName,
   slot: "footer",
 })(({ theme }) => ({
-  flexDirection: "row",
-  justifyContent: "flex-end",
   padding: theme.spacing(1),
 }));
 
@@ -141,7 +150,7 @@ export default function Account(inProps: AccountProps) {
     name: accountName,
   });
   /** Props forwarded to the parts, and the root's class name and styles. */
-  const { slotProps, className, sx } = themedProps;
+  const { children, slotProps, className, sx } = themedProps;
   /** Text of the component. */
   const labels = { ...defaultLabels, ...themedProps.labels };
   /** The current session. */
@@ -210,11 +219,24 @@ export default function Account(inProps: AccountProps) {
           user={user}
           variant="expanded"
         />
+        {children && (
+          <>
+            <Divider />
+            <AccountMenu
+              onClick={() => setAnchorEl(null)}
+              {...slotProps?.menu}
+              className={accountClasses.menu}
+            >
+              {children}
+            </AccountMenu>
+          </>
+        )}
         {authentication && (
           <>
             <Divider />
             <AccountFooter className={accountClasses.footer}>
               <AccountSignOutButton
+                fullWidth
                 onClick={() => {
                   setAnchorEl(null);
                   authentication.signOut();
