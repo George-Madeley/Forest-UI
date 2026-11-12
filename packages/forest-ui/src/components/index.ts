@@ -25,6 +25,8 @@ export { default as PageContainer } from "./PageContainer";
 export * from "./PageContainer";
 export { default as PlateButton } from "./PlateButton";
 export * from "./PlateButton";
+export { default as RemoteIcon } from "./RemoteIcon";
+export * from "./RemoteIcon";
 export { default as ResponsiveButton } from "./ResponsiveButton";
 export * from "./ResponsiveButton";
 export { default as ThemeSwitcher } from "./ThemeSwitcher";

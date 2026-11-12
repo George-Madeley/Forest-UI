@@ -14,6 +14,7 @@ import { pageContainerNavItem } from "./PageContainer/item";
 import { passwordFieldNavItem } from "./PasswordField/item";
 import { phoneFieldNavItem } from "./PhoneField/item";
 import { plateButtonNavItem } from "./PlateButton/item";
+import { remoteIconNavItem } from "./RemoteIcon/item";
 import { responsiveButtonNavItem } from "./ResponsiveButton/item";
 import { toggleFormNavItem } from "./ToggleForm/item";
 
@@ -34,6 +35,7 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     passwordFieldNavItem,
     phoneFieldNavItem,
     plateButtonNavItem,
+    remoteIconNavItem,
     responsiveButtonNavItem,
     toggleFormNavItem,
   ].toSorted((a, b) =>
