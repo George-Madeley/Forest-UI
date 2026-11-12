@@ -3070,6 +3070,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@playwright/mcp@npm:^0.0.85":
+  version: 0.0.85
+  resolution: "@playwright/mcp@npm:0.0.85"
+  dependencies:
+    playwright: "npm:1.66.0-alpha-2026-11-09"
+    playwright-core: "npm:1.66.0-alpha-2026-11-09"
+  bin:
+    playwright-mcp: cli.js
+  checksum: 10c0/c540930bd9882b25db605f24a991767add1ee31d33ddf77091fa6a252d199a63bc8e11aae5221831f47296c33c17a2b366fdf75eb3b06e388e0f4932dd88c565
+  languageName: node
+  linkType: hard
+
 "@pnpm/config.env-replace@npm:^1.1.0":
   version: 1.1.0
   resolution: "@pnpm/config.env-replace@npm:1.1.0"
@@ -8436,6 +8448,7 @@ __metadata:
     "@mui/icons-material": "npm:^9.4.0"
     "@mui/material": "npm:^9.4.0"
     "@next/eslint-plugin-next": "npm:^16.4.5"
+    "@playwright/mcp": "npm:^0.0.85"
     "@semantic-release/changelog": "npm:^6.0.3"
     "@semantic-release/commit-analyzer": "npm:^13.0.1"
     "@semantic-release/exec": "npm:^7.1.0"
@@ -13149,6 +13162,26 @@ __metadata:
     exsolve: "npm:^1.1.1"
     pathe: "npm:^2.0.3"
   checksum: 10c0/37d08d561428ab3dc09eebddd8860d9ab7851bbceeaa99d3b7fb246bdc4638d22be2cc1f8e8e38b440c5c7b30df7c20f2cbd8f0d74bb343d26a836cd9accd931
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.66.0-alpha-2026-11-09":
+  version: 1.66.0-alpha-2026-11-09
+  resolution: "playwright-core@npm:1.66.0-alpha-2026-11-09"
+  bin:
+    playwright-core: cli.js
+  checksum: 10c0/3407bf177b882e7c40536987cddbdbb1b261b0c89c0812cf5defe0f9028bcfd5a6bb81cc92b9dee461d2add24e38478ec7fc28fa0f9051bca4748e6a44896fc1
+  languageName: node
+  linkType: hard
+
+"playwright@npm:1.66.0-alpha-2026-11-09":
+  version: 1.66.0-alpha-2026-11-09
+  resolution: "playwright@npm:1.66.0-alpha-2026-11-09"
+  dependencies:
+    playwright-core: "npm:1.66.0-alpha-2026-11-09"
+  bin:
+    playwright: cli.js
+  checksum: 10c0/59a9ae792a87a1217da2ec8775c9f0192f8a19e34f539a6532d120728a4855ef4b0d070f954e2800118168e55270e8a5cb019d297025d45cb8329d7226b20d07
   languageName: node
   linkType: hard
 

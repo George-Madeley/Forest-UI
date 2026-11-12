@@ -91,6 +91,9 @@ USER root
 
 RUN npm install -g @anthropic-ai/claude-code
 
+# OS libraries for the Chromium that the Playwright MCP server (@playwright/mcp in package.json) drives
+RUN npx --yes playwright install-deps chromium
+
 # Set environment variable to skip automated update checks inside the container
 ENV DISABLE_AUTOUPDATER=1
 
