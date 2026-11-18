@@ -6,9 +6,7 @@
     },
     "agent-lsp": {
       "command": "agent-lsp",
-      "args": [
-        "typescript:typescript-language-server,--stdio"
-      ]
+      "args": ["typescript:typescript-language-server,--stdio"]
     }
   }
 }
