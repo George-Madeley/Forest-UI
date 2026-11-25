@@ -6,6 +6,9 @@
   },
   "model": "opus",
   "effortLevel": "medium",
+  "enabledPlugins": {
+    "claude-code-setup@claude-plugins-official": true
+  },
   "permissions": {
     "defaultMode": "auto"
   }
