@@ -10,7 +10,8 @@
     "claude-code-setup@claude-plugins-official": true
   },
   "permissions": {
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "deny": ["mcp__next-devtools-mcp__browser_eval"]
   },
   "hooks": {
     "PreToolUse": [
