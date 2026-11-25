@@ -50,7 +50,9 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 ## Conventions
 
 - Document every change to `packages/*` in two places: inline (TSDoc) and on the docs site in `web`.
-- Branch off `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
+- Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
+- Commit scopes: `forest-ui`, `forest-geomap` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
+- Use the `breaking` type for changes that break consumers of a published package; semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor).
 - semantic-release handles versioning and the changelog. Don't bump versions by hand.
 
 ## Response style

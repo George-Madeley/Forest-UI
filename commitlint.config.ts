@@ -24,6 +24,12 @@ const configuration: UserConfig = {
         "wip",
       ],
     ],
+    "scope-enum": [
+      RuleConfigSeverity.Error,
+      "always",
+      // `release` is the scope of semantic-release's own version commits.
+      ["forest-geomap", "forest-ui", "release", "web"],
+    ],
   },
 };
 
