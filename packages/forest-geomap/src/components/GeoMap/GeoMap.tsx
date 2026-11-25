@@ -119,7 +119,7 @@ const GeoMapRoot = styled("div", {
   /** Palette, as CSS variables when the theme provides them. */
   const palette = (theme.vars ?? theme).palette;
   /** Dark-mode Paper elevation overlay. */
-  const paperOverlay = theme.vars?.overlays[4];
+  const paperOverlay = theme.vars?.overlays?.[4];
   return {
     position: "relative",
     width: "100%",
