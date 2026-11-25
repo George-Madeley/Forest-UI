@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { CoordinateDMSFieldProps } from "./CoordinateDMSField";
+import { CoordinateDmsFieldProps } from "./CoordinateDmsField";
 
 /**
  * Internal theme type without MUI component definitions.
@@ -20,7 +20,7 @@ declare module "@mui/material/styles" {
   }
 
   interface ComponentsPropsList {
-    ForestCoordinateDMSField: Partial<CoordinateDMSFieldProps>;
+    ForestCoordinateDMSField: Partial<CoordinateDmsFieldProps>;
   }
 
   interface Components {

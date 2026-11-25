@@ -5,7 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { PageContainerProps } from "./PageContainer";
-import { PageContainerClassKey } from "./pageContainer";
+import { PageContainerClassKey } from "./pageContainerClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
