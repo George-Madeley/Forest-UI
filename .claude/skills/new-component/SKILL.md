@@ -28,6 +28,7 @@ Fill the templates in this skill's `templates/` folder, replacing `Placeholder`,
 | `componentClasses.ts`     | `packages/forest-ui/src/components/<Name>/<name>Classes.ts`     |
 | `componentOverrides.d.ts` | `packages/forest-ui/src/components/<Name>/<name>Overrides.d.ts` |
 | `index.ts`                | `packages/forest-ui/src/components/<Name>/index.ts`             |
+| `Component.test.tsx`      | `packages/forest-ui/src/components/<Name>/<Name>.test.tsx`      |
 
 Then add to `packages/forest-ui/src/components/index.ts`, keeping the file's alphabetical order:
 
@@ -35,6 +36,9 @@ Then add to `packages/forest-ui/src/components/index.ts`, keeping the file's alp
 export { default as <Name> } from "./<Name>";
 export * from "./<Name>";
 ```
+
+In the test, replace `it.todo("__behaviour__")` with one `it.todo` per behaviour the description implies, so the gaps
+show in the test run until they are written.
 
 Keep the slot list identical in three places: the `<Name>Classes` interface, the `generateUtilityClasses` array, and
 `ComponentNameToClassKey` in the overrides file.
@@ -64,6 +68,7 @@ Fill the templates in `templates/docs/`:
 
 ## 4. Verify
 
+- `yarn workspace @forest/ui test`
 - `yarn workspace @forest/ui build`
 - `yarn workspace web typecheck`
 - `yarn lint`

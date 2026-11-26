@@ -1,4 +1,4 @@
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { createTheme, Theme, ThemeProvider } from "@mui/material/styles";
 import { render, RenderOptions } from "@testing-library/react";
 import { PropsWithChildren, ReactElement } from "react";
 import { vi } from "vitest";
@@ -16,6 +16,8 @@ export interface RenderWithProvidersOptions extends Omit<
 > {
   /** Router overrides; a stub router at `/` is used otherwise. */
   router?: Partial<Router>;
+  /** Theme to render in; the default MUI theme otherwise. */
+  theme?: Theme;
 }
 
 /**
@@ -34,7 +36,7 @@ export function createTestRouter(overrides: Partial<Router> = {}): Router {
 }
 
 /**
- * Renders `ui` inside the MUI theme and a stub router.
+ * Renders `ui` inside an MUI theme and a stub router.
  *
  * @param ui - The element to render.
  * @param options - {@link RenderWithProvidersOptions}
@@ -44,10 +46,8 @@ export function renderWithProviders(
   ui: ReactElement,
   options: RenderWithProvidersOptions = {}
 ) {
-  /** Router overrides, and the options passed through to `render`. */
-  const { router, ...renderOptions } = options;
-  /** Default MUI theme the tree renders in. */
-  const theme = createTheme();
+  /** Router and theme overrides, and the options passed through to `render`. */
+  const { router, theme = createTheme(), ...renderOptions } = options;
   /** Stub router, with `options.router` applied. */
   const testRouter = createTestRouter(router);
 
