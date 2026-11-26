@@ -32,7 +32,7 @@ Branch off `release`, and make sure the PR title and commits follow [Conventiona
 
 ## Tests conducted
 
-<!-- How did you verify the changes? (playground in `tests/`, docs site, browsers, ...) -->
+<!-- How did you verify the changes? (unit/integration tests added or run, playground in `tests/`, docs site, browsers, ...) -->
 
 -
 

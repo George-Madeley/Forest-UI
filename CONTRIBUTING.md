@@ -81,6 +81,23 @@ This repository uses commit linters on the commit messages. If your commit messa
 
 To read more about how to structure commit messages, please read [Conventional Commitlint Summary](https://www.conventionalcommits.org/en/v1.0.0/#summary)
 
+## Testing
+
+`@forest/ui` is tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs the tests before the build, and a failing test stops the pipeline.
+
+```bash
+yarn test                              # every library's tests
+yarn workspace @forest/ui test            # run once
+yarn workspace @forest/ui test:watch      # re-run on change
+yarn workspace @forest/ui test:coverage   # coverage report in packages/forest-ui/coverage
+```
+
+- **Unit tests** sit next to the file they test, as `Name.test.ts(x)`. Each tested script has its own folder with an `index.ts`, the script and its tests, like components do.
+- **Integration tests** live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer of the library would.
+- **Helpers** live in `packages/forest-ui/tests/utils/`. Use `renderWithProviders` from `render.tsx` to render inside an MUI theme and a stub router.
+
+Add or update tests with every behaviour change. The `new-component` Claude Code skill scaffolds a test for each new component.
+
 ## Code Linting and Formatting
 
 When you commit your files, a lint and format checker will run to ensure your contributions adhere to our linting and formatting standard. If your code does not meet the standard, your contributions will not be committed and you will have to fix these issues.

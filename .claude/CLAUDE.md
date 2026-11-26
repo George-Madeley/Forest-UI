@@ -13,8 +13,10 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
+- `yarn test`: unit and integration tests of every library; `yarn workspace @forest/ui test` / `test:watch` /
+  `test:coverage` for one
 
-There is no unit test runner. `tests/` is a manual playground app, not a test suite.
+The root `tests/` workspace is a manual playground app, not a test suite.
 
 The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist. Code generation
 (`web/scripts/`) runs automatically from `web/next.config.ts` on every dev/build.
@@ -47,9 +49,30 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 - `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
 - The root `tsconfig.json` maps `@forest/ui` and `@forest/geomap` to their `src` folders.
 
+## Testing
+
+Vitest with React Testing Library and jsdom, configured in `packages/forest-ui/vitest.config.ts`. `@forest/geomap` has no
+tests yet.
+
+- Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
+  `index.ts`, the script and its tests, like components do. Moving a flat file (`utils/x.ts`) into a folder changes its
+  deep import path, so it needs a `breaking` commit; also export it from the category `index.ts`.
+- Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Use them for
+  behaviour that spans several units, such as a provider with its hooks and components.
+- Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
+  `setup.ts` loads jest-dom and `overrides.ts` and stubs `matchMedia` and `ResizeObserver`; `render.tsx` has
+  `renderWithProviders` (MUI theme and a stub router) and `createTestRouter`.
+- Import `describe`/`it`/`expect` from `vitest`; there are no globals. `tsconfig.app.json` includes the tests, so the
+  build typechecks them, and the JSDoc lint rules apply to them too.
+- Every workspace must resolve the same React. Two copies (e.g. one workspace pinning another version) make every test
+  that renders MUI fail with "Invalid hook call".
+- Test-only changes need no TSDoc or docs-site update.
+
 ## Conventions
 
 - Document every change to `packages/*` in two places: inline (TSDoc) and on the docs site in `web`.
+- Add or update tests for every behaviour change to `packages/forest-ui` (see Testing). The `new-component` skill scaffolds
+  a component's test.
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
 - Commit scopes: `forest-ui`, `forest-geomap` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Use the `breaking` type for changes that break consumers of a published package; semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor).
