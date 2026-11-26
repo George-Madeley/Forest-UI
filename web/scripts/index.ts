@@ -46,7 +46,8 @@ function listFiles(dir: string): string[] {
     .sort()
     .flatMap((name) => {
       const path = join(dir, name);
-      return statSync(path).isDirectory() ? listFiles(path) : [path];
+      if (statSync(path).isDirectory()) return listFiles(path);
+      return /\.test\.[jt]sx?$/.test(name) ? [] : [path];
     });
 }
 

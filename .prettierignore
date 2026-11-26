@@ -5,3 +5,5 @@ dist
 gen
 imports
 .react-router
+coverage
+reports

@@ -39,7 +39,7 @@ function findSourceFiles(dir: string, fileList: string[] = []): string[] {
       if (!["node_modules", "dist", "build", ".git", ".next"].includes(file)) {
         findSourceFiles(filePath, fileList);
       }
-    } else if (/\.(tsx?|jsx?)$/.test(file)) {
+    } else if (/\.(tsx?|jsx?)$/.test(file) && !/\.test\./.test(file)) {
       fileList.push(filePath);
     }
   });

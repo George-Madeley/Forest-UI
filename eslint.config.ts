@@ -23,6 +23,8 @@ export default defineConfig([
     "**/imports/*",
     "**/gen/*",
     "**/dist/*",
+    "**/coverage/*",
+    "**/reports/*",
     "**/next-env.d.ts",
   ]),
   {
@@ -129,6 +131,7 @@ export default defineConfig([
     files: [
       "packages/forest-geomap/src/**/*.{ts,tsx}",
       "packages/forest-ui/src/**/*.{ts,tsx}",
+      "packages/*/tests/**/*.{ts,tsx}",
     ],
     ignores: ["**/*.d.ts"],
     plugins: { jsdoc: pluginJsdoc },

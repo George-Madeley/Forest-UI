@@ -105,7 +105,14 @@ export function createLibraryContext(
     ts.sys,
     libRoot
   );
-  const program = ts.createProgram(config.fileNames, config.options);
+  const program = ts.createProgram(
+    config.fileNames.filter(
+      (fileName) =>
+        !/\.test\.[jt]sx?$/.test(fileName) &&
+        !relative(libRoot, fileName).startsWith(`tests${sep}`)
+    ),
+    config.options
+  );
   const toSource = (fileName: string) => {
     const source = relative(libSrcDir, fileName).split(sep).join(posix.sep);
     return source.startsWith("..") ? null : source;
