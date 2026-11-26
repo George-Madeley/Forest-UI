@@ -4,6 +4,10 @@ type PropertiesOf<P> = Extract<keyof P, string>;
 /**
  * Maps `obj` to a new object. The `mapper` function receives an entry array of key and value and
  * is allowed to manipulate both. It can also return `null` to omit a property from the result.
+ *
+ * @param obj - The object whose own enumerable string-keyed properties are mapped.
+ * @param mapper - Returns the new `[key, value]` entry, or `null` to omit the property.
+ * @returns A new object built from the mapped entries.
  */
 export function mapProperties<P, L extends PropertyKey, U>(
   obj: P,
