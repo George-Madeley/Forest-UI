@@ -33,6 +33,19 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Test
+        run: yarn workspace @forest/ui test --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml --coverage
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            packages/*/reports/junit.xml
+            packages/*/coverage/**
+          if-no-files-found: ignore
+
       - name: Build
         run: |
           # The docs site is built by the Dockerize stage.
