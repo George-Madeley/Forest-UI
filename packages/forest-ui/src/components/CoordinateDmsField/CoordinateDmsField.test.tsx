@@ -1,0 +1,256 @@
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import { Dms } from "../../utils/coordinates";
+import CoordinateDmsField from "./CoordinateDmsField";
+
+/**
+ * Renders the field with its value held in state, as a form would.
+ *
+ * @param direction - The coordinate direction.
+ * @param initial - The initial value.
+ * @returns The change callback.
+ */
+function renderControlled(direction: "lat" | "lng", initial: Dms) {
+  /** Records every value passed upstream. */
+  const onChange = vi.fn();
+
+  /**
+   * Holds the value in state.
+   *
+   * @returns The field.
+   */
+  function Controlled() {
+    /** The current value. */
+    const [value, setValue] = useState(initial);
+    return (
+      <CoordinateDmsField
+        direction={direction}
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+        value={value}
+      />
+    );
+  }
+
+  renderWithProviders(<Controlled />);
+  return { onChange };
+}
+
+/**
+ * Gets one of the subfield inputs by its label.
+ *
+ * @param label - The subfield's label.
+ * @returns The input.
+ */
+const field = (label: "Degrees" | "Minutes" | "Seconds") =>
+  screen.getByLabelText<HTMLInputElement>(label);
+
+/** A northern latitude away from the limits. */
+const north: Dms = { degrees: 10, minutes: 0, seconds: 0, cardinal: "N" };
+
+describe("CoordinateDmsField", () => {
+  it("shows signed whole degrees, minutes and seconds", () => {
+    renderControlled("lat", {
+      degrees: 12,
+      minutes: 3,
+      seconds: 4.9,
+      cardinal: "S",
+    });
+
+    expect(field("Degrees")).toHaveValue("-12");
+    expect(field("Minutes")).toHaveValue("3");
+    expect(field("Seconds")).toHaveValue("4");
+  });
+
+  it.each([
+    ["lat", "45", "N"],
+    ["lat", "-45", "S"],
+    ["lng", "120", "E"],
+    ["lng", "-120", "W"],
+  ] as const)(
+    "%s degrees %s give cardinal %s",
+    async (direction, typed, cardinal) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled(direction, {
+        degrees: 0,
+        minutes: 15,
+        seconds: 30,
+        cardinal: direction === "lat" ? "N" : "E",
+      });
+
+      await userEvent.clear(field("Degrees"));
+      await userEvent.type(field("Degrees"), typed);
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        degrees: Math.abs(Number(typed)),
+        minutes: 15,
+        seconds: 30,
+        cardinal,
+      });
+    }
+  );
+
+  it.each([
+    ["lat", "91"],
+    ["lng", "181"],
+  ] as const)("does not pass on %s degrees of %s", async (direction, typed) => {
+    /** The rendered field. */
+    const { onChange } = renderControlled(direction, {
+      ...north,
+      degrees: 0,
+      cardinal: direction === "lat" ? "N" : "E",
+    });
+
+    await userEvent.clear(field("Degrees"));
+    await userEvent.type(field("Degrees"), typed);
+
+    expect(onChange).not.toHaveBeenCalledWith(
+      expect.objectContaining({ degrees: Number(typed) })
+    );
+  });
+
+  it.each(["Minutes", "Seconds"] as const)(
+    "passes on whole %s below 60",
+    async (label) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled("lat", north);
+
+      await userEvent.clear(field(label));
+      await userEvent.type(field(label), "59");
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        ...north,
+        [label.toLowerCase()]: 59,
+      });
+    }
+  );
+
+  it.each(["Degrees", "Minutes", "Seconds"] as const)(
+    "accepts only whole numbers in %s",
+    async (label) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled("lat", {
+        degrees: 1,
+        minutes: 1,
+        seconds: 1,
+        cardinal: "N",
+      });
+
+      await userEvent.type(field(label), ".a");
+
+      expect(field(label)).toHaveValue("1");
+      expect(onChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(["Minutes", "Seconds"] as const)(
+    "rejects signed %s and values of 60 or more",
+    async (label) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled("lat", north);
+
+      await userEvent.clear(field(label));
+      await userEvent.type(field(label), "-60");
+
+      expect(field(label)).toHaveValue("60");
+      expect(onChange).not.toHaveBeenCalledWith(
+        expect.objectContaining({ [label.toLowerCase()]: 60 })
+      );
+    }
+  );
+
+  it.each(["Minutes", "Seconds"] as const)(
+    "does not pass on %s when degrees are at the maximum",
+    async (label) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled("lng", {
+        degrees: 180,
+        minutes: 0,
+        seconds: 0,
+        cardinal: "E",
+      });
+
+      await userEvent.clear(field(label));
+      await userEvent.type(field(label), "1");
+
+      expect(onChange).not.toHaveBeenCalled();
+    }
+  );
+
+  it("restores the last valid value on blur", async () => {
+    renderControlled("lng", {
+      degrees: 7,
+      minutes: 30,
+      seconds: 15,
+      cardinal: "W",
+    });
+
+    await userEvent.clear(field("Degrees"));
+    await userEvent.type(field("Degrees"), "-");
+    await userEvent.clear(field("Seconds"));
+    await userEvent.tab();
+
+    expect(field("Degrees")).toHaveValue("-7");
+    expect(field("Seconds")).toHaveValue("15");
+  });
+
+  it("follows value changes from outside", () => {
+    /** The rendered field. */
+    const { rerender } = renderWithProviders(
+      <CoordinateDmsField direction="lng" onChange={() => {}} value={north} />
+    );
+
+    rerender(
+      <CoordinateDmsField
+        direction="lng"
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15, seconds: 45, cardinal: "W" }}
+      />
+    );
+
+    expect(field("Degrees")).toHaveValue("-33");
+    expect(field("Minutes")).toHaveValue("15");
+    expect(field("Seconds")).toHaveValue("45");
+  });
+
+  it("passes other props to every text field", () => {
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        disabled
+        onChange={() => {}}
+        value={north}
+      />
+    );
+
+    expect(field("Degrees")).toBeDisabled();
+    expect(field("Minutes")).toBeDisabled();
+    expect(field("Seconds")).toBeDisabled();
+  });
+
+  it("calls onBlur", async () => {
+    /** Blur callback. */
+    const onBlur = vi.fn();
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        onBlur={onBlur}
+        onChange={() => {}}
+        value={north}
+      />
+    );
+
+    await userEvent.click(field("Seconds"));
+    await userEvent.tab();
+
+    expect(onBlur).toHaveBeenCalledOnce();
+  });
+});
