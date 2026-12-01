@@ -1,4 +1,4 @@
-import { Entry } from "./types/utility";
+import { Entry } from "../../types/utility";
 
 declare global {
   /** Instance helpers added to `Number.prototype` by this module. */

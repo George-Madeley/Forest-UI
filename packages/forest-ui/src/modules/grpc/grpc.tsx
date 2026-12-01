@@ -1,6 +1,6 @@
 "use client";
 
-import "../../overrides";
+import "../../utils/overrides";
 
 import {
   QueryKey,

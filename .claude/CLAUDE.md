@@ -36,7 +36,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 - `packages/forest-ui` (`@forest/ui`): the React/MUI component library and the main product.
   - `src/index.ts` re-exports every folder. Each `src/**/*.{ts,tsx}` file is a separate Vite entry (`preserveModules`), shipped as ESM and CJS. Deep imports work through `exports` (`@forest/ui/components/*`, `@forest/ui/modules/*`, `@forest/ui/icons`).
   - Peer deps (MUI, emotion, routers, etc.) are externalised. Don't bundle them.
-  - `src/overrides.ts` adds global prototype extensions (`String.prototype.toTitleCase`, `Object.explicitEntries`, `Number.clamp`, ...) and is imported for its side effects.
+  - `src/utils/overrides/` adds global prototype extensions (`String.prototype.toTitleCase`, `Object.explicitEntries`, `Number.clamp`, ...) and is imported for its side effects. `package.json` lists it in `sideEffects` and exports it as `@forest/ui/overrides`; keep both when moving it.
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.

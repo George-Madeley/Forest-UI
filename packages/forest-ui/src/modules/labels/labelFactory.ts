@@ -1,4 +1,4 @@
-import "../../overrides";
+import "../../utils/overrides";
 
 import LabelEnumCollection, {
   EnumDetails,

@@ -74,6 +74,11 @@
       "require": "./dist/cjs/utils/*/index.cjs",
       "types": "./dist/types/utils/*/index.d.ts"
     },
+    "./overrides": {
+      "import": "./dist/esm/utils/overrides/index.mjs",
+      "require": "./dist/cjs/utils/overrides/index.cjs",
+      "types": "./dist/types/utils/overrides/index.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -161,7 +166,8 @@
     "test:watch": "vitest"
   },
   "sideEffects": [
-    "**/overrides.*"
+    "**/overrides.*",
+    "**/overrides/index.*"
   ],
   "type": "module",
   "types": "./dist/types/index.d.ts",

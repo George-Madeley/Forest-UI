@@ -1,4 +1,4 @@
-import "./overrides";
+import "./utils/overrides";
 
 export * from "./components";
 export * from "./contexts";
