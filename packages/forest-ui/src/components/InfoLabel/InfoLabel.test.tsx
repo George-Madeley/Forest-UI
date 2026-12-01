@@ -1,0 +1,187 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
+import NotiProvider from "../../providers/NotiProvider";
+import InfoLabel from "./InfoLabel";
+import infoLabelClasses, { infoLabelName } from "./infoLabelClasses";
+
+/**
+ * Gets the button that shows the info message.
+ *
+ * @returns The button.
+ */
+const showButton = () =>
+  screen.getByRole("button", { name: "Show information" });
+
+/**
+ * Gets the root element.
+ *
+ * @returns The root.
+ */
+const root = () =>
+  document.querySelector<HTMLElement>(`.${infoLabelClasses.root}`);
+
+describe("InfoLabel", () => {
+  it("renders the label beside the child", () => {
+    renderWithProviders(
+      <InfoLabel info="Help" label="Name" size="medium">
+        <input aria-label="Field" />
+      </InfoLabel>
+    );
+
+    expect(screen.getByText("Name")).toHaveClass(infoLabelClasses.label);
+    expect(screen.getByLabelText("Field").parentElement).toHaveClass(
+      infoLabelClasses.child
+    );
+    expect(root()).toHaveClass(infoLabelClasses.medium);
+  });
+
+  it("renders no info button without info", () => {
+    renderWithProviders(
+      <InfoLabel info={null} label="Name">
+        <input />
+      </InfoLabel>
+    );
+
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it.each(["small", "medium"] as const)(
+    "applies the class for size %s",
+    (size) => {
+      renderWithProviders(<InfoLabel info="Help" label="Name" size={size} />);
+
+      expect(root()).toHaveClass(infoLabelClasses[size]);
+    }
+  );
+
+  it("applies the disabled class", () => {
+    renderWithProviders(<InfoLabel disabled info="Help" label="Name" />);
+
+    expect(root()).toHaveClass(infoLabelClasses.disabled);
+  });
+
+  describe("alert variant", () => {
+    it("is the default, and toggles an alert with the message", async () => {
+      renderWithProviders(<InfoLabel info="Help text" label="Name" />);
+      expect(showButton()).toHaveAttribute("aria-expanded", "false");
+
+      await userEvent.click(showButton());
+
+      /** The button, now labelled for hiding. */
+      const hide = screen.getByRole("button", { name: "Hide information" });
+      expect(hide).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("alert")).toHaveTextContent("Help text");
+      expect(screen.getByRole("alert")).toHaveClass(infoLabelClasses.alert);
+
+      await userEvent.click(hide);
+      expect(showButton()).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("gives the alert the severity", () => {
+      renderWithProviders(
+        <InfoLabel info="Broken" label="Name" severity="error" />
+      );
+
+      expect(screen.getByRole("alert", { hidden: true })).toHaveClass(
+        "MuiAlert-colorError"
+      );
+    });
+
+    it.each([
+      ["above", "column"],
+      ["below", "column-reverse"],
+    ] as const)("places the alert %s the label", (position, direction) => {
+      renderWithProviders(
+        <InfoLabel
+          info="Help"
+          label="Name"
+          slotProps={{ alert: { position } }}
+        />
+      );
+
+      expect(document.querySelector(`.${infoLabelClasses.stack}`)).toHaveStyle({
+        flexDirection: direction,
+      });
+    });
+
+    it("swaps the icon from the slots when open", async () => {
+      renderWithProviders(
+        <InfoLabel
+          info="Help"
+          label="Name"
+          slots={{
+            infoIcon: <span>show</span>,
+            infoCancelIcon: <span>hide</span>,
+          }}
+        />
+      );
+      expect(showButton()).toHaveTextContent("show");
+
+      await userEvent.click(showButton());
+
+      expect(
+        screen.getByRole("button", { name: "Hide information" })
+      ).toHaveTextContent("hide");
+    });
+  });
+
+  describe("tooltip variant", () => {
+    it("toggles a tooltip with the message", async () => {
+      renderWithProviders(
+        <InfoLabel info="Tip text" label="Name" variant="tooltip" />
+      );
+      expect(screen.queryByRole("tooltip")).toBeNull();
+
+      await userEvent.click(showButton());
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Tip text");
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Hide information" })
+      );
+      await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    });
+  });
+
+  describe("noti variant", () => {
+    it("shows the message as a notification", async () => {
+      renderWithProviders(
+        <NotiProvider>
+          <InfoLabel info="Noti text" label="Name" variant="noti" />
+        </NotiProvider>
+      );
+
+      await userEvent.click(showButton());
+
+      expect(await screen.findByText("Noti text")).toBeInTheDocument();
+    });
+  });
+
+  it("forwards the ref to the root", () => {
+    /** Ref for the root. */
+    const ref = createRef<HTMLDivElement>();
+
+    renderWithProviders(<InfoLabel info="Help" label="Name" ref={ref} />);
+
+    expect(ref.current).toBe(root());
+  });
+
+  it("reads default props from the theme", () => {
+    renderWithProviders(<InfoLabel info="Tip" label="Name" />, {
+      theme: createTheme({
+        components: {
+          [infoLabelName]: { defaultProps: { variant: "tooltip" } },
+        },
+      }),
+    });
+
+    expect(document.querySelector(`.${infoLabelClasses.stack}`)).toBeNull();
+  });
+});
