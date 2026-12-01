@@ -1,0 +1,208 @@
+import { createTheme } from "@mui/material/styles";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
+import ButtonDropdown, { ButtonDropdownOption } from "./ButtonDropdown";
+import buttonDropdownClasses, {
+  buttonDropdownName,
+} from "./buttonDropdownClasses";
+
+/**
+ * Builds the options, each with its own action.
+ *
+ * @returns The options.
+ */
+const makeOptions = (): ButtonDropdownOption[] => [
+  { label: "Save", icon: <span>S</span>, onSelect: vi.fn() },
+  { label: "Export", icon: <span>E</span>, onSelect: vi.fn() },
+  { label: "Delete", icon: <span>D</span>, onSelect: vi.fn(), disabled: true },
+];
+
+/**
+ * Gets the toggle that opens the menu.
+ *
+ * @returns The toggle.
+ */
+const toggle = () => screen.getByRole("button", { name: "More options" });
+
+/**
+ * Makes min-width media queries match as for a viewport of the given width.
+ *
+ * @param width - The viewport width in pixels.
+ */
+const setViewportWidth = (width: number) => {
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+    matches: Number(/min-width:\s*([\d.]+)px/.exec(query)?.[1]) <= width,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
+describe("ButtonDropdown", () => {
+  it("shows the first option and runs it from the main button", async () => {
+    /** The options. */
+    const options = makeOptions();
+    renderWithProviders(<ButtonDropdown options={options} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByRole("button", { name: "Save" })).toHaveTextContent(
+      "SSave"
+    );
+    expect(options[0].onSelect).toHaveBeenCalledOnce();
+  });
+
+  it("starts with defaultOption", () => {
+    renderWithProviders(
+      <ButtonDropdown defaultOption={1} options={makeOptions()} />
+    );
+
+    expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
+  });
+
+  it("falls back to the first option for an out-of-range defaultOption", () => {
+    renderWithProviders(
+      <ButtonDropdown defaultOption={9} options={makeOptions()} />
+    );
+
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("renders nothing without options", () => {
+    /** The rendered dropdown. */
+    const { container } = renderWithProviders(<ButtonDropdown options={[]} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("lists every option in the menu, marking the current one", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await userEvent.click(toggle());
+
+    /** The menu items. */
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "SSave",
+      "EExport",
+      "DDelete",
+    ]);
+    expect(items[0]).toHaveClass("Mui-selected");
+    expect(items[2]).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("choosing an option runs it, closes the menu and makes it current", async () => {
+    /** The options. */
+    const options = makeOptions();
+    renderWithProviders(<ButtonDropdown options={options} />);
+
+    await userEvent.click(toggle());
+    await userEvent.click(screen.getAllByRole("menuitem")[1]);
+
+    expect(options[1].onSelect).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    expect(options[1].onSelect).toHaveBeenCalledTimes(2);
+    expect(options[0].onSelect).not.toHaveBeenCalled();
+  });
+
+  it("closes the menu on a click outside", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await userEvent.click(toggle());
+    await userEvent.click(document.body);
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("disables the main button for a disabled current option", () => {
+    renderWithProviders(
+      <ButtonDropdown defaultOption={2} options={makeOptions()} />
+    );
+
+    expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+    expect(toggle()).toBeEnabled();
+  });
+
+  it("disables both buttons when disabled", () => {
+    renderWithProviders(<ButtonDropdown disabled options={makeOptions()} />);
+
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(toggle()).toBeDisabled();
+  });
+
+  it("shows only the icon with size small", () => {
+    renderWithProviders(
+      <ButtonDropdown options={makeOptions()} size="small" />
+    );
+
+    /** The main button. */
+    const button = screen.getByRole("button", { name: "Save" });
+    expect(button).toHaveTextContent(/^S$/);
+    expect(button).toHaveClass(buttonDropdownClasses.iconOnly);
+  });
+
+  it.each([
+    [500, "small"],
+    [1000, "medium"],
+  ] as const)("a responsive size at %ipx wide is %s", (width, expected) => {
+    setViewportWidth(width);
+
+    renderWithProviders(
+      <ButtonDropdown
+        options={makeOptions()}
+        size={{ xs: "small", md: "medium" }}
+      />
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Save" })
+        .classList.contains(buttonDropdownClasses.iconOnly)
+    ).toBe(expected === "small");
+  });
+
+  it("applies the classes and merges className", async () => {
+    /** The rendered dropdown. */
+    const { container } = renderWithProviders(
+      <ButtonDropdown className="mine" options={makeOptions()} />
+    );
+
+    expect(container.firstChild).toHaveClass(
+      buttonDropdownClasses.root,
+      "mine"
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass(
+      buttonDropdownClasses.button
+    );
+    expect(toggle()).toHaveClass(buttonDropdownClasses.toggle);
+
+    await userEvent.click(toggle());
+    expect(screen.getAllByRole("menuitem")[0]).toHaveClass(
+      buttonDropdownClasses.menuItem
+    );
+  });
+
+  it("reads default props from the theme", () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />, {
+      theme: createTheme({
+        components: {
+          [buttonDropdownName]: { defaultProps: { defaultOption: 1 } },
+        },
+      }),
+    });
+
+    expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
+  });
+});
