@@ -1,0 +1,182 @@
+import { createTheme } from "@mui/material/styles";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  within,
+} from "../../../tests/utils/render";
+import PhoneField, { PhoneFieldProps } from "./PhoneField";
+import phoneFieldClasses, { phoneFieldName } from "./phoneFieldClasses";
+
+/**
+ * Renders the field with its value held in state, as a form would.
+ *
+ * @param initial - The initial value.
+ * @param props - Extra field props.
+ * @returns The change callback.
+ */
+function renderControlled(
+  initial: string,
+  props: Partial<Omit<PhoneFieldProps, "ref">> = {}
+) {
+  /** Records every value passed upstream. */
+  const onChange = vi.fn();
+
+  /**
+   * Holds the value in state.
+   *
+   * @returns The field.
+   */
+  function Controlled() {
+    /** The current value. */
+    const [value, setValue] = useState(initial);
+    return (
+      <PhoneField
+        label="Phone"
+        onChange={(next) => {
+          onChange(next);
+          setValue(next);
+        }}
+        value={value}
+        {...props}
+      />
+    );
+  }
+
+  renderWithProviders(<Controlled />);
+  return { onChange };
+}
+
+/**
+ * Gets the phone input.
+ *
+ * @returns The input.
+ */
+const input = () => screen.getByLabelText<HTMLInputElement>("Phone");
+
+/**
+ * Gets the ISO2 code of the selected country.
+ *
+ * @returns The code.
+ */
+const selectedCountry = () =>
+  document.querySelector<HTMLInputElement>(".MuiSelect-nativeInput")?.value;
+
+describe("PhoneField", () => {
+  it("formats a value and selects its country", () => {
+    renderControlled("+447700900123");
+
+    expect(input()).toHaveValue("+44 7700 900123");
+    expect(selectedCountry()).toBe("gb");
+  });
+
+  it("passes on what is typed in E.164 format, following the country", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("");
+
+    await userEvent.type(input(), "+33612345678");
+
+    expect(onChange).toHaveBeenLastCalledWith("+33612345678");
+    expect(selectedCountry()).toBe("fr");
+  });
+
+  it("passes on an empty string when cleared", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("+447700900123");
+
+    await userEvent.clear(input());
+
+    expect(onChange).toHaveBeenLastCalledWith("");
+  });
+
+  it("leaves an empty value empty by default", () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("", { defaultCountry: "gb" });
+
+    expect(input()).toHaveValue("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("prefills the default country's dial code unless disabled", () => {
+    renderControlled("", {
+      defaultCountry: "gb",
+      disableDialCodePrefill: false,
+    });
+
+    expect(input()).toHaveValue("+44 ");
+    expect(selectedCountry()).toBe("gb");
+  });
+
+  it("selects the US by default", () => {
+    renderControlled("");
+
+    expect(selectedCountry()).toBe("us");
+  });
+
+  it("switches the dial code when a country is chosen", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("", {
+      defaultCountry: "gb",
+      disableDialCodePrefill: false,
+    });
+
+    await userEvent.click(screen.getByRole("combobox"));
+    /** The country menu. */
+    const listbox = screen.getByRole("listbox");
+    expect(within(listbox).getAllByRole("option").length).toBeGreaterThan(200);
+    await userEvent.click(within(listbox).getByText("France"));
+
+    expect(input()).toHaveValue("+33 ");
+    expect(onChange).toHaveBeenLastCalledWith("+33");
+  });
+
+  it("disables the input and the country select", () => {
+    renderControlled("", { disabled: true });
+
+    expect(input()).toBeDisabled();
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    );
+  });
+
+  it("applies the root, adornment and select classes", () => {
+    renderControlled("");
+
+    expect(input().closest(`.${phoneFieldClasses.root}`)).not.toBeNull();
+    expect(
+      document.querySelector(`.${phoneFieldClasses.adornment}`)
+    ).toContainElement(screen.getByRole("combobox"));
+    expect(
+      screen
+        .getByRole("combobox")
+        .closest(`.${phoneFieldClasses.countrySelect}`)
+    ).not.toBeNull();
+  });
+
+  it("loads flags from src when given", () => {
+    renderControlled("", { defaultCountry: "gb", src: "/flags" });
+
+    expect(
+      document.querySelector(`.${phoneFieldClasses.adornment} img`)
+    ).toHaveAttribute("src", "/flags/gb.svg");
+  });
+
+  it("reads default props from the theme", () => {
+    renderWithProviders(
+      <PhoneField label="Phone" onChange={() => {}} value="" />,
+      {
+        theme: createTheme({
+          components: {
+            [phoneFieldName]: { defaultProps: { defaultCountry: "fr" } },
+          },
+        }),
+      }
+    );
+
+    expect(selectedCountry()).toBe("fr");
+  });
+});
