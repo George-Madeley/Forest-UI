@@ -1,0 +1,137 @@
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  createTestRouter,
+  fireEvent,
+  render,
+  renderWithProviders,
+  screen,
+} from "../../../tests/utils/render";
+import Link from "./Link";
+
+/**
+ * Gets the link.
+ *
+ * @returns The anchor.
+ */
+const link = () => screen.getByRole("link", { name: "Devices" });
+
+/**
+ * Renders the link inside a stub router.
+ *
+ * @param props - Extra link props.
+ * @returns The router's navigate mock and the click callback.
+ */
+const renderRouted = (props: Partial<Parameters<typeof Link>[0]> = {}) => {
+  /** The stub router. */
+  const router = createTestRouter();
+  /** Click callback. */
+  const onClick = vi.fn();
+  renderWithProviders(
+    <Link href="/devices?page=2#top" onClick={onClick} {...props}>
+      Devices
+    </Link>,
+    { router }
+  );
+  return { navigate: router.navigate, onClick };
+};
+
+describe("Link", () => {
+  it("renders an anchor with the href and other attributes", () => {
+    render(
+      <Link className="nav" href="/devices" title="All devices">
+        Devices
+      </Link>
+    );
+
+    expect(link()).toHaveAttribute("href", "/devices");
+    expect(link()).toHaveAttribute("title", "All devices");
+    expect(link()).toHaveClass("nav");
+  });
+
+  it("leaves navigation to the browser without a router", () => {
+    /** Click callback. */
+    const onClick = vi.fn();
+    render(
+      <Link href="/devices" onClick={onClick}>
+        Devices
+      </Link>
+    );
+
+    /** Whether the click's default action was left alone. */
+    const notPrevented = fireEvent.click(link());
+
+    expect(notPrevented).toBe(true);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("navigates same-origin links through the router, keeping query and hash", () => {
+    /** The router and callback. */
+    const { navigate, onClick } = renderRouted();
+
+    /** Whether the click's default action was left alone. */
+    const notPrevented = fireEvent.click(link());
+
+    expect(notPrevented).toBe(false);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/devices?page=2#top", {
+      history: undefined,
+    });
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it.each(["push", "replace"] as const)(
+    "passes history %s to the router",
+    (history) => {
+      /** The router. */
+      const { navigate } = renderRouted({ history });
+
+      fireEvent.click(link());
+
+      expect(navigate).toHaveBeenCalledWith(expect.any(String), { history });
+    }
+  );
+
+  it("navigates for an explicit _self target", () => {
+    /** The router. */
+    const { navigate } = renderRouted({ target: "_self" });
+
+    fireEvent.click(link());
+
+    expect(navigate).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["a cross-origin link", { href: "https://example.com/devices" }, {}],
+    ["a new-tab target", { target: "_blank" }, {}],
+    ["a download link", { download: "devices.csv" }, {}],
+    ["a middle click", {}, { button: 1 }],
+    ["a meta click", {}, { metaKey: true }],
+    ["a ctrl click", {}, { ctrlKey: true }],
+    ["a shift click", {}, { shiftKey: true }],
+    ["an alt click", {}, { altKey: true }],
+  ])("leaves %s to the browser", (_case, props, click) => {
+    /** The router and callback. */
+    const { navigate, onClick } = renderRouted(props);
+
+    /** Whether the click's default action was left alone. */
+    const notPrevented = fireEvent.click(link(), click);
+
+    expect(notPrevented).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("forwards the ref to the anchor", () => {
+    /** Ref for the anchor. */
+    const ref = createRef<HTMLAnchorElement>();
+
+    render(
+      <Link href="/devices" ref={ref}>
+        Devices
+      </Link>
+    );
+
+    expect(ref.current).toBe(link());
+  });
+});
