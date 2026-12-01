@@ -60,7 +60,9 @@ tests yet.
   such as `@forest/ui/utils/coordinates` survives the move into a folder. Other categories (`contexts`, `providers`) have
   none: add one, and move every file of the category into a folder before the next release, since flat
   files stop resolving once the export exists.
-- Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Use them for
+- Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Modules left
+  out of the barrel because they need an optional peer (e.g. `NotiProvider`, `useNoti`) are imported by their path
+  under `../src`, matching the consumer's deep import. Use them for
   behaviour that spans several units, such as a provider with its hooks and components.
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
   `setup.ts` loads jest-dom and `overrides.ts` and stubs `matchMedia` and `ResizeObserver`; `render.tsx` has
