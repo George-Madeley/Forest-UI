@@ -1,0 +1,130 @@
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import PromptDialog, { PromptDialogPayload } from "./PromptDialog";
+
+/**
+ * Renders an open prompt.
+ *
+ * @param payload - The prompt's payload.
+ * @param onClose - The close callback.
+ */
+const renderPrompt = (
+  payload: PromptDialogPayload,
+  onClose = vi.fn<(result: string | null) => Promise<void>>(async () => {})
+) =>
+  renderWithProviders(
+    <PromptDialog
+      container={undefined}
+      onClose={onClose}
+      open
+      payload={payload}
+    />
+  );
+
+describe("PromptDialog", () => {
+  it("shows the message with a focused text field", () => {
+    renderPrompt({ msg: "Name the device" });
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Name the device");
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+
+  it("uses the title and button texts from the payload", () => {
+    renderPrompt({
+      msg: "Name the device",
+      title: "Rename",
+      okText: "Save",
+      cancelText: "Back",
+    });
+
+    expect(screen.getByRole("dialog", { name: "Rename" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
+  it("closes with the typed text from the button", async () => {
+    /** Close callback. */
+    const onClose = vi.fn<(result: string | null) => Promise<void>>(
+      async () => {}
+    );
+    renderPrompt({ msg: "Name the device" }, onClose);
+
+    await userEvent.type(screen.getByRole("textbox"), "Sensor 1");
+    await userEvent.click(screen.getByRole("button", { name: "Ok" }));
+
+    expect(onClose).toHaveBeenCalledExactlyOnceWith("Sensor 1");
+  });
+
+  it("closes with the typed text on Enter", async () => {
+    /** Close callback. */
+    const onClose = vi.fn<(result: string | null) => Promise<void>>(
+      async () => {}
+    );
+    renderPrompt({ msg: "Name the device" }, onClose);
+
+    await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+    expect(onClose).toHaveBeenCalledExactlyOnceWith("Sensor 1");
+  });
+
+  it("requires some text", async () => {
+    /** Close callback. */
+    const onClose = vi.fn<(result: string | null) => Promise<void>>(
+      async () => {}
+    );
+    renderPrompt({ msg: "Name the device" }, onClose);
+
+    await userEvent.click(screen.getByRole("button", { name: "Ok" }));
+
+    expect(screen.getByRole("textbox")).toBeRequired();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("closes with null from Cancel", async () => {
+    /** Close callback. */
+    const onClose = vi.fn<(result: string | null) => Promise<void>>(
+      async () => {}
+    );
+    renderPrompt({ msg: "Name the device" }, onClose);
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onClose).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it("closes with null on Escape", async () => {
+    /** Close callback. */
+    const onClose = vi.fn<(result: string | null) => Promise<void>>(
+      async () => {}
+    );
+    renderPrompt({ msg: "Name the device" }, onClose);
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(onClose).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it("disables Ok while onClose is pending", async () => {
+    /** Resolves the pending close. */
+    let finish = () => {};
+    renderPrompt(
+      { msg: "Name the device" },
+      vi.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          })
+      )
+    );
+
+    await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+    expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
+    finish();
+  });
+});
