@@ -55,8 +55,11 @@ Vitest with React Testing Library and jsdom, configured in `packages/forest-ui/v
 tests yet.
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
-  `index.ts`, the script and its tests, like components do. Moving a flat file (`utils/x.ts`) into a folder changes its
-  deep import path, so it needs a `breaking` commit; also export it from the category `index.ts`.
+  `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.
+- `components`, `modules` and `utils` have a `./<category>/*` export to `*/index`, so a deep import such as
+  `@forest/ui/utils/coordinates` survives the move into a folder. Other categories (`hooks`, `contexts`, `providers`,
+  `styles`) have none: add one, and move every file of the category into a folder before the next release, since flat
+  files stop resolving once the export exists.
 - Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Use them for
   behaviour that spans several units, such as a provider with its hooks and components.
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.

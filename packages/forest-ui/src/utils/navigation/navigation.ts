@@ -4,7 +4,7 @@ import {
   NavigationPageItem,
   NavigationSubheaderItem,
   RouteParams,
-} from "../types/navigation";
+} from "../../types/navigation";
 
 /** Matches a whole `:param`, `$param` or `[param]` segment. `[...slug]` catch-alls are excluded. */
 const DYNAMIC_SEGMENT_REGEX = /^(?::.+|\$.+|\[[^\].]+\])$/;

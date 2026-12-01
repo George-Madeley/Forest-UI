@@ -64,6 +64,16 @@
       "require": "./dist/cjs/modules/*/index.cjs",
       "types": "./dist/types/modules/*/index.d.ts"
     },
+    "./utils": {
+      "import": "./dist/esm/utils/index.mjs",
+      "require": "./dist/cjs/utils/index.cjs",
+      "types": "./dist/types/utils/index.d.ts"
+    },
+    "./utils/*": {
+      "import": "./dist/esm/utils/*/index.mjs",
+      "require": "./dist/cjs/utils/*/index.cjs",
+      "types": "./dist/types/utils/*/index.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [

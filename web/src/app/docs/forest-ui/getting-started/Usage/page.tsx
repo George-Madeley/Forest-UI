@@ -115,6 +115,11 @@ export default function Page() {
           import InfoLabel from &quot;@forest/ui/components/InfoLabel&quot;;
         </Code>
         <Typography>
+          Utilities work the same way: import one module from its folder, e.g.{" "}
+          <Code>@forest/ui/utils/coordinates</Code>, or all of them from{" "}
+          <Code>@forest/ui/utils</Code>.
+        </Typography>
+        <Typography>
           As this will only grab the component your want, with no side-effects,
           and reduce your build bundle size. In fact, Material UI recommends
           this as well:{" "}
