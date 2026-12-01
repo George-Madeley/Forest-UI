@@ -54,6 +54,16 @@
     "./components/*Overrides": {
       "types": "./dist/types/components/*Overrides.d.ts"
     },
+    "./hooks": {
+      "import": "./dist/esm/hooks/index.mjs",
+      "require": "./dist/cjs/hooks/index.cjs",
+      "types": "./dist/types/hooks/index.d.ts"
+    },
+    "./hooks/*": {
+      "import": "./dist/esm/hooks/*/index.mjs",
+      "require": "./dist/cjs/hooks/*/index.cjs",
+      "types": "./dist/types/hooks/*/index.d.ts"
+    },
     "./icons": {
       "import": "./dist/esm/icons/index.mjs",
       "require": "./dist/cjs/icons/index.cjs",

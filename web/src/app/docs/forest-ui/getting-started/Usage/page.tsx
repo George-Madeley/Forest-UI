@@ -115,10 +115,11 @@ export default function Page() {
           import InfoLabel from &quot;@forest/ui/components/InfoLabel&quot;;
         </Code>
         <Typography>
-          Utilities and styles work the same way: import one module from its
-          folder, e.g. <Code>@forest/ui/utils/coordinates</Code> or{" "}
-          <Code>@forest/ui/styles/getMesh</Code>, or all of them from{" "}
-          <Code>@forest/ui/utils</Code> or <Code>@forest/ui/styles</Code>.
+          Hooks, utilities and styles work the same way: import one module from
+          its folder, e.g. <Code>@forest/ui/hooks/useToggle</Code> or{" "}
+          <Code>@forest/ui/utils/coordinates</Code>, or a whole category from{" "}
+          <Code>@forest/ui/hooks</Code>, <Code>@forest/ui/utils</Code> or{" "}
+          <Code>@forest/ui/styles</Code>.
         </Typography>
         <Typography>
           As this will only grab the component your want, with no side-effects,
