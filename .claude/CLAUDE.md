@@ -91,6 +91,12 @@ Be concise and minimize token usage.
 - No explanations unless explicitly requested
 - Keep responses under 150 tokens if possible
 
+## Type assertions
+
+- NEVER cast through `unknown` (`x as unknown as T`), in source or tests.
+- Try `satisfies T` first. If that fails, try `as T`.
+- If neither compiles, the approach is wrong: find a different solution rather than forcing the type.
+
 ## Code comments
 
 Comment sparingly. A comment must explain something the code cannot say itself.
