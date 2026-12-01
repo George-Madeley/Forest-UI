@@ -1,0 +1,180 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  fireEvent,
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import PasswordField from "./PasswordField";
+import passwordFieldClasses, {
+  passwordFieldName,
+} from "./passwordFieldClasses";
+
+/**
+ * Gets the password input by its label.
+ *
+ * @returns The input.
+ */
+const input = () => screen.getByLabelText<HTMLInputElement>("Password");
+
+/** Colour of an empty strength segment in the default theme. */
+const emptyColor = createTheme().palette.divider;
+
+/**
+ * Counts the strength segments that are coloured in.
+ *
+ * @returns The number of filled segments.
+ */
+const filledSegments = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>(
+      `.${passwordFieldClasses.segment}`
+    ),
+  ].filter(
+    (segment) => getComputedStyle(segment).backgroundColor !== emptyColor
+  ).length;
+
+describe("PasswordField", () => {
+  it("renders a labelled password input with the root and input classes", () => {
+    renderWithProviders(<PasswordField label="Password" />);
+
+    expect(input()).toHaveAttribute("type", "password");
+    expect(input()).toHaveAttribute("autocomplete", "new-password");
+    expect(input().closest(`.${passwordFieldClasses.root}`)).not.toBeNull();
+    expect(input().closest(`.${passwordFieldClasses.input}`)).not.toBeNull();
+  });
+
+  it("shows and hides the password with the visibility button", async () => {
+    /** Visibility change callback. */
+    const onVisibilityChange = vi.fn();
+    renderWithProviders(
+      <PasswordField label="Password" onVisibilityChange={onVisibilityChange} />
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show password" })
+    );
+    expect(input()).toHaveAttribute("type", "text");
+    expect(onVisibilityChange).toHaveBeenLastCalledWith(true);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Hide password" })
+    );
+    expect(input()).toHaveAttribute("type", "password");
+    expect(onVisibilityChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("starts visible with initialVisibility", () => {
+    renderWithProviders(<PasswordField initialVisibility label="Password" />);
+
+    expect(input()).toHaveAttribute("type", "text");
+  });
+
+  it("passes changes on to onChange", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    renderWithProviders(<PasswordField label="Password" onChange={onChange} />);
+
+    await userEvent.type(input(), "abc");
+
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(input()).toHaveValue("abc");
+  });
+
+  it("renders five strength segments only with showStrength", () => {
+    /** The rendered field without strength. */
+    const { unmount } = renderWithProviders(<PasswordField label="Password" />);
+    expect(
+      document.querySelector(`.${passwordFieldClasses.strength}`)
+    ).toBeNull();
+    unmount();
+
+    renderWithProviders(<PasswordField label="Password" showStrength />);
+
+    expect(
+      document.querySelectorAll(`.${passwordFieldClasses.segment}`)
+    ).toHaveLength(5);
+  });
+
+  it("fills more segments for a stronger password", () => {
+    renderWithProviders(<PasswordField label="Password" showStrength />);
+    expect(filledSegments()).toBe(0);
+
+    fireEvent.change(input(), { target: { value: "password" } });
+    /** Segments filled for a weak password. */
+    const weak = filledSegments();
+
+    fireEvent.change(input(), {
+      target: { value: "correct horse battery staple 9!" },
+    });
+
+    expect(weak).toBeGreaterThan(0);
+    expect(filledSegments()).toBe(5);
+
+    fireEvent.change(input(), { target: { value: "" } });
+    expect(filledSegments()).toBe(0);
+  });
+
+  it("scores an initial value", () => {
+    renderWithProviders(
+      <PasswordField
+        label="Password"
+        onChange={() => {}}
+        showStrength
+        value="correct horse battery staple 9!"
+      />
+    );
+
+    expect(filledSegments()).toBe(5);
+  });
+
+  it("renders the helper text with an id derived from the field's id", () => {
+    renderWithProviders(
+      <PasswordField
+        helperText="At least 8 characters"
+        id="pw"
+        label="Password"
+      />
+    );
+
+    expect(screen.getByText("At least 8 characters")).toHaveAttribute(
+      "id",
+      "pw-helper-text"
+    );
+  });
+
+  it("marks the helper text as an error", () => {
+    renderWithProviders(
+      <PasswordField error helperText="Too short" id="pw" label="Password" />
+    );
+
+    expect(screen.getByText("Too short")).toHaveClass(
+      passwordFieldClasses.helperText,
+      passwordFieldClasses.colorError
+    );
+  });
+
+  it("forwards the ref", () => {
+    /** Ref for the field. */
+    const ref = createRef<HTMLInputElement>();
+
+    renderWithProviders(<PasswordField label="Password" ref={ref} />);
+
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+  });
+
+  it("reads default props from the theme", () => {
+    renderWithProviders(<PasswordField label="Password" />, {
+      theme: createTheme({
+        components: {
+          [passwordFieldName]: { defaultProps: { initialVisibility: true } },
+        },
+      }),
+    });
+
+    expect(input()).toHaveAttribute("type", "text");
+  });
+});
