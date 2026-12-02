@@ -1,0 +1,279 @@
+import { ReactNode } from "react";
+import {
+  createMemoryRouter,
+  Link,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router";
+import { describe, expect, it, vi } from "vitest";
+
+import { BlockerItem } from "../src/contexts/blockerContext";
+import useBlocker from "../src/hooks/useBlocker";
+import BlockerProvider from "../src/providers/BlockerProvider";
+import { render, renderHook, screen, userEvent, waitFor } from "./utils/render";
+
+/**
+ * Shows the current pathname.
+ *
+ * @returns The pathname.
+ */
+function Pathname() {
+  return <output>{useLocation().pathname}</output>;
+}
+
+/**
+ * Renders a memory router at `/` whose page holds `page` and a link to
+ * `/other`, inside a BlockerProvider.
+ *
+ * @param page - Extra content of the `/` page, e.g. components that block.
+ */
+const renderRouter = (page: ReactNode) => {
+  /** Router with the two pages. */
+  const router = createMemoryRouter([
+    {
+      element: (
+        <BlockerProvider>
+          <Pathname />
+          <Outlet />
+        </BlockerProvider>
+      ),
+      children: [
+        {
+          path: "/",
+          element: (
+            <>
+              {page}
+              <Link to="/other">Other</Link>
+            </>
+          ),
+        },
+        { path: "/other", element: <p>Other page</p> },
+      ],
+    },
+  ]);
+  render(<RouterProvider router={router} />);
+};
+
+/**
+ * Registers a blocker.
+ *
+ * @param props - The blocker's tag, condition and handler.
+ * @param props.tag - The blocker's tag.
+ * @param props.condition - Whether to block a navigation.
+ * @param props.onBlock - Decides what to do with a blocked navigation.
+ * @returns Nothing.
+ */
+function Block(props: {
+  tag: string;
+  condition: BlockerItem["condition"];
+  onBlock: BlockerItem["onBlock"];
+}) {
+  useBlocker(props.tag, props.condition, props.onBlock);
+  return null;
+}
+
+/**
+ * Clicks the link to `/other`.
+ */
+const navigate = () =>
+  userEvent.click(screen.getByRole("link", { name: "Other" }));
+
+/**
+ * Gets the current pathname.
+ *
+ * @returns The pathname.
+ */
+const pathname = () => screen.getByRole("status").textContent;
+
+/** Blocks every navigation. */
+const always = () => true;
+/** Blocks no navigation. */
+const never = () => false;
+/**
+ * Cancels every blocked navigation.
+ *
+ * @returns Always `"reset"`.
+ */
+const resetAlways = async () => "reset" as const;
+
+describe("useBlocker with BlockerProvider", () => {
+  it("throws outside a BlockerProvider", () => {
+    expect(() => renderHook(() => useBlocker("tag", always, vi.fn()))).toThrow(
+      /BlockerProvider/
+    );
+  });
+
+  it("lets navigation through without blockers", async () => {
+    renderRouter(null);
+
+    await navigate();
+
+    expect(pathname()).toBe("/other");
+  });
+
+  it("lets navigation through when no condition matches", async () => {
+    /** Handler that should not run. */
+    const onBlock = vi.fn<BlockerItem["onBlock"]>();
+    renderRouter(<Block condition={never} onBlock={onBlock} tag="a" />);
+
+    await navigate();
+
+    expect(pathname()).toBe("/other");
+    expect(onBlock).not.toHaveBeenCalled();
+  });
+
+  it("passes the condition the navigation", async () => {
+    /** Condition that records its arguments. */
+    const condition = vi.fn(never);
+    renderRouter(<Block condition={condition} onBlock={vi.fn()} tag="a" />);
+
+    await navigate();
+
+    expect(condition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        currentLocation: expect.objectContaining({ pathname: "/" }),
+        nextLocation: expect.objectContaining({ pathname: "/other" }),
+      })
+    );
+  });
+
+  it("stays put when onBlock resolves to reset", async () => {
+    /** Handler that cancels the navigation. */
+    const onBlock = vi.fn<BlockerItem["onBlock"]>(async () => "reset");
+    renderRouter(<Block condition={always} onBlock={onBlock} tag="a" />);
+
+    await navigate();
+
+    await waitFor(() => expect(onBlock).toHaveBeenCalledOnce());
+    expect(onBlock).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: "/other" })
+    );
+    expect(pathname()).toBe("/");
+  });
+
+  it("navigates when onBlock resolves to proceed", async () => {
+    renderRouter(
+      <Block condition={always} onBlock={async () => "proceed"} tag="a" />
+    );
+
+    await navigate();
+
+    await waitFor(() => expect(pathname()).toBe("/other"));
+  });
+
+  it("can block again after a reset", async () => {
+    /** Handler that cancels the navigation. */
+    const onBlock = vi.fn<BlockerItem["onBlock"]>(async () => "reset");
+    renderRouter(<Block condition={always} onBlock={onBlock} tag="a" />);
+
+    await navigate();
+    await waitFor(() => expect(onBlock).toHaveBeenCalledOnce());
+    await navigate();
+
+    await waitFor(() => expect(onBlock).toHaveBeenCalledTimes(2));
+    expect(pathname()).toBe("/");
+  });
+
+  it("uses the first registered blocker whose condition matches", async () => {
+    /** Handler of the first blocker, which doesn't match. */
+    const first = vi.fn<BlockerItem["onBlock"]>(async () => "proceed");
+    /** Handler of the second blocker, which matches. */
+    const second = vi.fn<BlockerItem["onBlock"]>(async () => "reset");
+    /** Handler of the third blocker, which also matches. */
+    const third = vi.fn<BlockerItem["onBlock"]>(async () => "proceed");
+    renderRouter(
+      <>
+        <Block condition={never} onBlock={first} tag="first" />
+        <Block condition={always} onBlock={second} tag="second" />
+        <Block condition={always} onBlock={third} tag="third" />
+      </>
+    );
+
+    await navigate();
+
+    await waitFor(() => expect(second).toHaveBeenCalledOnce());
+    expect(first).not.toHaveBeenCalled();
+    expect(third).not.toHaveBeenCalled();
+    expect(pathname()).toBe("/");
+  });
+
+  it("stops blocking once the blocking component unmounts", async () => {
+    /** Handler that cancels the navigation. */
+    const onBlock = vi.fn<BlockerItem["onBlock"]>(async () => "reset");
+    /** Router whose `/` page blocks, and whose `/free` page doesn't. */
+    const router = createMemoryRouter([
+      {
+        element: (
+          <BlockerProvider>
+            <Pathname />
+            <Outlet />
+          </BlockerProvider>
+        ),
+        children: [
+          {
+            path: "/",
+            element: (
+              <>
+                <Block condition={always} onBlock={onBlock} tag="a" />
+                <p>Blocking page</p>
+              </>
+            ),
+          },
+          { path: "/free", element: <Link to="/other">Other</Link> },
+          { path: "/other", element: <p>Other page</p> },
+        ],
+      },
+    ]);
+    render(<RouterProvider router={router} />);
+    onBlock.mockResolvedValueOnce("proceed");
+    await router.navigate("/free");
+    await waitFor(() => expect(pathname()).toBe("/free"));
+
+    await navigate();
+
+    expect(pathname()).toBe("/other");
+    expect(onBlock).toHaveBeenCalledOnce();
+  });
+
+  it("stops blocking after unsubscribe", async () => {
+    /**
+     * Registers a blocker, with a button that unsubscribes it.
+     *
+     * @returns The button.
+     */
+    function Unsubscribing() {
+      /** Removes the blocker. */
+      const unsubscribe = useBlocker("a", always, resetAlways);
+      return (
+        <button onClick={unsubscribe} type="button">
+          Stop blocking
+        </button>
+      );
+    }
+    renderRouter(<Unsubscribing />);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Stop blocking" })
+    );
+    await navigate();
+
+    expect(pathname()).toBe("/other");
+  });
+
+  it("rejects a second blocker with the same tag", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    renderRouter(
+      <>
+        <Block condition={always} onBlock={resetAlways} tag="same" />
+        <Block condition={always} onBlock={resetAlways} tag="same" />
+      </>
+    );
+
+    expect(
+      await screen.findByText('A blocker with tag "same" already exists.')
+    ).toBeInTheDocument();
+  });
+});
