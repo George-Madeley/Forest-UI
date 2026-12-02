@@ -1,0 +1,156 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import PlateButton from "./PlateButton";
+import plateButtonClasses, { plateButtonName } from "./plateButtonClasses";
+
+/**
+ * Gets the button.
+ *
+ * @returns The button.
+ */
+const button = () => screen.getByRole("button", { name: "Devices" });
+
+/**
+ * Gets the button's mesh background.
+ *
+ * @returns The computed background image.
+ */
+const mesh = () => getComputedStyle(button()).backgroundImage;
+
+describe("PlateButton", () => {
+  it("renders a contained button with the root class", () => {
+    renderWithProviders(<PlateButton seed={0.3}>Devices</PlateButton>);
+
+    expect(button()).toHaveClass(
+      plateButtonClasses.root,
+      "MuiButton-contained"
+    );
+  });
+
+  it("calls onClick", async () => {
+    /** Click callback. */
+    const onClick = vi.fn();
+    renderWithProviders(
+      <PlateButton onClick={onClick} seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    await userEvent.click(button());
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("draws a mesh from the colour's palette", () => {
+    /** The palette the mesh is built from. */
+    const { palette } = createTheme();
+    renderWithProviders(
+      <PlateButton color="secondary" seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(mesh()).toMatch(/^radial-gradient/);
+    expect(button()).toHaveStyle({
+      backgroundColor: palette.secondary.light,
+      color: palette.secondary.contrastText,
+    });
+  });
+
+  it("uses the primary colour by default", () => {
+    renderWithProviders(<PlateButton seed={0.3}>Devices</PlateButton>);
+
+    expect(button()).toHaveStyle({
+      backgroundColor: createTheme().palette.primary.light,
+    });
+  });
+
+  it("keeps the mesh for a seed, and changes it with the seed", () => {
+    /** The rendered button. */
+    const { rerender } = renderWithProviders(
+      <PlateButton seed={0.3}>Devices</PlateButton>
+    );
+    /** The mesh for the first seed. */
+    const first = mesh();
+
+    rerender(<PlateButton seed={0.3}>Devices</PlateButton>);
+    expect(mesh()).toBe(first);
+
+    rerender(<PlateButton seed={0.7}>Devices</PlateButton>);
+    expect(mesh()).not.toBe(first);
+  });
+
+  it("renders the icon as a watermark", () => {
+    renderWithProviders(
+      <PlateButton icon={<svg data-testid="icon" />} seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(screen.getByTestId("icon").parentElement).toHaveClass(
+      "MuiButton-startIcon"
+    );
+    expect(screen.getByTestId("icon").parentElement).toHaveStyle({
+      position: "absolute",
+      opacity: "0.2",
+    });
+  });
+
+  it("drops the mesh when disabled", () => {
+    renderWithProviders(
+      <PlateButton disabled seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(button()).toBeDisabled();
+    expect(mesh()).not.toMatch(/radial-gradient/);
+  });
+
+  it("shows a progress indicator while loading", () => {
+    renderWithProviders(
+      <PlateButton loading seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(button()).toBeDisabled();
+  });
+
+  it("forwards the ref to the button", () => {
+    /** Ref for the button. */
+    const ref = createRef<HTMLButtonElement>();
+
+    renderWithProviders(
+      <PlateButton ref={ref} seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(ref.current).toBe(button());
+  });
+
+  it("reads default props from the theme", () => {
+    /** A theme that makes plate buttons use the error colour. */
+    const theme = createTheme({
+      components: {
+        [plateButtonName]: { defaultProps: { color: "error" } },
+      },
+    });
+    renderWithProviders(<PlateButton seed={0.3}>Devices</PlateButton>, {
+      theme,
+    });
+
+    expect(button()).toHaveStyle({
+      backgroundColor: theme.palette.error.light,
+    });
+  });
+});
