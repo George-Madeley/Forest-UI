@@ -1,0 +1,247 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
+import useDashboard from "../../hooks/useDashboard";
+import { LayoutNavigation } from "../../types/navigation";
+import DashboardLayout, { DashboardLayoutProps } from "./DashboardLayout";
+import dashboardLayoutClasses, {
+  dashboardLayoutName,
+} from "./dashboardLayoutClasses";
+
+/** A small navigation tree. */
+const navigation: LayoutNavigation = [
+  { href: "/", title: "Home" },
+  { href: "/devices", title: "Devices" },
+];
+
+/**
+ * Makes min-width media queries match as for a viewport of the given width.
+ *
+ * @param width - The viewport width in pixels.
+ */
+const setViewportWidth = (width: number) => {
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+    matches: Number(/min-width:\s*([\d.]+)px/.exec(query)?.[1]) <= width,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
+/**
+ * Shows the drawer state from the dashboard context.
+ *
+ * @returns The drawer state as text.
+ */
+function DrawerState() {
+  /** The dashboard state. */
+  const { drawerState, viewport } = useDashboard();
+  return (
+    <output>
+      {viewport}:{drawerState}
+    </output>
+  );
+}
+
+/**
+ * Renders the layout at a viewport width, with the drawer state as its child.
+ *
+ * @param width - The viewport width in pixels.
+ * @param props - Extra layout props.
+ * @param theme - The theme to render in.
+ */
+const renderLayout = (
+  width: number,
+  props: Partial<DashboardLayoutProps> = {},
+  theme?: ReturnType<typeof createTheme>
+) => {
+  setViewportWidth(width);
+  renderWithProviders(
+    <DashboardLayout navigation={navigation} {...props}>
+      <DrawerState />
+    </DashboardLayout>,
+    { theme }
+  );
+};
+
+/**
+ * Gets the current drawer state text.
+ *
+ * @returns The text, e.g. `"desktop:expanded"`.
+ */
+const state = () => screen.getByRole("status", { hidden: true }).textContent;
+
+/**
+ * Gets the menu button.
+ *
+ * @returns The button.
+ */
+const menuButton = () =>
+  screen.getByRole("button", { name: /navigation menu$/ });
+
+describe("DashboardLayout", () => {
+  it("renders the branding, navigation and children", async () => {
+    renderLayout(1200, {
+      branding: {
+        title: "Fleet",
+        logo: <svg data-testid="logo" />,
+        homeUrl: "/home",
+      },
+    });
+
+    expect(screen.getByRole("link", { name: "Fleet" })).toHaveAttribute(
+      "href",
+      "/home"
+    );
+    expect(screen.getByTestId("logo")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+    await waitFor(() => expect(state()).toBe("desktop:expanded"));
+  });
+
+  it("falls back to an App title linking home", () => {
+    renderLayout(1200);
+
+    expect(screen.getByRole("link", { name: "App" })).toHaveAttribute(
+      "href",
+      "/"
+    );
+  });
+
+  it("collapses the desktop drawer to the mini rail and back", async () => {
+    renderLayout(1200);
+    await waitFor(() => expect(state()).toBe("desktop:expanded"));
+    expect(menuButton()).toHaveAccessibleName("Collapse navigation menu");
+
+    await userEvent.click(menuButton());
+    expect(state()).toBe("desktop:mini");
+    expect(menuButton()).toHaveAccessibleName("Expand navigation menu");
+
+    await userEvent.click(menuButton());
+    expect(state()).toBe("desktop:expanded");
+  });
+
+  it("starts as the mini rail with defaultSidebarCollapsed", async () => {
+    renderLayout(1200, { defaultSidebarCollapsed: true });
+
+    await waitFor(() => expect(state()).toBe("desktop:mini"));
+  });
+
+  it("keeps the desktop drawer open without a menu button when not collapsible", async () => {
+    renderLayout(1200, {
+      defaultSidebarCollapsed: true,
+      disableCollapsibleSidebar: true,
+    });
+
+    await waitFor(() => expect(state()).toBe("desktop:expanded"));
+    expect(
+      screen.queryByRole("button", { name: /navigation menu$/ })
+    ).toBeNull();
+  });
+
+  it("starts collapsed on a tablet and opens from the menu button", async () => {
+    renderLayout(700);
+    await waitFor(() => expect(state()).toBe("tablet:collapsed"));
+
+    await userEvent.click(menuButton());
+
+    expect(state()).toBe("tablet:expanded");
+  });
+
+  it("closes the mobile drawer when a link is chosen", async () => {
+    renderLayout(400);
+    expect(state()).toBe("mobile:collapsed");
+
+    await userEvent.click(menuButton());
+    expect(state()).toBe("mobile:expanded");
+    await userEvent.click(screen.getByRole("link", { name: "Devices" }));
+
+    await waitFor(() => expect(state()).toBe("mobile:collapsed"));
+  });
+
+  it("hides the navigation and menu button with hideNavigation", () => {
+    renderLayout(1200, { hideNavigation: true });
+
+    expect(screen.queryByRole("link", { name: "Home" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /navigation menu$/ })
+    ).toBeNull();
+  });
+
+  it("renders the slots", () => {
+    renderLayout(1200, {
+      slots: {
+        appTitle: <span>Custom title</span>,
+        toolbarActions: <button type="button">Help</button>,
+        sidebarHeader: <span>Sidebar header</span>,
+        sidebarFooter: <span>Sidebar footer</span>,
+      },
+    });
+
+    expect(screen.getByText("Custom title")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "App" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Help" }).parentElement
+    ).toHaveClass(dashboardLayoutClasses.actions);
+    expect(screen.getByText("Sidebar header")).toBeInTheDocument();
+    expect(screen.getByText("Sidebar footer")).toBeInTheDocument();
+  });
+
+  it("passes slot props to the app bar", () => {
+    renderLayout(1200, { slotProps: { appBar: { id: "app-bar" } } });
+
+    expect(
+      document.querySelector(`.${dashboardLayoutClasses.appBar}`)
+    ).toHaveAttribute("id", "app-bar");
+  });
+
+  it("applies the viewport class", async () => {
+    renderLayout(1200);
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.viewportDesktop)
+    );
+  });
+
+  it("forwards the ref to the root", () => {
+    /** Ref for the root. */
+    const ref = createRef<HTMLDivElement>();
+    setViewportWidth(1200);
+
+    renderWithProviders(
+      <DashboardLayout navigation={navigation} ref={ref}>
+        <p>Body</p>
+      </DashboardLayout>
+    );
+
+    expect(ref.current).toHaveClass(dashboardLayoutClasses.root);
+  });
+
+  it("reads default props from the theme", async () => {
+    renderLayout(
+      1200,
+      {},
+      createTheme({
+        components: {
+          [dashboardLayoutName]: {
+            defaultProps: { defaultSidebarCollapsed: true },
+          },
+        },
+      })
+    );
+
+    await waitFor(() => expect(state()).toBe("desktop:mini"));
+  });
+});
