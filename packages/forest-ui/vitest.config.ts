@@ -22,10 +22,10 @@ export default defineConfig({
       reporter: ["text", "html", "cobertura"],
       // Just under the level reached; raise them as coverage grows.
       thresholds: {
-        statements: 90,
-        branches: 87,
-        functions: 90,
-        lines: 90,
+        statements: 95,
+        branches: 90,
+        functions: 95,
+        lines: 95,
       },
     },
   },
