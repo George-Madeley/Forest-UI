@@ -13,8 +13,8 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
-- `yarn test`: unit and integration tests of every library; `yarn workspace @forest/ui test` / `test:watch` /
-  `test:coverage` for one
+- `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
+  / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
 
 The root `tests/` workspace is a manual playground app, not a test suite.
 
@@ -51,9 +51,10 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 
 ## Testing
 
-Vitest with React Testing Library and jsdom, configured in `packages/forest-ui/vitest.config.ts`. Its coverage thresholds fail
-`test:coverage` and the CI run when coverage drops; raise them as coverage grows. `@forest/geomap` has no
-tests yet.
+Vitest with React Testing Library and jsdom, configured per library in `packages/<library>/vitest.config.ts`. Coverage
+thresholds there fail `test:coverage` and the CI run when coverage drops; raise them as coverage grows. `@forest/geomap`
+has none yet, until its tests are backfilled. The rules below apply to both libraries; paths say `forest-ui`, read
+`forest-geomap` for GeoMap.
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
   `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.
@@ -71,6 +72,10 @@ tests yet.
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
   `setup.ts` loads jest-dom and `overrides.ts` and stubs `matchMedia` and `ResizeObserver`; `render.tsx` has
   `renderWithProviders` (MUI theme and a stub router) and `createTestRouter`.
+- GeoMap's `setup.ts` also loads `fake-indexeddb` for the offline tile store, and stubs `createSVGRect` so Leaflet draws
+  shapes with SVG (jsdom can't draw on a canvas). Its `render.tsx` has `renderWithProviders` (theme only) and
+  `renderMap`, which renders inside a `GeoMap` and returns `geoMap()` to read the map state. Mock `fetch` and
+  `protomaps-leaflet` in the tests that need them.
 - Import `describe`/`it`/`expect` from `vitest`; there are no globals. `tsconfig.app.json` includes the tests, so the
   build typechecks them, and the JSDoc lint rules apply to them too.
 - Every workspace must resolve the same React. Two copies (e.g. one workspace pinning another version) make every test

@@ -83,7 +83,7 @@ To read more about how to structure commit messages, please read [Conventional C
 
 ## Testing
 
-`@forest/ui` is tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs the tests with coverage before the build. A failing test, or coverage below the thresholds in `packages/forest-ui/vitest.config.ts`, stops the pipeline.
+`@forest/ui` and `@forest/geomap` are tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs every library's tests with coverage before the build. A failing test, or coverage below the thresholds in a library's `vitest.config.ts`, stops the pipeline.
 
 ```bash
 yarn test                              # every library's tests
@@ -92,9 +92,11 @@ yarn workspace @forest/ui test:watch      # re-run on change
 yarn workspace @forest/ui test:coverage   # coverage report in packages/forest-ui/coverage
 ```
 
+The same scripts exist for `@forest/geomap`.
+
 - **Unit tests** sit next to the file they test, as `Name.test.ts(x)`. Each tested script has its own folder with an `index.ts`, the script and its tests, like components do.
-- **Integration tests** live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer of the library would.
-- **Helpers** live in `packages/forest-ui/tests/utils/`. Use `renderWithProviders` from `render.tsx` to render inside an MUI theme and a stub router.
+- **Integration tests** live in the library's `tests/` folder (e.g. `packages/forest-ui/tests/`) and import only from `../src`, as a consumer of the library would.
+- **Helpers** live in the library's `tests/utils/`. Use `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In `@forest/geomap`, `renderMap` renders inside a `GeoMap`.
 
 Add or update tests with every behaviour change. The `new-component` Claude Code skill scaffolds a test for each new component.
 
