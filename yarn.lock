@@ -1418,12 +1418,19 @@ __metadata:
   resolution: "@forest/geomap@workspace:packages/forest-geomap"
   dependencies:
     "@forest/ui": "workspace:^2.0.0"
+    "@testing-library/dom": "npm:^10.4.2"
+    "@testing-library/jest-dom": "npm:^8.0.0"
+    "@testing-library/react": "npm:^16.3.3"
+    "@testing-library/user-event": "npm:^14.6.13"
     "@types/leaflet": "npm:^1.9.22"
     "@types/node": "npm:^25.1.0"
     "@types/react": "npm:^19.2.10"
     "@types/react-dom": "npm:^19.2.3"
     "@vitejs/plugin-react": "npm:^6.0.2"
+    "@vitest/coverage-v8": "npm:^5.1.2"
+    fake-indexeddb: "npm:^6.2.8"
     glob: "npm:^13.0.0"
+    jsdom: "npm:^31.0.1"
     leaflet: "npm:^1.9.4"
     protomaps-leaflet: "npm:^5.1.0"
     react: "npm:^19.2.0"
@@ -1433,6 +1440,7 @@ __metadata:
     typescript: "npm:^5.9.3"
     vite: "npm:^8.0.10"
     vite-plugin-dts: "npm:^4.5.4"
+    vitest: "npm:^5.1.2"
   peerDependencies:
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
@@ -8653,6 +8661,13 @@ __metadata:
   version: 3.0.2
   resolution: "extend@npm:3.0.2"
   checksum: 10c0/73bf6e27406e80aa3e85b0d1c4fd987261e628064e170ca781125c0b635a3dabad5e05adbf07595ea0cf1e6c5396cacb214af933da7cbaf24fe75ff14818e8f9
+  languageName: node
+  linkType: hard
+
+"fake-indexeddb@npm:^6.2.8":
+  version: 6.2.8
+  resolution: "fake-indexeddb@npm:6.2.8"
+  checksum: 10c0/69a85018a3a714e81ae88d9294ab54ed73f83a23dd28b926d41dabf892a939dd029207e8f2dca1238ed5ebde75f1971a7a8ab14f773d5fad396923e117b6e8fe
   languageName: node
   linkType: hard
 
