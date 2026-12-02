@@ -83,7 +83,7 @@ To read more about how to structure commit messages, please read [Conventional C
 
 ## Testing
 
-`@forest/ui` is tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs the tests before the build, and a failing test stops the pipeline.
+`@forest/ui` is tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs the tests with coverage before the build. A failing test, or coverage below the thresholds in `packages/forest-ui/vitest.config.ts`, stops the pipeline.
 
 ```bash
 yarn test                              # every library's tests

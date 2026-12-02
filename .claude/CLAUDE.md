@@ -51,7 +51,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 
 ## Testing
 
-Vitest with React Testing Library and jsdom, configured in `packages/forest-ui/vitest.config.ts`. `@forest/geomap` has no
+Vitest with React Testing Library and jsdom, configured in `packages/forest-ui/vitest.config.ts`. Its coverage thresholds fail
+`test:coverage` and the CI run when coverage drops; raise them as coverage grows. `@forest/geomap` has no
 tests yet.
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
