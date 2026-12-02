@@ -1,0 +1,80 @@
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import appThemeContext, {
+  AppThemeContext,
+} from "../../contexts/appThemeContext";
+import ThemeSwitcher from "./ThemeSwitcher";
+
+/**
+ * Renders the switcher with the given theme-mode controls.
+ *
+ * @param controls - Overrides for the theme-mode controls.
+ * @returns The mode setter.
+ */
+const renderSwitcher = (controls: Partial<AppThemeContext> = {}) => {
+  /** The theme-mode controls. */
+  const value = {
+    themeMode: "light",
+    setThemeMode: vi.fn(),
+    isDualTheme: true,
+    ...controls,
+  } satisfies AppThemeContext;
+  renderWithProviders(
+    <appThemeContext.Provider value={value}>
+      <ThemeSwitcher />
+    </appThemeContext.Provider>
+  );
+  return value.setThemeMode;
+};
+
+describe("ThemeSwitcher", () => {
+  it.each([
+    ["light", "Dark mode", "dark"],
+    ["dark", "Light mode", "light"],
+  ] as const)(
+    "in %s mode offers %s and switches to %s",
+    async (themeMode, label, next) => {
+      /** The mode setter. */
+      const setThemeMode = renderSwitcher({ themeMode });
+
+      await userEvent.click(screen.getByRole("button", { name: label }));
+
+      expect(setThemeMode).toHaveBeenCalledExactlyOnceWith(next);
+    }
+  );
+
+  it("shows the label in a tooltip", async () => {
+    renderSwitcher({ themeMode: "dark" });
+
+    await userEvent.hover(screen.getByRole("button"));
+
+    expect(
+      await screen.findByRole("tooltip", {}, { timeout: 2000 })
+    ).toHaveTextContent("Light mode");
+  });
+
+  it("renders nothing for a theme with one colour scheme", () => {
+    renderSwitcher({ isDualTheme: false });
+
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("renders a neutral label on the server, before the mode is known", () => {
+    /** The server-rendered markup. */
+    const html = renderToString(
+      <appThemeContext.Provider
+        value={{ themeMode: "dark", setThemeMode: vi.fn(), isDualTheme: true }}
+      >
+        <ThemeSwitcher />
+      </appThemeContext.Provider>
+    );
+
+    expect(html).toContain('aria-label="Switch mode"');
+  });
+});
