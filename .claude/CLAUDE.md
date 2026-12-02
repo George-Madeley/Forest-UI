@@ -60,7 +60,10 @@ tests yet.
 - `components`, `hooks`, `modules`, `styles` and `utils` have a `./<category>/*` export to `*/index`, so a deep import
   such as `@forest/ui/utils/coordinates` survives the move into a folder. Other categories (`contexts`, `providers`) have
   none: add one, and move every file of the category into a folder before the next release, since flat
-  files stop resolving once the export exists.
+  files stop resolving once the export exists. In `@forest/geomap`, `components`, `contexts`, `hooks`, `providers` and
+  `utils` all have the export, and every script is already in its own folder.
+- The docs generator (`web/scripts/library.ts`) reads these exports to show folder import paths, so a new category
+  export needs no change there.
 - Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Modules left
   out of the barrel because they need an optional peer (e.g. `NotiProvider`, `useNoti`) are imported by their path
   under `../src`, matching the consumer's deep import. Use them for

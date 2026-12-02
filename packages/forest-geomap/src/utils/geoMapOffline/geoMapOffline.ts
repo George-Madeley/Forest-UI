@@ -15,14 +15,14 @@ import {
   offlineTileRanges,
   rangeSize,
   span,
-} from "./geoMapTiles";
+} from "../geoMapTiles";
 import {
   GeoMapNewTile,
   getTile,
   putTiles,
   storedTileKeys,
   tileKey,
-} from "./geoMapTileStore";
+} from "../geoMapTileStore";
 
 /**
  * Where a layer loads tiles from when it has saved copies.

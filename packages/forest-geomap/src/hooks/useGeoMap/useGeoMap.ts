@@ -2,7 +2,9 @@
 
 import { useContext } from "react";
 
-import geoMapContext, { GeoMapContextValue } from "../contexts/geoMapContext";
+import geoMapContext, {
+  GeoMapContextValue,
+} from "../../contexts/geoMapContext";
 
 /**
  * Returns the state of the nearest `GeoMapProvider` or `GeoMap`.

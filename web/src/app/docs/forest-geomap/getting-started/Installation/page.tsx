@@ -140,6 +140,16 @@ import { tileKey } from "@forest/geomap/utils/geoMapTileStore";`}
         don&apos;t use, even when importing from <Code>@forest/geomap</Code>{" "}
         itself.
       </Typography>
+      <Typography>
+        Hooks, utilities, contexts and providers can be imported one at a time
+        from their folder, e.g. <Code>@forest/geomap/hooks/useGeoMap</Code>, or
+        as a whole category from <Code>@forest/geomap/hooks</Code>,{" "}
+        <Code>@forest/geomap/utils</Code>, <Code>@forest/geomap/contexts</Code>{" "}
+        or <Code>@forest/geomap/providers</Code>.{" "}
+        <Code>@forest/geomap/utils</Code> includes <Code>geoMapOffline</Code>,
+        which imports Leaflet, so use the single-module paths above on the
+        server.
+      </Typography>
     </Stack>
   );
 }

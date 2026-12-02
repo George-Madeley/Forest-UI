@@ -1,4 +1,4 @@
-import { GeoMapPosition } from "./geoMap";
+import { GeoMapPosition } from "../geoMap";
 
 /**
  * Bounds as south-west and north-east corners.

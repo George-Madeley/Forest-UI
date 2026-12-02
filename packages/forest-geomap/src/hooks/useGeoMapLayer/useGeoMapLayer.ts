@@ -4,10 +4,10 @@ import { useControlled, useEventCallback } from "@mui/material/utils";
 import { GridLayer, Layer } from "leaflet";
 import { useEffect, useMemo } from "react";
 
-import { GeoMapLayerKind } from "../contexts/geoMapContext";
-import type { GeoMapOfflineStrategy } from "../utils/geoMapOffline";
-import type { GeoMapOfflineSource } from "../utils/geoMapTiles";
-import useGeoMap from "./useGeoMap";
+import { GeoMapLayerKind } from "../../contexts/geoMapContext";
+import type { GeoMapOfflineStrategy } from "../../utils/geoMapOffline";
+import type { GeoMapOfflineSource } from "../../utils/geoMapTiles";
+import useGeoMap from "../useGeoMap";
 
 /**
  * Props shared by every GeoMap layer component.

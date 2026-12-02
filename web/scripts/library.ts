@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, statSync } from "fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "fs";
 import { join, posix, relative, sep } from "path";
 import ts from "typescript";
 
@@ -84,6 +84,30 @@ export interface LibraryContext {
    * exists.
    */
   staleSources: string[];
+  /**
+   * Categories whose `./<category>/*` export resolves to a folder's index, so
+   * `<category>/<Name>` is a public import.
+   */
+  folderCategories: string[];
+}
+
+/**
+ * Finds the categories whose package export maps each `./<category>/` path to
+ * that folder's index.
+ *
+ * @param libRoot - Absolute path to the library package.
+ * @returns Category names, e.g. `components`.
+ */
+function findFolderCategories(libRoot: string): string[] {
+  const { exports = {} } = JSON.parse(
+    readFileSync(join(libRoot, "package.json"), "utf-8")
+  ) as { exports?: Record<string, { import?: string }> };
+  return Object.entries(exports).flatMap(([key, target]) => {
+    const category = /^\.\/([^/*]+)\/\*$/.exec(key)?.[1];
+    return category && target.import?.endsWith(`/${category}/*/index.mjs`)
+      ? [category]
+      : [];
+  });
 }
 
 /**
@@ -137,6 +161,7 @@ export function createLibraryContext(
     checker: program.getTypeChecker(),
     toSource,
     resolveRoute: createRouteResolver(routes, library),
+    folderCategories: findFolderCategories(libRoot),
     staleSources: Object.entries(library.extraSources).flatMap(
       ([route, prefixes]) =>
         routes.includes(route)
@@ -223,7 +248,8 @@ export function getModule(source: string): string {
 
 /**
  * Finds the shortest public import for a symbol. Folder imports are only
- * possible where the package `exports` map them (components, modules, icons).
+ * possible where the package `exports` map them (see `folderCategories`, and
+ * icons).
  *
  * @param entry - The library export.
  * @param context - Generator context.
@@ -236,7 +262,7 @@ export function getImport(
   const { checker } = context;
   const parts = entry.source.replace(/\.tsx?$/, "").split("/");
   const candidates = [
-    ...(parts.length >= 3 && ["components", "modules"].includes(parts[0])
+    ...(parts.length >= 3 && context.folderCategories.includes(parts[0])
       ? [`${parts[0]}/${parts[1]}/index`]
       : []),
     ...(parts[0] === "icons" ? ["icons/index"] : []),

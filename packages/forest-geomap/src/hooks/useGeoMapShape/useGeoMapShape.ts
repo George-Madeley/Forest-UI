@@ -3,8 +3,8 @@
 import type { LatLngBounds, PathOptions } from "leaflet";
 import { ReactNode, useEffect, useId, useMemo, useState } from "react";
 
-import useGeoMap from "./useGeoMap";
-import useGeoMapColor, { GeoMapColor } from "./useGeoMapColor";
+import useGeoMap from "../useGeoMap";
+import useGeoMapColor, { GeoMapColor } from "../useGeoMapColor";
 
 /**
  * Props shared by every GeoMap shape component.

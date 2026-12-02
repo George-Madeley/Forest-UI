@@ -2,15 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { GeoMapLayerEntry } from "../contexts/geoMapContext";
-import { downloadTiles, GeoMapDownloadProgress } from "../utils/geoMapOffline";
-import { countOfflineTiles, GeoMapBounds } from "../utils/geoMapTiles";
+import { GeoMapLayerEntry } from "../../contexts/geoMapContext";
+import {
+  downloadTiles,
+  GeoMapDownloadProgress,
+} from "../../utils/geoMapOffline";
+import { countOfflineTiles, GeoMapBounds } from "../../utils/geoMapTiles";
 import {
   countTiles,
   deleteLayerTiles,
   subscribeTiles,
-} from "../utils/geoMapTileStore";
-import useGeoMap from "./useGeoMap";
+} from "../../utils/geoMapTileStore";
+import useGeoMap from "../useGeoMap";
 
 /**
  * Options of a download started with {@link useGeoMapOffline}.

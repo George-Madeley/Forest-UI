@@ -23,7 +23,7 @@ import geoMapContext, {
   GeoMapFitOptions,
   GeoMapLayerEntry,
   GeoMapSelectedVertex,
-} from "../contexts/geoMapContext";
+} from "../../contexts/geoMapContext";
 
 /**
  * GeoMap Provider Props

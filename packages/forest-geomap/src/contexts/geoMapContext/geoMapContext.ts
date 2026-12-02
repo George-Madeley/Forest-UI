@@ -3,7 +3,7 @@
 import type { LatLngBounds, Layer, Map as LeafletMap } from "leaflet";
 import { createContext } from "react";
 
-import type { GeoMapOfflineSource } from "../utils/geoMapTiles";
+import type { GeoMapOfflineSource } from "../../utils/geoMapTiles";
 
 /**
  * Drawing tools that `GeoMap` can put the map into.
