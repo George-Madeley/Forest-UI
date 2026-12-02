@@ -1,0 +1,347 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef, ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  createTestRouter,
+  fireEvent,
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
+import dashboardContext, {
+  DashboardContext,
+  DrawerState,
+} from "../../contexts/dashboardContext";
+import { NavigationPageItem } from "../../types/navigation";
+import DashboardItem, { DashboardItemProps } from "./DashboardItem";
+import dashboardItemClasses, {
+  dashboardItemName,
+} from "./dashboardItemClasses";
+
+/**
+ * Builds the dashboard state for a drawer state.
+ *
+ * @param drawerState - The drawer state.
+ * @returns The dashboard state.
+ */
+const dashboard = (drawerState: DrawerState): DashboardContext => ({
+  drawerState,
+  viewport: "desktop",
+  drawerExpanded: drawerState === "expanded",
+  hasExpanded: true,
+  hasCollapsed: true,
+  hasTransitions: false,
+  drawerMiniWidth: 84,
+  drawerExpandedWidth: 320,
+});
+
+/** A page with children. */
+const parent: NavigationPageItem = {
+  href: "/devices",
+  title: "Device settings",
+  children: [{ href: "/devices/list", title: "List" }],
+};
+
+/**
+ * Renders an item in a list, inside a dashboard.
+ *
+ * @param item - The navigation item.
+ * @param options - The drawer state, extra props and render options.
+ * @param options.drawerState - The drawer state; expanded by default.
+ * @param options.props - Extra item props.
+ * @param options.theme - The theme to render in.
+ * @returns The click callback and the stub router.
+ */
+const renderItem = (
+  item: NavigationPageItem,
+  options: {
+    drawerState?: DrawerState;
+    props?: Partial<DashboardItemProps>;
+    theme?: ReturnType<typeof createTheme>;
+  } = {}
+) => {
+  /** Click callback. */
+  const onClick = vi.fn();
+  /** The stub router. */
+  const router = createTestRouter();
+  renderWithProviders(
+    <dashboardContext.Provider
+      value={dashboard(options.drawerState ?? "expanded")}
+    >
+      <ul>
+        <DashboardItem
+          depth={0}
+          id="item"
+          item={item}
+          onClick={onClick}
+          renderNestedNavigation={(children): ReactNode => (
+            <span>Nested: {children.length}</span>
+          )}
+          {...options.props}
+        />
+      </ul>
+    </dashboardContext.Provider>,
+    { router, theme: options.theme }
+  );
+  return { onClick, router };
+};
+
+/**
+ * Gets the item's root list element.
+ *
+ * @returns The root.
+ */
+const root = () => document.querySelector(`.${dashboardItemClasses.root}`);
+
+describe("DashboardItem", () => {
+  describe("in the expanded drawer", () => {
+    it("renders a page as a link with its icon and title", () => {
+      renderItem({
+        href: "/devices",
+        title: "Devices",
+        icon: <svg data-testid="icon" />,
+      });
+
+      /** The link. */
+      const link = screen.getByRole("link", { name: "Devices" });
+      expect(link).toHaveAttribute("href", "/devices");
+      expect(link).toHaveClass(dashboardItemClasses.button);
+      expect(screen.getByTestId("icon").parentElement).toHaveClass(
+        dashboardItemClasses.icon
+      );
+      expect(screen.getByText("Devices")).toHaveClass(
+        dashboardItemClasses.text
+      );
+    });
+
+    it("navigates through the router and calls onClick", () => {
+      /** The callback and router. */
+      const { onClick, router } = renderItem({
+        href: "/devices",
+        title: "Devices",
+      });
+
+      fireEvent.click(screen.getByRole("link"));
+
+      expect(onClick).toHaveBeenCalledExactlyOnceWith("item", {
+        href: "/devices",
+        title: "Devices",
+      });
+      expect(router.navigate).toHaveBeenCalledWith("/devices", {
+        history: undefined,
+      });
+    });
+
+    it("prefers an explicit href", () => {
+      renderItem(
+        { href: "/devices", title: "Devices" },
+        { props: { href: "/devices?page=2" } }
+      );
+
+      expect(screen.getByRole("link")).toHaveAttribute(
+        "href",
+        "/devices?page=2"
+      );
+    });
+
+    it("opens external links in a new tab, as a plain anchor", () => {
+      /** The router. */
+      const { router } = renderItem({
+        href: "https://example.com",
+        title: "Docs",
+      });
+
+      /** The link. */
+      const link = screen.getByRole("link", { name: "Docs" });
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      fireEvent.click(link);
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it("lets the item override target and rel", () => {
+      renderItem({
+        href: "https://example.com",
+        title: "Docs",
+        target: "_self",
+        rel: "external",
+      });
+
+      expect(screen.getByRole("link")).toHaveAttribute("target", "_self");
+      expect(screen.getByRole("link")).toHaveAttribute("rel", "external");
+    });
+
+    it("renders the badge and action", () => {
+      renderItem({
+        href: "/devices",
+        title: "Devices",
+        badge: <span>12</span>,
+        action: <span>Act</span>,
+      });
+
+      expect(screen.getByText("12")).toBeInTheDocument();
+      expect(screen.getByText("Act")).toBeInTheDocument();
+    });
+
+    it("marks the item selected and disabled", () => {
+      renderItem(
+        { href: "/devices", title: "Devices" },
+        { props: { selected: true, disabled: true } }
+      );
+
+      /** The item's button, whichever element it renders as. */
+      const button = document.querySelector(`.${dashboardItemClasses.button}`);
+      expect(root()).toHaveClass(
+        dashboardItemClasses.selected,
+        dashboardItemClasses.disabled
+      );
+      expect(button).toHaveClass("Mui-selected", "Mui-disabled");
+    });
+
+    it("hides the icon with hideIcons", () => {
+      renderItem(
+        {
+          href: "/devices",
+          title: "Devices",
+          icon: <svg data-testid="icon" />,
+        },
+        { props: { hideIcons: true } }
+      );
+
+      expect(screen.queryByTestId("icon")).toBeNull();
+      expect(root()).toHaveClass(dashboardItemClasses.hideIcons);
+    });
+
+    it.each([
+      [undefined, dashboardItemClasses.sizeMedium],
+      ["small", dashboardItemClasses.sizeSmall],
+    ] as const)("applies the class for size %s", (size, className) => {
+      renderItem({ href: "/devices", title: "Devices" }, { props: { size } });
+
+      expect(root()).toHaveClass(className);
+    });
+
+    it("renders a parent as a button that shows its children when expanded", async () => {
+      /** The callback. */
+      const { onClick } = renderItem(parent, { props: { expanded: true } });
+
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(screen.getByText("Nested: 1")).toBeInTheDocument();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Device settings" })
+      );
+      expect(onClick).toHaveBeenCalledWith("item", parent);
+    });
+
+    it("hides a collapsed parent's children", () => {
+      renderItem(parent);
+
+      expect(screen.queryByText("Nested: 1")).toBeNull();
+    });
+  });
+
+  describe("in the mini drawer", () => {
+    it("shows the title under the icon, and initials without an icon", () => {
+      renderItem(
+        { href: "/devices", title: "Device settings" },
+        {
+          drawerState: "mini",
+        }
+      );
+
+      expect(screen.getByText("DS")).toHaveClass(dashboardItemClasses.avatar);
+      expect(screen.getByText("Device settings")).toHaveClass(
+        dashboardItemClasses.title
+      );
+    });
+
+    it("opens a parent's flyout on click, and closes it on Escape", async () => {
+      /** The callback. */
+      const { onClick } = renderItem(parent, { drawerState: "mini" });
+      /** The parent's button. */
+      const button = screen.getByRole("button");
+      expect(button).toHaveAttribute("aria-haspopup", "true");
+      expect(button).toHaveAttribute("aria-expanded", "false");
+
+      await userEvent.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByText("Nested: 1").parentElement).toHaveClass(
+        dashboardItemClasses.nestedPopover
+      );
+      expect(onClick).not.toHaveBeenCalled();
+
+      await userEvent.keyboard("{Escape}");
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("opens the flyout on hover and closes it when the pointer leaves", async () => {
+      renderItem(parent, { drawerState: "mini" });
+
+      await userEvent.hover(screen.getByRole("button"));
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      await userEvent.unhover(screen.getByRole("button"));
+      await waitFor(() =>
+        expect(screen.getByRole("button")).toHaveAttribute(
+          "aria-expanded",
+          "false"
+        )
+      );
+    });
+
+    it("renders popover items with their text, like the expanded drawer", () => {
+      renderItem(
+        { href: "/devices", title: "Devices" },
+        { drawerState: "mini", props: { isPopover: true } }
+      );
+
+      expect(screen.getByText("Devices")).toHaveClass(
+        dashboardItemClasses.text
+      );
+      expect(root()).toHaveClass(dashboardItemClasses.popover);
+    });
+  });
+
+  it("forwards the ref to the list item", () => {
+    /** Ref for the list item. */
+    const ref = createRef<HTMLLIElement>();
+
+    renderWithProviders(
+      <dashboardContext.Provider value={dashboard("expanded")}>
+        <ul>
+          <DashboardItem
+            depth={0}
+            id="item"
+            item={{ href: "/devices", title: "Devices" }}
+            onClick={() => {}}
+            ref={ref}
+            renderNestedNavigation={() => null}
+          />
+        </ul>
+      </dashboardContext.Provider>
+    );
+
+    expect(ref.current).toBe(root());
+  });
+
+  it("reads default props from the theme", () => {
+    renderItem(
+      { href: "/devices", title: "Devices" },
+      {
+        theme: createTheme({
+          components: {
+            [dashboardItemName]: { defaultProps: { size: "small" } },
+          },
+        }),
+      }
+    );
+
+    expect(root()).toHaveClass(dashboardItemClasses.sizeSmall);
+  });
+});
