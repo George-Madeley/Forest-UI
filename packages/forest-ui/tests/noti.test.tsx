@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import useNoti from "../src/hooks/useNoti";
 import NotiProvider from "../src/providers/NotiProvider";
-import { act, renderHook, screen, userEvent, waitFor } from "./utils/render";
+import {
+  act,
+  fireEvent,
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+} from "./utils/render";
 
 /**
  * Renders the hook inside a NotiProvider.
@@ -196,5 +203,144 @@ describe("useNoti with NotiProvider", () => {
     );
 
     await waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
+  });
+
+  it("passes notistack props through", async () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 1 });
+
+    act(() => {
+      result.current.addNoti("First");
+      result.current.addNoti("Second");
+    });
+
+    expect(await screen.findByText("First")).toBeInTheDocument();
+    expect(screen.queryByText("Second")).toBeNull();
+  });
+
+  it("renders no drawer with disableNotiDrawer", async () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ disableNotiDrawer: true });
+    act(() => {
+      result.current.addNoti("Committed", { commit: true });
+    });
+
+    act(() => result.current.toggleDrawerOpen(true));
+
+    await screen.findByText("Committed");
+    expect(
+      screen.queryByRole("button", { name: "Close notifications" })
+    ).toBeNull();
+  });
+});
+
+describe("NotiProvider scrollOffset", () => {
+  /**
+   * Fakes the page's scroll position and size.
+   *
+   * @param scroll - The scroll position and document size, in px.
+   * @param scroll.x - The horizontal scroll position.
+   * @param scroll.y - The vertical scroll position.
+   * @param scroll.width - The document's scroll width.
+   * @param scroll.height - The document's scroll height.
+   */
+  const setScroll = (scroll: {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+  }) => {
+    vi.spyOn(window, "scrollX", "get").mockReturnValue(scroll.x ?? 0);
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(scroll.y ?? 0);
+    vi.spyOn(document.documentElement, "scrollWidth", "get").mockReturnValue(
+      scroll.width ?? 0
+    );
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(
+      scroll.height ?? 0
+    );
+  };
+
+  /**
+   * Shows a notification, and returns notistack's staging container.
+   *
+   * @param props - The provider props.
+   * @returns The container.
+   */
+  const showNoti = async (props: Parameters<typeof NotiProvider>[0]) => {
+    /** The rendered hook. */
+    const { result } = renderNoti(props);
+    act(() => {
+      result.current.addNoti("Positioned");
+    });
+    await screen.findByText("Positioned");
+    return document.querySelector<HTMLElement>(".notistack-SnackbarContainer");
+  };
+
+  /**
+   * Scrolls the window, firing the scroll event.
+   *
+   * @param scroll - The new scroll position and document size.
+   */
+  const scrollTo = (scroll: Parameters<typeof setScroll>[0]) => {
+    setScroll(scroll);
+    fireEvent.scroll(window);
+  };
+
+  it("moves the staging area down by the top offset, less the scroll", async () => {
+    setScroll({});
+    /** The staging container. */
+    const container = await showNoti({ scrollOffset: { top: 64 } });
+
+    await waitFor(() =>
+      expect(container).toHaveStyle({ transform: "translate(0px, 64px)" })
+    );
+
+    scrollTo({ y: 40 });
+    expect(container).toHaveStyle({ transform: "translate(0px, 24px)" });
+
+    scrollTo({ y: 200 });
+    expect(container).toHaveStyle({ transform: "translate(0px, 0px)" });
+  });
+
+  it("moves the staging area up near the end of the page by the bottom offset", async () => {
+    // The page can scroll 2000 − 768 (jsdom's innerHeight) = 1232 px.
+    setScroll({ height: 2000 });
+    /** The staging container. */
+    const container = await showNoti({ scrollOffset: { bottom: 100 } });
+
+    scrollTo({ height: 2000, y: 1200 });
+
+    expect(container).toHaveStyle({ transform: "translate(0px, -68px)" });
+  });
+
+  it("moves the staging area right by the left offset, less the scroll", async () => {
+    setScroll({ width: 2000 });
+    /** The staging container. */
+    const container = await showNoti({ scrollOffset: { left: 50 } });
+
+    scrollTo({ width: 2000, x: 20 });
+
+    expect(container).toHaveStyle({ transform: "translate(30px, 0px)" });
+  });
+
+  it("moves the staging area left near the right edge by the right offset", async () => {
+    // The page can scroll 2000 − 1024 (jsdom's innerWidth) = 976 px.
+    setScroll({ width: 2000 });
+    /** The staging container. */
+    const container = await showNoti({ scrollOffset: { right: 40 } });
+
+    scrollTo({ width: 2000, x: 950 });
+
+    expect(container).toHaveStyle({ transform: "translate(-14px, 0px)" });
+  });
+
+  it("leaves the staging area alone without an offset", async () => {
+    setScroll({});
+    /** The staging container. */
+    const container = await showNoti({});
+
+    scrollTo({ y: 40 });
+
+    expect(container?.style.transform).toBe("");
   });
 });
