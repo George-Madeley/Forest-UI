@@ -1,0 +1,213 @@
+import MenuItem from "@mui/material/MenuItem";
+import { createTheme } from "@mui/material/styles";
+import { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
+import authenticationContext, {
+  Authentication,
+} from "../../contexts/authenticationContext";
+import sessionContext, { Session } from "../../contexts/sessionContext";
+import Account from "./Account";
+import accountClasses, { accountName } from "./accountClasses";
+
+/** A signed-in session. */
+const session: Session = {
+  user: { name: "Ada Lovelace", email: "ada@example.com" },
+};
+
+/**
+ * Renders the element with a session and sign-in actions.
+ *
+ * @param ui - The element to render.
+ * @param options - The session, the actions, and a theme.
+ * @param options.session - The session; signed out by default.
+ * @param options.authentication - The sign-in actions; mocked by default.
+ * @param options.theme - The theme to render in.
+ * @returns The sign-in actions.
+ */
+const renderAccount = (
+  ui: ReactNode,
+  options: {
+    session?: Session | null;
+    authentication?: Authentication | null;
+    theme?: ReturnType<typeof createTheme>;
+  } = {}
+) => {
+  /** The sign-in actions, mocked unless given. */
+  const authentication =
+    options.authentication === undefined
+      ? { signIn: vi.fn(), signOut: vi.fn() }
+      : options.authentication;
+  renderWithProviders(
+    <sessionContext.Provider value={options.session ?? null}>
+      <authenticationContext.Provider value={authentication}>
+        {ui}
+      </authenticationContext.Provider>
+    </sessionContext.Provider>,
+    { theme: options.theme }
+  );
+  return authentication;
+};
+
+/**
+ * Gets the avatar button.
+ *
+ * @returns The button.
+ */
+const avatarButton = () => screen.getByRole("button", { name: "Account" });
+
+describe("Account", () => {
+  describe("signed out", () => {
+    it("shows a sign-in button that signs in", async () => {
+      /** The sign-in actions. */
+      const authentication = renderAccount(<Account />);
+
+      await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+      expect(authentication?.signIn).toHaveBeenCalledOnce();
+      expect(screen.getByRole("button", { name: "Sign in" })).toHaveClass(
+        accountClasses.root,
+        accountClasses.signInButton
+      );
+    });
+
+    it("renders nothing without authentication", () => {
+      renderAccount(<Account />, { authentication: null });
+
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+  });
+
+  describe("signed in", () => {
+    it("shows the avatar button, closed", () => {
+      renderAccount(<Account />, { session });
+
+      expect(avatarButton()).toHaveClass(
+        accountClasses.root,
+        accountClasses.avatarButton
+      );
+      expect(avatarButton()).toHaveAttribute("aria-expanded", "false");
+      expect(avatarButton()).toHaveTextContent("AL");
+    });
+
+    it("opens a popover with the user's details", async () => {
+      renderAccount(<Account />, { session });
+      /** The avatar button, found before the modal hides it. */
+      const button = avatarButton();
+
+      await userEvent.click(button);
+
+      expect(button).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("presentation")).toHaveAttribute(
+        "id",
+        button.getAttribute("aria-controls")
+      );
+      expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+      expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+    });
+
+    it("signs out from the popover and closes it", async () => {
+      /** The sign-in actions. */
+      const authentication = renderAccount(<Account />, { session });
+      await userEvent.click(avatarButton());
+
+      await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+
+      expect(authentication?.signOut).toHaveBeenCalledOnce();
+      await waitFor(() =>
+        expect(avatarButton()).toHaveAttribute("aria-expanded", "false")
+      );
+    });
+
+    it("leaves out the sign-out button without authentication", async () => {
+      renderAccount(<Account />, { session, authentication: null });
+
+      await userEvent.click(avatarButton());
+
+      expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+    });
+
+    it("lists the children in a menu that closes the popover when used", async () => {
+      /** Click callback of the menu item. */
+      const onClick = vi.fn();
+      renderAccount(
+        <Account>
+          <MenuItem onClick={onClick}>Settings</MenuItem>
+        </Account>,
+        { session }
+      );
+      await userEvent.click(avatarButton());
+
+      /** The menu. */
+      const menu = screen.getByRole("menu");
+      expect(menu).toHaveClass(accountClasses.menu);
+      await userEvent.click(screen.getByRole("menuitem", { name: "Settings" }));
+
+      expect(onClick).toHaveBeenCalledOnce();
+      await waitFor(() =>
+        expect(avatarButton()).toHaveAttribute("aria-expanded", "false")
+      );
+    });
+
+    it("renders no menu without children", async () => {
+      renderAccount(<Account />, { session });
+
+      await userEvent.click(avatarButton());
+
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+  });
+
+  it("replaces the labels", async () => {
+    renderAccount(
+      <Account labels={{ account: "Profile", signOut: "Log out" }} />,
+      { session }
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Profile" }));
+
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+  });
+
+  it("adds className to the root", () => {
+    renderAccount(<Account className="mine" />, { session });
+
+    expect(avatarButton()).toHaveClass(accountClasses.root, "mine");
+  });
+
+  it("passes slot props to the parts", async () => {
+    renderAccount(
+      <Account
+        slotProps={{
+          avatarButton: { title: "Open account" },
+          signOutButton: { color: "error" },
+        }}
+      />,
+      { session }
+    );
+
+    expect(avatarButton()).toHaveAttribute("title", "Open account");
+    await userEvent.click(avatarButton());
+    expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
+      "MuiButton-colorError"
+    );
+  });
+
+  it("reads default props from the theme", () => {
+    renderAccount(<Account />, {
+      theme: createTheme({
+        components: {
+          [accountName]: { defaultProps: { labels: { signIn: "Log in" } } },
+        },
+      }),
+    });
+
+    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+  });
+});
