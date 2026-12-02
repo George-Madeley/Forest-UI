@@ -1,0 +1,322 @@
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "../../../tests/utils/render";
+import dashboardContext, {
+  DashboardContext,
+  DrawerState,
+} from "../../contexts/dashboardContext";
+import { LayoutNavigation } from "../../types/navigation";
+import { DashboardItemProps } from "../DashboardItem";
+import dashboardItemClasses from "../DashboardItem/dashboardItemClasses";
+import DashboardList from "./DashboardList";
+import dashboardListClasses, {
+  dashboardListName,
+} from "./dashboardListClasses";
+
+/**
+ * Builds the dashboard state for a drawer state.
+ *
+ * @param drawerState - The drawer state.
+ * @returns The dashboard state.
+ */
+const dashboard = (drawerState: DrawerState): DashboardContext => ({
+  drawerState,
+  viewport: "desktop",
+  drawerExpanded: drawerState === "expanded",
+  hasExpanded: true,
+  hasCollapsed: true,
+  hasTransitions: false,
+  drawerMiniWidth: 84,
+  drawerExpandedWidth: 320,
+});
+
+/** A navigation tree with a header, a divider and a parent page. */
+const navigation: LayoutNavigation = [
+  { kind: "header", title: "Main" },
+  { href: "/", title: "Home" },
+  { kind: "divider" },
+  {
+    href: "/devices",
+    title: "Devices",
+    children: [
+      { href: "/devices/list", title: "List" },
+      { href: "/devices/:id", title: "Device" },
+    ],
+  },
+];
+
+/**
+ * Renders the list inside a dashboard, at a pathname.
+ *
+ * @param nav - The navigation to list.
+ * @param options - The pathname, drawer state, extra props and theme.
+ * @param options.pathname - The current pathname; `/` by default.
+ * @param options.drawerState - The drawer state; expanded by default.
+ * @param options.props - Extra list props.
+ * @param options.theme - The theme to render in.
+ * @returns The link click callback.
+ */
+const renderList = (
+  nav: LayoutNavigation,
+  options: {
+    pathname?: string;
+    drawerState?: DrawerState;
+    props?: Partial<Parameters<typeof DashboardList>[0]>;
+    theme?: ReturnType<typeof createTheme>;
+  } = {}
+) => {
+  /** Link click callback. */
+  const onLinkClick = vi.fn();
+  renderWithProviders(
+    <dashboardContext.Provider
+      value={dashboard(options.drawerState ?? "expanded")}
+    >
+      <DashboardList
+        navigation={nav}
+        onLinkClick={onLinkClick}
+        {...options.props}
+      />
+    </dashboardContext.Provider>,
+    { router: { pathname: options.pathname ?? "/" }, theme: options.theme }
+  );
+  return onLinkClick;
+};
+
+/**
+ * Gets the dashboard item element whose text is the title.
+ *
+ * @param title - The item's title.
+ * @returns The item's root list element.
+ */
+const item = (title: string) =>
+  screen
+    .getAllByText(title)
+    .map((element) => element.closest(`.${dashboardItemClasses.root}`))
+    .find(Boolean);
+
+/**
+ * Gets the top-level list.
+ *
+ * @returns The list.
+ */
+const rootList = () =>
+  document.querySelector(`.${dashboardListClasses.depth0}`);
+
+describe("DashboardList", () => {
+  it("throws outside a dashboard", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() =>
+      renderWithProviders(
+        <DashboardList navigation={navigation} onLinkClick={() => {}} />
+      )
+    ).toThrow(/Dashboard/);
+  });
+
+  it("renders headers, dividers and pages", () => {
+    renderList(navigation);
+
+    expect(screen.getByText("Main")).toHaveClass(dashboardListClasses.header);
+    expect(
+      rootList()?.querySelector(`.${dashboardListClasses.divider}`)
+    ).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Devices" })).toBeInTheDocument();
+    expect(rootList()).toHaveClass(
+      dashboardListClasses.root,
+      dashboardListClasses.sizeMedium
+    );
+  });
+
+  it("leaves out hidden pages and dynamic routes", () => {
+    /**
+     * Hides its page.
+     *
+     * @returns Always true.
+     */
+    const hideAlways = () => true;
+    renderList(
+      [
+        { href: "/a", title: "Shown" },
+        { href: "/b", title: "Hidden", hidden: true },
+        { href: "/c", title: "Hidden by function", hidden: hideAlways },
+        { href: "/d/:id", title: "Dynamic" },
+      ],
+      { pathname: "/a" }
+    );
+
+    expect(screen.getByText("Shown")).toBeInTheDocument();
+    expect(screen.queryByText("Hidden")).toBeNull();
+    expect(screen.queryByText("Hidden by function")).toBeNull();
+    expect(screen.queryByText("Dynamic")).toBeNull();
+  });
+
+  it("renders a parent whose children are all filtered out as a link", () => {
+    renderList([
+      {
+        href: "/devices",
+        title: "Devices",
+        children: [{ href: "/devices/:id", title: "Device" }],
+      },
+    ]);
+
+    expect(screen.getByRole("link", { name: "Devices" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["true", true],
+    ["a reason", "Coming soon"],
+    ["a function", () => true],
+  ] as const)("disables a page whose disabled is %s", (_case, disabled) => {
+    renderList([{ href: "/a", title: "Page", disabled }]);
+
+    expect(item("Page")).toHaveClass(dashboardItemClasses.disabled);
+  });
+
+  it("selects the active page", () => {
+    renderList(navigation, { pathname: "/" });
+
+    expect(item("Home")).toHaveClass(dashboardItemClasses.selected);
+    expect(item("Devices")).not.toHaveClass(dashboardItemClasses.selected);
+  });
+
+  it("expands the parent of the active page, and collapses it on click", async () => {
+    renderList(navigation, { pathname: "/devices/list" });
+    expect(screen.getByText("List")).toBeInTheDocument();
+    expect(item("List")).toHaveClass(dashboardItemClasses.selected);
+
+    await userEvent.click(screen.getByRole("button", { name: "Devices" }));
+
+    await waitFor(() => expect(screen.queryByText("List")).toBeNull());
+  });
+
+  it("expands a defaultExpanded parent, and toggles parents on click", async () => {
+    renderList([
+      {
+        href: "/a",
+        title: "Open",
+        defaultExpanded: true,
+        children: [{ href: "/a/1", title: "Open child" }],
+      },
+      {
+        href: "/b",
+        title: "Closed",
+        children: [{ href: "/b/1", title: "Closed child" }],
+      },
+    ]);
+    expect(screen.getByText("Open child")).toBeInTheDocument();
+    expect(screen.queryByText("Closed child")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Closed" }));
+
+    expect(screen.getByText("Closed child")).toBeInTheDocument();
+  });
+
+  it("calls onLinkClick for pages, not for parents", async () => {
+    /** Link click callback. */
+    const onLinkClick = renderList(navigation);
+
+    await userEvent.click(screen.getByRole("button", { name: "Devices" }));
+    expect(onLinkClick).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("link", { name: "Home" }));
+    expect(onLinkClick).toHaveBeenCalledOnce();
+  });
+
+  it("renders nested lists one level deeper", () => {
+    renderList(navigation, { pathname: "/devices/list" });
+
+    expect(
+      screen.getByText("List").closest(`.${dashboardListClasses.root}`)
+    ).toHaveClass(dashboardListClasses.depth1);
+  });
+
+  it("selects a parent in the mini drawer when a child is active", () => {
+    renderList(navigation, { pathname: "/devices/list", drawerState: "mini" });
+
+    expect(
+      within(rootList() as HTMLElement)
+        .getAllByText("Devices")
+        .map((element) => element.closest(`.${dashboardItemClasses.root}`))[0]
+    ).toHaveClass(dashboardItemClasses.selected);
+  });
+
+  it("passes hideIcons and size to the items", () => {
+    renderList(navigation, { props: { hideIcons: true, size: "small" } });
+
+    expect(rootList()).toHaveClass(
+      dashboardListClasses.hiddenIcons,
+      dashboardListClasses.sizeSmall
+    );
+    expect(item("Home")).toHaveClass(
+      dashboardItemClasses.hideIcons,
+      dashboardItemClasses.sizeSmall
+    );
+  });
+
+  it("renders pages with the dashboardItem slot, at every depth", () => {
+    /**
+     * Replacement item that renders its title.
+     *
+     * @param props - The item props.
+     * @returns The title in a list item.
+     */
+    function CustomItem(props: DashboardItemProps) {
+      return (
+        <li data-testid="custom">
+          {typeof props.item.title === "string" ? props.item.title : ""}
+          {props.item.children &&
+            props.renderNestedNavigation(props.item.children)}
+        </li>
+      );
+    }
+
+    renderList(navigation, {
+      pathname: "/devices/list",
+      props: { slots: { dashboardItem: CustomItem } },
+    });
+
+    expect(
+      screen
+        .getAllByTestId("custom")
+        .map((element) => element.firstChild?.textContent)
+    ).toEqual(["Home", "Devices", "List"]);
+  });
+
+  it("forwards the ref to the list", () => {
+    /** Ref for the list. */
+    const ref = createRef<HTMLUListElement>();
+
+    renderWithProviders(
+      <dashboardContext.Provider value={dashboard("expanded")}>
+        <DashboardList
+          navigation={navigation}
+          onLinkClick={() => {}}
+          ref={ref}
+        />
+      </dashboardContext.Provider>
+    );
+
+    expect(ref.current).toBe(rootList());
+  });
+
+  it("reads default props from the theme", () => {
+    renderList(navigation, {
+      theme: createTheme({
+        components: {
+          [dashboardListName]: { defaultProps: { size: "small" } },
+        },
+      }),
+    });
+
+    expect(rootList()).toHaveClass(dashboardListClasses.sizeSmall);
+  });
+});
