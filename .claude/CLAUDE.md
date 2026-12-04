@@ -57,13 +57,13 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
   `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.
-- `components`, `hooks`, `modules`, `styles` and `utils` have a `./<category>/*` export to `*/index`, so a deep import
-  such as `@forest/ui/utils/coordinates` survives the move into a folder. Other categories (`contexts`, `providers`) have
-  none: add one, and move every file of the category into a folder before the next release, since flat
-  files stop resolving once the export exists. In `@forest/geomap`, `components`, `contexts`, `hooks`, `providers` and
-  `utils` all have the export, and every script is already in its own folder.
-- The docs generator (`web/scripts/library.ts`) reads these exports to show folder import paths, so a new category
-  export needs no change there.
+- Every category of both libraries (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`) has a
+  `./<category>/*` export to `*/index`, so a deep import such as `@forest/ui/utils/coordinates` survives the move into a
+  folder, and every script is already in its own folder. `*` can span folders: the `AppProvider` adapters each have a
+  folder under `providers/AppProvider/`, so `@forest/ui/providers/AppProvider/NextAppProvider` resolves. A new category
+  needs the same export, and all its files in folders, before the release that adds it.
+- The docs generator (`web/scripts/library.ts`) reads these exports to show folder import paths, at any depth, so a
+  new category export needs no change there.
 - Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Modules left
   out of the barrel because they need an optional peer (e.g. `NotiProvider`, `useNoti`) are imported by their path
   under `../src`, matching the consumer's deep import. Use them for

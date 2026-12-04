@@ -115,11 +115,16 @@ export default function Page() {
           import InfoLabel from &quot;@forest/ui/components/InfoLabel&quot;;
         </Code>
         <Typography>
-          Hooks, utilities and styles work the same way: import one module from
-          its folder, e.g. <Code>@forest/ui/hooks/useToggle</Code> or{" "}
-          <Code>@forest/ui/utils/coordinates</Code>, or a whole category from{" "}
-          <Code>@forest/ui/hooks</Code>, <Code>@forest/ui/utils</Code> or{" "}
-          <Code>@forest/ui/styles</Code>.
+          Hooks, utilities, styles, contexts and providers work the same way:
+          import one module from its folder, e.g.{" "}
+          <Code>@forest/ui/hooks/useToggle</Code>,{" "}
+          <Code>@forest/ui/utils/coordinates</Code> or{" "}
+          <Code>@forest/ui/providers/DialogsProvider</Code>, or a whole category
+          from <Code>@forest/ui/hooks</Code>, <Code>@forest/ui/utils</Code>,{" "}
+          <Code>@forest/ui/styles</Code>, <Code>@forest/ui/contexts</Code> or{" "}
+          <Code>@forest/ui/providers</Code>. Providers and contexts that need an
+          optional peer, such as <Code>NotiProvider</Code>, are only available
+          from their folder.
         </Typography>
         <Typography>
           As this will only grab the component your want, with no side-effects,

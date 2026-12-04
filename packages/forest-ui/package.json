@@ -54,6 +54,16 @@
     "./components/*Overrides": {
       "types": "./dist/types/components/*Overrides.d.ts"
     },
+    "./contexts": {
+      "import": "./dist/esm/contexts/index.mjs",
+      "require": "./dist/cjs/contexts/index.cjs",
+      "types": "./dist/types/contexts/index.d.ts"
+    },
+    "./contexts/*": {
+      "import": "./dist/esm/contexts/*/index.mjs",
+      "require": "./dist/cjs/contexts/*/index.cjs",
+      "types": "./dist/types/contexts/*/index.d.ts"
+    },
     "./hooks": {
       "import": "./dist/esm/hooks/index.mjs",
       "require": "./dist/cjs/hooks/index.cjs",
@@ -73,6 +83,16 @@
       "import": "./dist/esm/modules/*/index.mjs",
       "require": "./dist/cjs/modules/*/index.cjs",
       "types": "./dist/types/modules/*/index.d.ts"
+    },
+    "./providers": {
+      "import": "./dist/esm/providers/index.mjs",
+      "require": "./dist/cjs/providers/index.cjs",
+      "types": "./dist/types/providers/index.d.ts"
+    },
+    "./providers/*": {
+      "import": "./dist/esm/providers/*/index.mjs",
+      "require": "./dist/cjs/providers/*/index.cjs",
+      "types": "./dist/types/providers/*/index.d.ts"
     },
     "./styles": {
       "import": "./dist/esm/styles/index.mjs",

@@ -262,8 +262,10 @@ export function getImport(
   const { checker } = context;
   const parts = entry.source.replace(/\.tsx?$/, "").split("/");
   const candidates = [
-    ...(parts.length >= 3 && context.folderCategories.includes(parts[0])
-      ? [`${parts[0]}/${parts[1]}/index`]
+    // Shallowest first, e.g. providers/AppProvider before
+    // providers/AppProvider/NextAppProvider.
+    ...(context.folderCategories.includes(parts[0])
+      ? parts.slice(2).map((_, i) => `${parts.slice(0, i + 2).join("/")}/index`)
       : []),
     ...(parts[0] === "icons" ? ["icons/index"] : []),
     parts.join("/"),
