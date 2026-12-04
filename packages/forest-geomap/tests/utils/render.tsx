@@ -63,7 +63,9 @@ function MapProbe(props: { onRender: (context: GeoMapContextValue) => void }) {
   const context = useGeoMap();
   /** The callback. */
   const { onRender } = props;
-  useEffect(() => onRender(context));
+  useEffect(() => {
+    onRender(context);
+  });
   return null;
 }
 
