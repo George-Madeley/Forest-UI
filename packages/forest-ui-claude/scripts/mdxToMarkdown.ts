@@ -171,7 +171,7 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
         return "";
       default:
         throw new Error(
-          `${file}: <${name}> has no markdown mapping in web/scripts/mdxToMarkdown.ts`
+          `${file}: <${name}> has no markdown mapping in packages/forest-ui-claude/scripts/mdxToMarkdown.ts`
         );
     }
   };

@@ -1,26 +1,42 @@
+import { execFileSync } from "child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "fs";
 import { dirname, join, posix, sep } from "path";
 
-import { documentLibrary } from "./generateApi";
-import { generateMarkdown, MarkdownGuide } from "./generateMarkdown";
-import { getDocsLibraries } from "./libraries";
-import { createLibraryContext } from "./library";
-import { mdxToMarkdown } from "./mdxToMarkdown";
+import { documentLibrary } from "../../../web/scripts/generateApi.ts";
+import { getDocsLibraries } from "../../../web/scripts/libraries.ts";
+import { createLibraryContext } from "../../../web/scripts/library.ts";
+import { generateMarkdown, type MarkdownGuide } from "./generateMarkdown.ts";
+import { mdxToMarkdown } from "./mdxToMarkdown.ts";
 
 /**
- * App root path (the parent of this `scripts` folder).
+ * The plugin's root folder (the parent of this `scripts` folder).
  */
-const appRoot = join(__dirname, "..");
+const pluginRoot = join(import.meta.dirname, "..");
 
 /**
- * Workspace root path (one level above app root).
+ * Root of the forest-ui repo.
  */
-const workspaceRoot = join(appRoot, "..");
+const workspaceRoot = join(pluginRoot, "..", "..");
 
 /**
- * The forest-ui Claude Code plugin's skills folder.
+ * The docs site, whose scripts document the libraries and whose pages hold
+ * the guides.
  */
-const skillsDir = join(workspaceRoot, "packages", "forest-ui-claude", "skills");
+const webRoot = join(workspaceRoot, "web");
+
+/**
+ * @returns The forest-ui repo's current commit, or `null` outside a git checkout.
+ */
+function currentCommit(): string | null {
+  try {
+    return execFileSync("git", ["-C", workspaceRoot, "rev-parse", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Finds the folders under `dir` holding a docs page's `content.mdx`.
@@ -49,13 +65,13 @@ function findContentPages(dir: string): string[] {
 function generatePluginDocs(): void {
   for (const library of getDocsLibraries(workspaceRoot)) {
     const outDir = join(
-      skillsDir,
+      join(pluginRoot, "skills"),
       library.docsRoute.split("/").at(-1) ?? library.id,
       "references"
     );
-    const api = documentLibrary(createLibraryContext(appRoot, library));
+    const api = documentLibrary(createLibraryContext(webRoot, library));
     const docsDir = join(
-      appRoot,
+      webRoot,
       "src",
       "app",
       ...library.docsRoute.split("/").filter(Boolean)
@@ -92,6 +108,9 @@ function generatePluginDocs(): void {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, `${file.content.trimEnd()}\n`);
     }
+    // The plugin's SessionStart hook compares this with the submodule's HEAD.
+    const commit = currentCommit();
+    if (commit) writeFileSync(join(outDir, ".source"), `${commit}\n`);
     console.log(
       `✅ Wrote ${files.length} ${library.packageName} reference files (${guides.length} guides)`
     );

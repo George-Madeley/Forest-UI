@@ -13,7 +13,10 @@ installed from npm.
 
 Look up @forest/ui before writing code with it, rather than guessing its API from MUI:
 
-- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- [references/index.md](references/index.md) lists the guides, and every module with a one-line summary and its
+  exports.
+- `references/guides/<category>/<Name>.md` (e.g. `guides/components/Account.md`) explains how to use a part of the
+  library, with examples. Prefer a guide's examples when there is one.
 - `references/api/<category>/<module>.md` (e.g. `api/components/Account.md`) has each export's import
   line, description, props or members, signatures and CSS classes.
 

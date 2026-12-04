@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["hooks", "scripts", "tests", "vitest.config.ts"]
+}

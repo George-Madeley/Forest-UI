@@ -16,7 +16,7 @@ and `tsx`. Nothing is installed in the submodule.
 2. Check the project has `typescript` and `tsx` in its `package.json` (either kind of dependency). If one is
    missing, stop and ask the user to add it as a dev dependency with their package manager, e.g.
    `yarn add -D tsx typescript`.
-3. From the project root, run `npx --no-install tsx <submodule root>/web/scripts/generatePluginDocs.ts`. It writes
+3. From the project root, run `npx --no-install tsx <submodule root>/packages/forest-ui-claude/scripts/generatePluginDocs.ts`. It writes
    `packages/forest-ui-claude/skills/forest-ui/references/` and `skills/forest-geomap/references/` in the submodule.
 4. Report the number of reference files written for each library, and the submodule commit they were generated
    from (`git -C <submodule root> rev-parse --short HEAD`).

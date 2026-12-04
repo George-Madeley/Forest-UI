@@ -30,7 +30,7 @@ function headingId(children: ReactNode): string {
 
 /**
  * Components available to every MDX page without an import. Each one used in
- * a docs page needs a mapping in `web/scripts/mdxToMarkdown.ts`, which turns
+ * a docs page needs a mapping in `packages/forest-ui-claude/scripts/mdxToMarkdown.ts`, which turns
  * the page into the plugin's markdown guide.
  */
 const components: MDXComponents = {

@@ -1,12 +1,12 @@
 import { posix } from "path";
 
+import type { LibraryApi } from "../../../web/scripts/generateApi.ts";
 import type {
   ApiDoc,
   ApiMember,
   ApiSignature,
   ApiSymbol,
-} from "../src/types/api";
-import type { LibraryApi } from "./generateApi";
+} from "../../../web/src/types/api.ts";
 
 /**
  * A docs page converted to markdown.

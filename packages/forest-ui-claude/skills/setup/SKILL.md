@@ -1,0 +1,92 @@
+---
+name: setup
+description: Set up a project to use Forest UI (@forest/ui), and optionally Forest GeoMap (@forest/geomap), from the forest-ui git submodule it already has: path aliases, peer dependencies, AppProvider and linter ignores.
+argument-hint: "[geomap]"
+disable-model-invocation: true
+---
+
+# Set up forest-ui in this project
+
+The project already has the forest-ui repo as a git submodule. Find its root: two folders above this plugin's root,
+i.e. three above this skill's base directory (`<submodule>/packages/forest-ui-claude/skills/setup`). Below,
+`<forest-ui>` is that root relative to the project root, e.g. `imports/forest-ui`. Set up GeoMap too if `$ARGUMENTS`
+contains `geomap`, or if the user asks for maps.
+
+The plugin's hooks need Node 22.18 or later (`node --version`); if it's older, tell the user.
+
+Inspect the project before changing anything: its package manager (lockfile), framework and router
+(`package.json`, `vite.config.*`, `next.config.*`, `react-router.config.*`), and its tsconfig files. Change only
+what is missing, and show the user each change.
+
+## 1. TypeScript paths
+
+In the tsconfig that compiles the app's source (`tsconfig.app.json` in Vite's template, else `tsconfig.json`), add
+to `compilerOptions.paths`, and exclude the submodule so the project doesn't typecheck the library's own tests:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@forest/ui/*": ["<forest-ui>/packages/forest-ui/src/*"],
+      "@forest/geomap/*": ["<forest-ui>/packages/forest-geomap/src/*"]
+    }
+  },
+  "exclude": ["<forest-ui>/packages/**/*"]
+}
+```
+
+Leave out `@forest/geomap/*` without GeoMap. Paths are relative to the tsconfig's `baseUrl`, or to the tsconfig
+itself without one.
+
+## 2. Bundler alias
+
+- **Vite:** add `resolve.alias` entries in `vite.config.*`:
+  `"@forest/ui": resolve(__dirname, "<forest-ui>/packages/forest-ui/src")`, and the same for `@forest/geomap`.
+- **Next.js:** nothing more; Next resolves tsconfig `paths`.
+- **Anything else:** tell the user the bundler needs the same aliases, and stop at this step for it.
+
+## 3. Peer dependencies
+
+Read `peerDependencies` and `peerDependenciesMeta` in `<forest-ui>/packages/forest-ui/package.json` (and
+`packages/forest-geomap/package.json` with GeoMap, skipping `@forest/ui`). Install every required peer the project
+lacks, at the range given, with the project's package manager. Leave optional peers out unless the project's
+router is one of them (`next`, `react-router`, `@tanstack/react-router`); the forest-ui skill lists which modules need
+the others. With GeoMap, also add `@types/leaflet` as a dev dependency, and `protomaps-leaflet` only if the user
+wants vector layers. Ask before installing: it needs network access.
+
+## 4. AppProvider
+
+Render one `AppProvider` adapter at the app's root, around everything that uses @forest/ui, with a MUI theme. Use the
+adapter for the project's router, imported from its own folder:
+
+| Router               | Import                                                       |
+| -------------------- | ------------------------------------------------------------ |
+| Next.js (either)     | `@forest/ui/providers/AppProvider/NextAppProvider`           |
+| Next.js app router   | `@forest/ui/providers/AppProvider/NextAppProviderApp`        |
+| Next.js pages router | `@forest/ui/providers/AppProvider/NextAppProviderPages`      |
+| React Router         | `@forest/ui/providers/AppProvider/ReactRouterAppProvider`    |
+| Remix                | `@forest/ui/providers/AppProvider/RemixAppProvider`          |
+| TanStack Router      | `@forest/ui/providers/AppProvider/TanStackRouterAppProvider` |
+| None                 | `@forest/ui/providers/AppProvider/AppProvider`               |
+
+Each is a default export taking `theme` and `children`. Create the theme with MUI's `createTheme`, with
+`colorSchemes: { light: {}, dark: {} }` for light and dark mode. With React Router, render the adapter inside the
+router, in the root layout around `<Outlet />`. Reuse an existing MUI `ThemeProvider`'s theme and replace the
+provider rather than nesting both. Check the adapter's props in the reference
+(`api/providers/AppProvider.md` under the forest-ui skill's `references/`) if it exists.
+
+## 5. GeoMap
+
+With GeoMap, import `leaflet/dist/leaflet.css` once in the root layout or entry file. With Next.js, or React Router
+with server rendering, maps must render on the client only: load the component that contains a map with
+`dynamic(() => import("./Map"), { ssr: false })` in a `"use client"` file.
+
+## 6. Linters and formatters
+
+Add `<forest-ui>` to the ignores of every linter and formatter the project uses (ESLint `ignores`, `.prettierignore`,
+etc.), so they never change the submodule.
+
+## 7. Finish
+
+Run the project's typecheck. Then, if `references/index.md` doesn't exist under the forest-ui skill's folder, tell the
+user to run `/forest-ui:init`.

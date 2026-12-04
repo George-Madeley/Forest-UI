@@ -502,6 +502,8 @@ async function writeGenerated(path: string, source: string): Promise<void> {
 
 /**
  * A library's documented exports.
+ *
+ * @public Used by the forest-ui-claude plugin's generator.
  */
 export interface LibraryApi {
   /**
@@ -523,6 +525,7 @@ export interface LibraryApi {
  *
  * @param context - Generator context.
  * @returns The documented exports.
+ * @public Used by the forest-ui-claude plugin's generator.
  */
 export function documentLibrary(context: LibraryContext): LibraryApi {
   const { packageName, docsRoute } = context.library;
