@@ -1,0 +1,77 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
+import nonBooleanExample from "./_examples/ToggleForm-nonBoolean?raw";
+import SectionedExample from "./_examples/ToggleForm-sectioned";
+import sectionedExample from "./_examples/ToggleForm-sectioned?raw";
+import UsageExample from "./_examples/ToggleForm-usage";
+import usageExample from "./_examples/ToggleForm-usage?raw";
+import VariantExample from "./_examples/ToggleForm-variant";
+import variantExample from "./_examples/ToggleForm-variant?raw";
+
+# ToggleForm
+
+<MuiEnhancedChip
+  componentName="ToggleForm"
+  overridePath="/components/ToggleForm/toggleFormOverrides"
+/>
+
+The `ToggleForm` is a collapsible stack of components that can be controlled via the `open` prop.
+
+## API
+
+### Usage
+
+`ToggleForm` extends Material UI's `Stack` props whilst allowing developers to hide the children components based on the
+value of the `open` prop. The component provides a `header` prop to pass in a `ReactNode` to act as the means to toggle
+the open and close state of the component. Used for when the developer wants to hide related form items behind a toggle
+on/off input element.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+The `header` component does not need to be exclusively a boolean input; you can use any type of input as long as the
+entered value can be processed into a boolean value to then toggle the open state of the `ToggleForm` component.
+
+<CodePreview code={nonBooleanExample} language="tsx">
+  <NonBooleanExample />
+</CodePreview>
+
+### Variants
+
+`ToggleForm` supports three variants via the `variant` prop:
+
+- `"standard"` (default) — no border is rendered around the component.
+- `"outlined"` — the component is wrapped in a border. The border is only visible while the form is `open`.
+- `"sectioned"` — the content is shown behind an indented rule on its left. Each level of nested sectioned forms adds a
+  rule, so deep forms stay easy to follow.
+
+<CodePreview code={variantExample} language="tsx">
+  <VariantExample />
+</CodePreview>
+
+<CodePreview code={sectionedExample} language="tsx">
+  <SectionedExample />
+</CodePreview>
+
+With `nested`, the content is indented and an open form leaves space below it, so stacked forms stay apart.
+
+Additional custom variants can be registered through the theme using MUI's standard `components.ForestToggleForm.variants`
+API.
+
+### Slots
+
+`ToggleForm` exposes a `collapse` slot, allowing the underlying `Collapse` component to be replaced or customized via
+the `slots` and `slotProps` props.
+
+| Slot       | Default component | Description                                                |
+| ---------- | ----------------- | ---------------------------------------------------------- |
+| `collapse` | `Collapse`        | The component used to render the collapsible content area. |
+
+For example, `slotProps.collapse` can be used to pass additional `Collapse` props, such as `timeout` or `easing`,
+without needing a dedicated top-level prop for each option.
+
+<SeeMore href="/docs/forest-ui/components/ToggleForm" />

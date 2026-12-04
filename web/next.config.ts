@@ -2,6 +2,7 @@ import createMDX from "@next/mdx";
 import { readFileSync } from "fs";
 import type { NextConfig } from "next";
 import { resolve } from "path";
+import remarkGfm from "remark-gfm";
 
 import { runPrebuildGenerators } from "./scripts";
 
@@ -91,6 +92,8 @@ export default async function config(): Promise<NextConfig> {
    */
   const withMDX = createMDX({
     extension: /\.(md|mdx)$/,
+    // GitHub-flavoured markdown, for tables.
+    options: { remarkPlugins: [remarkGfm] },
   });
 
   return withMDX(nextConfig);

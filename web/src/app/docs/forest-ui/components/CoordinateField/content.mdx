@@ -1,0 +1,112 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import FormatExample from "./_examples/CoordinateField-format";
+import formatExample from "./_examples/CoordinateField-format?raw";
+import UsageExample from "./_examples/CoordinateField-usage";
+import usageExample from "./_examples/CoordinateField-usage?raw";
+
+# CoordinateField
+
+<MuiEnhancedChip
+  componentName="CoordinateField"
+  overridePath="/components/CoordinateField/coordinateFieldOverrides"
+/>
+
+`CoordinateField` is a controlled input for latitude and longitude values. It supports three coordinate representations:
+`Decimal`, `DDM` (degrees + decimal minutes), and `DMS` (degrees + minutes + seconds).
+
+## API
+
+### Usage
+
+To use the `CoordinateField`, you must provide a `direction` prop (`lat` or `lng`) and a controlled `value` with an
+`onChange` callback. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
+root element, and `CoordinateFieldProps` is exported for typing wrappers.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<Alert severity="warning" title="Controlled Components">
+  `CoordinateField` is fully controlled. You must provide both a `value` and an
+  `onChange` handler.
+</Alert>
+
+### Formats
+
+Pass the desired format through the `format` prop. The component supports:
+
+- `"decimal"` (default)
+- `"DDM"` — Degrees and Decimal Minutes
+- `"DMS"` — Degrees, Minutes, and Seconds
+
+The component is type-safe: changing the `format` updates the expected value type automatically via
+`CoordinateFormatType`. Use `toNumber()` when you need a numerical representation.
+
+In the DDM and DMS formats, `helperText` is shown once for all inputs, and an `id` becomes `${id}-degrees`,
+`${id}-minutes` and, for DMS, `${id}-seconds`. Typing the maximum degrees (90 for latitude, 180 for longitude) resets the
+minutes and seconds to 0, so the value stays in range. DMS seconds are whole numbers, which limits the precision to
+about 30 m.
+
+<CodePreview code={formatExample} language="tsx">
+  <FormatExample />
+</CodePreview>
+
+<Alert severity="warning" title="Cardinal Sign Handling">
+The signed direction is stored in the coordinate's `cardinal` field, not by storing negative numeric values in the
+individual subfields. This avoids problems with JavaScript's handling of negative zero and makes it easier to preserve
+the user's intended direction.
+
+For example, a latitude of `12.5°` in the southern hemisphere is represented as `degrees: 12.5` with `cardinal: "S"`.
+Use `toNumber()` to convert it into a signed numeric value when required.
+
+</Alert>
+
+The `spacing` prop adjusts the spacing between split input fields when using a multi-part format such as `DDM` or `DMS`.
+
+The entered values are validated to ensure the user cannot enter an invalid coordinate:
+
+- **Degrees** — limited to between -90 and +90 for latitude, and between -180 and +180 for longitude.
+- **Minutes / Seconds** — limited to between 0 and 60.
+
+<Alert severity="info" title="Editing behavior">
+During editing, the component allows intermediate values such as `-`, `""`, and `.` while the user is still typing.
+These temporary values are not emitted to the parent until a valid coordinate is available.
+
+When the field loses focus, the last valid value is restored, preventing the input from being left in a partially edited
+state.
+
+</Alert>
+
+### Utilities
+
+`CoordinateField` is built on a set of coordinate utility functions and types that convert between formats and serialize
+values. These helpers are exported from the coordinate utilities module.
+
+| Name                | Type                                                                         | Description                                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Direction`         | `"lat" \| "lng"`                                                             | The coordinate direction.                                                                                                                                                  |
+| `CoordinateFormat`  | `"decimal" \| "DDM" \| "DMS"`                                                | A supported coordinate output format.                                                                                                                                      |
+| `LatitudeCardinal`  | `"N" \| "S"`                                                                 | The cardinal direction for latitude coordinates.                                                                                                                           |
+| `LongitudeCardinal` | `"E" \| "W"`                                                                 | The cardinal direction for longitude coordinates.                                                                                                                          |
+| `Cardinal`          | `LatitudeCardinal \| LongitudeCardinal`                                      | A valid coordinate cardinal value.                                                                                                                                         |
+| `Decimal`           | `{ degrees: number; cardinal: Cardinal; }`                                   | A decimal coordinate object.                                                                                                                                               |
+| `DDM`               | `{ degrees: number; minutes: number; cardinal: Cardinal; }`                  | A degrees + decimal minutes coordinate object.                                                                                                                             |
+| `DMS`               | `{ degrees: number; minutes: number; seconds: number; cardinal: Cardinal; }` | A degrees + minutes + seconds coordinate object.                                                                                                                           |
+| `toDecimal`         | `Function`                                                                   | Converts a numeric value to a `Decimal` object.                                                                                                                            |
+| `toDDM`             | `Function`                                                                   | Converts a numeric value to a `DDM` object.                                                                                                                                |
+| `toDMS`             | `Function`                                                                   | Converts a numeric value to a `DMS` object.                                                                                                                                |
+| `serializeDecimal`  | `Function`                                                                   | Serializes a `Decimal` value into a string.                                                                                                                                |
+| `serializeDDM`      | `Function`                                                                   | Serializes a `DDM` value into a string.                                                                                                                                    |
+| `serializeDMS`      | `Function`                                                                   | Serializes a `DMS` value into a string.                                                                                                                                    |
+| `toNumber`          | `Function`                                                                   | Converts a coordinate object to a signed numeric value.                                                                                                                    |
+| `format`            | `Function`                                                                   | Converts a numeric coordinate to the requested format.                                                                                                                     |
+| `serialize`         | `Function`                                                                   | Serializes a coordinate object to a readable string.                                                                                                                       |
+| `isDecimal`         | `Function`                                                                   | A type guard for `Decimal` values.                                                                                                                                         |
+| `isDDM`             | `Function`                                                                   | A type guard for `DDM` values.                                                                                                                                             |
+| `isDMS`             | `Function`                                                                   | A type guard for `DMS` values.                                                                                                                                             |
+| `geographicCenter`  | `Function`                                                                   | The centre of a set of points, given as arrays of latitudes and longitudes. Handles points either side of the antimeridian. Returns `null` for empty or mismatched arrays. |
+
+<SeeMore href="/docs/forest-ui/components/CoordinateField" />

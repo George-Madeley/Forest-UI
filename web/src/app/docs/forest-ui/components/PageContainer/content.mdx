@@ -1,0 +1,113 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
+import breadcrumbsExample from "./_examples/PageContainer-breadcrumbs?raw";
+import DynamicExample from "./_examples/PageContainer-dynamic";
+import dynamicExample from "./_examples/PageContainer-dynamic?raw";
+import ToolbarExample from "./_examples/PageContainer-toolbar";
+import toolbarExample from "./_examples/PageContainer-toolbar?raw";
+import UsageExample from "./_examples/PageContainer-usage";
+import usageExample from "./_examples/PageContainer-usage?raw";
+
+# PageContainer
+
+<MuiEnhancedChip
+  componentName="PageContainer"
+  overridePath="/components/PageContainer/pageContainerOverrides"
+/>
+
+`PageContainer` is a themed page layout component that renders navigation-aware breadcrumbs, a page title, an optional
+toolbar area, and the page body within a Material UI `Container`.
+
+## API
+
+### Usage
+
+Pass the same `LayoutNavigation` tree used by your application navigation. `PageContainer` uses `useActivePage` to
+resolve the current page's title and breadcrumb chain from the active router pathname.
+
+The component must be rendered beneath an `AppProvider`, or one of its framework-specific wrappers, because active-page
+resolution relies on the router context.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### Resolved page content
+
+By default, `PageContainer` resolves its title and breadcrumbs from the active navigation item:
+
+- The title is resolved from `activePage.title`.
+- Breadcrumbs are resolved from `activePage.breadcrumbs`, from the navigation root through to the active page.
+- The `title` and `breadcrumbs` props take precedence when supplied, allowing a page to override the navigation-derived
+  values.
+
+When no active navigation item is found and no explicit `title` or `breadcrumbs` are provided, the component renders
+only its body.
+
+### Breadcrumbs
+
+Breadcrumbs are rendered as links using the library's `Link` component. Each breadcrumb can render the `icon` configured
+on its corresponding `NavigationPageItem`.
+
+Set `hideIcons` to hide navigation icons, `hideBreadcrumbs` to hide the entire breadcrumb row, or `hideLastBreadcrumb`
+to omit the final breadcrumb item.
+
+Use `breadcrumbLimit` to show only the most recent breadcrumb items. When the limit is exceeded, earlier items are
+collapsed behind an overflow button that users can toggle to reveal the full path. A breadcrumb hidden by
+`hideLastBreadcrumb` doesn't count towards the limit. The last breadcrumb is marked as the current page for screen
+readers.
+
+<CodePreview code={breadcrumbsExample} language="tsx">
+  <BreadcrumbsExample />
+</CodePreview>
+
+### Dynamic routes
+
+Navigation items can declare dynamic segments in their `href` using `:id`, `$id`, or `[id]`. `PageContainer` resolves
+them against the current router pathname:
+
+- Breadcrumb links point to the resolved path, e.g. `/devices/:deviceId` links to `/devices/sensor-01`.
+- A `title` function receives an object of the decoded values of every dynamic segment in its `href`, keyed by name
+  without the `:`, `$` or `[]` syntax, e.g. `({ deviceId, logId }) => ...`. This works whether or not parent items
+  declare the same segments.
+- Title functions are only accepted on dynamic routes when `TRoute` is a literal union of routes.
+
+<CodePreview code={dynamicExample} language="tsx">
+  <DynamicExample />
+</CodePreview>
+
+### Toolbar
+
+Supply `slots.toolbar` to render actions or other content on the right side of the page header. The toolbar is rendered
+alongside the page title and is commonly used for buttons, filters, or page-level actions.
+
+<CodePreview code={toolbarExample} language="tsx">
+  <ToolbarExample />
+</CodePreview>
+
+### Props
+
+| Prop                 | Type                             | Default                 | Description                                                                                                   |
+| -------------------- | -------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `navigation`         | `LayoutNavigation<TRoute>`       | —                       | Navigation tree used to resolve active-page metadata.                                                         |
+| `title`              | `string`                         | Active page title       | Explicit page title. Overrides the title resolved from the active navigation item.                            |
+| `breadcrumbs`        | `NavigationPageItem<TRoute>[]`   | Active page breadcrumbs | Explicit breadcrumb items. Overrides breadcrumbs resolved from the active navigation item.                    |
+| `slots.toolbar`      | `ReactNode`                      | —                       | Content rendered in the right-hand side of the page header.                                                   |
+| `slotProps.body`     | `HTMLAttributes<HTMLDivElement>` | —                       | Props forwarded to the body wrapper containing the component children.                                        |
+| `hideIcons`          | `boolean`                        | `false`                 | Hides icons from breadcrumb items.                                                                            |
+| `hideTitle`          | `boolean`                        | `false`                 | Hides the resolved or explicit page title.                                                                    |
+| `hideBreadcrumbs`    | `boolean`                        | `false`                 | Hides the breadcrumb row.                                                                                     |
+| `hideLastBreadcrumb` | `boolean`                        | `false`                 | Omits the final breadcrumb item from the breadcrumb row.                                                      |
+| `breadcrumbLimit`    | `number`                         | All breadcrumbs         | Maximum number of recent breadcrumb items shown before leading items are collapsed behind an overflow button. |
+| `maxWidth`           | `ContainerProps["maxWidth"]`     | —                       | Maximum width forwarded to the underlying MUI `Container`.                                                    |
+| `fixed`              | `boolean`                        | —                       | Fixed-width behavior forwarded to the underlying MUI `Container`.                                             |
+| `disableGutters`     | `boolean`                        | —                       | Disables horizontal container gutters.                                                                        |
+| `sx`                 | `ContainerProps["sx"]`           | —                       | System styles applied to the root container.                                                                  |
+
+`PageContainerSlotProps` also declares `slotProps.content` for the content wrapper. In the current implementation, only
+`slotProps.body` is forwarded to its corresponding slot.
+
+<SeeMore href="/docs/forest-ui/components/PageContainer" />

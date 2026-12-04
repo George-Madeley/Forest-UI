@@ -217,6 +217,14 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
   // next line are still rewritten.
   let prose: string[] = [];
   const flushProse = () => {
+    // Inline code may wrap onto the next line, so check whole paragraphs.
+    const inlineJsx = /<[A-Z][\w.]*[\s/>]/.exec(
+      prose.join("").replace(/`[^`]*`/g, "")
+    );
+    if (inlineJsx)
+      throw new Error(
+        `${file}: inline JSX isn't supported in the plugin's markdown: ${inlineJsx[0]}`
+      );
     blocks.push(
       prose
         .join("")
@@ -266,11 +274,6 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
     } else if (/^\{\/\*[\s\S]*?\*\/\}/.test(source.slice(index))) {
       index += /^\{\/\*[\s\S]*?\*\/\}/.exec(source.slice(index))![0].length;
     } else {
-      const outsideCode = line.replace(/`[^`]*`/g, "");
-      if (/<[A-Z][\w.]*[\s/>]/.test(outsideCode))
-        throw new Error(
-          `${file}: inline JSX isn't supported in the plugin's markdown: ${line.trim()}`
-        );
       prose.push(line);
       index = end;
     }

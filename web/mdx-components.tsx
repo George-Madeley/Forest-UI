@@ -3,6 +3,12 @@ import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 import { defaultMdxComponents } from "mui-markdown";
@@ -20,12 +26,21 @@ import SectionHeading from "~/components/layout/SectionHeading";
  * characters replaced by a hyphen.
  */
 function headingId(children: ReactNode): string {
-  return typeof children === "string"
-    ? children
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-    : "";
+  return textOf(children)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/**
+ * Text of rendered markdown, e.g. a heading with inline code in it.
+ */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return `${node}`;
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node))
+    return textOf(node.props.children);
+  return "";
 }
 
 /**
@@ -73,6 +88,16 @@ const components: MDXComponents = {
       <Typography component="div">{children}</Typography>
     </BulletListItem>
   ),
+  table: ({ children }) => (
+    <TableContainer>
+      <Table>{children}</Table>
+    </TableContainer>
+  ),
+  thead: ({ children }) => <TableHead>{children}</TableHead>,
+  tbody: ({ children }) => <TableBody>{children}</TableBody>,
+  tr: ({ children }) => <TableRow>{children}</TableRow>,
+  th: ({ children }) => <TableCell>{children}</TableCell>,
+  td: ({ children }) => <TableCell>{children}</TableCell>,
   // Content with no markdown equivalent, such as interactive demos; the
   // plugin's guides leave it out.
   SiteOnly: ({ children }: PropsWithChildren) => <>{children}</>,

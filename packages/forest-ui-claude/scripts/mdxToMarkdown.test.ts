@@ -216,6 +216,12 @@ installation guide](/docs/forest-ui/getting-started/Installation#submodules) and
     );
   });
 
+  it("allows JSX-like text in inline code that wraps onto the next line", () => {
+    expect(convert("Takes a `Record<string,\nstring>` of values.\n")).toBe(
+      "Takes a `Record<string,\nstring>` of values."
+    );
+  });
+
   it("allows JSX-like text inside inline code", () => {
     expect(convert("Wrap it in `<AppProvider>` first.\n")).toBe(
       "Wrap it in `<AppProvider>` first."

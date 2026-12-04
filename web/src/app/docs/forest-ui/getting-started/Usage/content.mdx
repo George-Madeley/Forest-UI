@@ -1,0 +1,97 @@
+# Usage
+
+Learn how to use Forest-UI library within your web apps and how to optimize your usage to minimize your bundle size.
+
+## Quickstart
+
+After installation, you can import any Forest-UI component and start playing around. For example, you can try importing the
+`InfoLabel` component to display and info button and label around a given child.
+
+Please ensure you are using the `@forest/ui` alias when importing components and functions into your project.
+
+## Optimizations
+
+**Optimizations**
+
+Importing from `@forest/ui` itself, i.e. `import { IconStatus } from "@forest/ui";`, works without any optional peer
+dependencies installed, and bundlers drop everything you don't use. It also works from React Server Components:
+components, hooks, and contexts are client modules.
+
+Some modules add helpers to built-in objects, such as `String.prototype.toTitleCase`, `Number.prototype.clamp` and
+`Object.merge`. These are non-enumerable, so they don't show up in `for...in` loops or `Object.keys`.
+
+Modules that need an optional peer dependency are not exported from `@forest/ui`. Import them from their own path, and
+install the package they need:
+
+| Import from                             | Needs                                                               |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `@forest/ui/components/AwesomeIcon`     | `@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome` |
+| `@forest/ui/components/InfoLabel`       | `notistack`                                                         |
+| `@forest/ui/components/NotiAlert`       | `notistack`                                                         |
+| `@forest/ui/components/PasswordField`   | `zxcvbn`                                                            |
+| `@forest/ui/components/PhoneField`      | `react-international-phone`                                         |
+| `@forest/ui/contexts/blockerContext`    | `react-router`                                                      |
+| `@forest/ui/contexts/notiContext`       | `notistack`                                                         |
+| `@forest/ui/hooks/useBlocker`           | `react-router`                                                      |
+| `@forest/ui/hooks/useNoti`              | `notistack`                                                         |
+| `@forest/ui/modules/grpc`               | `nice-grpc-web, nice-grpc-common, @tanstack/react-query`            |
+| `@forest/ui/providers/BlockerProvider`  | `react-router`                                                      |
+| `@forest/ui/providers/DownloadProvider` | `react-router`                                                      |
+| `@forest/ui/providers/NotiProvider`     | `notistack`                                                         |
+
+Direct imports are recommended for everything else too, i.e.:
+
+`import InfoLabel from "@forest/ui/components/InfoLabel";`
+
+Hooks, utilities, styles, contexts and providers work the same way: import one module from its folder, e.g.
+`@forest/ui/hooks/useToggle`, `@forest/ui/utils/coordinates` or `@forest/ui/providers/DialogsProvider`, or a whole category from
+`@forest/ui/hooks`, `@forest/ui/utils`, `@forest/ui/styles`, `@forest/ui/contexts` or `@forest/ui/providers`. Providers and contexts
+that need an optional peer, such as `NotiProvider`, are only available from their folder.
+
+As this will only grab the component your want, with no side-effects, and reduce your build bundle size. In fact,
+Material UI recommends this as well: [Minimizing bundle
+size](https://mui.com/material-ui/guides/minimizing-bundle-size/).
+
+### Configure Auto Import
+
+This can cause issues with TypeScript auto imports as they will attempt to use the global import rather than the default
+import. However, you can configure TypeScript to use direct imports instead. To do this, add the following line to your
+VSCode settings.json file:
+
+{/* prettier-ignore */}
+```jsonc
+// .vscode/settings.json
+{
+  "typescript.preferences.autoImportSpecifierExcludeRegexes": [
+    "^@forest/ui/[^/]+$"
+  ]
+}
+```
+
+If you are using ESLint to lint your web app, it is recommended to add the following line to restrict imports:
+
+{/* prettier-ignore */}
+```jsonc
+// .eslintrc
+{
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^@forest/ui/[^/]+$"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Then, by running `yarn lint`, you cna find all instances in your code base that does not use direct default imports.
+
+<Alert severity="info" title="Optimizations for other libraries">
+  It is recommended that you do the same for other libraries such as MUI and
+  toolpad/core if you have not already.
+</Alert>

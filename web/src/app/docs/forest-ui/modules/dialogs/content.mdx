@@ -1,0 +1,119 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import AlertExample from "./_examples/dialogs-alert";
+import alertExample from "./_examples/dialogs-alert?raw";
+import ConfirmExample from "./_examples/dialogs-confirm";
+import confirmExample from "./_examples/dialogs-confirm?raw";
+import CustomDialogExample from "./_examples/dialogs-custom";
+import customDialogExample from "./_examples/dialogs-custom?raw";
+import overrideExample from "./_examples/dialogs-override?raw";
+import PromptExample from "./_examples/dialogs-prompt";
+import promptExample from "./_examples/dialogs-prompt?raw";
+import UsageExample from "./_examples/dialogs-usage";
+import usageExample from "./_examples/dialogs-usage?raw";
+
+# Dialogs
+
+`DialogsProvider` and `useDialogs` provide an imperative API for opening and closing dialogs from anywhere in the
+component tree, without needing to manage dialog open state manually. It ships with `alert`, `confirm`, and `prompt`
+dialogs out of the box, and supports opening fully custom dialog components via `open`.
+
+## API
+
+### What it does
+
+`DialogsProvider` maintains a stack of currently open dialogs. Each dialog is opened by calling `open(Component,
+payload, options)`, which:
+
+- Assigns the dialog a stable key so its internal state is preserved across re-renders.
+- Creates a `Promise` that resolves with the dialog result once it is closed.
+- Renders the dialog `Component` with `open`, `payload`, and an `onClose` callback.
+- Keeps the dialog mounted for `unmountAfter` milliseconds after it closes, so exit animations can complete before it is
+  removed from the stack.
+
+The `useDialogs` hook exposes this API to descendant components, along with three preconfigured helpers — `alert`,
+`confirm`, and `prompt` — built on top of `open`.
+
+### Setup
+
+Wrap the part of your application that needs access to dialogs with `DialogsProvider`. This is typically done once, near
+the root of the application.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### `DialogsProvider` props
+
+| Prop           | Type                           | Default         | Description                                                                                                                                                                                                    |
+| -------------- | ------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unmountAfter` | `number`                       | `1000`          | Time, in milliseconds, to keep a closed dialog mounted before removing it from the stack. Allows exit animations to complete.                                                                                  |
+| `container`    | `PortalProps["container"]`     | `document.body` | The element (or function returning one) that dialogs are appended to. Determines which React context providers the rendered dialogs have access to. Can be set from a ref, and supports server-side rendering. |
+| `Components`   | `DialogsContext["Components"]` | `{}`            | Overrides for the default `Alert`, `Confirm`, and `Prompt` dialog components used by `useDialogs`.                                                                                                             |
+
+### `useDialogs`
+
+Call `useDialogs()` within a component rendered beneath `DialogsProvider` to access the dialog API. Calling it outside
+of a provider throws an error.
+
+| Return value | Type                                                                   | Description                                                                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alert`      | `(msg: ReactNode, options?: AlertOptions) => Promise<void>`            | Opens an alert dialog. Resolves once the user closes it.                                                                                                                                                  |
+| `confirm`    | `(msg: ReactNode, options?: ConfirmOptions) => Promise<boolean>`       | Opens a confirmation dialog. Resolves to `true` when confirmed, or `false` when cancelled.                                                                                                                |
+| `prompt`     | `(msg: ReactNode, options?: PromptOptions) => Promise<string \| null>` | Opens a prompt dialog requesting user input. Resolves to the entered string when confirmed, or `null` when cancelled. The title defaults to `Prompt`, and `msg` labels the text field for screen readers. |
+| `open`       | `(Component, payload?, options?) => Promise<R>`                        | Opens any dialog component satisfying `DialogComponent<P, R>`, passing an optional payload. Resolves with the dialog's result.                                                                            |
+| `close`      | `(dialog: Promise<R>, result: R) => Promise<R>`                        | Programmatically closes a dialog opened via `open`, passing the given result. Waits for the dialog's `onClose` callback to resolve before closing.                                                        |
+
+### Alert dialogs
+
+Use `alert` to display a message with a single acknowledgement action. The returned promise resolves once the user
+closes the dialog.
+
+<CodePreview code={alertExample} language="tsx">
+  <AlertExample />
+</CodePreview>
+
+### Confirm dialogs
+
+Use `confirm` to ask the user to confirm or cancel an action. The returned promise resolves to `true` or `false`.
+
+<CodePreview code={confirmExample} language="tsx">
+  <ConfirmExample />
+</CodePreview>
+
+### Prompt dialogs
+
+Use `prompt` to request text input from the user. The returned promise resolves to the entered string, or `null` if the
+user cancels.
+
+<CodePreview code={promptExample} language="tsx">
+  <PromptExample />
+</CodePreview>
+
+### Custom dialogs
+
+Use `open` to render any custom dialog component. A custom dialog component must accept `open`, `payload`, and `onClose`
+props (matching `DialogProps<P, R>`), and call `onClose(result)` when it should close.
+
+`open` accepts a payload of any shape, forwarded to the component as `payload`, and returns a promise that resolves with
+whatever result the dialog passes to `onClose`.
+
+<CodePreview code={customDialogExample} language="tsx">
+  <CustomDialogExample />
+</CodePreview>
+
+`options.onClose` can be used to run logic (such as an async request) before the dialog's promise resolves and the
+dialog is removed from the stack.
+
+### Overriding default dialogs
+
+The default `Alert`, `Confirm`, and `Prompt` dialog components used by `alert`, `confirm`, and `prompt` can be replaced
+via the `Components` prop on `DialogsProvider`.
+
+<CodeBlock language="tsx">{overrideExample}</CodeBlock>
+
+Replacement components must implement the same props contract as the default dialogs they replace.
+
+<SeeMore href="/docs/forest-ui/modules/dialogs" />

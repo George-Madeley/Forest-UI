@@ -1,0 +1,92 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import BreadcrumbsExample from "./_examples/useActivePage-breadcrumbs";
+import breadcrumbsExample from "./_examples/useActivePage-breadcrumbs?raw";
+import UsageExample from "./_examples/useActivePage-usage";
+import usageExample from "./_examples/useActivePage-usage?raw";
+
+# useActivePage
+
+`useActivePage` is a hook that resolves the navigation page item matching the current router pathname, along with its
+breadcrumb chain within a navigation tree.
+
+## API
+
+### What it does
+
+`useActivePage` reads the current pathname from the router context and matches it against a supplied `LayoutNavigation`
+tree using `matchPath`. When a match is found, it returns:
+
+- The active page's `title`, with title functions resolved against the current pathname.
+- The active page's `href`, as declared in the navigation, including any dynamic segments.
+- A `breadcrumbs` array containing every page item from the navigation root down to the active page, useful for
+  rendering breadcrumb trails or page titles.
+
+When no navigation item matches the current pathname, the hook returns `null`.
+
+The result is memoized and only recomputed when the `navigation` tree or the current pathname changes.
+
+The pathname comes from a router-aware provider (such as `AppProvider` or one of its framework-specific wrappers).
+Without a router, the hook matches against `/`.
+
+### Signature
+
+| Signature                                                                                                           | Description                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `useActivePage<TRoute extends string = string>( navigation: LayoutNavigation<TRoute> ): ActivePage<TRoute> \| null` | Resolves the active navigation page item and its breadcrumb chain for the current pathname. |
+
+### Parameters
+
+| Parameter    | Type                       | Required | Description                                                                                                                              |
+| ------------ | -------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `LayoutNavigation<TRoute>` | Yes      | The navigation tree used to determine the active page. See the `LayoutNavigation` type for supported item kinds (page, header, divider). |
+
+### Return value
+
+Returns an `ActivePage<TRoute>` object, or `null` when the current pathname does not match any page item in the
+navigation tree.
+
+| Property      | Type                           | Description                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | `string`                       | Human-readable title of the active page. Title functions of dynamic routes are resolved against the current pathname.                                                                                                                                                                                                         |
+| `href`        | `TRoute`                       | Route of the active page as declared, e.g. `/devices/:deviceId`. Use `resolveRoute(href, pathname)` for the concrete path.                                                                                                                                                                                                    |
+| `breadcrumbs` | `NavigationPageItem<TRoute>[]` | Page items from the navigation root to the active page, with the active page as the final entry. Falls back to a single-item array containing the active page if it cannot be re-located in the tree. Items are returned unresolved; render them with `getItemTitle(item, pathname)` and `resolveRoute(item.href, pathname)`. |
+
+### Matching behavior
+
+Page matching is delegated to `matchPath` from the navigation utilities. A page item matches when either:
+
+- Its `match` strategy (`"exact"` by default, `"prefix"`, a `RegExp`, or a custom predicate function) passes.
+- Its `href` exactly matches the current pathname.
+
+Dynamic segments in `href` (`:id`, `$id`, `[id]`) match any value in that position, so `/devices/:deviceId` matches
+`/devices/42`.
+
+The navigation tree is searched breadth-first, and the first matching page item is returned. Subheader and divider items
+are skipped, and nested `children` are searched after the items in the current level.
+
+### Usage
+
+Use `useActivePage` to display the current page title, for example in a page header or document title.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### Rendering breadcrumbs
+
+The `breadcrumbs` array can be used to render a breadcrumb trail from the navigation root to the active page.
+
+<CodePreview code={breadcrumbsExample} language="tsx">
+  <BreadcrumbsExample />
+</CodePreview>
+
+### Errors
+
+`useActivePage` relies on the `useRouter` hook internally. If used outside of a component tree wrapped by
+`RouterProvider` (typically provided by `AppProvider` or one of its framework-specific wrappers), it throws:
+
+``Error: `useRouter()` hook can only be used in the >RouterProvider&glt; component``
+
+<SeeMore href="/docs/forest-ui/hooks/useActivePage" />

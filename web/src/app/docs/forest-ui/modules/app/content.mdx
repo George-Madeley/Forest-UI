@@ -1,0 +1,105 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import nextAppUsageExample from "./_examples/AppProvider-nextApp?raw";
+import nextPagesUsageExample from "./_examples/AppProvider-nextPages?raw";
+import reactRouterUsageExample from "./_examples/AppProvider-reactRouter?raw";
+import remixUsageExample from "./_examples/AppProvider-remix?raw";
+import sessionExample from "./_examples/AppProvider-session?raw";
+import tanStackUsageExample from "./_examples/AppProvider-tanStack?raw";
+import usageExample from "./_examples/AppProvider-usage?raw";
+
+# App
+
+`AppProvider` is the root component that wires up theming, color scheme persistence, and routing for the rest of the
+component library. It should be rendered once, near the root of your application.
+
+## API
+
+### What it does
+
+`AppProvider` combines several concerns into a single component so that consumers do not need to individually configure
+each one:
+
+- **Theming** — wraps the app in Material UI's `ThemeProvider` using CSS variables, enabling light/dark/system color
+  schemes out of the box via `InitColorSchemeScript` and `CssBaseline`.
+- **Color scheme persistence** — the resolved mode and color scheme are persisted to storage using the
+  `colorSchemeStorageKey` and `modeStorageKey` props, and re-hydrated on load to avoid flashes of incorrect theme.
+- **Routing abstraction** — exposes a minimal `Router` context (`pathname`, `searchParams`, `navigate`, and an optional
+  `Link` component) that other components in the library consume via the `useRouter` hook, without needing to know which
+  routing framework is in use.
+- **Window scoping** — accepts an optional `appWindow` so the provider (and anything relying on media queries or the
+  DOM) works correctly when rendered inside an `iframe`.
+
+Because `AppProvider` itself is routing-agnostic (its `router` prop defaults to `undefined`), it is typically not used
+directly. Instead, a framework-specific wrapper supplies the `router` prop automatically.
+
+### Usage
+
+At a minimum, `AppProvider` requires a `theme`. When no `router` is supplied, components that rely on routing (such as
+navigation or breadcrumbs) will simply have no active page, and `Link` renders a native link. With a router, `Link`
+navigates client-side and keeps the link's query string and hash.
+
+<CodePreview code={usageExample} language="tsx" />
+
+### Session and authentication
+
+Pass the signed-in user as `session` and your sign-in and sign-out functions as `authentication`. Every router adapter
+accepts them too. `session` holds an optional `user` with `id`, `name`, `email`, and `image`; pass `null` while signed
+out. Memoise both values so components using them only re-render when they change.
+
+- `useSession()` returns the session, or `null` when none is provided. Extend `Session` with your own fields and read
+  them with `useSession<MySession>()`.
+- `useAuthentication()` returns `signIn` and `signOut`, and throws if `authentication` wasn't provided.
+
+<CodePreview code={sessionExample} language="tsx" />
+
+### Router wrappers
+
+Each supported routing framework has a dedicated wrapper around `AppProvider`. Every wrapper implements the same
+`Router` interface — resolving `pathname`, `searchParams`, a `navigate` function, and a `Link` component from the
+underlying routing library — and forwards all other props to `AppProvider`.
+
+| Wrapper                     | Framework                | Description                                                                                                                                                                                                                                                                            |
+| --------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NextAppProviderApp`        | Next.js (App Router)     | Uses `usePathname`, `useSearchParams`, and `useRouter` from `next/navigation`. Renders links with `next/link`. `useSearchParams` is read inside its own `Suspense` boundary, so prerendered pages keep their server-rendered content; `searchParams` is empty until the page hydrates. |
+| `NextAppProviderPages`      | Next.js (Pages Router)   | Uses `useRouter` from `next/router`, deriving `pathname` from `asPath` and `searchParams` from the router's `query` object. Renders links with `next/link`.                                                                                                                            |
+| `ReactRouterAppProvider`    | React Router (Data mode) | Uses `useLocation`, `useSearchParams`, and `useNavigate` from `react-router`. Renders links with react-router's `Link`.                                                                                                                                                                |
+| `RemixAppProvider`          | Remix                    | Uses `useLocation` and `useNavigate` from `react-router`, re-serializing parsed search values back into a `URLSearchParams` instance.                                                                                                                                                  |
+| `TanStackRouterAppProvider` | TanStack Router          | Uses `useLocation` and `useNavigate` from `@tanstack/react-router`, re-serializing parsed search values back into a `URLSearchParams` instance. Renders links with TanStack Router's `Link`.                                                                                           |
+
+All wrappers implement the same `navigate(url, options)` contract: `options.history` can be `"auto"` (default, treated
+as `"push"`), `"push"`, or `"replace"`, mapped onto the equivalent navigation call for the underlying router.
+
+#### Next.js (App Router)
+
+Use `NextAppProviderApp` when using the Next.js App Router.
+
+<CodePreview code={nextAppUsageExample} language="tsx" />
+
+#### Next.js (Pages Router)
+
+Use `NextAppProviderPages` when using the Next.js Pages Router.
+
+<CodePreview code={nextPagesUsageExample} language="tsx" />
+
+#### React Router
+
+Use `ReactRouterAppProvider` when using React Router's data APIs.
+
+<CodePreview code={reactRouterUsageExample} language="tsx" />
+
+#### Remix
+
+Use `RemixAppProvider` when using Remix.
+
+<CodePreview code={remixUsageExample} language="tsx" />
+
+#### TanStack Router
+
+Use `TanStackRouterAppProvider` when using TanStack Router. String search params are read as-is; other values are
+JSON-encoded.
+
+<CodePreview code={tanStackUsageExample} language="tsx" />
+
+<SeeMore href="/docs/forest-ui/modules/app" />

@@ -1,0 +1,181 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import BrandingExample from "./_examples/DashboardLayout-branding";
+import brandingExample from "./_examples/DashboardLayout-branding?raw";
+import CollapsibleExample from "./_examples/DashboardLayout-collapsible";
+import collapsibleExample from "./_examples/DashboardLayout-collapsible?raw";
+import NestedExample from "./_examples/DashboardLayout-nested";
+import nestedExample from "./_examples/DashboardLayout-nested?raw";
+import ToolbarExample from "./_examples/DashboardLayout-toolbar";
+import toolbarExample from "./_examples/DashboardLayout-toolbar?raw";
+import UsageExample from "./_examples/DashboardLayout-usage";
+import usageExample from "./_examples/DashboardLayout-usage?raw";
+
+# DashboardLayout
+
+<MuiEnhancedChip
+  componentName="DashboardLayout"
+  overridePath="/components/DashboardLayout/dashboardLayoutOverrides"
+/>
+
+`DashboardLayout` is a responsive application shell composed of a top app bar and a navigation drawer, driven entirely
+by a declarative `navigation` tree. It automatically switches between mobile, tablet, and desktop drawer behaviors, and
+supports a collapsible mini/icon-only rail on desktop.
+
+## API
+
+### Usage
+
+Render `DashboardLayout` with a `navigation` tree and your page content as children. `DashboardLayout` must be rendered
+beneath an `AppProvider` (or one of its framework-specific wrappers), since active-page highlighting relies on the
+router context.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### Responsive behavior
+
+`DashboardLayout` adapts the drawer based on the current viewport:
+
+- **Mobile** (below the `sm` breakpoint) — the drawer renders as a temporary, overlaying panel that closes automatically
+  after a navigation link is clicked.
+- **Tablet** (`sm` to below `md`) — the drawer behaves similarly to mobile, without a mini/collapsed rail state.
+- **Desktop** (`md` and above) — the drawer renders as a permanent panel that can be toggled between fully expanded and
+  a narrow "mini" icon rail, unless `disableCollapsibleSidebar` is set.
+
+Set `defaultSidebarCollapsed` to start the desktop drawer in its mini state, or `disableCollapsibleSidebar` to force the
+drawer to remain fully expanded on desktop and tablet. Until the user opens or closes the drawer, it follows the default
+for the current screen size, including after server rendering. The menu button reports whether the drawer is expanded
+with `aria-expanded`, and points at the navigation with `aria-controls`. The children scroll inside the `content` slot,
+which theme overrides can style.
+
+<CodePreview code={collapsibleExample} language="tsx">
+  <CollapsibleExample />
+</CodePreview>
+
+### Branding
+
+Use the `branding` prop to configure the app title, logo, and home link shown in the app bar. Pass `branding={ null }`
+to remove the default title block entirely, or use `slots.appTitle` to fully replace it with custom content.
+
+<CodePreview code={brandingExample} language="tsx">
+  <BrandingExample />
+</CodePreview>
+
+### Toolbar actions
+
+Use `slots.toolbarActions` to render content — such as search, notifications, or a user menu — on the right side of the
+top app bar.
+
+<CodePreview code={toolbarExample} language="tsx">
+  <ToolbarExample />
+</CodePreview>
+
+### Nested navigation
+
+Navigation page items can declare `children` to create nested groups. On desktop with an expanded drawer, nested items
+expand inline via a collapsible section. In mini-drawer mode, nested items are instead shown in a flyout popover
+anchored beside the parent item. The flyout opens on hover, click or keyboard focus, and closes when the pointer or
+focus leaves it, or on `Escape`.
+
+Use `match` on navigation items (`"exact"`, `"prefix"`, a `RegExp`, or a custom function) to control how active state is
+determined, and `defaultExpanded` to open a group by default.
+
+A group is expanded automatically the first time it appears with `defaultExpanded`, or the first time the active page is
+nested beneath it. This includes groups added to `navigation` after mount, for example once a query resolves, so the
+navigation does not need to be complete on the first render. Groups the user collapses are not re-expanded.
+
+Items whose `href` contains a dynamic segment (e.g. `/devices/:deviceId`) are not rendered in the sidebar, because their
+target cannot be determined without a pathname. A parent left without children is rendered as a leaf. Keep dynamic items
+in the tree so `PageContainer` and `useActivePage` can resolve titles and breadcrumbs for them.
+
+<CodePreview code={nestedExample} language="tsx">
+  <NestedExample />
+</CodePreview>
+
+### Hiding and disabling items
+
+Navigation page items support `hidden` and `disabled`, each of which may be a boolean or a function receiving a
+`NavigationPageItemVisibility` context (containing the current `pathname`). This allows visibility and availability to
+be computed dynamically, for example based on feature flags or the current route. A disabled item has no `href` and
+ignores clicks, so it can't be followed even by assistive technology.
+
+A parent whose children are all hidden is rendered as a plain link to its own `href` rather than an empty group. Set
+`hidden` or `disabled` on the parent itself if it should not be navigable.
+
+{/* prettier-ignore */}
+```ts
+{
+  title: "Admin",
+  href: "/admin",
+  hidden: (ctx) => !ctx.pathname.startsWith("/app"),
+  disabled: (ctx) => (userIsAdmin ? false : "Requires admin access"),
+}
+```
+
+### Icons and density
+
+Set `hideIcons` to hide navigation icons across the drawer, and `size` (`"small"` or `"medium"`) to control the vertical
+density of each navigation row.
+
+### `DashboardLayout` props
+
+| Prop                        | Type                                | Default         | Description                                                                                   |
+| --------------------------- | ----------------------------------- | --------------- | --------------------------------------------------------------------------------------------- |
+| `navigation`                | `LayoutNavigation<TRoute>`          | —               | Navigation tree rendered in the drawer.                                                       |
+| `branding`                  | `Branding \| null`                  | —               | App title, logo, and home link configuration. Pass `null` to hide the default branding block. |
+| `defaultSidebarCollapsed`   | `boolean`                           | `false`         | Starts the desktop drawer in its mini (collapsed) state.                                      |
+| `disableCollapsibleSidebar` | `boolean`                           | `false`         | Disables mini-collapse behavior, keeping the drawer fully expanded on desktop and tablet.     |
+| `hideNavigation`            | `boolean`                           | `false`         | Hides the navigation drawer and the menu toggle button entirely.                              |
+| `hideIcons`                 | `boolean`                           | `false`         | Hides navigation item icons throughout the drawer.                                            |
+| `drawerExpandedWidth`       | `number`                            | `280`           | Width of the drawer when fully expanded.                                                      |
+| `drawerMiniWidth`           | `number`                            | `84`            | Width of the drawer in its mini (icon-only) state.                                            |
+| `slots.appTitle`            | `ReactNode`                         | —               | Replaces the default title/logo block entirely.                                               |
+| `slots.toolbarActions`      | `ReactNode`                         | —               | Content rendered on the right side of the top app bar.                                        |
+| `slots.sidebarHeader`       | `ReactNode`                         | `null`          | Content rendered above the navigation list inside the drawer.                                 |
+| `slots.sidebarFooter`       | `ReactNode`                         | `null`          | Content rendered below the navigation list inside the drawer.                                 |
+| `slots.dashboardItem`       | `ComponentType<DashboardItemProps>` | `DashboardItem` | Overrides the component used to render each page item.                                        |
+| `slotProps.appBar`          | `AppBarProps`                       | —               | Props forwarded to the top app bar element.                                                   |
+| `size`                      | `"small" \| "medium"`               | `"medium"`      | Adjusts the height/density of each navigation item.                                           |
+| `sx`                        | `SxProps`                           | —               | System styles applied to the layout root.                                                     |
+
+### Advanced usage
+
+`DashboardLayout` is composed from two supporting components — `DashboardList` and `DashboardItem` — and a
+`useDashboard` hook. These are exposed for advanced customization (for example, building a fully custom navigation
+surface that still respects drawer state), but most consumers will only need `DashboardLayout` and its
+`slots.dashboardItem` override.
+
+#### `useDashboard`
+
+Reads the current dashboard layout state from context. Must be called from a component rendered beneath
+`DashboardLayout`; otherwise it throws an error.
+
+| Property                                  | Type                                  | Description                                                                          |
+| ----------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `drawerState`                             | `"collapsed" \| "mini" \| "expanded"` | Current drawer presentation mode.                                                    |
+| `viewport`                                | `"desktop" \| "tablet" \| "mobile"`   | Current responsive viewport bucket.                                                  |
+| `drawerExpanded`                          | `boolean`                             | Whether the drawer is currently expanded/open.                                       |
+| `hasExpanded` / `hasCollapsed`            | `boolean`                             | Latched flags indicating whether the expand/collapse transition has fully completed. |
+| `hasTransitions`                          | `boolean`                             | Whether transition-driven style mixins are currently enabled.                        |
+| `drawerMiniWidth` / `drawerExpandedWidth` | `number`                              | Configured drawer widths for the mini and expanded states.                           |
+
+#### `DashboardList`
+
+Renders one level of a navigation tree, including headers, dividers, and page items, recursively rendering nested
+`DashboardList` instances for items with `children`. It resolves active/selected state via `useActivePage`, evaluates
+`hidden` and `disabled` predicates, and manages expansion state for nested groups.
+
+#### `DashboardItem`
+
+Renders a single navigation page item row, including its icon, label, badge, action, and expand/collapse chevron. It
+adapts its rendering for mini-drawer mode (centered icon with condensed label, or an avatar fallback with initials when
+no icon is provided) and for popover/flyout rendering of nested items.
+
+Override the item renderer for all levels via `DashboardLayout`'s `slots.dashboardItem` prop, which is passed down
+through `DashboardList` to every nested level automatically.
+
+<SeeMore href="/docs/forest-ui/components/DashboardLayout" />
