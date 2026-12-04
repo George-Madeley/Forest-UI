@@ -1,12 +1,10 @@
 import { createTheme } from "@mui/material/styles";
 import { latLngBounds } from "leaflet";
-import { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { mockGeoMapContext } from "../../../tests/utils/context";
 import { renderHook } from "../../../tests/utils/render";
-import geoMapContext, {
-  GeoMapContextValue,
-} from "../../contexts/geoMapContext";
+import { GeoMapContextValue } from "../../contexts/geoMapContext";
 import useGeoMapShape, {
   GeoMapShapeProps,
   useStableValue,
@@ -39,44 +37,14 @@ function renderShape(
   const registerFeature = vi.fn<GeoMapContextValue["registerFeature"]>(
     () => unregister
   );
-  /** The map state. */
-  const value = {
-    map: null,
-    setMap: vi.fn(),
-    layers: [],
-    registerLayer: vi.fn(),
-    baseLayer: null,
-    setBaseLayer: vi.fn(),
-    focus: null,
-    setFocus: vi.fn(),
-    drawMode: null,
-    setDrawMode: vi.fn(),
-    registerFeature,
-    fitFeatures: vi.fn(),
-    selectedVertex: null,
-    setSelectedVertex: vi.fn(),
-    deleteSelectedVertex: vi.fn(),
-  } satisfies GeoMapContextValue;
-
-  /**
-   * Provides the map state.
-   *
-   * @param props - The children.
-   * @returns The children inside the context.
-   */
-  function Wrapper(props: PropsWithChildren) {
-    return (
-      <geoMapContext.Provider value={value}>
-        {props.children}
-      </geoMapContext.Provider>
-    );
-  }
+  /** Provides a map state with the mock registration. */
+  const { wrapper } = mockGeoMapContext({ registerFeature });
 
   /** The rendered hook. */
   const hook = renderHook(
     (props: GeoMapShapeProps<unknown>) =>
       useGeoMapShape(props, getBounds, deleteVertex),
-    { initialProps, wrapper: Wrapper }
+    { initialProps, wrapper }
   );
   return { ...hook, registerFeature, unregister };
 }
