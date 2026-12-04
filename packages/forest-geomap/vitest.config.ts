@@ -1,8 +1,14 @@
 import react from "@vitejs/plugin-react";
+import { resolve } from "path";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react({ jsxRuntime: "automatic" })],
+  resolve: {
+    // Test against @forest/ui's source: its dist doesn't exist until the build,
+    // which CI runs after the tests.
+    alias: { "@forest/ui": resolve(import.meta.dirname, "../forest-ui/src") },
+  },
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
