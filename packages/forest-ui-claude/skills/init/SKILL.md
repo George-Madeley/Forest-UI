@@ -1,6 +1,6 @@
 ---
 name: init
-description: Generate the @forest/ui and @forest/geomap API reference that the forest-ui and forest-geomap skills read. Run once after adding the forest-ui submodule, and again after moving it to another version.
+description: Generate the @forest/ui and @forest/geomap API reference that the forest-ui and forest-geomap skills read, for projects with the forest-ui submodule. Run again after moving the submodule to another version. The npm package ships the reference.
 disable-model-invocation: true
 allowed-tools: Bash(npx --no-install tsx:*), Bash(git -C:*), Bash(ls:*), Read
 ---
@@ -10,6 +10,9 @@ allowed-tools: Bash(npx --no-install tsx:*), Bash(git -C:*), Bash(ls:*), Read
 The API reference is generated from the library sources of the forest-ui submodule, so it always matches the version
 the project has. Generated files are not committed, so they are built here, with the project's own `typescript`
 and `tsx`. Nothing is installed in the submodule.
+
+If this skill's base directory is inside `node_modules`, the plugin is the `@forest/ui-claude` npm package, which ships
+the reference for its version: say so and stop.
 
 1. Find the submodule root: two folders above this plugin's root, i.e. three above this skill's base directory
    (`<submodule>/packages/forest-ui-claude/skills/init`). Check it holds `packages/forest-ui/package.json`.

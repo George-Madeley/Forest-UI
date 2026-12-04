@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 
 import { afterEach, beforeEach } from "vitest";
 
+import type { ForestUiInstall } from "../../hooks/lib/index.ts";
+
 /** The plugin's hooks folder. */
 const hooksDir = join(import.meta.dirname, "..", "..", "hooks");
 
@@ -48,7 +50,8 @@ export function install(dir: string, name: string, version: string): void {
 }
 
 /**
- * Creates a consumer project with the forest-ui repo as `imports/forest-ui`.
+ * Creates a consumer project with the forest-ui repo as the git submodule
+ * `imports/forest-ui`.
  *
  * @param temp - Folder to create it in.
  * @returns The project, forest-ui repo and plugin paths.
@@ -60,8 +63,36 @@ export function createProject(temp: string) {
   const root = join(project, "imports", "forest-ui");
   /** The plugin inside the submodule. */
   const pluginRoot = join(root, "packages", "forest-ui-claude");
-  mkdirSync(pluginRoot, { recursive: true });
+  mkdirSync(join(project, ".git"), { recursive: true });
+  writeFileSync(
+    join(project, ".gitmodules"),
+    '[submodule "imports/forest-ui"]\n\tpath = imports/forest-ui\n\turl = ssh://example/forest-ui.git\n'
+  );
+  writeJson(join(root, "packages", "forest-ui", "package.json"), {
+    name: "@forest/ui",
+  });
+  writeJson(join(pluginRoot, "package.json"), { name: "@forest/ui-claude" });
   return { project, root, pluginRoot };
+}
+
+/**
+ * Creates a consumer project with `@forest/ui` and the plugin installed as npm
+ * packages.
+ *
+ * @param temp - Folder to create it in.
+ * @returns The project, `@forest/ui` package and plugin paths.
+ */
+export function createNpmProject(temp: string) {
+  /** The consumer project. */
+  const project = join(temp, "app");
+  /** The installed `@forest/ui` package. */
+  const ui = join(project, "node_modules", "@forest", "ui");
+  /** The installed plugin package. */
+  const pluginRoot = join(project, "node_modules", "@forest", "ui-claude");
+  writeJson(join(project, "package.json"), {});
+  writeJson(join(ui, "package.json"), { name: "@forest/ui", version: "2.0.0" });
+  writeJson(join(pluginRoot, "package.json"), { name: "@forest/ui-claude" });
+  return { project, ui, pluginRoot };
 }
 
 /**
@@ -88,4 +119,22 @@ export function runHook(
       CLAUDE_PROJECT_DIR: projectDir,
     },
   });
+}
+
+/**
+ * Describes the forest-ui repo at `root` as a project's submodule.
+ *
+ * @param root - Absolute path of the submodule.
+ * @returns The install, with both libraries.
+ */
+export function submoduleInstall(root: string): ForestUiInstall {
+  return {
+    kind: "submodule",
+    packages: {
+      "@forest/ui": join(root, "packages", "forest-ui"),
+      "@forest/geomap": join(root, "packages", "forest-geomap"),
+    },
+    protectedDirs: [root],
+    repoRoot: root,
+  };
 }

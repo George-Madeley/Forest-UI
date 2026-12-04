@@ -2,24 +2,24 @@
  * @packageDocumentation
  *
  * SessionStart hook: warns when the project's peer dependencies don't match
- * the forest-ui submodule, or the plugin's API reference is missing or stale.
+ * the forest-ui libraries, or the plugin's API reference is missing or stale.
  */
 import {
   checkPeers,
   checkReferences,
-  forestUiRoot,
+  locateForestUi,
   readHookInput,
 } from "./lib/index.ts";
 
 const input = readHookInput();
 const pluginRoot = process.env.CLAUDE_PLUGIN_ROOT;
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd;
+const install = projectDir ? locateForestUi(projectDir) : null;
 
-if (pluginRoot && projectDir) {
-  const root = forestUiRoot(pluginRoot);
+if (pluginRoot && projectDir && install) {
   const problems = [
-    ...checkPeers(projectDir, root),
-    ...checkReferences(pluginRoot, root),
+    ...checkPeers(projectDir, install),
+    ...checkReferences(pluginRoot, install),
   ];
   if (problems.length) {
     const message = `forest-ui plugin:\n- ${problems.join("\n- ")}`;

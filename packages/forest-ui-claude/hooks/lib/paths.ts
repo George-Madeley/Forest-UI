@@ -1,20 +1,11 @@
 /**
  * @packageDocumentation
  *
- * Locates the forest-ui submodule and decides which edits to block in it.
+ * Decides which edits to block in the forest-ui libraries the project has.
  */
 import { isAbsolute, relative, resolve } from "node:path";
 
-/**
- * Returns the root of the forest-ui repo (the consumer's submodule) holding the
- * plugin at `<root>/packages/forest-ui-claude`.
- *
- * @param pluginRoot - Absolute path of the plugin.
- * @returns Absolute path of the forest-ui repo.
- */
-export function forestUiRoot(pluginRoot: string): string {
-  return resolve(pluginRoot, "..", "..");
-}
+import type { ForestUiInstall } from "./locate.ts";
 
 /**
  * @param parent - Absolute folder.
@@ -27,26 +18,27 @@ function isInside(parent: string, path: string): boolean {
 }
 
 /**
- * Says why an edit must be blocked: Claude must not edit the vendored forest-ui
- * submodule from a consumer project. Edits are allowed when the project is the
- * forest-ui repo itself.
+ * Says why an edit must be blocked: Claude must not edit the forest-ui submodule
+ * or the installed `@forest` packages from a consumer project.
  *
- * @param filePath - File being edited, absolute or relative to
- *   `projectDir`.
+ * @param filePath - File being edited, absolute or relative to `projectDir`.
  * @param projectDir - Absolute path of the project Claude runs in.
- * @param root - Absolute path of the forest-ui repo.
+ * @param install - The forest-ui libraries the project has.
  * @returns The reason to block the edit, or `null` to allow it.
  */
 export function protectedEditReason(
   filePath: string,
   projectDir: string,
-  root: string
+  install: ForestUiInstall
 ): string | null {
-  if (isInside(root, projectDir)) return null;
-  if (!isInside(root, resolve(projectDir, filePath))) return null;
+  const path = resolve(projectDir, filePath);
+  if (!install.protectedDirs.some((dir) => isInside(dir, path))) return null;
+  const where =
+    install.kind === "submodule"
+      ? "the forest-ui submodule, which this project vendors"
+      : "an installed @forest package";
   return (
-    `${relative(projectDir, resolve(projectDir, filePath))} is in the forest-ui ` +
-    "submodule, which this project vendors. Don't edit it here: change the " +
-    "project's own code instead, or make the change upstream in the forest-ui repo."
+    `${relative(projectDir, path)} is in ${where}. Don't edit it here: change ` +
+    "the project's own code instead, or make the change upstream in the forest-ui repo."
   );
 }

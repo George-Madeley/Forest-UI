@@ -4,8 +4,9 @@
  * Checks the project's installed versions against the libraries' peer dependencies.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
+import { type ForestUiInstall, packageDir } from "./locate.ts";
 import { satisfies } from "./semver.ts";
 
 /**
@@ -32,8 +33,8 @@ function readPackageJson(path: string): PackageJson | null {
 }
 
 /**
- * Finds the version of a package installed for `projectDir`, looking in each
- * `node_modules` from the project up, as Node resolves it.
+ * Finds the version of a package installed for `projectDir`, as Node resolves
+ * it.
  *
  * @param name - Package name.
  * @param projectDir - Absolute path of the project.
@@ -43,13 +44,8 @@ export function installedVersion(
   name: string,
   projectDir: string
 ): string | null {
-  for (let dir = projectDir; ; dir = dirname(dir)) {
-    const version = readPackageJson(
-      join(dir, "node_modules", name, "package.json")
-    )?.version;
-    if (version) return version;
-    if (dirname(dir) === dir) return null;
-  }
+  const dir = packageDir(name, projectDir);
+  return (dir && readPackageJson(join(dir, "package.json"))?.version) || null;
 }
 
 /**
@@ -58,26 +54,25 @@ export function installedVersion(
  * Optional peers are only checked when installed.
  *
  * @param projectDir - Absolute path of the project.
- * @param root - Absolute path of the forest-ui repo.
+ * @param install - The forest-ui libraries the project has.
  * @returns One message per problem.
  */
-export function checkPeers(projectDir: string, root: string): string[] {
+export function checkPeers(
+  projectDir: string,
+  install: ForestUiInstall
+): string[] {
   const project: PackageJson =
     readPackageJson(join(projectDir, "package.json")) ?? {};
   const projectDeps = { ...project.dependencies, ...project.devDependencies };
-  const libraries: [library: string, folder: string][] = [
-    ["@forest/ui", "forest-ui"],
-  ];
-  if ("leaflet" in projectDeps || "react-leaflet" in projectDeps)
-    libraries.push(["@forest/geomap", "forest-geomap"]);
+  const usesGeoMap = "leaflet" in projectDeps || "react-leaflet" in projectDeps;
 
-  return libraries.flatMap(([library, folder]) => {
-    const manifest = readPackageJson(
-      join(root, "packages", folder, "package.json")
-    );
+  return Object.entries(install.packages).flatMap(([library, dir]) => {
+    if (library === "@forest/geomap" && !usesGeoMap) return [];
+    const manifest = readPackageJson(join(dir, "package.json"));
     return Object.entries(manifest?.peerDependencies ?? {}).flatMap(
       ([name, range]) => {
-        if (range.startsWith("workspace:")) return [];
+        if (range.startsWith("workspace:") || name.startsWith("@forest/"))
+          return [];
         const version = installedVersion(name, projectDir);
         if (!version)
           return manifest?.peerDependenciesMeta?.[name]?.optional

@@ -1467,6 +1467,8 @@ __metadata:
     tsx: "npm:^4.23.13"
     typescript: "npm:^5.9.3"
     vitest: "npm:^5.1.2"
+  bin:
+    forest-ui-claude: dist/scripts/connect.js
   languageName: unknown
   linkType: soft
 

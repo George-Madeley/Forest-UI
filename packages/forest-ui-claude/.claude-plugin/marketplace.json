@@ -1,0 +1,16 @@
+{
+  "name": "forest-ui",
+  "owner": {
+    "name": "George Madeley"
+  },
+  "metadata": {
+    "description": "The forest-ui Claude Code plugin, served from its own folder so a project can install it without a network."
+  },
+  "plugins": [
+    {
+      "name": "forest-ui",
+      "source": "./",
+      "description": "Skills for using Forest UI (@forest/ui) and Forest GeoMap (@forest/geomap) in your app."
+    }
+  ]
+}

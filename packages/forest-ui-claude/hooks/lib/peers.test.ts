@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   createProject,
   install,
+  submoduleInstall,
   tempDirPerTest,
   writeJson,
 } from "../../tests/utils/project.ts";
@@ -59,7 +60,7 @@ describe("checkPeers", () => {
     writeJson(join(project, "package.json"), {});
     install(project, "react", "19.2.0");
     install(project, "@mui/material", "9.4.1");
-    expect(checkPeers(project, root)).toEqual([]);
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([]);
   });
 
   it("reports missing required peers and versions out of range", () => {
@@ -68,7 +69,7 @@ describe("checkPeers", () => {
     writeLibraries(root);
     writeJson(join(project, "package.json"), {});
     install(project, "react", "18.3.1");
-    expect(checkPeers(project, root)).toEqual([
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([
       "@forest/ui needs react@^19.1, but 18.3.1 is installed.",
       "@forest/ui needs @mui/material@^9.4, which isn't installed.",
     ]);
@@ -82,7 +83,7 @@ describe("checkPeers", () => {
     install(project, "react", "19.2.0");
     install(project, "@mui/material", "9.4.1");
     install(project, "next", "15.0.0");
-    expect(checkPeers(project, root)).toEqual([
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([
       "@forest/ui needs next@^16, but 15.0.0 is installed.",
     ]);
   });
@@ -96,12 +97,12 @@ describe("checkPeers", () => {
     install(project, "leaflet", "1.8.0");
 
     writeJson(join(project, "package.json"), {});
-    expect(checkPeers(project, root)).toEqual([]);
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([]);
 
     writeJson(join(project, "package.json"), {
       devDependencies: { "react-leaflet": "^5" },
     });
-    expect(checkPeers(project, root)).toEqual([
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([
       "@forest/geomap needs leaflet@^1.9, but 1.8.0 is installed.",
     ]);
   });
@@ -109,6 +110,6 @@ describe("checkPeers", () => {
   it("reports nothing without the libraries' manifests", () => {
     /** A consumer project with the forest-ui submodule. */
     const { project, root } = createProject(temp());
-    expect(checkPeers(project, root)).toEqual([]);
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([]);
   });
 });

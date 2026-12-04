@@ -5,9 +5,11 @@ description: How to use Forest UI (@forest/ui), a React component library built 
 
 # Forest UI (`@forest/ui`)
 
-A React 19 component library built on Material UI. The project includes it as a git submodule of the forest-ui repo
-and imports its TypeScript source through the `@forest/ui` alias (tsconfig `paths` plus a bundler alias). It is not
-installed from npm.
+A React 19 component library built on Material UI. A project gets it in one of two ways:
+
+- **Submodule:** a git submodule of the forest-ui repo (listed in `.gitmodules`), whose TypeScript source the project
+  imports through the `@forest/ui` alias (tsconfig `paths` plus a bundler alias).
+- **npm:** the `@forest/ui` package in `node_modules`.
 
 ## Reference
 
@@ -20,12 +22,12 @@ Look up @forest/ui before writing code with it, rather than guessing its API fro
 - `references/api/<category>/<module>.md` (e.g. `api/components/Account.md`) has each export's import
   line, description, props or members, signatures and CSS classes.
 
-The reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to run
-`/forest-ui:init`, and until then read the TSDoc in the submodule's source instead.
+In a submodule the reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to
+run `/forest-ui:init`, and until then read the TSDoc in the submodule's source instead. The npm package ships it.
 
 ## Rules
 
-- Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.
+- Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
 - Import from the most specific path, e.g. `@forest/ui/components/Account` or `@forest/ui/hooks/useToggle`, not from
   `@forest/ui`. Category paths (`@forest/ui/hooks`, `@forest/ui/utils`, `@forest/ui/styles`, `@forest/ui/contexts`,
   `@forest/ui/providers`) also work.
@@ -42,7 +44,8 @@ The reference is generated, not committed. If `references/index.md` doesn't exis
   | `@forest/ui/modules/grpc`                                                                                           | `nice-grpc-web`, `nice-grpc-common`, `@tanstack/react-query`          |
 
 - Required peers: `react`, `react-dom`, `@mui/material`, `@mui/icons-material`, `@emotion/react`,
-  `@emotion/styled`. Check the versions in the submodule's `packages/forest-ui/package.json`.
+  `@emotion/styled`. Check the versions in the `peerDependencies` of `@forest/ui`'s `package.json` (`packages/forest-ui/` in the
+  submodule, or `node_modules/@forest/ui/`).
 - Prefer an existing @forest/ui component, hook or util over writing a new one; look it up before writing code.
 
 ## App root

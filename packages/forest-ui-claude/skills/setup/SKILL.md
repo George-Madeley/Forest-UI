@@ -1,16 +1,23 @@
 ---
 name: setup
-description: Set up a project to use Forest UI (@forest/ui), and optionally Forest GeoMap (@forest/geomap), from the forest-ui git submodule it already has: path aliases, peer dependencies, AppProvider and linter ignores.
+description: Set up a project to use Forest UI (@forest/ui), and optionally Forest GeoMap (@forest/geomap), from an forest-ui git submodule or the npm packages: path aliases, peer dependencies, AppProvider and linter ignores.
 argument-hint: "[geomap]"
 disable-model-invocation: true
 ---
 
 # Set up forest-ui in this project
 
-The project already has the forest-ui repo as a git submodule. Find its root: two folders above this plugin's root,
-i.e. three above this skill's base directory (`<submodule>/packages/forest-ui-claude/skills/setup`). Below,
-`<forest-ui>` is that root relative to the project root, e.g. `imports/forest-ui`. Set up GeoMap too if `$ARGUMENTS`
-contains `geomap`, or if the user asks for maps.
+First work out how the project gets the libraries:
+
+- **Submodule:** `.gitmodules` lists a submodule holding `packages/forest-ui/package.json`. Below, `<forest-ui>` is its
+  path relative to the project root, e.g. `imports/forest-ui`.
+- **npm:** `@forest/ui` is in the project's `package.json` dependencies.
+- **Neither:** ask which the user wants. For a submodule, they add it as the forest-ui Installation docs page describes
+  (`git submodule add https://github.com/George-Madeley/Forest-UI.git <path>`), then run this skill again. For npm,
+  add `@forest/ui` (and `@forest/geomap`) with the project's package manager; it needs the registry that hosts the `@forest`
+  scope configured, so ask before installing.
+
+Set up GeoMap too if `$ARGUMENTS` contains `geomap`, or if the user asks for maps.
 
 The plugin's hooks need Node 22.18 or later (`node --version`); if it's older, tell the user.
 
@@ -18,9 +25,9 @@ Inspect the project before changing anything: its package manager (lockfile), fr
 (`package.json`, `vite.config.*`, `next.config.*`, `react-router.config.*`), and its tsconfig files. Change only
 what is missing, and show the user each change.
 
-## 1. TypeScript paths
+## 1. TypeScript paths (submodule only)
 
-In the tsconfig that compiles the app's source (`tsconfig.app.json` in Vite's template, else `tsconfig.json`), add
+The npm packages need no paths or aliases: skip to step 3. In the tsconfig that compiles the app's source (`tsconfig.app.json` in Vite's template, else `tsconfig.json`), add
 to `compilerOptions.paths`, and exclude the submodule so the project doesn't typecheck the library's own tests:
 
 ```json
@@ -38,7 +45,7 @@ to `compilerOptions.paths`, and exclude the submodule so the project doesn't typ
 Leave out `@forest/geomap/*` without GeoMap. Paths are relative to the tsconfig's `baseUrl`, or to the tsconfig
 itself without one.
 
-## 2. Bundler alias
+## 2. Bundler alias (submodule only)
 
 - **Vite:** add `resolve.alias` entries in `vite.config.*`:
   `"@forest/ui": resolve(__dirname, "<forest-ui>/packages/forest-ui/src")`, and the same for `@forest/geomap`.
@@ -47,8 +54,8 @@ itself without one.
 
 ## 3. Peer dependencies
 
-Read `peerDependencies` and `peerDependenciesMeta` in `<forest-ui>/packages/forest-ui/package.json` (and
-`packages/forest-geomap/package.json` with GeoMap, skipping `@forest/ui`). Install every required peer the project
+Read `peerDependencies` and `peerDependenciesMeta` in `@forest/ui`'s `package.json` (`<forest-ui>/packages/forest-ui/` or
+`node_modules/@forest/ui/`), and `@forest/geomap`'s with GeoMap, skipping `@forest` packages. Install every required peer the project
 lacks, at the range given, with the project's package manager. Leave optional peers out unless the project's
 router is one of them (`next`, `react-router`, `@tanstack/react-router`); the forest-ui skill lists which modules need
 the others. With GeoMap, also add `@types/leaflet` as a dev dependency, and `protomaps-leaflet` only if the user
@@ -81,12 +88,12 @@ With GeoMap, import `leaflet/dist/leaflet.css` once in the root layout or entry 
 with server rendering, maps must render on the client only: load the component that contains a map with
 `dynamic(() => import("./Map"), { ssr: false })` in a `"use client"` file.
 
-## 6. Linters and formatters
+## 6. Linters and formatters (submodule only)
 
 Add `<forest-ui>` to the ignores of every linter and formatter the project uses (ESLint `ignores`, `.prettierignore`,
 etc.), so they never change the submodule.
 
 ## 7. Finish
 
-Run the project's typecheck. Then, if `references/index.md` doesn't exist under the forest-ui skill's folder, tell the
-user to run `/forest-ui:init`.
+Run the project's typecheck. Then, with a submodule, if `references/index.md` doesn't exist under the forest-ui skill's
+folder, tell the user to run `/forest-ui:init`.

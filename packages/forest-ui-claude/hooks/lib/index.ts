@@ -7,6 +7,7 @@
  * `.ts` extensions, and only erasable TypeScript syntax used.
  */
 export * from "./hookInput.ts";
+export * from "./locate.ts";
 export * from "./paths.ts";
 export * from "./peers.ts";
 export * from "./references.ts";

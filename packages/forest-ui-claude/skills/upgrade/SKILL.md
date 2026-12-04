@@ -1,33 +1,48 @@
 ---
 name: upgrade
-description: Move the project's forest-ui git submodule to another release of @forest/ui and @forest/geomap, and update the project's code for the breaking changes in between.
+description: Move the project to another release of @forest/ui and @forest/geomap (its forest-ui git submodule, or the npm packages), and update the project's code for the breaking changes in between.
 argument-hint: "[version, e.g. 2.1.0; defaults to the latest release]"
 disable-model-invocation: true
 ---
 
 # Upgrade forest-ui
 
-The submodule root is two folders above this plugin's root, i.e. three above this skill's base directory
-(`<submodule>/packages/forest-ui-claude/skills/upgrade`). Run git there with `git -C <submodule root>`.
+Work out how the project gets the libraries: a submodule listed in `.gitmodules` that holds
+`packages/forest-ui/package.json`, or the `@forest/ui` npm package. Below, `<submodule>` is the submodule's path. Run git
+in it with `git -C <submodule>`. Network access is needed to fetch releases; if a command fails for lack of it, ask
+the user to run it.
 
-1. **Check it's clean.** If `git -C <submodule root> status --porcelain` lists changes, stop: they would be lost.
-2. **Current version:** `version` in `<submodule root>/packages/forest-ui/package.json`.
-3. **Target version:** fetch tags (`git -C <submodule root> fetch --tags`; this needs network access, so ask the
-   user to run it if it fails). Releases are tagged `v<version>`. Use `$ARGUMENTS` if given, else the highest tag
-   from `git -C <submodule root> tag --sort=-v:refname`. Stop if it isn't newer than the current version.
-4. **Breaking changes:** read the target's changelog with `git -C <submodule root> show v<target>:CHANGELOG.md`. For
-   every release above the current version up to the target (`## [x.y.z]` headings), collect the entries under
-   `### ⚠ BREAKING CHANGES` and `### breaking`. Show the user the list before changing anything.
-5. **Move the submodule:** `git -C <submodule root> checkout v<target>`.
-6. **Regenerate the reference:** from the project root, run
-   `npx --no-install tsx <submodule root>/packages/forest-ui-claude/scripts/generatePluginDocs.ts`, as `/forest-ui:init` does, so the
-   forest-ui and forest-geomap skills describe the new version.
-7. **Peers:** compare the new `peerDependencies` of `packages/forest-ui/package.json` (and `packages/forest-geomap` if the
-   project uses GeoMap) with the project's installed versions, and propose the installs needed.
-8. **Update the project's code** for each breaking change: search the project (not the submodule) for the changed
-   API and update every use, using the regenerated reference for the new API.
-9. **Check:** run the project's typecheck, lint and tests, and fix what the upgrade broke.
-10. **Report** the old and new versions, the breaking changes and what changed for each, and remind the user to
-    commit the new submodule commit along with the code changes.
+1. **Current version:** `version` in `@forest/ui`'s `package.json` (`<submodule>/packages/forest-ui/` or
+   `node_modules/@forest/ui/`).
+2. **Target version:** `$ARGUMENTS` if given, else the latest release:
+   - **Submodule:** `git -C <submodule> fetch --tags`, then the highest `v<version>` tag from
+     `git -C <submodule> tag --sort=-v:refname`.
+   - **npm:** the latest version from the package manager, e.g. `npm view @forest/ui version`.
 
-Never edit files inside the submodule.
+   Stop if it isn't newer than the current version.
+
+3. **Breaking changes:** read the target's changelog:
+   - **Submodule:** `git -C <submodule> show v<target>:CHANGELOG.md`.
+   - **npm:** `CHANGELOG.md` of `@forest/ui-claude` at the target version, after step 4.
+
+   For every release above the current version up to the target (`## [x.y.z]` headings), collect the entries under
+   `### ⚠ BREAKING CHANGES` and `### breaking`. Show the user the list before changing anything (with npm, before
+   step 5).
+
+4. **Move to the target:**
+   - **Submodule:** stop if `git -C <submodule> status --porcelain` lists changes, as they would be lost; else
+     `git -C <submodule> checkout v<target>`. Then regenerate the reference: from the project root, run
+     `npx --no-install tsx <submodule>/packages/forest-ui-claude/scripts/generatePluginDocs.ts`, as `/forest-ui:init`
+     does.
+   - **npm:** upgrade `@forest/ui`, `@forest/geomap` (if the project has it) and `@forest/ui-claude` to the target together
+     with the project's package manager, e.g. `yarn up @forest/ui@<target> @forest/geomap@<target> @forest/ui-claude@<target>`.
+5. **Peers:** compare the new `peerDependencies` of `@forest/ui` (and `@forest/geomap` if the project uses GeoMap) with
+   the project's installed versions, and propose the installs needed.
+6. **Update the project's code** for each breaking change: search the project (never the submodule or
+   `node_modules`) for the changed API and update every use, using the reference for the new API. The skills read
+   the new reference from the next session; until then, read it from the plugin's `skills/*/references/` folders.
+7. **Check:** run the project's typecheck, lint and tests, and fix what the upgrade broke.
+8. **Report** the old and new versions, the breaking changes and what changed for each. Remind the user to commit
+   the new submodule commit, or the updated `package.json` and lockfile, with the code changes.
+
+Never edit the submodule or the installed `@forest` packages.

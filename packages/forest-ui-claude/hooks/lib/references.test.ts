@@ -4,7 +4,13 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createProject, tempDirPerTest } from "../../tests/utils/project.ts";
+import {
+  createNpmProject,
+  createProject,
+  submoduleInstall,
+  tempDirPerTest,
+} from "../../tests/utils/project.ts";
+import { locateForestUi } from "./locate.ts";
 import { checkReferences } from "./references.ts";
 
 /** The current test's temporary folder. */
@@ -45,7 +51,7 @@ describe("checkReferences", () => {
   it("asks for /forest-ui:init when the reference is missing", () => {
     /** A consumer project with the forest-ui submodule. */
     const { root, pluginRoot } = createProject(temp());
-    expect(checkReferences(pluginRoot, root)).toEqual([
+    expect(checkReferences(pluginRoot, submoduleInstall(root))).toEqual([
       "The forest-ui API reference hasn't been generated: run /forest-ui:init.",
     ]);
   });
@@ -54,7 +60,7 @@ describe("checkReferences", () => {
     /** A consumer project with the forest-ui submodule. */
     const { root, pluginRoot } = createProject(temp());
     writeReferences(pluginRoot, commit(root));
-    expect(checkReferences(pluginRoot, root)).toEqual([]);
+    expect(checkReferences(pluginRoot, submoduleInstall(root))).toEqual([]);
   });
 
   it("asks to regenerate when generated from another commit", () => {
@@ -62,17 +68,34 @@ describe("checkReferences", () => {
     const { root, pluginRoot } = createProject(temp());
     commit(root);
     writeReferences(pluginRoot, "0".repeat(40));
-    expect(checkReferences(pluginRoot, root)).toEqual([
+    expect(checkReferences(pluginRoot, submoduleInstall(root))).toEqual([
       "The forest-ui API reference was generated from another forest-ui version: run /forest-ui:init again.",
     ]);
+  });
+
+  it("asks to reinstall an npm package without a reference", () => {
+    /** A consumer project with the npm packages. */
+    const { project, pluginRoot } = createNpmProject(temp());
+    expect(checkReferences(pluginRoot, locateForestUi(project)!)).toEqual([
+      "The @forest/ui-claude package has no API reference: reinstall it.",
+    ]);
+  });
+
+  it("trusts the reference an npm package ships", () => {
+    /** A consumer project with the npm packages. */
+    const { project, pluginRoot } = createNpmProject(temp());
+    writeReferences(pluginRoot, "0".repeat(40));
+    expect(checkReferences(pluginRoot, locateForestUi(project)!)).toEqual([]);
   });
 
   it("can't tell without a source commit or a git checkout", () => {
     /** A consumer project with the forest-ui submodule. */
     const { root, pluginRoot } = createProject(temp());
     writeReferences(pluginRoot);
-    expect(checkReferences(pluginRoot, root)).toEqual([]);
+    expect(checkReferences(pluginRoot, submoduleInstall(root))).toEqual([]);
     writeReferences(pluginRoot, "0".repeat(40));
-    expect(checkReferences(pluginRoot, join(temp(), "not-a-repo"))).toEqual([]);
+    expect(
+      checkReferences(pluginRoot, submoduleInstall(join(temp(), "not-a-repo")))
+    ).toEqual([]);
   });
 });

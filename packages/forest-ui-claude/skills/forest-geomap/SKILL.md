@@ -5,9 +5,8 @@ description: How to use Forest GeoMap (@forest/geomap), a Leaflet map library bu
 
 # Forest GeoMap (`@forest/geomap`)
 
-Leaflet maps for React, built on @forest/ui and shipped in the same forest-ui submodule. The project imports its
-TypeScript source through the `@forest/geomap` alias, next to `@forest/ui`. Everything in the forest-ui skill applies here
-too.
+Leaflet maps for React, built on @forest/ui. It comes the same way as @forest/ui: from the same forest-ui submodule, through
+the `@forest/geomap` alias, or as the `@forest/geomap` npm package. Everything in the forest-ui skill applies here too.
 
 ## Reference
 
@@ -17,12 +16,12 @@ Look up @forest/geomap before writing code with it, rather than guessing its API
 - `references/api/<category>/<module>.md` (e.g. `api/components/GeoMap.md`) has each export's import
   line, description, props or members, signatures and CSS classes.
 
-The reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to run
-`/forest-ui:init`, and until then read the TSDoc in the submodule's source instead.
+In a submodule the reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to
+run `/forest-ui:init`, and until then read the TSDoc in the submodule's source instead. The npm package ships it.
 
 ## Rules
 
-- Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.
+- Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
 - Peers: `leaflet`, `react-leaflet` (and `@types/leaflet` as a dev dependency). Vector layers also need
   `protomaps-leaflet`; skip it for raster, WMS and WMTS layers only.
 - Import Leaflet's stylesheet once, in the root layout or entry file: `import "leaflet/dist/leaflet.css";`.

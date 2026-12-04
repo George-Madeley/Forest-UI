@@ -1,13 +1,27 @@
 {
   "author": "George Madeley",
+  "bin": {
+    "forest-ui-claude": "dist/scripts/connect.js"
+  },
   "description": "Claude Code plugin for @forest/ui and @forest/geomap: skills, docs and hooks for the projects that use them.",
+  "files": [
+    ".claude-plugin",
+    "CHANGELOG.md",
+    "dist",
+    "hooks",
+    "!hooks/**/*.test.ts",
+    "skills"
+  ],
   "license": "ISC",
   "name": "@forest/ui-claude",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "version": "2.0.0",
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsx scripts/generatePluginDocs.ts",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.build.json && tsx scripts/generatePluginDocs.ts && cp ../../CHANGELOG.md CHANGELOG.md",
+    "clean": "rm -rf dist CHANGELOG.md skills/*/references",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"

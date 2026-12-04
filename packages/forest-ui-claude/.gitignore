@@ -1,1 +1,4 @@
 skills/*/references/
+# Built for the npm package by `yarn build`.
+dist/
+CHANGELOG.md

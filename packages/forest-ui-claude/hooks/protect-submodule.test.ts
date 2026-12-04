@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  createNpmProject,
   createProject,
   runHook,
   tempDirPerTest,
@@ -35,5 +36,19 @@ describe("protect-submodule", () => {
       project
     );
     expect(allowed.status).toBe(0);
+  });
+
+  it("blocks an edit in an installed @forest package", () => {
+    /** A consumer project with the npm packages. */
+    const { project, ui, pluginRoot } = createNpmProject(temp());
+    /** Result of editing a file of the installed package. */
+    const blocked = runHook(
+      "protect-submodule.ts",
+      { tool_input: { file_path: join(ui, "package.json") } },
+      pluginRoot,
+      project
+    );
+    expect(blocked.status).toBe(2);
+    expect(blocked.stderr).toContain("is in an installed @forest package");
   });
 });
