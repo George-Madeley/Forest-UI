@@ -85,11 +85,11 @@ export default function PromptDialog({
             event.preventDefault();
             try {
               setLoading(true);
+              /** The paper, typed as a div but rendered as the form. */
+              const form = event.currentTarget;
+              if (!(form instanceof HTMLFormElement)) return;
               /** Data of the submitted form. */
-              // The paper is typed as a div but rendered as the form.
-              const formData = new FormData(
-                event.currentTarget as unknown as HTMLFormElement
-              );
+              const formData = new FormData(form);
               /** Submitted text, or an empty string when missing. */
               const value = String(formData.get(name) ?? "");
               await onClose(value);

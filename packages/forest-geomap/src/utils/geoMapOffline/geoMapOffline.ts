@@ -60,7 +60,7 @@ export function enableOfflineTiles(
   strategy: GeoMapOfflineStrategy
 ): void {
   /** Private members of the layer. */
-  const internals = layer as unknown as TileLayerInternals;
+  const internals = layer as TileLayer & TileLayerInternals;
 
   /** Creates a tile that is loaded from saved tiles or the network. */
   internals.createTile = function (this: TileLayer, coords: Coords, done) {
@@ -178,7 +178,7 @@ export function templateTileUrl(
   const n = Math.round((2 ** z * 256) / tileSize);
   /** Row counted from the bottom, as TMS servers number them. */
   const invertedY = n - 1 - y;
-  return Util.template((layer as unknown as TileLayerInternals)._url, {
+  return Util.template((layer as TileLayer & TileLayerInternals)._url, {
     r: Browser.retina ? "@2x" : "",
     s: subdomains.length ? subdomains[Math.abs(x + y) % subdomains.length] : "",
     x,

@@ -50,7 +50,7 @@ const edgePositions: Record<GeoMapControlEdgePosition, [string, string]> = {
  */
 function addEdgePositions(map: LeafletMap) {
   /** Leaflet's private control containers. */
-  const internals = map as unknown as {
+  const internals = map as LeafletMap & {
     _controlCorners: Record<string, HTMLElement>;
     _controlContainer: HTMLElement;
   };

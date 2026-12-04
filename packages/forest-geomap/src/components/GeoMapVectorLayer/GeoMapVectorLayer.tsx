@@ -1,7 +1,7 @@
 "use client";
 
 import { useThemeProps } from "@mui/material/styles";
-import type { Layer } from "leaflet";
+import { Layer } from "leaflet";
 import {
   LabelRule,
   leafletLayer,
@@ -160,9 +160,6 @@ export interface GeoMapVectorLayerProps extends GeoMapLayerProps {
   backgroundColor?: string;
 }
 
-/** Leaflet layer created by protomaps-leaflet, with its views exposed. */
-type ProtomapsLayer = Layer & { views: Map<string, View> };
-
 /**
  * A vector tile layer rendered with protomaps-leaflet. Requires the optional
  * `protomaps-leaflet` peer dependency. Render inside a `GeoMap` or
@@ -214,9 +211,10 @@ export default function GeoMapVectorLayer(inProps: GeoMapVectorLayerProps) {
         minZoom,
         maxZoom,
       })
-    ) as unknown as ProtomapsLayer;
+    );
     if (cached) {
-      created.views = new Map([
+      // The return type has an index signature, so `views` isn't declared.
+      created.views = new Map<string, View>([
         [
           "",
           new View(
@@ -230,7 +228,10 @@ export default function GeoMapVectorLayer(inProps: GeoMapVectorLayerProps) {
         ],
       ]);
     }
-    return created as Layer;
+    // protomaps-leaflet types its layer loosely; it is a Leaflet GridLayer.
+    if (!(created instanceof Layer))
+      throw new Error("protomaps-leaflet didn't return a Leaflet layer");
+    return created;
   }, [
     url,
     flavor,
