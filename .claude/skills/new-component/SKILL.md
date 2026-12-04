@@ -1,11 +1,11 @@
 ---
 name: new-component
-description: Scaffold a new @forest/ui component (component, classes, theme overrides, barrel export) and its docs page on the web site.
+description: Scaffold a new @forest/ui or @forest/geomap component (component, classes, theme overrides, unit tests, barrel export) and its docs on the web site.
 disable-model-invocation: true
 argument-hint: <ComponentName> [one-line description]
 ---
 
-# New @forest/ui component
+# New component
 
 Scaffold `$ARGUMENTS`. The first word is the PascalCase component name (`Name`). Any remaining text is the one-line
 description; if there is none, ask for it before writing files.
@@ -15,35 +15,52 @@ Derive:
 - `Name`: PascalCase, e.g. `ButtonDropdown`
 - `name`: camelCase, e.g. `buttonDropdown`
 - `Atl<Name>`: the theme key, e.g. `ForestButtonDropdown`
+- `<lib>`: the package folder. Names starting with `GeoMap` (e.g. `GeoMapCompass`) go in `forest-geomap` (`@forest/geomap`),
+  every other name in `forest-ui` (`@forest/ui`). If the description suggests the other library, ask.
 
-Stop if `packages/forest-ui/src/components/<Name>/` already exists.
+Stop if `packages/<lib>/src/components/<Name>/` already exists.
 
 ## 1. Library files
 
-Fill the templates in this skill's `templates/` folder, replacing `Placeholder`, `placeholder` (case-sensitive) and `__description__`:
+Fill the templates in this skill's `templates/` folder, replacing `Placeholder`, `placeholder` (case-sensitive) and
+`__description__`:
 
-| Template                  | Destination                                                     |
-| ------------------------- | --------------------------------------------------------------- |
-| `Component.tsx`           | `packages/forest-ui/src/components/<Name>/<Name>.tsx`           |
-| `componentClasses.ts`     | `packages/forest-ui/src/components/<Name>/<name>Classes.ts`     |
-| `componentOverrides.d.ts` | `packages/forest-ui/src/components/<Name>/<name>Overrides.d.ts` |
-| `index.ts`                | `packages/forest-ui/src/components/<Name>/index.ts`             |
-| `Component.test.tsx`      | `packages/forest-ui/src/components/<Name>/<Name>.test.tsx`      |
+| Template                   | Destination                                                  | Library          |
+| -------------------------- | ------------------------------------------------------------ | ---------------- |
+| `Component.tsx`            | `packages/<lib>/src/components/<Name>/<Name>.tsx`            | both             |
+| `componentClasses.ts`      | `packages/<lib>/src/components/<Name>/<name>Classes.ts`      | both             |
+| `componentOverrides.d.ts`  | `packages/<lib>/src/components/<Name>/<name>Overrides.d.ts`  | both             |
+| `index.ts`                 | `packages/<lib>/src/components/<Name>/index.ts`              | both             |
+| `componentClasses.test.ts` | `packages/<lib>/src/components/<Name>/<name>Classes.test.ts` | both             |
+| `Component.test.tsx`       | `packages/<lib>/src/components/<Name>/<Name>.test.tsx`       | `@forest/ui`     |
+| `GeoMapComponent.test.tsx` | `packages/<lib>/src/components/<Name>/<Name>.test.tsx`       | `@forest/geomap` |
 
-Then add to `packages/forest-ui/src/components/index.ts`, keeping the file's alphabetical order:
+Then:
 
-```ts
-export { default as <Name> } from "./<Name>";
-export * from "./<Name>";
-```
+- Add to `packages/<lib>/src/components/index.ts`, keeping the file's alphabetical order:
 
-In the test, replace `it.todo("__behaviour__")` with one `it.todo` per behaviour the description implies, so the gaps
-show in the test run until they are written.
+  ```ts
+  export { default as <Name> } from "./<Name>";
+  export * from "./<Name>";
+  ```
 
-Keep the slot list identical in three places: the `<Name>Classes` interface, the `generateUtilityClasses` array, and
-`ComponentNameToClassKey` in the overrides file.
+- Add `import type {} from "./components/<Name>/<name>Overrides";` to
+  `packages/<lib>/src/themeCssVarsAugmentation.d.ts`, in alphabetical order, so the theme key is typed for consumers.
+
+Keep the slot list identical in four places: the `<Name>Classes` interface, the `generateUtilityClasses` array,
+`ComponentNameToClassKey` in the overrides file, and the expected class map in `<name>Classes.test.ts`. A state slot
+that MUI maps to a global class (`active`, `checked`, `disabled`, `error`, `expanded`, `focused`, `focusVisible`,
+`open`, `readOnly`, `required`, `selected`) expects `Mui-<slot>`, e.g. `focused: "Mui-focused"`; add a test that
+`get<Name>UtilityClass("<slot>")` returns it, as the existing class tests do.
+
+In the component test, replace `it.todo("__behaviour__")` with one `it.todo` per behaviour the description implies, so
+the gaps show in the test run until they are written. GeoMap components only work inside a map, so their test renders
+with `renderMap` from `tests/utils/render.tsx`; read the map state with the `geoMap()` it returns, and Leaflet layers with
+`layersOf` from `tests/utils/leaflet.ts`.
 
 ## 2. Docs files
+
+### `@forest/ui`: a page per component
 
 Fill the templates in `templates/docs/`:
 
@@ -58,7 +75,20 @@ Fill the templates in `templates/docs/`:
   runtime, so position doesn't matter).
 - If the component spans several source folders (contexts, hooks, utils), add them under the page's route in
   `extraSources` in `web/scripts/libraries.ts`.
-- Don't touch `web/src/gen/`; it is regenerated on dev/build.
+
+### `@forest/geomap`: a section on a category page
+
+GeoMap documents components by topic (`map`, `controls`, `devices`, `layers`, `offline`, `shapes`). Ask which page fits
+if the description doesn't make it clear.
+
+- Add a section for the component to `web/src/app/docs/forest-geomap/<category>/page.tsx`, following the existing sections.
+- Add an example as `web/src/app/docs/forest-geomap/<category>/_examples/<Name>-usage.tsx` (based on
+  `templates/docs/example-usage.tsx`, rendered inside a `GeoMap`), and load it through the page's
+  `_examples/index.tsx` with `next/dynamic` and `ssr: false`, since Leaflet reads `window` on import.
+- Add `"components/<Name>"` to the category's route in the `forestGeoMap` `extraSources` in `web/scripts/libraries.ts`, so
+  its API reference links to the page.
+
+Don't touch `web/src/gen/` in either library; it is regenerated on dev/build.
 
 ## 3. Conventions
 
@@ -68,9 +98,9 @@ Fill the templates in `templates/docs/`:
 
 ## 4. Verify
 
-- `yarn workspace @forest/ui test`
-- `yarn workspace @forest/ui build`
+- `yarn lint:fix`, which also sorts the named imports the templates can't order for every name
+- `yarn workspace @forest/<ui|geomap> test`
+- `yarn workspace @forest/<ui|geomap> build`
 - `yarn workspace web typecheck`
-- `yarn lint`
 
 Report the files created, and stop so the user can review.
