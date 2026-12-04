@@ -1,0 +1,41 @@
+---
+name: forest-geomap
+description: How to use Forest GeoMap (@forest/geomap), a Leaflet map library built on @forest/ui. Use when writing, reviewing or debugging code that imports @forest/geomap, or when the user wants a map, layers, shapes, devices, map controls or offline tiles.
+---
+
+# Forest GeoMap (`@forest/geomap`)
+
+Leaflet maps for React, built on @forest/ui and shipped in the same forest-ui submodule. The project imports its
+TypeScript source through the `@forest/geomap` alias, next to `@forest/ui`. Everything in the forest-ui skill applies here
+too.
+
+## Rules
+
+- Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.
+- Peers: `leaflet`, `react-leaflet` (and `@types/leaflet` as a dev dependency). Vector layers also need
+  `protomaps-leaflet`; skip it for raster, WMS and WMTS layers only.
+- Import Leaflet's stylesheet once, in the root layout or entry file: `import "leaflet/dist/leaflet.css";`.
+- Leaflet reads `window` as soon as it is imported, so maps render in the browser only. Single-page apps need
+  nothing extra. With Next.js, or React Router with server rendering, load the component that contains the map
+  on the client only:
+
+  ```tsx
+  "use client";
+  const Map = dynamic(() => import("./Map"), { ssr: false });
+  ```
+
+- These modules don't import Leaflet and are safe on the server (e.g. in a route handler). Import them by their
+  own path, never from `@forest/geomap` or `@forest/geomap/utils`, which pull in Leaflet:
+  `@forest/geomap/utils/geoMap` (`fromGeoJSON`, `toGeoJSON`), `@forest/geomap/utils/geoMapTiles`
+  (`countOfflineTiles`, `latLngToTile`) and `@forest/geomap/utils/geoMapTileStore` (`tileKey`). The tile store's
+  functions use IndexedDB, so call them in the browser.
+- Every map element (layers, shapes, devices, controls) renders inside a `GeoMap`. Read or drive the map state
+  with `useGeoMap` (`@forest/geomap/hooks/useGeoMap`).
+- `@forest/geomap` has no side effects, so importing from the package root is tree-shaken, but folder paths such as
+  `@forest/geomap/hooks/useGeoMap` are still preferred.
+
+## Theme
+
+Type GeoMap's theme entries with `import type {} from "@forest/geomap/themeCssVarsAugmentation";` in the file that
+creates the theme, or one component at a time, e.g.
+`import type {} from "@forest/geomap/components/GeoMap/geoMapOverrides";`.

@@ -1,0 +1,8 @@
+{
+  "name": "forest-ui",
+  "description": "Skills for using Forest UI (@forest/ui) and Forest GeoMap (@forest/geomap) in your app.",
+  "version": "2.0.0",
+  "author": {
+    "name": "George Madeley"
+  }
+}

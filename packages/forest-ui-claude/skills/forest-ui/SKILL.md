@@ -1,0 +1,57 @@
+---
+name: forest-ui
+description: How to use Forest UI (@forest/ui), a React component library built on Material UI. Use when writing, reviewing or debugging code that imports @forest/ui, or when the user asks which @forest/ui component, hook, provider or util to use.
+---
+
+# Forest UI (`@forest/ui`)
+
+A React 19 component library built on Material UI. The project includes it as a git submodule of the forest-ui repo
+and imports its TypeScript source through the `@forest/ui` alias (tsconfig `paths` plus a bundler alias). It is not
+installed from npm.
+
+## Rules
+
+- Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.
+- Import from the most specific path, e.g. `@forest/ui/components/Account` or `@forest/ui/hooks/useToggle`, not from
+  `@forest/ui`. Category paths (`@forest/ui/hooks`, `@forest/ui/utils`, `@forest/ui/styles`, `@forest/ui/contexts`,
+  `@forest/ui/providers`) also work.
+- Modules that need an optional peer dependency are only exported from their own path, and the project must
+  install that peer:
+
+  | Import from                                                                                                         | Needs                                                                 |
+  | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+  | `@forest/ui/components/AwesomeIcon`                                                                                 | `@fortawesome/fontawesome-svg-core`, `@fortawesome/react-fontawesome` |
+  | `@forest/ui/components/InfoLabel`, `NotiAlert`; `contexts/notiContext`; `hooks/useNoti`; `providers/NotiProvider`   | `notistack`                                                           |
+  | `@forest/ui/components/PasswordField`                                                                               | `zxcvbn`                                                              |
+  | `@forest/ui/components/PhoneField`                                                                                  | `react-international-phone`                                           |
+  | `@forest/ui/contexts/blockerContext`, `hooks/useBlocker`, `providers/BlockerProvider`, `providers/DownloadProvider` | `react-router`                                                        |
+  | `@forest/ui/modules/grpc`                                                                                           | `nice-grpc-web`, `nice-grpc-common`, `@tanstack/react-query`          |
+
+- Required peers: `react`, `react-dom`, `@mui/material`, `@mui/icons-material`, `@emotion/react`,
+  `@emotion/styled`. Check the versions in the submodule's `packages/forest-ui/package.json`.
+- Prefer an existing @forest/ui component, hook or util over writing a new one; look it up before writing code.
+
+## App root
+
+Render one `AppProvider` near the root, through the adapter for the project's router. Each adapter is in its own
+folder under `@forest/ui/providers/AppProvider/`:
+
+| Router               | Adapter                     |
+| -------------------- | --------------------------- |
+| Next.js app router   | `NextAppProviderApp`        |
+| Next.js pages router | `NextAppProviderPages`      |
+| React Router         | `ReactRouterAppProvider`    |
+| Remix                | `RemixAppProvider`          |
+| TanStack Router      | `TanStackRouterAppProvider` |
+
+`AppProvider` needs a `theme`. It sets up the MUI theme with CSS variables, light/dark/system colour schemes and
+the router that @forest/ui components use (`useRouter`). Pass `session` and `authentication` to use `useSession`,
+`useAuthentication` and the `Account` component.
+
+## Theme
+
+Components follow the MUI pattern: give them default props and style overrides in the MUI theme. Each component
+has a `<name>Overrides` module that types its theme entry. Type them all with
+`import type {} from "@forest/ui/themeCssVarsAugmentation";` in the file that creates the theme, or one at a time,
+e.g.
+`import type {} from "@forest/ui/components/Account/accountOverrides";`.

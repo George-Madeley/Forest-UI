@@ -16,6 +16,7 @@ COPY package.json yarn.lock ./
 # Copy all workspace package.json files
 COPY packages/forest-geomap/package.json ./packages/forest-geomap/
 COPY packages/forest-ui/package.json ./packages/forest-ui/
+COPY packages/forest-ui-claude/package.json ./packages/forest-ui-claude/
 COPY tests/package.json ./tests/
 COPY web/package.json ./web/
 

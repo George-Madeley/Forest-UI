@@ -1,0 +1,9 @@
+{
+  "author": "George Madeley",
+  "description": "Claude Code plugin for @forest/ui and @forest/geomap: skills, docs and hooks for the projects that use them.",
+  "license": "ISC",
+  "name": "@forest/ui-claude",
+  "private": true,
+  "type": "module",
+  "version": "2.0.0"
+}

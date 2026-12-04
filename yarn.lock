@@ -1458,6 +1458,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@forest/ui-claude@workspace:packages/forest-ui-claude":
+  version: 0.0.0-use.local
+  resolution: "@forest/ui-claude@workspace:packages/forest-ui-claude"
+  languageName: unknown
+  linkType: soft
+
 "@forest/ui@workspace:^2.0.0, @forest/ui@workspace:packages/forest-ui":
   version: 0.0.0-use.local
   resolution: "@forest/ui@workspace:packages/forest-ui"

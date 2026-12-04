@@ -28,7 +28,7 @@ const configuration: UserConfig = {
       RuleConfigSeverity.Error,
       "always",
       // `release` is the scope of semantic-release's own version commits.
-      ["forest-geomap", "forest-ui", "release", "web"],
+      ["forest-geomap", "forest-ui", "forest-ui-claude", "release", "web"],
     ],
   },
 };

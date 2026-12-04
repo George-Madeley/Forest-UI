@@ -72,6 +72,7 @@ export default {
           "yarn.lock",
           "package.json",
           "packages/*/package.json",
+          "packages/*/.claude-plugin/plugin.json",
           "web/package.json",
           "tests/package.json",
           ".github/ISSUE_TEMPLATE/*.yml",

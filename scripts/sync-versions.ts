@@ -2,7 +2,8 @@
  * @packageDocumentation
  *
  * Synchronises the `version` field of the root `package.json` and every Yarn
- * workspace `package.json` to a single version number.
+ * workspace `package.json`, and of every Claude Code plugin manifest
+ * (`.claude-plugin/plugin.json` in a package), to a single version number.
  *
  * Intended to be run by `semantic-release` (via `@semantic-release/exec`)
  * during the `prepare` step, because `@semantic-release/npm` only updates one
@@ -94,4 +95,14 @@ for (const pkgPath of packageJsonPaths) {
 
   fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
   console.log(`Updated ${pkgPath} -> ${version}`);
+}
+
+// Claude Code plugin manifests carry their own `version`.
+for (const manifestPath of globSync("packages/*/.claude-plugin/plugin.json")) {
+  const manifest: { version?: string } = JSON.parse(
+    fs.readFileSync(manifestPath, "utf8")
+  );
+  manifest.version = version;
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`Updated ${path.resolve(manifestPath)} -> ${version}`);
 }
