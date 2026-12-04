@@ -128,7 +128,8 @@ export default async function Page() {
           <Typography>
             <Code>GeoMapFitBoundsControl</Code> (or{" "}
             <Code>useGeoMap().fitFeatures()</Code>) zooms to the shapes and/or
-            devices on the map. <Code>toGeoJSON</Code> and{" "}
+            devices on the map; like the other controls, its button shows its
+            label in a tooltip. <Code>toGeoJSON</Code> and{" "}
             <Code>fromGeoJSON</Code> from{" "}
             <Code>@forest/geomap/utils/geoMap</Code> convert shapes; a circle
             becomes a <Code>Point</Code> with a <Code>radius</Code> property.

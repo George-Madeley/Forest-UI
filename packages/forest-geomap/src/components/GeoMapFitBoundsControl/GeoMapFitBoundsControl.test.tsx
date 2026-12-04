@@ -136,6 +136,40 @@ describe("GeoMapFitBoundsControl", () => {
     expect(fitBounds).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["the default top-left corner", undefined, "right"],
+    ["the top-right corner", "topright", "left"],
+  ] as const)(
+    "shows its label in a tooltip pointing into the map from %s",
+    async (_name, position, placement) => {
+      /** The default label. */
+      const label = "Fit to view";
+      await renderFit({ position });
+
+      await userEvent.hover(await screen.findByRole("button", { name: label }));
+
+      /** The tooltip. */
+      const tooltip = await screen.findByRole("tooltip", {}, { timeout: 2000 });
+      expect(tooltip).toHaveTextContent(label);
+      expect(tooltip).toHaveAttribute(
+        "data-popper-placement",
+        expect.stringMatching(new RegExp(`^${placement}`))
+      );
+    }
+  );
+
+  it("shows a given label in its tooltip", async () => {
+    await renderFit({ "aria-label": "Show all" });
+
+    await userEvent.hover(
+      await screen.findByRole("button", { name: "Show all" })
+    );
+
+    expect(
+      await screen.findByRole("tooltip", {}, { timeout: 2000 })
+    ).toHaveTextContent("Show all");
+  });
+
   it("uses the given label and icon", async () => {
     await renderFit({
       "aria-label": "Show all",
