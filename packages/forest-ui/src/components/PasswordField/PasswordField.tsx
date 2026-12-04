@@ -123,12 +123,13 @@ const PasswordFieldSegment = styled("div", {
   name: passwordFieldName,
   slot: "segment",
   /**
-   * Keeps the segment threshold `value` off the DOM element.
+   * Keeps the segment threshold `value` and `ownerState` off the DOM element.
+   * Setting this replaces MUI's default, which drops `ownerState`.
    *
    * @param prop - Prop name being forwarded.
-   * @returns `false` for `value`, `true` otherwise.
+   * @returns `false` for `value` and `ownerState`, `true` otherwise.
    */
-  shouldForwardProp: (prop) => prop !== "value",
+  shouldForwardProp: (prop) => prop !== "value" && prop !== "ownerState",
 })<{ ownerState: PasswordFieldOwnerState; value: ZXCVBNScore }>(({
   theme,
   ownerState,

@@ -100,6 +100,17 @@ describe("PasswordField", () => {
     ).toHaveLength(5);
   });
 
+  it("keeps value and ownerState off the segments' DOM elements", () => {
+    renderWithProviders(<PasswordField label="Password" showStrength />);
+
+    for (const segment of document.querySelectorAll(
+      `.${passwordFieldClasses.segment}`
+    )) {
+      expect(segment).not.toHaveAttribute("value");
+      expect(segment).not.toHaveAttribute("ownerstate");
+    }
+  });
+
   it("fills more segments for a stronger password", () => {
     renderWithProviders(<PasswordField label="Password" showStrength />);
     expect(filledSegments()).toBe(0);
