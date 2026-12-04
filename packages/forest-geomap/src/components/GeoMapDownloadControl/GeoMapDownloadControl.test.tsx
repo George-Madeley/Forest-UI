@@ -272,29 +272,30 @@ describe("GeoMapDownloadControl", () => {
     });
     expect(panel).toHaveTextContent("9 tiles for the current view");
 
-    getBounds.mockReturnValue(latLngBounds([51.5, -0.12], [51.5, -0.12]));
+    getBounds.mockReturnValue(latLngBounds([51.5, -0.12], [51.5, 0.5]));
     act(() => {
       map.fire("moveend");
     });
 
     await waitFor(() =>
-      expect(panel).toHaveTextContent("1 tiles for the current view")
+      expect(panel).toHaveTextContent("3 tiles for the current view")
     );
   });
 
   it("deletes the layer's saved tiles", async () => {
-    // Far from the view, so the cache-first layer doesn't load it.
-    await putTile({
-      layer: "streets",
-      z: 10,
-      x: 0,
-      y: 0,
-      url: "https://t/10/0/0.png",
-      data: new Blob(["png"]),
-    });
+    // Far from the view, so the cache-first layer doesn't load them.
+    for (const x of [0, 1])
+      await putTile({
+        layer: "streets",
+        z: 10,
+        x,
+        y: 0,
+        url: `https://t/10/${x}/0.png`,
+        data: new Blob(["png"]),
+      });
     /** The open panel. */
     const { panel } = await openPanel();
-    await waitFor(() => expect(panel).toHaveTextContent("1 tiles saved"));
+    await waitFor(() => expect(panel).toHaveTextContent("2 tiles saved"));
 
     await userEvent.click(
       within(panel).getByRole("button", { name: "Delete saved" })
