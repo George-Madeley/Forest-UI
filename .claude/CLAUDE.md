@@ -52,9 +52,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 ## Testing
 
 Vitest with React Testing Library and jsdom, configured per library in `packages/<library>/vitest.config.ts`. Coverage
-thresholds there fail `test:coverage` and the CI run when coverage drops; raise them as coverage grows. `@forest/geomap`
-has none yet, until its tests are backfilled. The rules below apply to both libraries; paths say `forest-ui`, read
-`forest-geomap` for GeoMap.
+thresholds there fail `test:coverage` and the CI run when coverage drops; raise them as coverage grows. The rules
+below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for GeoMap.
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
   `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.

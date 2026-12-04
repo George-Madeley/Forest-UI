@@ -14,6 +14,13 @@ export default defineConfig({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts", "src/**/index.ts"],
       reporter: ["text", "html", "cobertura"],
+      // Just under the level reached; raise them as coverage grows.
+      thresholds: {
+        statements: 97,
+        branches: 93,
+        functions: 96,
+        lines: 98,
+      },
     },
   },
 });
