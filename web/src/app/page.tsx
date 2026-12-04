@@ -24,6 +24,7 @@ import {
 } from "~/constants/link";
 import branding from "~/styles/branding";
 
+import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
 import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
@@ -202,6 +203,7 @@ export default function Page() {
             heading="Components designed for our products"
           />
           <GeoMapShowcase />
+          <ClaudePluginShowcase />
           <Footer
             actions={[
               <IconButton
