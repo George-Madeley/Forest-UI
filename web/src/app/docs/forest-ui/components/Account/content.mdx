@@ -1,0 +1,49 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import dashboardExample from "./_examples/Account-dashboard?raw";
+import UsageExample from "./_examples/Account-usage";
+import usageExample from "./_examples/Account-usage?raw";
+
+# Account
+
+<MuiEnhancedChip
+  componentName="Account"
+  overridePath="/components/Account/accountOverrides"
+/>
+
+`Account` shows the signed-in user's avatar, which opens a menu with their name, email, any items you add, and a
+sign-out button. While signed out, it shows a sign-in button.
+
+## API
+
+### Usage
+
+`Account` reads the `session` and `authentication` passed to `AppProvider`; see
+[Session and authentication](/docs/forest-ui/modules/app#app-session). The example below provides them directly so you can
+sign in and out.
+
+- Signed in: the avatar shows the user's `image`, or their initials without one.
+- Signed out: a sign-in button calling `authentication.signIn`. Without `authentication`, nothing is shown, and the
+  menu has no sign-out button.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### In a dashboard
+
+Place it in the `toolbarActions` slot of `DashboardLayout`:
+
+<CodePreview code={dashboardExample} language="tsx" />
+
+### Customization
+
+Change the text with `labels` (`signIn`, `signOut`, and `account`, the avatar button's tooltip and accessible name),
+and pass props to each part with `slotProps`: `signInButton`, `avatarButton`, `avatar`, `popover`, `menu`, and
+`signOutButton`. Add menu items, such as `MenuItem`s, as `children`: they show between the user's details and the
+sign-out button, and clicking one closes the menu, so open dialogs from them with `useDialogs`. `AccountPreview` is
+also exported to show a user elsewhere, for example in the sidebar.
+
+<SeeMore href="/docs/forest-ui/components/Account" />

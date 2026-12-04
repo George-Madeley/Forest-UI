@@ -1,17 +1,76 @@
+import Alert, { AlertProps } from "@mui/material/Alert";
+import AlertTitle from "@mui/material/AlertTitle";
 import Divider from "@mui/material/Divider";
+import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 import { defaultMdxComponents } from "mui-markdown";
 import Image from "next/image";
-import { isValidElement } from "react";
+import { isValidElement, ReactNode } from "react";
 
+import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
 import Equation from "~/components/Equation";
 import SectionHeading from "~/components/layout/SectionHeading";
 
+/**
+ * Anchor id of a heading: its text in lower case, with every run of other
+ * characters replaced by a hyphen.
+ */
+function headingId(children: ReactNode): string {
+  return typeof children === "string"
+    ? children
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+    : "";
+}
+
+/**
+ * Components available to every MDX page without an import. Each one used in
+ * a docs page needs a mapping in `web/scripts/mdxToMarkdown.ts`, which turns
+ * the page into the plugin's markdown guide.
+ */
 const components: MDXComponents = {
   ...defaultMdxComponents,
+  wrapper: ({ children }) => (
+    <Stack
+      spacing={2}
+      sx={{
+        // Matches the spacing of the hand-written pages, which the wrapper's
+        // own spacing would otherwise override.
+        "& > p:first-of-type": {
+          typography: "subtitle1",
+          color: "text.primary",
+        },
+        "& > * + p:first-of-type": { mt: 4 },
+      }}
+    >
+      {children}
+    </Stack>
+  ),
+  p: ({ children }) => <Typography>{children}</Typography>,
+  ul: ({ children }) => <List dense>{children}</List>,
+  li: ({ children }) => (
+    <BulletListItem>
+      <Typography component="div">{children}</Typography>
+    </BulletListItem>
+  ),
+  Alert: ({
+    title,
+    children,
+    ...alertProps
+  }: AlertProps & { title?: string }) => (
+    <Alert
+      {...alertProps}
+      sx={{ "& p.MuiTypography-root": { color: "inherit", font: "inherit" } }}
+    >
+      {title && <AlertTitle>{title}</AlertTitle>}
+      {children}
+    </Alert>
+  ),
   // Headings
   h1: () => null,
   h2: ({ children }) => (
@@ -19,72 +78,34 @@ const components: MDXComponents = {
       <Divider
         flexItem
         sx={{
-          mt: 3,
+          "&&": { mt: 4, mb: 4 },
           "&:first-child": {
             display: "none",
           },
         }}
       />
-      <SectionHeading
-        id={
-          typeof children === "string"
-            ? children.toLowerCase().replace(" ", "-")
-            : ""
-        }
-        level={0}
-        sx={{ mt: 4 }}
-      >
+      <SectionHeading id={headingId(children)} level={0} sx={{ mt: 4 }}>
         {children}
       </SectionHeading>
     </>
   ),
   h3: ({ children }) => (
-    <SectionHeading
-      id={
-        typeof children === "string"
-          ? children.toLowerCase().replace(" ", "-")
-          : ""
-      }
-      level={1}
-      sx={{ mt: 4 }}
-    >
+    <SectionHeading id={headingId(children)} level={1} sx={{ mt: 4 }}>
       {children}
     </SectionHeading>
   ),
   h4: ({ children }) => (
-    <SectionHeading
-      id={
-        typeof children === "string"
-          ? children.toLowerCase().replace(" ", "-")
-          : ""
-      }
-      level={2}
-      sx={{ mt: 3 }}
-    >
+    <SectionHeading id={headingId(children)} level={2} sx={{ mt: 3 }}>
       {children}
     </SectionHeading>
   ),
   h5: ({ children }) => (
-    <SectionHeading
-      id={
-        typeof children === "string"
-          ? children.toLowerCase().replace(" ", "-")
-          : ""
-      }
-      level={3}
-    >
+    <SectionHeading id={headingId(children)} level={3}>
       {children}
     </SectionHeading>
   ),
   h6: ({ children }) => (
-    <SectionHeading
-      id={
-        typeof children === "string"
-          ? children.toLowerCase().replace(" ", "-")
-          : ""
-      }
-      level={4}
-    >
+    <SectionHeading id={headingId(children)} level={4}>
       {children}
     </SectionHeading>
   ),

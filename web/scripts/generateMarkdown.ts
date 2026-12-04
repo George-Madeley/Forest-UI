@@ -1,3 +1,5 @@
+import { posix } from "path";
+
 import type {
   ApiDoc,
   ApiMember,
@@ -5,6 +7,22 @@ import type {
   ApiSymbol,
 } from "../src/types/api";
 import type { LibraryApi } from "./generateApi";
+
+/**
+ * A docs page converted to markdown.
+ */
+export interface MarkdownGuide {
+  /**
+   * Docs route of the page, e.g. `/docs/forest-ui/components/Account`.
+   */
+  route: string;
+  /**
+   * File relative to the `references` folder, e.g. `guides/components/Account.md`.
+   */
+  path: string;
+  title: string;
+  content: string;
+}
 
 /**
  * A generated markdown file, relative to a library's `references` folder.
@@ -44,6 +62,17 @@ function summary(description: string): string {
     .replaceAll("\n", " ")
     .trim();
   return flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? `${flat.replace(/:$/, "")}…`;
+}
+
+/**
+ * Returns `: <first sentence>` of a markdown page's first paragraph after its
+ * title, or nothing when it has none.
+ */
+function summaryOf(markdown: string): string {
+  const paragraph = markdown
+    .split(/\n\s*\n/)
+    .find((block) => /^[A-Za-z`*_[]/.test(block.trim()));
+  return paragraph ? `: ${summary(paragraph)}` : "";
 }
 
 function importLine({
@@ -157,14 +186,27 @@ function symbolSection(symbol: ApiSymbol, doc: ApiDoc): string[] {
  */
 export function generateMarkdown(
   packageName: string,
-  api: LibraryApi
+  api: LibraryApi,
+  guides: MarkdownGuide[]
 ): MarkdownFile[] {
   const modules = Map.groupBy(api.symbols, (symbol) => symbol.module);
-  const files: MarkdownFile[] = [];
+  const guidePaths = new Map(guides.map((guide) => [guide.route, guide.path]));
+  const files: MarkdownFile[] = guides.map(({ path, content }) => ({
+    path,
+    content,
+  }));
   const index = [
     `# ${packageName} reference`,
     "",
-    `Every module of ${packageName}, with what it exports. Open a module's page for its import path, props, signatures and CSS classes.`,
+    "Guides explain how to use a part of the library, with examples. Module pages list each export's import path, props, signatures and CSS classes. Paths are relative to this file.",
+    "",
+    "## Guides",
+    "",
+    ...guides.map(
+      (guide) => `- [${guide.title}](${guide.path})${summaryOf(guide.content)}`
+    ),
+    "",
+    "## Modules",
     "",
   ];
 
@@ -183,6 +225,16 @@ export function generateMarkdown(
       content: [
         `# ${module}`,
         "",
+        ...[
+          ...new Set(
+            symbols.flatMap((symbol) =>
+              symbol.guideHref ? (guidePaths.get(symbol.guideHref) ?? []) : []
+            )
+          ),
+        ].map(
+          (guide) =>
+            `Guide: [${guide}](${posix.relative(posix.dirname(path), guide)})\n`
+        ),
         ...symbols.flatMap((symbol) =>
           symbolSection(symbol, api.docs[symbol.href])
         ),

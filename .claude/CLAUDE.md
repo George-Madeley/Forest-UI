@@ -50,6 +50,11 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
   - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`. A switcher in the title moves between them (`~/constants/libraries.tsx`).
   - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, and `_examples/`. Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
+  - Pages are moving to MDX: the prose goes in a `content.mdx` next to a small `page.tsx` that exports `metadata` and
+    renders it. A `page.mdx` can't export `metadata`, because `@next/mdx` compiles MDX outside the server layer. The
+    plugin's generator turns each `content.mdx` into a markdown guide with `web/scripts/mdxToMarkdown.ts`, so JSX must
+    be block-level (on its own lines), and every component used needs a mapping there; it fails on any other.
+    `web/mdx-components.tsx` styles the markdown and provides `Alert` (with a `title` prop) without an import.
   - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui` and `@forest/geomap`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
   - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
   - Webpack supports `?raw` imports for showing example source.

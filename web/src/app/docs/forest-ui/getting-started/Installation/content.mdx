@@ -1,0 +1,47 @@
+import CodeBlock from "~/components/code/CodeBlock";
+
+import viteConfig from "./_examples/viteConfig-install?raw";
+
+# Installation
+
+Install Forest-UI into your web app projects!
+
+<Alert severity="info" title="No NPM Installation">
+  At the time of writing, Forest-UI does not support installing the library as a
+  node package via `npm`, `yarn`, or the package manager of your choosing.
+</Alert>
+
+## Submodules
+
+To add Forest-UI as a submodule, run the following command in the root of you repo:
+
+```bash
+git submodule add https://github.com/George-Madeley/Forest-UI.git /path/to/imports/forest-ui
+```
+
+You now need to link Forest-UI to you application to TypeScript by adding the following fields to your `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@forest/ui/*": ["/path/to/imports/forest-ui/packages/forest-ui/src/*"]
+    }
+  },
+  "exclude": ["/path/to/imports/forest-ui/packages/forest-ui/**/*"]
+}
+```
+
+In your Vite config, add the following:
+
+<Alert severity="warning" title="Not using Vite">
+  If you are not using Vite and are instead using webpack, I advise you to
+  switch to Vite as webpack is deprecated and no longer the recommended approach
+  to build CSR SPA in React.
+</Alert>
+
+<CodeBlock language="typescript">{viteConfig}</CodeBlock>
+
+You can now use components a functions from Forest-UI, with the `@forest/ui` alias, within your project.
+
+If you have any linters or formatters, its recommended to ignore the forest-ui submodule o prevent any unwanted changes.
