@@ -74,21 +74,36 @@ function MapProbe(props: { onRender: (context: GeoMapContextValue) => void }) {
  *
  * @param ui - The map children.
  * @param options - {@link RenderMapOptions}
- * @returns The render result, and `geoMap()` to read the map state.
+ * @returns The render result, `geoMap()` to read the map state, and
+ * `rerenderMap()` to render new children in the same map.
  */
 export function renderMap(ui: ReactNode, options: RenderMapOptions = {}) {
   /** The map props, and the options for {@link renderWithProviders}. */
   const { mapProps, ...renderOptions } = options;
   /** The latest map state. */
   let latest: GeoMapContextValue | null = null;
-  /** The rendered map. */
-  const result = renderWithProviders(
+
+  /**
+   * Builds the map with its children.
+   *
+   * @param children - The map children.
+   * @returns The map.
+   */
+  const tree = (children: ReactNode) => (
     <GeoMap center={[51.5, -0.12]} zoom={10} {...mapProps}>
       <MapProbe onRender={(context) => (latest = context)} />
-      {ui}
-    </GeoMap>,
-    renderOptions
+      {children}
+    </GeoMap>
   );
+  /** The rendered map. */
+  const result = renderWithProviders(tree(ui), renderOptions);
+
+  /**
+   * Renders new children in the same map.
+   *
+   * @param children - The map children.
+   */
+  const rerenderMap = (children: ReactNode) => result.rerender(tree(children));
 
   /**
    * Reads the map state.
@@ -100,5 +115,5 @@ export function renderMap(ui: ReactNode, options: RenderMapOptions = {}) {
     return latest;
   };
 
-  return { ...result, geoMap };
+  return { ...result, geoMap, rerenderMap };
 }
