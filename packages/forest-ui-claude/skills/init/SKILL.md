@@ -1,0 +1,27 @@
+---
+name: init
+description: Generate the @forest/ui and @forest/geomap API reference that the forest-ui and forest-geomap skills read. Run once after adding the forest-ui submodule, and again after moving it to another version.
+disable-model-invocation: true
+allowed-tools: Bash(npx --no-install tsx:*), Bash(git -C:*), Bash(ls:*), Read
+---
+
+# Generate the forest-ui plugin docs
+
+The API reference is generated from the library sources of the forest-ui submodule, so it always matches the version
+the project has. Generated files are not committed, so they are built here, with the project's own `typescript`
+and `tsx`. Nothing is installed in the submodule.
+
+1. Find the submodule root: two folders above this plugin's root, i.e. three above this skill's base directory
+   (`<submodule>/packages/forest-ui-claude/skills/init`). Check it holds `packages/forest-ui/package.json`.
+2. Check the project has `typescript` and `tsx` in its `package.json` (either kind of dependency). If one is
+   missing, stop and ask the user to add it as a dev dependency with their package manager, e.g.
+   `yarn add -D tsx typescript`.
+3. From the project root, run `npx --no-install tsx <submodule root>/web/scripts/generatePluginDocs.ts`. It writes
+   `packages/forest-ui-claude/skills/forest-ui/references/` and `skills/forest-geomap/references/` in the submodule.
+4. Report the number of reference files written for each library, and the submodule commit they were generated
+   from (`git -C <submodule root> rev-parse --short HEAD`).
+
+Types come from the project's `node_modules`, so modules that need an optional peer the project hasn't installed
+(e.g. `notistack` for `useNoti`) are documented with less detail. That's expected: the project doesn't use them.
+
+The generated references are ignored by the submodule's git, so it stays clean.

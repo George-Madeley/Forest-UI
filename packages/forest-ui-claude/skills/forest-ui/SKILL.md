@@ -9,6 +9,17 @@ A React 19 component library built on Material UI. The project includes it as a 
 and imports its TypeScript source through the `@forest/ui` alias (tsconfig `paths` plus a bundler alias). It is not
 installed from npm.
 
+## Reference
+
+Look up @forest/ui before writing code with it, rather than guessing its API from MUI:
+
+- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- `references/api/<category>/<module>.md` (e.g. `api/components/Account.md`) has each export's import
+  line, description, props or members, signatures and CSS classes.
+
+The reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to run
+`/forest-ui:init`, and until then read the TSDoc in the submodule's source instead.
+
 ## Rules
 
 - Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.

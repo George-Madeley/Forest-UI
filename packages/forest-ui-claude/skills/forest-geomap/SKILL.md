@@ -9,6 +9,17 @@ Leaflet maps for React, built on @forest/ui and shipped in the same forest-ui su
 TypeScript source through the `@forest/geomap` alias, next to `@forest/ui`. Everything in the forest-ui skill applies here
 too.
 
+## Reference
+
+Look up @forest/geomap before writing code with it, rather than guessing its API from MUI:
+
+- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- `references/api/<category>/<module>.md` (e.g. `api/components/GeoMap.md`) has each export's import
+  line, description, props or members, signatures and CSS classes.
+
+The reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to run
+`/forest-ui:init`, and until then read the TSDoc in the submodule's source instead.
+
 ## Rules
 
 - Never edit files inside the forest-ui submodule. Changes belong upstream in the forest-ui repo.

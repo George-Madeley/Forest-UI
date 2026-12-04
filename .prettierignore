@@ -7,3 +7,4 @@ imports
 .react-router
 coverage
 reports
+packages/forest-ui-claude/skills/*/references

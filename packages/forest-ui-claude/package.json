@@ -5,5 +5,12 @@
   "name": "@forest/ui-claude",
   "private": true,
   "type": "module",
-  "version": "2.0.0"
+  "version": "2.0.0",
+  "scripts": {
+    "build": "tsx ../../web/scripts/generatePluginDocs.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.13",
+    "typescript": "^5"
+  }
 }

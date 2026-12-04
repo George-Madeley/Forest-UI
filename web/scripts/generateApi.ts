@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from "fs";
 import { join, posix, sep } from "path";
-import prettier from "prettier";
 import ts from "typescript";
 
 import type {
@@ -491,6 +490,9 @@ function describeSymbol(
  * Writes a generated module, formatted with prettier.
  */
 async function writeGenerated(path: string, source: string): Promise<void> {
+  // Imported here so generatePluginDocs, which consumers run without the
+  // repo's dependencies, doesn't need prettier.
+  const { default: prettier } = await import("prettier");
   writeFileSync(
     path,
     await prettier.format(source, { parser: "typescript" }),
@@ -499,20 +501,31 @@ async function writeGenerated(path: string, source: string): Promise<void> {
 }
 
 /**
- * Documents every export of a library and writes, for a library with id `x`:
- * - src/gen/api/xApiIndex.ts: symbols and their pages (search, nav)
- * - src/gen/api/xApiDocs.ts: reference docs rendered by the API pages
- *
- * @param appRoot - Absolute web app root.
- * @param context - Generator context.
+ * A library's documented exports.
  */
-export async function generateApi(
-  appRoot: string,
-  context: LibraryContext
-): Promise<void> {
-  const { id, packageName, docsRoute } = context.library;
-  console.log(`Documenting ${packageName} API`);
+export interface LibraryApi {
+  /**
+   * Exported symbols, sorted by module then name.
+   */
+  symbols: ApiSymbol[];
+  /**
+   * Reference docs of each symbol, keyed by its `href`.
+   */
+  docs: Record<string, ApiDoc>;
+  /**
+   * Docs gaps found while documenting, keyed by a heading describing them.
+   */
+  warnings: Map<string, string[]>;
+}
 
+/**
+ * Documents every export of a library.
+ *
+ * @param context - Generator context.
+ * @returns The documented exports.
+ */
+export function documentLibrary(context: LibraryContext): LibraryApi {
+  const { packageName, docsRoute } = context.library;
   const exports = collectExports(context);
   const apiContext: ApiContext = {
     ...context,
@@ -576,6 +589,32 @@ export async function generateApi(
     );
   }
 
+  return {
+    symbols: symbols.toSorted(
+      (a, b) => a.module.localeCompare(b.module) || a.name.localeCompare(b.name)
+    ),
+    docs,
+    warnings: apiContext.warnings,
+  };
+}
+
+/**
+ * Documents every export of a library and writes, for a library with id `x`:
+ * - src/gen/api/xApiIndex.ts: symbols and their pages (search, nav)
+ * - src/gen/api/xApiDocs.ts: reference docs rendered by the API pages
+ *
+ * @param appRoot - Absolute web app root.
+ * @param context - Generator context.
+ */
+export async function generateApi(
+  appRoot: string,
+  context: LibraryContext
+): Promise<void> {
+  const { id, packageName } = context.library;
+  console.log(`Documenting ${packageName} API`);
+
+  const { symbols, docs, warnings } = documentLibrary(context);
+
   const outDir = join(appRoot, "src", "gen", "api");
   mkdirSync(outDir, { recursive: true });
 
@@ -583,12 +622,7 @@ export async function generateApi(
     join(outDir, `${id}ApiIndex.ts`),
     `import type { ApiSymbol } from "~/types/api";
 
-export const ${id}ApiSymbols = ${JSON.stringify(
-      symbols.toSorted(
-        (a, b) =>
-          a.module.localeCompare(b.module) || a.name.localeCompare(b.name)
-      )
-    )} as ApiSymbol[];
+export const ${id}ApiSymbols = ${JSON.stringify(symbols)} as ApiSymbol[];
 `
   );
   await writeGenerated(
@@ -599,7 +633,7 @@ export const ${id}ApiDocs: Record<string, ApiDoc> = ${JSON.stringify(docs)};
 `
   );
 
-  for (const [heading, items] of apiContext.warnings)
+  for (const [heading, items] of warnings)
     console.warn(`⚠️  ${heading}:\n  ${items.join("\n  ")}`);
   console.log(`✅ Documented ${symbols.length} ${packageName} exports`);
 }
