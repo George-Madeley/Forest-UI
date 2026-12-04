@@ -20,11 +20,7 @@ export default function Component() {
         navigation={navigation}
         breadcrumbLimit={2}
         hideLastBreadcrumb
-        slotProps={{
-          container: {
-            maxWidth: false,
-          },
-        }}
+        maxWidth={false}
       >
         <Outlet />
       </PageContainer>

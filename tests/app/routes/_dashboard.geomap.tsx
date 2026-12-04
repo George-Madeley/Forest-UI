@@ -218,7 +218,8 @@ export default function Page() {
               <>
                 <b>This device</b>
                 <br />
-                {me.position?.map((v) => v.toFixed(5)).join(", ")}
+                {me.position &&
+                  `${me.position[0].toFixed(5)}, ${me.position[1].toFixed(5)}`}
               </>
             }
             position={me.position}
