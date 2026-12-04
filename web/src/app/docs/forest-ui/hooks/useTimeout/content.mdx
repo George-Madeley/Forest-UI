@@ -1,0 +1,41 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useTimeout-usage";
+import usageExample from "./_examples/useTimeout-usage?raw";
+
+# useTimeout
+
+The `useTimeout` is a hook that allows a component to set and clear a timeout.
+
+## API
+
+### Usage
+
+`useTimeout` takes two arguments:
+
+- `callback` that is called after the specified delay,
+- `delay` is the time in milliseconds that should pass before the callback is invoked.
+
+The hook returns an object with two properties: `reset` and `clear`, functions that can be used to reset or clear the
+timeout. A pending timeout is also cleared when the component unmounts.
+
+The hook uses the `useRef` hook to create two references: `callbackRef` and `timeoutRef`. The `callbackRef` holds the
+callback function as a mutable value, and `timeoutRef` contains the timeout id returned by `setTimeout()` function.
+
+The `useEffect` hook is used to ensure that the `callbackRef.current` always has the latest callback passed.
+
+The `set` function creates a new timeout using `setTimeout`, invoking the callback function after the specified delay.
+The `clear` function clears the timeout using `clearTimeout`. Then there is an another `useEffect` hook is used to set
+the timeout on mount and remove it on unmount. The `reset` function is a combination of `clear` and `set` functions.
+Finally, the `useEffect` hook ensures that the functions are only recreated when their dependencies change.
+
+In the following example, the count can be incremented as per normal. Clicking Reset will start a three second timer
+which, when over, clears the state. If Clear is clicked during the three second timeout, the timer will be deleted and
+the state will not be cleared.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useTimeout" />

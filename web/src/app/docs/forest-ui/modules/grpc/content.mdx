@@ -1,0 +1,167 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import SeeMore from "~/components/SeeMore";
+
+import createGrpcExample from "./_examples/grpc-createGrpc?raw";
+import providerExample from "./_examples/grpc-provider?raw";
+import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
+
+# gRPC
+
+gRPC is a modern open source high performance Remote Procedure Call (RPC) framework that can run in any environment.
+gRPC is commonly used throughout our apps and often paired with loading state, `useEffect`'s and more to make responsive
+gRPC calls. This system provides a type-safe, responsive, easy way to make quick gRPC calls from within your components.
+
+## API
+
+### Usage
+
+The system works by creating a context-provider-hook system. A provider component is created storing your client stub
+(no more creating a client stub for every request!), and a series of hooks that either give you access to the client
+stub or allow you to make quick gRPC calls.
+
+#### Compiling
+
+To begin, you must first compile your protobuf files into TypeScript using `ts-proto` and `nice-grpc`. I recommend using
+the following command and arguments:
+
+<CodeBlock language="bash">{tsProtoExample}</CodeBlock>
+
+<Alert severity="info" title="ts-proto API">
+  To learn more about `ts-proto` and the different compiling options it
+  provides, please use the following resource:
+  [github.com/stephenh/ts-proto](https://github.com/stephenh/ts-proto)
+</Alert>
+
+We use `nice-grpc` under-the-hood instead of `improbable-eng/grpc-web` as `nice-grpc` can build for both server- and
+client- applications whilst keeping all of the types and platform independent logic separate. Therefore, if you want to
+use SSR framework such as NextJs, React Router, or Electron, this is the go to library.
+
+In addition, `nice-grpc` provides the ability to abort calls via the `AbortSignal` API. Allowing your users to cancel
+gRPC calls that take to long to compute (i.e., fle download).
+
+<Alert severity="info" title="nice-grpc API">
+  To learn more about `nice-grpc` API, please use the following resource:
+  [github.com/deeplay-io/nice-grpc](https://github.com/deeplay-io/nice-grpc)
+</Alert>
+
+This will now have created your TypeScript representation of your proto files. In these files, there will be a RPC
+Service definition that will be used by this system to create your type sage gRPC system.
+
+#### Integration
+
+To get access to these providers and hooks, you must first create them by running the `createGrpc` method and pass in
+your RPC service definition. In the example code below, we pass in `WebRpcDefinition`. Your's will be named
+`<MyServiceName>Definition` where `<MyServiceName>` is the name of the RPC service in your proto files.
+
+<CodeBlock language="tsx">{createGrpcExample}</CodeBlock>
+
+Now, you need to _provide_ your `GrpcProvider` to your whole app. You will need to provide a `proxyUrl` to the provider
+which is the URL of your gRPC Web Proxy.
+
+<CodeBlock language="tsx">{providerExample}</CodeBlock>
+
+Now you can use the returned hooks throughout your app in child components of the `GrpcProvider`.
+
+### Provider
+
+The `GrpcProvider` stores the gRPC client stub and providers and allows the developer to specify the endpoint. However,
+the provider offers additional props to modify how the data is transmitted. The client is only recreated when `url`,
+`transport` or `defaultCallOptions` change, so keep object props such as `transport`, `defaultCallOptions` and
+`metadata` referentially stable (for example with `useMemo`).
+
+- `useRest` If set to true, the protobuf messages are serialized and sent to your URL via REST. This is useful if you
+  want to use Protobuf with a RESTful backend instead of using gRPC.
+- `metadata` This is the default metadata to attach to your gRPC/REST request. The `useGrpc` and `useGrpcQuery` hooks
+  provide the ability to overwrite the provided default metadata. The `createGrpc` method accepts a generic type for the
+  metadata. This ensures that you can specify the metadata type/interface and wherever you use it, it will be type-safe;
+  any metadata misspellings will be caught by the compiler.
+- `transport` The transport to use for the channel. If not specified, the default transport based on fetch will be used.
+  Other supported transports include WebsocketTransport (works only with grpcwebproxy) and NodeHttpTransport (works only
+  in NodeJS).
+- `defaultCallOptions` Default call options per method, or `'*'` for all methods.
+
+### Hooks
+
+`createGrpc` returns multiple hooks to allow you to make quick and responsive gRPC calls.
+
+#### `useGrpc`
+
+`useGrpc` is the most usage hook you can use to make gRPC calls. All you need to do is pass in a string of the name of
+the RPC method you want to call. You will immediately notice that the string is type-safe meaning that if you miss-spell
+your RPC method name, the compiler will throw an error. The hook will now return an instance of `UseMutationResult` from
+the TanStack Query library. This is an object that contains a range of fetch request state (i.e., `isLoading`,
+`isFetching`, `isError` and more) along with synchronous and asynchronous methods to make your RPC call.
+
+<Alert severity="info" title="useMutation API">
+  To learn more about the `useMutation` API from TanStack Query, please use the
+  following resource:
+  [tanstack.com/useMutation](https://tanstack.com/query/latest/docs/framework/react/reference/useMutation)
+</Alert>
+
+You can now uses these methods to make your gRPC calls and then use the attributes to creating responsive components
+such as loading spinners or error alerts.
+
+The `useGrpc` takes in a second optional options object. This extends the `useMutation` argument and the `GrpcProvider`
+props allowing you to overwrite the default values provided and fully use the `useMutation` API.
+
+<Alert severity="warning" title="Omitted Options">
+  Not all of the attributes and props from the `useMutation` argument and
+  `GrpcProvider` props are provided. One should note that you cannot set the
+  `MutationFn` from `useMutation` nor can you overwrite the `transport` or
+  `defaultCallOptions` from the `GrpcProvider`.
+</Alert>
+
+#### `useGrpcQuery`
+
+`useGrpcQuery` is very similar to the `useGrpc` hook but instead of he request eing wrapped around TanStack Queries
+`useMutation` hook, it is instead wrapped around TanStack Queries `useQuery` hook. This means that you can call your
+specified gRPC method when the component mounts. However, the `useQuery` does not allow you to pass in request
+arguments, therefore, `useGrpcQuery` limits what RPC methods you can call. **You may only call RPC methods that use
+`Empty` as their request message type.**
+
+Just like with `useGrpc`, `useGrpcQuery` provides a second optional options object that extends the `useQuery` args and
+the `GrpcProvider` props.
+
+<Alert severity="info" title="useQuery API">
+  To learn more about the `useQuery` API from TanStack Query, please use the
+  following resource:
+  [tanstack.com/useQuery](https://tanstack.com/query/latest/docs/framework/react/reference/useQuery)
+</Alert>
+
+The `useGrpcQuery` also provides two additional props unique to this hook; `onSuccess` and `onError`. These are called
+automatically on either a successful or failed gRPC/REST fetch request, respectively. `onSuccess` receives the retrieved
+response message as an argument whilst `onError` receives the caught error. It should be noted that neither callbacks
+interfere with the pre-existing process. The hook still uses the response message as its data state and the caught error
+is re-thrown once the `onError` callback has run.
+
+#### `useGrpcMethod`
+
+If you do not like all of the shenanigans of `@tanstack/query` that the previous hooks/methods come with,
+`useGrpcMethod` is what you want. `useGrpcMethod` returns a function to call the specified method (unary or streaming)
+without the tanstack query wrappers. Simply specify the method you wish to call, then pass in the request argument and
+metadata to the returned function to make the gRPC call.
+
+<Alert severity="warning" title="@tanstack/query API still required">
+  Despite `useGrpcMethod` not wrapping its returned function in either a
+  `useMutation` or `useQuery`, using this gRPC module still requires you to
+  install `@tanstack/query`.
+  [tanstack.com](https://tanstack.com/query/latest/docs/framework/react/reference/useMutation)
+</Alert>
+
+Because `useGrpcMethod` does not use `@tanstack/query`, you do not get any inbuilt loading or error state. In addition,
+if you are using the `queryClient` to manage your mutation s and queries, using `useGrpcMethod` will mitigate that
+management. i.e., if your `queryClient` to intercept all query/mutation errors, the errors from `useGrpcMethod` would
+_not_ be intercepted.
+
+#### `useGrpcClient`
+
+This hook just simply gives you direct access to the gRPC client created by the provider. Great if you want more direct
+control over the client instance.
+
+### Multiple RPC Services
+
+Because each call to `createGrpc` creates its own context, provider, and hooks, you can therefore use this system to
+create multiple interfaces with other gRPC services with no crossover. Though, it is wise to rename the returned hooks
+and provides so a developer will not get confused over which provider/hook is connected to what gRPC service.
+
+<SeeMore href="/docs/forest-ui/modules/grpc" />

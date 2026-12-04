@@ -1,0 +1,34 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import usageExample from "./_examples/AwesomeIcon-usage?raw";
+
+# AwesomeIcon
+
+<MuiEnhancedChip
+  componentName="AwesomeIcon"
+  overridePath="/components/AwesomeIcon/awesomeIconOverrides"
+/>
+
+`AwesomeIcon` is a Material UI wrapper around FontAwesome icons ensuring these third-party icons adhere to the Material
+UI standard
+
+<Alert severity="warning" title="Requires FontAwesome">
+  To use `AwesomeIcon`, you first need to install the FontAwesome library. To
+  learn how to install FontAwesome, please see:
+  [https://docs.fontawesome.com/web/use-with/react/](https://docs.fontawesome.com/web/use-with/react/)
+</Alert>
+
+## API
+
+### Usage
+
+The `AwesomeIcon` component takes in an `icon` prop which operated the exact same way as the `FontAwesomeIcon` `icon`
+prop.
+
+<CodePreview code={usageExample} language="tsx" />
+
+The `AwesomeIcon` exposes the rest of the `FontAwesomeIcon` props via the `slotProps` prop.
+
+<SeeMore href="/docs/forest-ui/components/AwesomeIcon" />

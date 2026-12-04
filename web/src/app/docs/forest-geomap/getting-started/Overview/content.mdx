@@ -1,0 +1,34 @@
+import CodePreview from "~/components/code/CodePreview";
+
+import { UsageExample } from "../../map/_examples";
+import usageExample from "../../map/_examples/GeoMap-usage?raw";
+import GuideTiles from "./_components/GuideTiles";
+
+# Overview
+
+Forest GeoMap is a map library for web apps. It is built on Leaflet and Forest UI and themed with MUI.
+
+A map is assembled from small components. Pick the layers, devices, shapes, and controls you need, and leave the rest
+out:
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+## Features
+
+- Raster, vector, WMS, and WMTS map layers, with a layer switcher.
+- Device markers with custom icons, popups, accuracy circles, trails, and a follow mode.
+- Circles, polygons, lines, and rectangles that users can edit and draw.
+- Zoom, scale, coordinate, and download controls that you can place anywhere on the map, or outside it.
+- Maps saved in the browser for use without a network.
+- Every component follows your MUI theme, including dark mode, and accepts theme default props.
+
+It replaces the map components that each app used to build separately. Import components from
+`@forest/geomap`.
+
+## Next steps
+
+<SiteOnly>
+  <GuideTiles />
+</SiteOnly>

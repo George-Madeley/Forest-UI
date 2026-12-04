@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import type { MDXComponents } from "mdx/types";
 import { defaultMdxComponents } from "mui-markdown";
 import Image from "next/image";
-import { isValidElement, ReactNode } from "react";
+import { isValidElement, PropsWithChildren, ReactNode } from "react";
 
 import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
@@ -73,6 +73,9 @@ const components: MDXComponents = {
       <Typography component="div">{children}</Typography>
     </BulletListItem>
   ),
+  // Content with no markdown equivalent, such as interactive demos; the
+  // plugin's guides leave it out.
+  SiteOnly: ({ children }: PropsWithChildren) => <>{children}</>,
   Alert: ({
     title,
     children,

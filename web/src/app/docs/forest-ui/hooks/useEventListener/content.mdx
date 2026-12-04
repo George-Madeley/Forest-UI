@@ -1,0 +1,31 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useEventListener-usage";
+import usageExample from "./_examples/useEventListener-usage?raw";
+
+# useEventListener
+
+The `useEventListener` is a hook that allows a component to add an event listener to a specific DOM element and execute
+a callback function when the event occurs.
+
+## API
+
+### Usage
+
+The hook uses a built-in `useEffect` hook. `useEventListener` takes in three arguments:
+
+- `eventType` is a string representing the type of event to listen for, such as `"click"` or `"keydown"`,
+- `callback` is a function that represents the action to be taken when the event occurs.
+- `element` is an optional DOM element to add the event listener to. The default value is `window`, meaning the event
+  listener will be added to the global window object.
+
+`useDebounce` hook also creates a ref called `callbackRef` to store the current callback function. The `useEffect` hook
+is used to set up the event listener when the component mounts and to remove the event listener when the component
+unmounts. It also updates the callback ref when the callback function changes.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useEventListener" />

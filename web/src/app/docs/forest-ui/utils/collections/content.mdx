@@ -1,0 +1,26 @@
+import SeeMore from "~/components/SeeMore";
+
+# Collections
+
+Helpers for transforming objects and other collections.
+
+## API
+
+### mapProperties
+
+`mapProperties()` maps an object to a new object, like `Array.prototype.map` for its properties. It takes two arguments:
+
+- `obj` is the object to map. Only its own enumerable string-keyed properties are visited, and it is not modified.
+- `mapper` receives each `[key, value]` entry and returns the new entry, or `null` to leave the property out.
+
+```tsx
+import { mapProperties } from "@forest/ui";
+
+mapProperties({ a: 1, b: 2, c: 3 }, ([key, value]) =>
+  value > 1 ? [key.toUpperCase(), value * 10] : null
+); // { B: 20, C: 30 }
+```
+
+When two entries map to the same key, the later one wins.
+
+<SeeMore href="/docs/forest-ui/utils/collections" />

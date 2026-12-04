@@ -1,0 +1,72 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { UsageExample } from "./_examples";
+import usageExample from "./_examples/GeoMapOffline-usage?raw";
+
+# Offline Maps
+
+<MuiEnhancedChip
+  componentName="GeoMapDownloadControl"
+  overridePath="/components/GeoMapDownloadControl/geoMapDownloadControlOverrides"
+  packageName="@forest/geomap"
+/>
+
+Map tiles can be saved in the browser (IndexedDB) so maps can be viewed without a network connection. This works for
+raster, WMS, WMTS, and vector layers.
+
+<Alert severity="warning" title="Check the tile server's usage policy">
+  Many public tile servers, including OpenStreetMap's, forbid bulk downloads.
+  Save tiles from your own servers, and keep `maxTiles` low for public ones.
+  Servers must also allow cross-origin requests (CORS).
+</Alert>
+
+## API
+
+### Usage
+
+Set `offline` on a layer to load its saved tiles. Tiles are saved under the layer's `name`.
+
+- `"cache-first"` uses saved tiles and the network for the rest.
+- `"network-first"` uses the network and falls back to saved tiles when it fails.
+
+`GeoMapDownloadControl` saves the current view of the active base layer between two zoom levels. It shows the number of
+tiles first, and refuses downloads over `maxTiles`. Its panel is a dialog for screen readers, which announce the tile
+count and progress as they change; the `minZoom` and `maxZoom` labels name the slider's thumbs. `GeoMapOfflineList`
+lists what is saved and how much storage it uses, refreshing at most every 2 seconds while tiles are being saved. Zoom
+in to a small area before downloading in this example.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<Alert severity="info">
+  Vector layers save their data tiles up to `maxDataZoom` (15 by default) and
+  reuse them at higher zooms, so deep zoom levels cost nothing extra. Layers
+  loading a PMTiles archive can't be saved.
+</Alert>
+
+### Your own download UI
+
+`useGeoMapOffline(layerName?)` provides what the control uses: `estimate`, `download`, `cancel`, `clear`, `progress`,
+and `savedCount`. Without a `layerName` it uses the active base layer.
+
+```tsx
+const offline = useGeoMapOffline("osm");
+
+offline.estimate(12, 14); // tiles needed for the current view
+await offline.download({ minZoom: 12, maxZoom: 14 });
+```
+
+Outside React, `downloadTiles` from `@forest/geomap/utils/geoMapOffline` and the store functions in
+`@forest/geomap/utils/geoMapTileStore` do the same. `@forest/geomap/utils/geoMapTiles`, which counts and lists the tiles an
+area needs, and the tile store don't import Leaflet, so they can also be imported on the server. `geoMapOffline` imports
+Leaflet, so it only runs in the browser. Areas that cross the antimeridian, written with a west edge east of the east
+edge or with longitudes beyond ±180, are split in two (`splitBounds`), so the tiles on both sides are counted and saved.
+
+Downloaded tiles are saved in batches, one transaction each. If a batch can't be saved, for example because the
+browser's storage is full, its tiles count as `failed` rather than `done`, so `done` only counts tiles that are actually
+saved. To save tiles yourself, use `putTiles` for many tiles at once; it resolves once they are committed.
+
+<SeeMore href="/docs/forest-geomap/offline" />

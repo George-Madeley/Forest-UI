@@ -1,0 +1,118 @@
+import CodeBlock from "~/components/code/CodeBlock";
+
+import viteConfig from "./_examples/viteConfig-install?raw";
+
+# Installation
+
+Add Forest GeoMap to a web app that already uses Forest UI.
+
+<Alert severity="info" title="Forest UI comes first">
+  Forest GeoMap is built on Forest UI and lives in the same repository. Follow
+  the [Forest UI installation](/docs/forest-ui/getting-started/Installation)
+  first; the submodule it adds already contains GeoMap.
+</Alert>
+
+## Dependencies
+
+GeoMap draws maps with Leaflet. Install it and its React bindings:
+
+```bash
+yarn add leaflet react-leaflet
+yarn add -D @types/leaflet
+```
+
+Vector layers also need protomaps-leaflet. Skip it if you only use raster, WMS, or WMTS layers:
+
+```bash
+yarn add protomaps-leaflet
+```
+
+## Paths
+
+Point the `@forest/geomap` alias at the submodule, next to `@forest/ui`, in your `tsconfig.json`:
+
+{/* prettier-ignore */}
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@forest/ui/*": [
+        "/path/to/imports/forest-ui/packages/forest-ui/src/*"
+      ],
+      "@forest/geomap/*": [
+        "/path/to/imports/forest-ui/packages/forest-geomap/src/*"
+      ]
+    }
+  },
+  "exclude": [
+    "/path/to/imports/forest-ui/packages/**/*"
+  ]
+}
+```
+
+and in your Vite config:
+
+<CodeBlock language="typescript">{viteConfig}</CodeBlock>
+
+## Stylesheet
+
+Import Leaflet's stylesheet once, for example in your root layout or entry file:
+
+```tsx
+import "leaflet/dist/leaflet.css";
+```
+
+## Theme
+
+GeoMap components can be given default props and style overrides in your MUI theme. To type them, add this import to the
+file that creates your theme:
+
+```typescript
+import type {} from "@forest/geomap/themeCssVarsAugmentation";
+```
+
+To type a single component instead, import its overrides, for example:
+
+```typescript
+import type {} from "@forest/geomap/components/GeoMap/geoMapOverrides";
+```
+
+## Server-side rendering
+
+Leaflet reads `window` as soon as it is imported, so maps must only render in the browser. Single-page apps need nothing
+extra. With Next.js, or React Router with server rendering, load the component containing your map on the client only:
+
+```tsx
+"use client";
+
+import dynamic from "next/dynamic";
+
+const Map = dynamic(() => import("./Map"), { ssr: false });
+```
+
+These modules don't import Leaflet, so they can be imported on the server, e.g. to convert shapes or count tiles in a
+route handler. Import them by their own path, not from `@forest/geomap`:
+
+```typescript
+import { fromGeoJSON, toGeoJSON } from "@forest/geomap/utils/geoMap";
+import {
+  countOfflineTiles,
+  latLngToTile,
+} from "@forest/geomap/utils/geoMapTiles";
+import { tileKey } from "@forest/geomap/utils/geoMapTileStore";
+```
+
+The tile store's functions use IndexedDB, so call them in the browser; importing the module on the server is safe.
+
+You can now import GeoMap components with the `@forest/geomap` alias. Start with the [Map guide](/docs/forest-geomap/map).
+
+The package has no side effects, so bundlers drop the components you don't use, even when importing from `@forest/geomap`
+itself.
+
+Hooks, utilities, contexts and providers can be imported one at a time from their folder, e.g.
+`@forest/geomap/hooks/useGeoMap`, or as a whole category from `@forest/geomap/hooks`, `@forest/geomap/utils`,
+`@forest/geomap/contexts` or `@forest/geomap/providers`. `@forest/geomap/utils` includes `geoMapOffline`, which imports Leaflet,
+so use the single-module paths above on the server.
+
+With Claude Code, the [Claude plugin](/docs/forest-ui/getting-started/ClaudePlugin) covers GeoMap too: `/forest-ui:setup
+geomap` does the steps above.

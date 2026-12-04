@@ -1,0 +1,38 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useArray-usage";
+import usageExample from "./_examples/useArray-usage?raw";
+
+# useArray
+
+The `useArray` hook is a generic wrapper around `useState` which allows the developer to make changes to an array state
+in a immutable manner.
+
+## API
+
+### Usage
+
+The hook takes in a default value which is used to initialize the state. It then returns an object with several
+properties:
+
+- `array` is the current state value,
+- `set` is a function that allows you to set the state to a new value,
+- `push` is a function that will enable you to add an element to the end of the array,
+- `filter` is a function that allows you to filter the array by passing a callback function. Only the item that return a
+  truthy value will be kept, other values will be removed from the array state.
+- `update` is a function that will enable you to update an element at a specific index of the array. An index outside
+  the array leaves it unchanged.
+- `remove` is a function that will allow you to remove an element at a specific index of the array. An index outside
+  the array leaves it unchanged.
+- `clear` is a function that will enable you to clear the array.
+
+All the functions that change the array state use the `setArray` function. Still, they do it in a way that preserves the
+immutability of the state by creating a new array, adding or removing the elements, and then passing it to the setArray
+function.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useArray" />

@@ -1,0 +1,28 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useSize-usage";
+import usageExample from "./_examples/useSize-usage?raw";
+
+# useSize
+
+The `useSize` is a hook that allows a component to track the size of an element, passed as a reference.
+
+## API
+
+### Usage
+
+`useSize` takes one argument, `ref`, which refers to the element you want to track its size.
+
+The `useState` hook initializes an empty object as the size state. The `useEffect` hook is used to observe the element's
+size passed by reference. First, it creates a new instance of `ResizeObserver`, a built-in browser API that allows
+tracking the size of an element. Then, it invokes the callback function passed to it, which updates the size state with
+the `contentRect` property of the entry passed to it.
+
+It returns an object containing the element's size with properties: `width`, `height`, `x`, `y`, etc.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useSize" />

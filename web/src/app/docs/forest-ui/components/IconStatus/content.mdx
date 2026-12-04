@@ -1,0 +1,90 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import DisabledExample from "./_examples/IconStatus-disabled";
+import disabledExample from "./_examples/IconStatus-disabled?raw";
+import IconPositionExample from "./_examples/IconStatus-iconPosition";
+import iconPositionExample from "./_examples/IconStatus-iconPosition?raw";
+import IconSizeExample from "./_examples/IconStatus-iconSize";
+import iconSizeExample from "./_examples/IconStatus-iconSize?raw";
+import SizeExample from "./_examples/IconStatus-size";
+import sizeExample from "./_examples/IconStatus-size?raw";
+import UsageExample from "./_examples/IconStatus-usage";
+import usageExample from "./_examples/IconStatus-usage?raw";
+
+# IconStatus
+
+<MuiEnhancedChip
+  componentName="IconStatus"
+  overridePath="/components/IconStatus/iconStatusOverrides"
+/>
+
+`IconStatus` is a responsive component that renders takes in a heading, caption, icon, and color. The component styles
+the icon to match the given color and organises the layout of the component. Other props, such as `className`, `sx` and
+`data-*` attributes, are passed to the root element.
+
+## API
+
+### Usage
+
+The usage way to use `IconStatus` is to provide the four required props:
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+`IconStatus` takes in one of four colors:
+
+- `"success"` for active or successful operations.
+- `"warning"` for processes that are about to begin.
+- `"error"` for processes that have failed or where an error has occurred.
+- `"disabled"` for inactive process
+
+All of these colors are already apart of the MUI theme.
+
+<Alert severity="warning" title='Be aware of "disabled"'>
+  The `"disabled"` options where a process or operation is inactive. If you want
+  to disable the whole `IconStatus` to inform the user that this
+  process/operation is currently not supported, use the `disabled` prop.
+</Alert>
+
+#### Disabled
+
+You can pass in a `disabled` flag which will style not just the icon but the text to show that the `IconStatus` is
+disabled.
+
+<CodePreview code={disabledExample} language="tsx">
+  <DisabledExample />
+</CodePreview>
+
+#### Size
+
+As the screen size changes, so does the layout of the `IconStatus`. However, the size can be fixed with the `size` prop.
+
+<CodePreview code={sizeExample} language="tsx">
+  <SizeExample />
+</CodePreview>
+
+#### Icon Position and Size
+
+You can also change the position of the icon. By default, it is positioned at the start but it can be position in the
+center or at the end.
+
+<Alert severity="warning" title='Center when size is "small"'>
+  The icon cannot be rendered in the center whilst `size` is `"small"`
+  (implicitly or explicitly defined), instead, the icon is positioned at the
+  start. To resolve this, ensure you set `size` to `"medium"`.
+</Alert>
+
+<CodePreview code={iconPositionExample} language="tsx">
+  <IconPositionExample />
+</CodePreview>
+
+You can also modify the amount of space that is taken up by the icon by using the `iconSize` prop.
+
+<CodePreview code={iconSizeExample} language="tsx">
+  <IconSizeExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/components/IconStatus" />

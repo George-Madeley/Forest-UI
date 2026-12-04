@@ -1,0 +1,48 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useOnMount-usage";
+import usageExample from "./_examples/useOnMount-usage?raw";
+import ResetExample from "./_examples/useOnMount-reset";
+import resetExample from "./_examples/useOnMount-reset?raw";
+
+# useOnMount
+
+The `useOnMount` is a hook that allows a component to run a callback function on mount and never again unless reset.
+
+## API
+
+### Usage
+
+The hook takes in two arguments:
+
+- `callback` is the function that should be called on mount
+- `dependencies` is an array of values that the hook should listen to for changes.
+
+The hook uses a ref, `firstRenderRef`, to track whether the callback has run. The callback runs on mount and sets the
+ref to false, so later dependency changes don't call it again.
+
+A cleanup returned by the callback runs on unmount, or before the callback runs again after a reset. Dependency changes
+leave it set up. Under `StrictMode`, React's simulated unmount in development runs the cleanup and the callback runs
+again, so the component stays set up.
+
+In the following examples, the `useOnMount` hook relies on the `count` variable but it only runs on start up, showing
+the notification. It never runs again despite how many times `count` changes.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+The `useOnMount` hook returns a reset function which, when called, resets the value of the `firstRenderRef` to true so
+that the next time one of the dependencies change, the callback gets run again.
+
+In the following example, once `reset` has been called, the next time `count` change, the callback runs again.
+
+<CodePreview code={resetExample} language="tsx">
+  <ResetExample />
+</CodePreview>
+
+This hook can be helpful in situations where you want to run some logic only on mount and never again unless explicitly
+given permission to do so.
+
+<SeeMore href="/docs/forest-ui/hooks/useOnMount" />

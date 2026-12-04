@@ -27,7 +27,8 @@ If nothing changed, say so and stop.
 | `packages/forest-ui`     | `web/src/app/docs/forest-ui/`     |
 | `packages/forest-geomap` | `web/src/app/docs/forest-geomap/` |
 
-- Default match: `src/<category>/<Name>/...` → `<docs root>/<category>/<Name>/page.tsx`.
+- Default match: `src/<category>/<Name>/...` → `<docs root>/<category>/<Name>/`: its `content.mdx`, or its `page.tsx`
+  for pages not yet moved to MDX.
 - Otherwise look up `extraSources` in `web/scripts/libraries.ts`. It maps a docs route to source paths (relative to
   `src`, no extension) that the page also covers.
 - No match at all: report it as **undocumented** and suggest the closest page.

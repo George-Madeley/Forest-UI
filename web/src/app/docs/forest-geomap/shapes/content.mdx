@@ -1,0 +1,89 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { DrawingExample, EditingExample, UsageExample } from "./_examples";
+import drawingExample from "./_examples/GeoMapShapes-drawing?raw";
+import editingExample from "./_examples/GeoMapShapes-editing?raw";
+import usageExample from "./_examples/GeoMapShapes-usage?raw";
+
+# Shapes & Drawing
+
+<MuiEnhancedChip
+  componentName="GeoMapDrawControl"
+  overridePath="/components/GeoMapDrawControl/geoMapDrawControlOverrides"
+  packageName="@forest/geomap"
+/>
+
+`GeoMapCircle`, `GeoMapPolygon`, `GeoMapPolyline`, and `GeoMapRectangle` draw shapes such as geozones. Users can edit
+them with drag handles and draw new ones with `GeoMapDraw`.
+
+## API
+
+### Usage
+
+Positions are `[latitude, longitude]` pairs and circle radii are in metres. Every shape takes its own `color` (a palette
+key or any CSS colour, primary by default), `dashed`, `weight`, `fillOpacity`, `popup`, `tooltip`, `hidden`, and
+`onClick`. To change the default for every shape of a type, set its `defaultProps` in the theme.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+### Editing
+
+With `editable`, shapes show drag handles and report changes through `onChange` when a handle is dropped. Coordinates
+are not rounded. The shape follows its props, so if `onChange` doesn't update them, the edit is rejected and the handle
+snaps back.
+
+- Circles: drag the centre to move the circle and the east handle to resize it.
+- Polygons and lines: drag a vertex to move it, drag the faded handle between two vertices to add one, and right-click a
+  vertex to delete it. You can also click a vertex to select it, then press Delete or use the draw control's delete
+  button. Adding or deleting a vertex clears that shape's selection. `minVertices` and `maxVertices` limit the vertex
+  count.
+- Rectangles: drag a corner to resize.
+
+Handles also work from the keyboard. Tab moves between them, the arrow keys move the focused handle by 10 pixels (1 with
+Shift), and Enter or Space selects a vertex, ready for Delete. Each handle has a name for screen readers, such as
+"Vertex 2 of 5" or "Insert vertex".
+
+<CodePreview code={editingExample} language="tsx">
+  <EditingExample />
+</CodePreview>
+
+### Drawing
+
+`GeoMapDrawControl` chooses a drawing tool and `GeoMapDraw` lets the user draw it. Finished shapes are passed to
+`onCreate`; store them and render them yourself. `modes` limits the tools on offer.
+
+- Circles and rectangles take two clicks: the centre or a corner, then the edge or opposite corner.
+- Polygons and lines take a click per vertex. Finish by clicking the first vertex (polygons) or the last point (lines),
+  or by pressing Enter.
+- Right-click or Backspace removes the last point. Escape cancels the shape, and a second Escape stops drawing.
+- From the keyboard: choosing a tool in `GeoMapDrawControl` moves focus to the map. Pan with the arrow keys and press
+  Space to add a point at the centre of the map.
+
+`GeoMapFitBoundsControl` (or `useGeoMap().fitFeatures()`) zooms to the shapes and/or devices on the map; like the other
+controls, its button shows its label in a tooltip. `toGeoJSON` and `fromGeoJSON` from `@forest/geomap/utils/geoMap` convert
+shapes; a circle becomes a `Point` with a `radius` property. Shapes have no holes, so `fromGeoJSON` keeps only a
+polygon's outer ring. Shapes that cross the antimeridian (180° longitude) are not split, so their longitudes can fall
+outside -180 to 180.
+
+<CodePreview code={drawingExample} language="tsx">
+  <DrawingExample />
+</CodePreview>
+
+### Custom shapes
+
+`GeoMapHandle`, `GeoMapVertexHandles`, and `useGeoMapShape` provide the handles, styling, and registration the built-in
+shapes use, for building your own editable shapes.
+
+```tsx
+<GeoMapHandle
+  color="#1976d2"
+  position={[51.5, -0.09]}
+  onDragEnd={(position) => setPoint(position)}
+/>
+```
+
+<SeeMore href="/docs/forest-geomap/shapes" />

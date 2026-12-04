@@ -1,0 +1,29 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/Placeholder-usage";
+import usageExample from "./_examples/Placeholder-usage?raw";
+
+# Placeholder
+
+<MuiEnhancedChip
+  componentName="Placeholder"
+  overridePath="/components/Placeholder/placeholderOverrides"
+/>
+
+`Placeholder` **description**
+
+## API
+
+### Usage
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+#### Props
+
+- `children`: the content of the component.
+
+<SeeMore href="/docs/forest-ui/components/Placeholder" />

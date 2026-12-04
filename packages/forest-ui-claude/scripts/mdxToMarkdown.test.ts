@@ -115,10 +115,48 @@ import Usage from "./_examples/Demo-usage";
 </Alert>
 
 <Alert>Untitled</Alert>
+
+<Alert title='Be aware of "disabled"'>Quoted</Alert>
 `)
     ).toBe(
-      "> **Warning: Careful**\n>\n> First line\n> with `code`.\n>\n> Second paragraph.\n\n> **Note**\n>\n> Untitled"
+      '> **Warning: Careful**\n>\n> First line\n> with `code`.\n>\n> Second paragraph.\n\n> **Note**\n>\n> Untitled\n\n> **Note: Be aware of "disabled"**\n>\n> Quoted'
     );
+  });
+
+  it("drops headings left without content", () => {
+    expect(
+      convert(`# Demo
+
+Intro.
+
+## Empty
+
+<SiteOnly>
+  <Tiles />
+</SiteOnly>
+
+## Parent
+
+### Also empty
+
+## Kept
+
+Text.
+
+## Last
+`)
+    ).toBe("# Demo\n\nIntro.\n\n## Kept\n\nText.");
+  });
+
+  it("drops SiteOnly content", () => {
+    expect(
+      convert(`Text.
+
+<SiteOnly>
+  <IconList />
+</SiteOnly>
+`)
+    ).toBe("Text.");
   });
 
   it("drops MuiEnhancedChip and SeeMore", () => {

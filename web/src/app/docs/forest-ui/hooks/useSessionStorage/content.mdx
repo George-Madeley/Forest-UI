@@ -1,0 +1,42 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useSessionStorage-usage";
+import usageExample from "./_examples/useSessionStorage-usage?raw";
+
+# useSessionStorage
+
+The `useSessionStorage` is a hook that keeps a serializable state value in sync with session storage.
+
+<Alert severity="info">
+  If you prefer state to remain in-sync with local storage, please see:
+  [useLocalStorage](/docs/forest-ui/hooks/useLocalStorage)
+</Alert>
+
+## API
+
+### Usage
+
+`useSessionStorage` takes in two arguments:
+
+- `key` is the unique identifier of the state value when stored in session storage,
+- `initialState` the initial value of the state if no found in session storage, or a function returning it. The state
+  type is inferred from it as `useState` does, so `useSessionStorage("count", 0)` holds a `number`. Values are stored
+  as JSON, so `bigint` isn't allowed.
+
+`useSessionStorage` hook returns the state value, the setter, and a method to remove the key-value pair from session
+storage and set the state back to its initial value.
+
+If `useSessionStorage` hook is used in multiple places with the same key, the state values will remain in-sync with each
+other. This also works across tabs. i.e., if the user has multiple tabs of the same app open and makes a state change in
+one of them, all of the tabs will acquire that new state value.
+
+The hook is safe to use in server-rendered pages. During server rendering and hydration it returns `initialState`, and
+the stored value follows immediately after, so server and client markup match. `initialState` is not written to session
+storage until the value is set, and a stored value that is not valid JSON reads as `initialState`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useSessionStorage" />

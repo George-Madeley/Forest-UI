@@ -1,0 +1,30 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useWindowSize-usage";
+import usageExample from "./_examples/useWindowSize-usage?raw";
+
+# useWindowSize
+
+The `useWindowSize` is a hook that allows a component to keep track of the current size of the browser window.
+
+## API
+
+### Usage
+
+The hook returns the width and height of the browser window, read from `window.innerWidth` and `window.innerHeight`, and
+updates them whenever the window is resized.
+
+It is safe to use in server-rendered pages. There is no window on the server, so the width and height are `0` during
+server rendering and while the page hydrates, and the real size follows immediately after.
+
+It returns the `windowSize` object, which contains the current width and height of the browser window.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+This hook can be helpful in situations where you want to make a responsive design and adapt the layout or behavior of a
+component based on the size of the browser window.
+
+<SeeMore href="/docs/forest-ui/hooks/useWindowSize" />

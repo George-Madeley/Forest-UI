@@ -1,0 +1,52 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import usageExample from "./_examples/blocker-usage?raw";
+
+# Blocker
+
+The `Blocker` module is a context-provider-hook system which solves [React Routers `useBlocker`
+issue](https://reactrouter.com/api/hooks/useBlocker) by providing a queue based system for navigational blocking
+conditions.
+
+## API
+
+### Usage
+
+In a standard CSR React Router application, if developer wanted to block a user on navigation given a condition, they
+would need to use [React Routers `useBlocker`](https://reactrouter.com/api/hooks/useBlocker) which blocks the
+navigation. The developer would then need to create a `useEffect` function to listen from when the block occurred. This
+`useEffect` would then need to call an asynchronous function to determine if the blocker should allow navigation to
+proceed or if the blocker should be reset. This is a tedious design but also comes with a serious flaw: only one
+`useBlocker` can be used at any given time. If multiple are used at the same time, unknown problems can occur where
+multiple blocker paths are executes causing incorrect UI or affects.
+
+To solve this, Forest-UI provides this `blocker` module which allows developers to register a blocker condition and
+subscribe to the event of navigation blocking based on their condition.
+
+<CodePreview code={usageExample} language="tsx" />
+
+To get started, you need to first create one instance of `BlockerProvider` in a high-order component near global scope
+allowing any part of your app to access. This provider keeps track of all of the blocking conditions and managers when
+the app should block navigation. Now, you can use `useBlocker` anywhere in your code. This hook requires three
+arguments:
+
+- `tag` is a unique ID for your blocking condition and event. It is used if you want to remove or update your condition
+  and event handler. It is recommended to use the React `useId` hook to create a unique ID,
+- `condition` is a function which when run should return true if the app should block navigation or false otherwise.
+  This function has the same signature as the one given to [React Routers
+  `useBlocker`](<https://reactrouter.com/api/hooks/useBlocker#:~:text=//%20Function%20version-,let%20blocker%20%3D%20useBlocker(,)%3B,-Copy%20code%20to>)
+- `handler` is a function that handles the blocked event. If should return `"proceed"` if the blocker should allow the
+  navigation to proceed, or `"reset"` if the block should reset but prevent navigation. If it throws or rejects, the
+  navigation is reset and the error is logged to the console.
+
+The latest `condition` and `handler` are always used, so they can be inline functions. Calling the returned
+`unsubscribe` removes the blocker until the component remounts or the `tag` changes.
+
+<Alert severity="warning" title="Can only be using in CSR apps">
+  This module can only be used in client-side render application as per the
+  condition laid out by [React Routers
+  `useBlocker`](https://reactrouter.com/api/hooks/useBlocker#:~:text=Allow%20the%20application%20to%20block%20navigations%20within%20the%20SPA%20and%20present%20the%20user%20a%20confirmation%20dialog%20to%20confirm%20the%20navigation.%20Mostly%20used%20to%20avoid%20using%20half%2Dfilled%20form%20data.%20This%20does%20not%20handle%20hard%2Dreloads%20or%20cross%2Dorigin%20navigations.)
+</Alert>
+
+<SeeMore href="/docs/forest-ui/modules/blocker" />

@@ -1,0 +1,21 @@
+import SeeMore from "~/components/SeeMore";
+
+# Retry Async
+
+`retryAsync()` retries the given asynchronous function multiple times until the promise is fulfilled or until the number
+of attempts reaches the number of retries.
+
+## API
+
+### Usage
+
+The function takes in three arguments:
+
+- `fn` is the asynchronous function to call,
+- `retries` is the max number of attempts to retry the given `fn` until giving up. `fn` is always called at least once,
+  even when it is less than 1.
+- `delayMs` is the optional delay in milliseconds between each failed attempt.
+
+`retry()` returns the result of the asynchronous function or error thrown by the function.
+
+<SeeMore href="/docs/forest-ui/utils/retryAsync" />

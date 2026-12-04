@@ -1,0 +1,35 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useUpdateEffect-usage";
+import usageExample from "./_examples/useUpdateEffect-usage?raw";
+
+# useUpdateEffect
+
+The `useUpdateEffect` is a hook that allows a component to run a callback function when a specific dependencies change.
+
+## API
+
+### Usage
+
+The hook takes in two arguments:
+
+- `callback` is the function that should be called when the dependencies change
+- `dependencies` is an array of values that the hook should listen to for changes.
+
+The hook wraps `useEffect`, and a ref records which render's effect ran last. The first run, on mount, only records it.
+Later runs, after a dependency changes, call the callback and return its cleanup.
+
+Under `StrictMode`, React runs mount effects twice in development. The replayed run belongs to the same render, so it is
+skipped as well, and the callback still waits for the first update.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+This hook can be helpful in situations where you want to run some logic only when specific values change and not on the
+initial render. For example, when you want to fetch data from an API after the user has selected a particular option
+from a drop-down menu or when you want to update the position of an element on the screen after the size of the window
+changes.
+
+<SeeMore href="/docs/forest-ui/hooks/useUpdateEffect" />

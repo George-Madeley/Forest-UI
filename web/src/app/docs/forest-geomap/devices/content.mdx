@@ -1,0 +1,52 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { FollowExample, UsageExample } from "./_examples";
+import followExample from "./_examples/GeoMapDevices-follow?raw";
+import usageExample from "./_examples/GeoMapDevices-usage?raw";
+
+# Devices
+
+<MuiEnhancedChip
+  componentName="GeoMapDevice"
+  overridePath="/components/GeoMapDevice/geoMapDeviceOverrides"
+  packageName="@forest/geomap"
+/>
+
+`GeoMapDevice` marks the location of a device. Each device can have its own icon, colour, popup, tooltip, accuracy
+circle, and trail, and the map can follow it as it moves.
+
+## API
+
+### Usage
+
+Give each device a unique `id` and a `position` as `[latitude, longitude]`. When `position` is `null`, for example
+without a GNSS fix, nothing is drawn.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+- `variant` picks the marker: `"pin"` (default), `"puck"` (default when `heading` is set, with an arrow), or `"none"`
+  for the icon alone, rotated by `heading`.
+- `icon` takes any React node, such as an MUI icon. `iconUrl` takes an image, and `tintIcon` recolours a single-colour
+  image to match the device.
+- `color` takes a palette key or any CSS colour. Icons in pins and pucks use a contrasting colour unless `iconColor` is
+  set.
+- `popup` opens on click, `tooltip` shows on hover (or always, with `tooltipPermanent`), and `onClick` reports clicks.
+  The marker is a button named by `title`, or by the tooltip when it is text, or by the `id`.
+- `accuracy` draws a dashed circle with that radius in metres.
+
+### Following a device
+
+Calling `setFocus(id)` from `useGeoMap()`, or pressing `GeoMapFocusControl`, makes the map follow a device. The map
+zooms in to at least `focusZoom` (16 by default) and then pans with each new position. Dragging the map stops following.
+With `autoFocus`, a device is followed whenever it gets a position after having none. `trail` draws the previous
+positions, and `trailLength` limits how many.
+
+<CodePreview code={followExample} language="tsx">
+  <FollowExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-geomap/devices" />

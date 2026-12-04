@@ -1,0 +1,31 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useDebounce-usage";
+import usageExample from "./_examples/useDebounce-usage?raw";
+
+# useDebounce
+
+The `useDebounce` is a hook that allows a component to delay the execution of a callback function for a specified amount
+of time.
+
+## API
+
+### Usage
+
+The hook uses a built-in `useEffect` hook and the `useTimeout` hook. `useDebounce` takes in three arguments:
+
+- `callback` is the function that should be debounced,
+- `delay` is the time in milliseconds that should pass before the callback is invoked.
+- `dependencies` is an array of values that the hook should listen to for changes and re-run the callback if any of the
+  dependencies change.
+
+`useDebounce` hook uses the `useTimeout` hook to create a timeout that will invoke callback function after the specified
+delay. A `useEffect` resets the timeout whenever any dependency changes, and `useTimeout` clears it when the component
+unmounts, so a pending call never fires after unmount.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useDebounce" />

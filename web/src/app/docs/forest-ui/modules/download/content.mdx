@@ -1,0 +1,35 @@
+import SeeMore from "~/components/SeeMore";
+
+# Download
+
+The `Download` module is a context-provider-hook system which enables the developer to automatically download a given
+file.
+
+## API
+
+### Usage
+
+In a standard React CSR app, if a developer wanted to programmatically download a given piece of data to the file
+system, they would construct the BLOB and dynamically create a `<a>` component, attach the BLOBs URL, and click it. This
+works in a purely CSR system where their is no routing. However, React Router v7 Framework does have a routing system
+and this approach will cause a navigation. The only way to prevent this is to use React Routers `<Link />` component.
+Unfortunately, one cannot dynamically create one of these like you can with `<a>`. This context-provider-hook system
+solves this issue by rendering a `<Link />` component in the provider and then providing methods, via the hook, which
+download the given BLOB with the given filename to the computer without causing a re-render.
+
+<Alert severity="warning" title="React Router Framework in no-SSR">
+  If you are using the React Router Framework but have configured the app to not
+  use SSR rendering, you will still need to use this system and the underlying
+  routing system in React Router Framework is fundamentally different from that
+  in the data for declarative routes React Router provide.
+</Alert>
+
+Before you can download files, ensure the `<DownloadProvider />` is placed in a HOC or at the root of your React Router
+app. The `useDownload()` hook returns a `handleDownload()` function which takes in two arguments:
+
+- `link` is the generated link for the BLOB,
+- `filename` is the filename to save the blob as.,
+
+The `handleDownload()` function will return false if the provider fails to download the file from the given link.
+
+<SeeMore href="/docs/forest-ui/modules/download" />

@@ -1,0 +1,50 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { CustomExample, UsageExample } from "./_examples";
+import customExample from "./_examples/GeoMapControls-custom?raw";
+import usageExample from "./_examples/GeoMapControls-usage?raw";
+
+# Controls
+
+<MuiEnhancedChip
+  componentName="GeoMapZoomControl"
+  overridePath="/components/GeoMapZoomControl/geoMapZoomControlOverrides"
+  packageName="@forest/geomap"
+/>
+
+Controls are MUI components placed on the map. Add only the ones you need, wherever you need them.
+
+## API
+
+### Usage
+
+Every control takes a `position`: a corner (`"topleft"`, `"topright"`, `"bottomleft"`, `"bottomright"`), the middle of
+an edge (`"topcenter"`, `"bottomcenter"`, `"middleleft"`, `"middleright"`), or `"none"` to render it in place, outside
+the map, inside the same `GeoMapProvider`. Controls with several buttons also take `orientation`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+- `GeoMapZoomControl`: zoom buttons, disabled at the map's zoom limits.
+- `GeoMapScaleControl`: a scale bar in `"metric"`, `"imperial"`, or `"both"` units. It updates when the map stops moving
+  or zooming, as Leaflet's scale control does.
+- `GeoMapCoordinates`: the position of the map centre or, with `source="cursor"`, the pointer, in `"decimal"`, `"DDM"`,
+  or `"DMS"` format. Use `formatter` for other formats such as MGRS. The readout updates at most once per animation
+  frame.
+- `GeoMapLayerControl` and `GeoMapLoadingIndicator` (Layers), `GeoMapFocusControl` (Devices), `GeoMapDrawControl` and
+  `GeoMapFitBoundsControl` (Shapes & Drawing), and `GeoMapDownloadControl` (Offline Maps) are covered on their own
+  pages.
+
+### Custom controls
+
+Wrap your own UI in `GeoMapControl` to place it on the map. Clicks and scrolls inside it don't reach the map. Read and
+change the map with `useGeoMap()`.
+
+<CodePreview code={customExample} language="tsx">
+  <CustomExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-geomap/controls" />

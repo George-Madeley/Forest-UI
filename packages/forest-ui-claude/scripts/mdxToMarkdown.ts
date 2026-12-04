@@ -70,8 +70,11 @@ function parseElement(source: string, start: number): JsxElement {
   const tag = source.slice(start, tagEnd);
   const name = /^<([A-Za-z][\w.]*)/.exec(tag)?.[1] ?? "";
   const attributes = Object.fromEntries(
-    [...tag.matchAll(/([\w-]+)=(?:"([^"]*)"|\{([^}]*)\})/g)].map(
-      ([, key, text, expression]) => [key, text ?? expression.trim()]
+    [...tag.matchAll(/([\w-]+)=(?:"([^"]*)"|'([^']*)'|\{([^}]*)\})/g)].map(
+      ([, key, double, single, expression]) => [
+        key,
+        double ?? single ?? expression.trim(),
+      ]
     )
   );
   if (tag.endsWith("/>"))
@@ -99,6 +102,38 @@ function dedent(text: string): string {
       .map((line) => /^ */.exec(line)![0].length)
   );
   return lines.map((line) => line.slice(indent)).join("\n");
+}
+
+/**
+ * Removes headings left without content, e.g. when all of a section was
+ * `SiteOnly`: those followed by a heading of the same or a higher level, or by
+ * the end of the page.
+ */
+function dropEmptySections(markdown: string): string {
+  const lines = markdown.split("\n");
+  const level = (line: string) => /^(#{1,6}) /.exec(line)?.[1].length ?? 0;
+  const inFence = (() => {
+    let fenced = false;
+    return lines.map((line) => {
+      const wasFenced = fenced;
+      if (/^(`{3,}|~{3,})/.test(line)) fenced = !fenced;
+      return wasFenced || fenced;
+    });
+  })();
+  const kept = lines.filter((line, index) => {
+    const own = inFence[index] ? 0 : level(line);
+    if (!own) return true;
+    const next = lines.findIndex(
+      (other, at) => at > index && other.trim() !== ""
+    );
+    return (
+      next >= 0 &&
+      (inFence[next] || !level(lines[next]) || level(lines[next]) > own)
+    );
+  });
+  return kept.length === lines.length
+    ? markdown
+    : dropEmptySections(kept.join("\n"));
 }
 
 function fence(code: string, language: string): string {
@@ -168,6 +203,7 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
       }
       case "MuiEnhancedChip":
       case "SeeMore":
+      case "SiteOnly":
         return "";
       default:
         throw new Error(
@@ -241,8 +277,7 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
   }
 
   flushProse();
-  return blocks
-    .join("")
+  return dropEmptySections(blocks.join(""))
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

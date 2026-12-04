@@ -1,0 +1,60 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { ProviderExample, UsageExample } from "./_examples";
+import providerExample from "./_examples/GeoMap-provider?raw";
+import usageExample from "./_examples/GeoMap-usage?raw";
+
+# Map
+
+<MuiEnhancedChip
+  componentName="GeoMap"
+  overridePath="/components/GeoMap/geoMapOverrides"
+  packageName="@forest/geomap"
+/>
+
+`GeoMap` renders the map. Add the layers, devices, shapes, and controls you need as its children, and share its state
+with the rest of your app through `GeoMapProvider`.
+
+## API
+
+### Usage
+
+A map needs at least one layer. `center` and `zoom` set the initial view only; move the map later through
+`useGeoMap().map`. With `scrollWheelZoom="focus"`, the scroll wheel only zooms once the map has been clicked, so the
+page can scroll past it. Unlike `center` and `zoom`, `scrollWheelZoom` can be changed after the map is created.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+Other props:
+
+- `minZoom` and `maxZoom` limit zooming (default 2 and 18), and `maxBounds` stops the user panning off the edge of the
+  world. Pass `false` to remove it.
+- The map is 400px tall by default. Change it with `sx`.
+- `zoomControl` shows Leaflet's own zoom buttons. Prefer `GeoMapZoomControl`, which follows the theme.
+- `attributionPrefix` changes the text before the layer attributions, and `mapOptions` passes any other Leaflet map
+  option.
+
+### Shared state
+
+`GeoMapProvider` holds the map's state. Wrap a `GeoMap` and any of your own UI in one provider to control the map from
+outside it, and read the state with `useGeoMap()`. A `GeoMap` without a provider creates its own.
+
+<CodePreview code={providerExample} language="tsx">
+  <ProviderExample />
+</CodePreview>
+
+`useGeoMap()` returns:
+
+- `map`: the Leaflet map, or `null` until it has mounted.
+- `baseLayer`, `focus`, and `drawMode` with their setters: the active base layer, the followed device, and the drawing
+  tool. Each can be controlled from the provider, e.g. `focus` with `onFocusChange`. The setters keep the same identity
+  across renders, even when the change callbacks are inline functions.
+- `layers`: the registered layers.
+- `fitFeatures()`: fits shapes and/or devices into view.
+- `selectedVertex` and `deleteSelectedVertex()`: the vertex selected on an editable shape.
+
+<SeeMore href="/docs/forest-geomap/map" />

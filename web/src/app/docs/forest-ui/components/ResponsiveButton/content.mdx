@@ -1,0 +1,37 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/ResponsiveButton-usage";
+import usageExample from "./_examples/ResponsiveButton-usage?raw";
+
+# ResponsiveButton
+
+<MuiEnhancedChip
+  componentName="ResponsiveButton"
+  overridePath="/components/ResponsiveButton/responsiveButtonOverrides"
+/>
+
+The `ResponsiveButton` is a button that adapts between a Material UI `Button` and a `IconButton` based on the window
+size.
+
+## API
+
+### usage
+
+The `ResponsiveButton` extends the the common props between Material UI's `Button` and `IconButton` components.
+`ResponsiveButton` requires the developer to provide the following props:
+
+- `Icon` the icon to use for both buttons. As `ResponsiveButton` adapts into an `IconButton`, and Icon is required. Note
+  that when `ResponsiveButton` is in the `BUtton` form, the `Icon` is rendered at the start.
+- `breakpoint` is the size to switch from `Button` to `IconButton` and vice versa.
+- `children` The child for the Button and the title for the tooltip for the IconButton
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+`ResponsiveButton` also exposes a `slotProps.tooltip` prop which allows the developer to pass props to the `Tooltip`
+component. The icon-only button is named after `title` for screen readers.
+
+<SeeMore href="/docs/forest-ui/components/ResponsiveButton" />

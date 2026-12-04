@@ -1,0 +1,78 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/PhoneField-usage";
+import usageExample from "./_examples/PhoneField-usage?raw";
+import ValidateExample from "./_examples/PhoneField-validation";
+import validateExample from "./_examples/PhoneField-validation?raw";
+
+# PhoneField
+
+<MuiEnhancedChip
+  componentName="PhoneField"
+  overridePath="/components/PhoneField/phoneFieldOverrides"
+/>
+
+The `PhoneField` is an expansion upon the Material UI `TextField`. `PhoneField` extends all of the `TextField` props but
+adds the ability to show a dropdown to select the country area code.
+
+## API
+
+### Usage
+
+Rendering the `PhoneField` shows a `TextField` component with a `Select` as its start adornment. Clicking this `Select`
+allows the user to select the area code for their phone number. This `Select` renders the countries in alphabetical
+order and is searchable using the keyboard.
+
+Digits typed without a leading `+` are read as a number in the selected country, so typing `7700900123` with the UK
+selected gives `+447700900123`. Leave out the country's trunk prefix (the leading `0` in the UK), or type the number in
+international form. A `ref` reaches the `<input>`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<Alert severity="info" title="Requirements">
+To render the component correctly, you will need to add `"react-international-phone/style.css"` to you imports, which
+comes from the `react-international-phone` library:
+
+```tsx
+import "react-international-phone/style.css";
+```
+
+or to the `<link>` in you HTML file:
+
+```tsx
+<link rel="stylesheet" href="react-international-phone/style.css" />
+```
+
+</Alert>
+
+### Validate PhoneField
+
+The `react-international-phone` library recommends using the `google-libphonenumber` library to validate the entered
+phone number. This can be integrated into a for management library such as `react-hook-form`:
+
+<CodePreview code={validateExample} language="tsx">
+  <ValidateExample />
+</CodePreview>
+
+### Serve Maps Locally
+
+The `react-international-phone` library fetches the maps from an external API. This can cause issues when the web app is
+hosted behind a reverse proxy. To remediate this issue, `PhoneField` provides a `src` prop to specify an alternative URL
+source to fetch the flags from. This can be set to the `%PUBLIC%` folder URL relative to your project.
+
+To serve the maps from the `%PUBLIC%` folder, you will need to download all the maps first. `Forest-UI` provides a script
+in the `./scripts` directory called `downloadFlags.ts` which, when run, will download all the required flags to a
+specified output directory:
+
+```bash
+ts-node downloadFlags.ts -o %PUBLIC%/images
+```
+
+In the example above, the svg maps are then downloaded to the `%PUBLIC%/images` directory. In this case, you would set
+the `src` prop to `/images`.
+
+<SeeMore href="/docs/forest-ui/components/PhoneField" />

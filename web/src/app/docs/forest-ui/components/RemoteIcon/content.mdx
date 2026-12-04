@@ -1,0 +1,81 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import CacheExample from "./_examples/RemoteIcon-cache";
+import cacheExample from "./_examples/RemoteIcon-cache?raw";
+import StatesExample from "./_examples/RemoteIcon-states";
+import statesExample from "./_examples/RemoteIcon-states?raw";
+import StylingExample from "./_examples/RemoteIcon-styling";
+import stylingExample from "./_examples/RemoteIcon-styling?raw";
+import UsageExample from "./_examples/RemoteIcon-usage";
+import usageExample from "./_examples/RemoteIcon-usage?raw";
+
+# RemoteIcon
+
+<MuiEnhancedChip
+  componentName="RemoteIcon"
+  overridePath="/components/RemoteIcon/remoteIconOverrides"
+/>
+
+`RemoteIcon` fetches an SVG from a URL and renders its `<path>` elements inside a Material UI `SvgIcon`. Use it for
+icons that are only known at runtime, such as icons served by a backend or a plugin, so they still follow the theme's
+icon colors and sizes.
+
+## API
+
+### Usage
+
+Pass the location of the SVG with the `url` prop and a `cache` to share fetched icons between components.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+The SVG should:
+
+- Use a `0 0 24 24` view box, like Material icons.
+- Draw the icon with `<path>` elements only. Other shapes, such as `<circle>`, are ignored.
+
+<Alert severity="info" title="Only path geometry is kept">
+  Only the `d` and `fill-rule` attributes of each path are rendered. Styles,
+  colors and event handlers in the SVG are dropped, so the icon takes its color
+  from the theme and a remote SVG cannot run scripts.
+</Alert>
+
+#### Color and Size
+
+`RemoteIcon` accepts every `SvgIcon` prop, so `color`, `fontSize` and `sx` work the same as on any Material UI icon.
+
+<CodePreview code={stylingExample} language="tsx">
+  <StylingExample />
+</CodePreview>
+
+#### Loading and Fallback
+
+`loading` is rendered while the SVG is being fetched and `fallback` when the request fails or the SVG has no paths. Both
+render nothing by default.
+
+<CodePreview code={statesExample} language="tsx">
+  <StatesExample />
+</CodePreview>
+
+#### Cache
+
+The `cache` prop takes any object with `get` and `set` methods matching `RemoteIconCache`, so a plain `Map` works. Every
+`RemoteIcon` given the same cache fetches each URL only once. Without a cache, the icon is fetched every time the
+component mounts or its `url` changes.
+
+<Alert severity="warning" title="Keep the cache stable">
+  Create the cache once, at module level or with `useMemo` / `useRef`. A cache
+  created during render is new on every render, so the icon is fetched again
+  each time.
+</Alert>
+
+Failed requests are not cached, so they are retried the next time the icon mounts.
+
+<CodePreview code={cacheExample} language="tsx">
+  <CacheExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/components/RemoteIcon" />

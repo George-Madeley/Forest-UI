@@ -1,0 +1,27 @@
+import SeeMore from "~/components/SeeMore";
+
+# Is HTML
+
+`isHtml()` checks whether a string contains raw HTML markup, for example before deciding to render it as HTML or as
+text.
+
+## API
+
+### Usage
+
+```tsx
+import { isHtml } from "@forest/ui";
+
+isHtml("<p>Hello</p>"); // true
+isHtml("a < b and c > d"); // false
+```
+
+The input is parsed with `DOMParser`, so the function must run in the browser. It returns `true` when:
+
+- it contains a doctype or an `html`, `head` or `body` tag,
+- the parsed body contains a common tag (`div`, `p`, `a`, `br`, `table`, headings, lists, ...), or
+- it contains at least three elements.
+
+Empty strings and text without angle brackets return `false`.
+
+<SeeMore href="/docs/forest-ui/utils/isHtml" />

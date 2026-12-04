@@ -1,0 +1,25 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/usePrevious-usage";
+import usageExample from "./_examples/usePrevious-usage?raw";
+
+# usePrevious
+
+The `usePrevious` is a hook that allows a component to keep track of the previous value of a variable.
+
+## API
+
+### Usage
+
+`useEventListener` takes in an argument `value`, which is the current value of the variable. Then, it creates two refs,
+one called `currentRef`, which holds the present value of the variable, and another called `previousRef`, which has the
+previous value of the variable. The hook compares the current value with the previous value. If it's different, it
+updates the `previousRef` with the current value and the `currentRef` with the new value. Then, it returns the
+`previousRef.current`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/usePrevious" />

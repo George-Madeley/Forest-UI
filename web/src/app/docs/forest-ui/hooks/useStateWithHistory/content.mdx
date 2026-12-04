@@ -1,0 +1,46 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useStateWithHistory-usage";
+import usageExample from "./_examples/useStateWithHistory-usage?raw";
+
+# useStateWithHistory
+
+The `useStateWithHistory` is a hook that allows a component to keep track of a state's history.
+
+## API
+
+### Usage
+
+`useStateWithHistory` takes two arguments:
+
+- `defaultValue` is the initial value of the state. The state type is inferred from it as `useState` does, so
+  `useStateWithHistory(0)` holds a `number`.
+- `capacity` is an optional argument that sets the maximum number of states that should be stored in history.
+
+The hook creates two refs, one called `historyRef` that holds an array of the state's history, and another called
+`pointerRef` that has the current pointer of the history. It also creates three callback functions: `set`, `back`, and
+`forward`. The `set` function is used to set the state, it works similarly to the built-in setState function, but it
+also keeps track of the state's history by adding the new value to the history array and updating the `pointerRef`. The
+function can take a value or a callback function that receives the current state as an argument. The function also
+ensures that the history array's capacity is not exceeded by removing the oldest element.
+
+The `back` function navigates the previous state in history. It decrements the `pointerRef` and updates the state with
+the earlier value of the history array.
+
+The `forward` function navigates the next state in history. It increments the pointerRef and updates the state with the
+next value in the history array.
+
+The `go` function navigates a specific state in history. It sets the pointerRef to the index passed as an argument and
+updates the state with the value at that index in the history array.
+
+The hook returns an array with two elements:
+
+- The current state value,
+- An object that contains the history array, the pointer, and the functions `set`, `back`, `forward`, and `go`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+<SeeMore href="/docs/forest-ui/hooks/useStateWithHistory" />

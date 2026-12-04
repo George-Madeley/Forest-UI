@@ -1,0 +1,136 @@
+import CodePreview from "~/components/code/CodePreview";
+import SeeMore from "~/components/SeeMore";
+
+import AddExample from "./_examples/Noti-add";
+import addExample from "./_examples/Noti-add?raw";
+import AddErrorExample from "./_examples/Noti-addError";
+import addErrorExample from "./_examples/Noti-addError?raw";
+import CloseExample from "./_examples/Noti-close";
+import closeExample from "./_examples/Noti-close?raw";
+import DrawerExample from "./_examples/Noti-drawer";
+import drawerExample from "./_examples/Noti-drawer?raw";
+
+# Noti
+
+Noti (the prefix of notification) is a notification system designed on top of Notistack provided the ability the _cache_
+already seen Notis (notifications).
+
+## API
+
+### Setup
+
+The Noti system extends NotiStacks system by creating two areas: the staging area and the committed area. When a
+notification is fired, it lands in the staging area. This area should already be familiar with you if you've already
+used NotiStack or Material UI notifications. This is the area when notifications appear for a given amount of time then
+automatically disappear. Once the notification leaves the staging area, it is either discarded or it is sent to the
+committed area. The committed area stores all notification until a user manually clears it. This is useful if you want
+show a notification drawer to the user for important notification.
+
+The Noti system consists of two parts:
+
+- `NotiProvider` is a component that provides the state and means to mutate the state to all of its children,
+- `useNoti` is a hook that gives the component access to the items provided by `NotiProvider`
+
+To start using the Noti system, you first need to create an instance of the `NotiProvider`. Once provided, any child
+component can use the `useNoti` hook to gain access to the `notiContext` that the `NotiProvider` provides. If a
+component that is not a child of the `NotiProvider` attempts to uses the `useNoti` hook, a runtime error will occur,
+therefore, it is recommend to place the `NotiProvider` at the root of your app.
+
+### `NotiProvider`
+
+#### Noti Drawer
+
+On top of holding the Noti state, the `NotiProvider` also provides an in-built Noti drawer to house all of the committed
+Notis. The `useNoti` hook provides to means to toggle the open state of this drawer. Escape, a click on the backdrop
+and the close button all close it, and timestamps are shown in the user's locale.
+
+<CodePreview code={drawerExample} language="tsx">
+  <DrawerExample />
+</CodePreview>
+
+#### Notistack
+
+This component wraps around Notistacks `SnackbarProvider` and also extends its props, therefore, if you are already
+using Notistacks `SnackbarProvider`, you can simple replace it with `NotiProvider` and all of the props will transfer
+across.
+
+<Alert severity="warning" title="SnackbarProvider excluded props">
+`NotiProvider` extends all the `SnackbarProvider` props apart from `ref` and `components`:
+
+- `ref`: The `ref` instance is used by the `NotiProvider` component, however, the `ref` can be accessed by the
+  `useNoti` hook,
+- `components`: `NotiProvider` uses the `components` hook to replace the default Notistack notification style with a
+  Material UI `Alert`. This component is customizable via the Material UI theme.
+
+</Alert>
+
+In addition to providing the same props as the `SnackbarProvider`, `NotiProvider` also provides two additional props:
+
+- `disableCommitArea` if true, prevents all notifications from being added the commit area. toggling the value to tue
+  will also erase all notifications in the committed area.
+- `disableNotiDrawer` if true, the in-built notification drawer will be disabled and never open. The developer can still
+  use the in-built drawer state to manage the open state of their own notification drawer/menu.
+- `scrollOffset` Notification staging area positional offsets. Uses if you need to make sure the staging area does not
+  overlap certain sections of the UI such as navigational bars. When unset, no scroll listener or DOM observer is
+  attached.
+
+### `useNoti`
+
+#### Add Notification
+
+`useNoti` returns an object consisting of multiple different methods and variables. One such method is `addNoti()` which
+provides the developer with the ability to added a notification. This function takes in either a `string` or a
+`ReactNode`.
+
+<CodePreview code={addExample} language="tsx">
+  <AddExample />
+</CodePreview>
+
+`useNoti` takes in a second optional argument `options` which extends the `enqueueSnackbar()` options from Notistack.
+Therefore, if you already use `enqueueSnackbar` throughout your code, this can be easily replaced with `useNoti`. The
+`options` also provides additional options outside of those provided by NotiStack. These include:
+
+- `commit`: Whether to stage the notification in the stage area. This is used if you want to move notification s to a
+  notification drawer after they have been displayed,
+- `onLeave`: A callback that gets called when the notification leaves the screen, once its exit transition has
+  finished.
+- `onClick`: An onClick callback to call when the user clicks the notification. Works regardless if in the staging or
+  committed area.
+- `html`: Renders a string message as HTML. Without it, strings are shown as plain text, even if they contain markup.
+
+<Alert severity="warning">
+  Only set `html` for content you control. Rendering strings from users or
+  servers as HTML lets them inject scripts.
+</Alert>
+
+#### Add Error Notification
+
+There are sometimes instances where you may want to display an error notification produces by catching an error. This
+can be tricky to do in a type-safe way as most errors are of type `unknown`. As a result, you would need to manually
+check the type of the error, see if its not null, then check if a given key exist in the type and finally check if value
+associated with the key is not null. This can be difficult to do over and over again, therefore, `useNoti` provides a
+`addErrorNoti()` function which takes in a type `unknown`. The function performs all of the type checking for you and
+aims to display the error code and message. A thrown string or other primitive is shown as the message. The message
+is always shown as plain text.
+
+<CodePreview code={addErrorExample} language="tsx">
+  <AddErrorExample />
+</CodePreview>
+
+#### Close Notification
+
+Both `addNoti()` and `addErrorNoti()` return a unique identifier to the added Noti. This id can be passed to
+`closeNoti()` to programmatically close the Noti instead of the waiting for the user or the timeout. Closing a Noti just
+removes it from the staging area. To _remove_ a notification from the committed area, use `removeNoti()`. If not key is
+provided, all staged Notification will be closed.
+
+<CodePreview code={closeExample} language="tsx">
+  <CloseExample />
+</CodePreview>
+
+#### Remove Notification
+
+To remove a noti from the committed area, the id returned by either `addNoti()` or `addErrorNoti()` can be passed to
+`removeNoti()`. If not key is provided, all committed Notification will be closed.
+
+<SeeMore href="/docs/forest-ui/modules/noti" />

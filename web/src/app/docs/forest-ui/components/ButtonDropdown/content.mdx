@@ -1,0 +1,78 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import SizeExample from "./_examples/ButtonDropdown-size";
+import sizeExample from "./_examples/ButtonDropdown-size?raw";
+import UsageExample from "./_examples/ButtonDropdown-usage";
+import usageExample from "./_examples/ButtonDropdown-usage?raw";
+import VariantsExample from "./_examples/ButtonDropdown-variants";
+import variantsExample from "./_examples/ButtonDropdown-variants?raw";
+
+# ButtonDropdown
+
+<MuiEnhancedChip
+  componentName="ButtonDropdown"
+  overridePath="/components/ButtonDropdown/buttonDropdownOverrides"
+/>
+
+`ButtonDropdown` is a button with a menu of actions. The button runs the action that was chosen last, and shows that
+action's icon, so the most used action is one click away. Use it where several actions belong together, such as adding
+different kinds of device.
+
+## API
+
+### Usage
+
+Give the component a list of `options`. Each option has a `label`, an `icon` and an `onSelect` action. The first option
+is the one the button starts with.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+Choosing an option:
+
+- From the menu, which runs the option's `onSelect` and makes it the one the button starts with.
+- By clicking the main button, which runs the current option again.
+
+The menu is as wide as the button, or as wide as its longest label, whichever is larger. It opens from the right edge of
+the button. Escape closes it and returns focus to the toggle, which reports whether the menu is open with
+`aria-expanded`.
+
+#### Variants
+
+`variant` takes the same values as a Material UI `Button`: `text` (the default), `outlined` and `contained`. The
+`color`, `disabled` and `fullWidth` props work the same way too.
+
+<CodePreview code={variantsExample} language="tsx">
+  <VariantsExample />
+</CodePreview>
+
+#### Size
+
+With `size="medium"`, the main button shows the icon and the label. With `size="small"` it shows only the icon, and the
+label is shown in a tooltip. The menu always shows the labels.
+
+`size` also takes sizes keyed by breakpoint, such as `{ xs: "small", sm: "medium" }`. A size applies from its breakpoint
+up, until the next breakpoint that has one. This keeps the icon-only button on small screens, where the toolbar has less
+room.
+
+<CodePreview code={sizeExample} language="tsx">
+  <SizeExample />
+</CodePreview>
+
+<Alert severity="info" title="Icons are the only label on small screens">
+  Give every option a clear icon, because the icon is all that shows at the
+  `small` size.
+</Alert>
+
+#### Props
+
+- `options`: the actions the menu offers.
+- `size`: `medium` or `small`, or sizes keyed by breakpoint. Defaults to `medium`.
+- `defaultOption`: the index of the option the button starts with. Defaults to `0`.
+- `variant`, `color`, `disabled` and `fullWidth`: as for a Material UI button group.
+- `loading`: shows a loading indicator on the main button.
+
+<SeeMore href="/docs/forest-ui/components/ButtonDropdown" />

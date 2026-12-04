@@ -1,0 +1,86 @@
+import CodePreview from "~/components/code/CodePreview";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import { ServicesExample, UsageExample, VectorExample } from "./_examples";
+import servicesExample from "./_examples/GeoMapLayers-services?raw";
+import usageExample from "./_examples/GeoMapLayers-usage?raw";
+import vectorExample from "./_examples/GeoMapLayers-vector?raw";
+
+# Layers
+
+<MuiEnhancedChip
+  componentName="GeoMapLayerControl"
+  overridePath="/components/GeoMapLayerControl/geoMapLayerControlOverrides"
+  packageName="@forest/geomap"
+/>
+
+Layers draw the map itself. Render them inside a `GeoMap`. One base layer is shown at a time, and overlays are drawn on
+top of it. Switching layers never removes devices or shapes.
+
+## API
+
+### Usage
+
+Give every layer a unique `name` and a `title` for the layer control. A second layer with the same name replaces the
+first and logs a warning. The first base layer is shown until the user (or `setBaseLayer`) picks another. Set
+`base={false}` to make an overlay, which the layer control can show and hide. Screen readers announce the control's base
+layers as radio items and its overlays as checkbox items, each with whether it is selected. `GeoMapLoadingIndicator`
+shows a progress bar while tiles load, named "Loading map tiles" for screen readers unless you pass an `aria-label`.
+
+<CodePreview code={usageExample} language="tsx">
+  <UsageExample />
+</CodePreview>
+
+Every layer accepts:
+
+- `attribution`, `minZoom`, `maxZoom`, `opacity`, and `zIndex`.
+- `visible`, `defaultVisible`, and `onVisibleChange` for overlays.
+- `offline` to load tiles saved for offline use. See Offline Maps.
+
+`GeoMapRasterLayer` loads XYZ image tiles. Its `url` supports `{s}`, `{z}`, `{x}`, and `{y}`, with `subdomains`,
+`maxNativeZoom`, `tileSize`, and `tms`. Offline downloads build the same URLs Leaflet does, including `{r}`, `{-y}`,
+`zoomOffset`, `zoomReverse`, and `detectRetina`.
+
+### WMS and WMTS
+
+`GeoMapWmsLayer` requests images from a Web Map Service with `layers`, `styles`, `format`, `transparent`, `version`, and
+extra `params`. Requests use the map's projection (EPSG:3857); for servers that only support EPSG:4326 pass
+`crs={CRS.EPSG4326}` from Leaflet.
+
+`GeoMapWmtsLayer` requests tiles from a Web Map Tile Service with `layer`, `tileMatrixSet`, `style`, and `format`. Use
+`requestEncoding="REST"` with the `ResourceURL` template from the capabilities document, and `tileMatrix` when tile
+matrix identifiers are not plain zoom numbers. The tile matrix set must use the Web Mercator grid.
+
+<CodePreview code={servicesExample} language="tsx">
+  <ServicesExample />
+</CodePreview>
+
+### Vector
+
+`GeoMapVectorLayer` draws vector tiles with protomaps-leaflet, from a PMTiles archive or a `{z}/{x}/{y}` URL using the
+Protomaps basemap schema. It switches between the light and dark `flavor` with the MUI colour scheme. Set `flavor` to
+`"white"`, `"grayscale"`, or `"black"`, or style it yourself with `paintRules` and `labelRules`.
+
+<CodePreview code={vectorExample} language="tsx">
+  <VectorExample />
+</CodePreview>
+
+<Alert severity="info">
+  `paintRules`, `labelRules`, and WMTS `tileMatrix` recreate the layer when they
+  change, so memoise them.
+</Alert>
+
+### Custom layers
+
+Register any Leaflet layer with `useGeoMapLayer` to include it in the layer control:
+
+```tsx
+function HeatLayer(props: GeoMapLayerProps) {
+  const layer = useMemo(() => createMyLeafletLayer(), []);
+  useGeoMapLayer(layer, "raster", { base: false, ...props });
+  return null;
+}
+```
+
+<SeeMore href="/docs/forest-geomap/layers" />

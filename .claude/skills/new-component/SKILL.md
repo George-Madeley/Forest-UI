@@ -68,9 +68,13 @@ Fill the templates in `templates/docs/`:
 | ------------------- | ------------------------------------------------------------------------- |
 | `item.tsx`          | `web/src/app/docs/forest-ui/components/<Name>/item.tsx`                   |
 | `page.tsx`          | `web/src/app/docs/forest-ui/components/<Name>/page.tsx`                   |
+| `content.mdx`       | `web/src/app/docs/forest-ui/components/<Name>/content.mdx`                |
 | `example-usage.tsx` | `web/src/app/docs/forest-ui/components/<Name>/_examples/<Name>-usage.tsx` |
 
 - Pick a fitting `@mui/icons-material` icon for `item.tsx`.
+- Write the page's prose in `content.mdx`; `page.tsx` only exports its metadata. Keep JSX block-level (on its own
+  lines): the forest-ui Claude plugin turns the page into a markdown guide and fails on inline JSX or components it has
+  no mapping for (see CLAUDE.md).
 - Import `<name>NavItem` in `web/src/app/docs/forest-ui/components/item.tsx` and add it to `children` (the list is sorted at
   runtime, so position doesn't matter).
 - If the component spans several source folders (contexts, hooks, utils), add them under the page's route in
