@@ -53,6 +53,21 @@ const components: MDXComponents = {
   ),
   p: ({ children }) => <Typography>{children}</Typography>,
   ul: ({ children }) => <List dense>{children}</List>,
+  // `li` renders a bullet, which numbered lists swap for the list's numbers.
+  ol: ({ children }) => (
+    <List
+      component="ol"
+      dense
+      sx={{
+        pl: 3,
+        listStyleType: "decimal",
+        "& > li": { display: "list-item" },
+        "& > li > .MuiListItemIcon-root": { display: "none" },
+      }}
+    >
+      {children}
+    </List>
+  ),
   li: ({ children }) => (
     <BulletListItem>
       <Typography component="div">{children}</Typography>

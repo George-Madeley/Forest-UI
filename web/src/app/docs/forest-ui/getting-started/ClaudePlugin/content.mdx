@@ -1,0 +1,47 @@
+# Claude Plugin
+
+The forest-ui submodule ships a Claude Code plugin, `forest-ui`, that teaches Claude to use Forest UI and Forest GeoMap
+in your app. It reads the docs of the exact version your submodule is on, sets the libraries up, upgrades them, and
+stops Claude from editing the submodule.
+
+## Requirements
+
+- The forest-ui submodule, added as described in [Installation](/docs/forest-ui/getting-started/Installation).
+- Node 22.18 or later, which runs the plugin's hooks.
+- `typescript` and `tsx` as dev dependencies of your project, to generate the plugin's docs:
+
+```bash
+yarn add -D typescript tsx
+```
+
+## Loading the plugin
+
+The plugin is the `packages/forest-ui-claude` folder of the submodule. Start Claude Code with it:
+
+```bash
+claude --plugin-dir /path/to/imports/forest-ui/packages/forest-ui-claude
+```
+
+Then, in Claude Code:
+
+1. Run `/forest-ui:init` to generate the docs the plugin reads. They are built from the submodule's source, so they
+   match your version, and the submodule's git ignores them.
+2. Run `/forest-ui:setup` to set up a project that doesn't use the libraries yet, or `/forest-ui:setup geomap` to include
+   GeoMap.
+
+## Skills
+
+- `forest-ui` and `forest-geomap`: Claude uses these on its own whenever it writes code with the libraries. They hold the
+  rules of each library, and point Claude at the generated guides and API reference.
+- `/forest-ui:init`: generates the docs. Run it again after moving the submodule, unless `/forest-ui:upgrade` did.
+- `/forest-ui:setup`: adds the TypeScript paths and bundler aliases, installs missing peer dependencies, wraps the app
+  in the `AppProvider` for your router, and keeps linters and formatters out of the submodule.
+- `/forest-ui:upgrade [version]`: moves the submodule to a release (the latest by default), lists the breaking changes
+  since your version, regenerates the docs, and updates your code for them.
+
+## Hooks
+
+- Before Claude edits a file, the plugin blocks the edit if the file is in the forest-ui submodule. Changes to the
+  libraries belong in the forest-ui repo.
+- When a session starts, the plugin warns if a peer dependency is missing or outside the range the libraries need,
+  or if the generated docs are missing or were built from another version of the submodule.

@@ -150,6 +150,14 @@ import { tileKey } from "@forest/geomap/utils/geoMapTileStore";`}
         which imports Leaflet, so use the single-module paths above on the
         server.
       </Typography>
+      <Typography>
+        With Claude Code, the{" "}
+        <Link href="/docs/forest-ui/getting-started/ClaudePlugin">
+          Claude plugin
+        </Link>{" "}
+        covers GeoMap too: <Code>/forest-ui:setup geomap</Code> does the steps
+        above.
+      </Typography>
     </Stack>
   );
 }
