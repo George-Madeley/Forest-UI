@@ -97,6 +97,8 @@ describe("GeoMapRasterLayer", () => {
   it.each<[string, string | string[], string | string[]]>([
     ["a string of letters", "xyz", ["x", "y", "z"]],
     ["a list", ["t1", "t2"], ["t1", "t2"]],
+    ["a one-item list", ["tiles"], ["tiles"]],
+    ["a comma-separated string", "t1,t2", ["t1", "t2"]],
   ])("accepts subdomains as %s", async (_name, subdomains, expected) => {
     expect(
       (await renderLayer({ subdomains })).layer().options.subdomains

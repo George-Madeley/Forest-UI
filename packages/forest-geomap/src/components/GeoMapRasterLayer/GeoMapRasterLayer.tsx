@@ -46,6 +46,20 @@ export interface GeoMapRasterLayerProps extends GeoMapLayerProps {
 }
 
 /**
+ * Reads `subdomains` back from its memoisation key. A list is passed to
+ * Leaflet as a list, even with one item; a comma-separated string is split.
+ * @param key - `subdomains` as JSON.
+ * @returns The subdomains for Leaflet.
+ */
+function parseSubdomains(key: string): string | string[] {
+  /** The subdomains as given. */
+  const value: string | string[] = JSON.parse(key);
+  return typeof value === "string" && value.includes(",")
+    ? value.split(",")
+    : value;
+}
+
+/**
  * An XYZ raster tile layer, such as OpenStreetMap. Render inside a `GeoMap` or
  * `GeoMapProvider`.
  */
@@ -58,8 +72,8 @@ export default function GeoMapRasterLayer(inProps: GeoMapRasterLayerProps) {
   /** Layer options, destructured for memoisation. */
   const { url, attribution, minZoom, maxZoom, maxNativeZoom, tileSize, tms } =
     themedProps;
-  /** `subdomains` as a stable string for memoisation. */
-  const subdomains = [themedProps.subdomains ?? "abc"].flat().join(",");
+  /** `subdomains` as a stable string for memoisation; a list stays a list. */
+  const subdomains = JSON.stringify(themedProps.subdomains ?? "abc");
 
   /** Name tiles are saved under, and the offline strategy. */
   const { name, offline } = themedProps;
@@ -75,9 +89,7 @@ export default function GeoMapRasterLayer(inProps: GeoMapRasterLayerProps) {
         maxNativeZoom,
         tileSize,
         tms,
-        subdomains: subdomains.includes(",")
-          ? subdomains.split(",")
-          : subdomains,
+        subdomains: parseSubdomains(subdomains),
       })
     );
     if (offline) enableOfflineTiles(created, name, offline);
