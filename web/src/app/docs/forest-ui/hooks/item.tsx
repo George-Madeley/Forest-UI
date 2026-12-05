@@ -5,6 +5,7 @@ import { NavigationItemExt } from "~/types/global";
 import HooksIllustration from "./illustration";
 import { useActivePageNavItem } from "./useActivePage/item";
 import { useArrayNavItem } from "./useArray/item";
+import { useClipboardNavItem } from "./useClipboard/item";
 import { useDebounceNavItem } from "./useDebounce/item";
 import { useEventListenerNavItem } from "./useEventListener/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
@@ -26,6 +27,7 @@ export const hooksNavItem: NavigationItemExt<Route> = {
   children: [
     useActivePageNavItem,
     useArrayNavItem,
+    useClipboardNavItem,
     useDebounceNavItem,
     useEventListenerNavItem,
     useLocalStorageNavItem,

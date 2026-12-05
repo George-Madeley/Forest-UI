@@ -4,6 +4,8 @@ export { default as useArray } from "./useArray";
 export * from "./useArray";
 export { default as useAuthentication } from "./useAuthentication";
 export * from "./useAuthentication";
+export { default as useClipboard } from "./useClipboard";
+export * from "./useClipboard";
 export { default as useDashboard } from "./useDashboard";
 export * from "./useDashboard";
 export { default as usePostDebounce } from "./useDebounce";

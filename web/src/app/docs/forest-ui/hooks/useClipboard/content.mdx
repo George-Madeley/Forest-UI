@@ -1,0 +1,29 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useClipboard-usage?example";
+
+# useClipboard
+
+The `useClipboard` hook copies text to the clipboard, and tells a component whether it can copy and whether it just
+did.
+
+## API
+
+### Usage
+
+`useClipboard` returns an object with three members:
+
+- `canCopy`: whether the page may write to the clipboard. Browsers only allow it in a secure context (HTTPS or
+  localhost). It's also `false` on the server and during hydration, so server-rendered markup always
+  matches. Hide or disable copy buttons while it's `false`.
+- `copy(text)`: writes the text to the clipboard, then sets `copied`. It returns a promise that rejects when the browser
+  refuses, leaving `copied` unchanged. It keeps the same identity across renders.
+- `copied`: `true` for a moment after a successful copy, e.g. to swap the copy icon for a check mark.
+
+<UsageExample />
+
+### Timeout
+
+`copied` stays `true` for 1500 milliseconds. Pass `timeout` to change it: `useClipboard({ timeout: 3000 })`.
+
+<SeeMore href="/docs/forest-ui/hooks/useClipboard" />

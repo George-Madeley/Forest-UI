@@ -1,5 +1,6 @@
 "use client";
 
+import useClipboard from "@forest/ui/hooks/useClipboard";
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import Box from "@mui/material/Box";
@@ -15,8 +16,6 @@ import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
-
-import useClipboard from "~/hooks/useClipboard";
 
 import { darkCodeTheme, lightCodeTheme } from "./codeThemes";
 
