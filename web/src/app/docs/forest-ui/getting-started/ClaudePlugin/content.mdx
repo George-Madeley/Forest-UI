@@ -7,12 +7,16 @@ from editing the libraries' own files. It comes with the libraries: in the fores
 
 ## Requirements
 
-- The libraries, from the forest-ui submodule (see [Installation](/docs/forest-ui/getting-started/Installation)) or the
-  npm packages, with `@forest/ui-claude` alongside them.
+- The libraries, from the forest-ui submodule or as packages from the npm registry (see
+  [Installation](/docs/forest-ui/getting-started/Installation)).
 - Node 22.18 or later, which runs the plugin's hooks.
-- With the submodule, `typescript` and `tsx` as dev dependencies of your project, to generate the plugin's docs:
+- With the packages, `@forest/ui-claude` from the same registry. With the submodule, `typescript` and `tsx`, to generate
+  the plugin's docs. Both as dev dependencies of your project:
 
 ```bash
+# Packages
+yarn add -D @forest/ui-claude
+# Submodule
 yarn add -D typescript tsx
 ```
 

@@ -4,27 +4,63 @@ import viteConfig from "./_examples/viteConfig-install?raw";
 
 # Installation
 
-Install Forest-UI into your web app projects!
-
-<Alert severity="info" title="No NPM Installation">
-  At the time of writing, Forest-UI does not support installing the library as a
-  node package via `npm`, `yarn`, or the package manager of your choosing.
-</Alert>
+Install Forest-UI into your web app projects, as a package from the npm registry or as a git submodule.
 
 ## Requirements
 
 - Node.js 20.19 or later
 - React 19 and MUI 9
 
-## Submodules
+## Package
 
-To add Forest-UI as a submodule, run the following command in the root of you repo:
+Every release of Forest-UI is published to npmjs.org, under the `@forest` scope. This is the recommended
+way to install it: you get a fixed, built version and upgrade with your package manager.
+
+### Install
+
+Install Forest-UI with its required peer dependencies:
+
+```bash
+yarn add @forest/ui @mui/material @mui/icons-material @emotion/react @emotion/styled
+```
+
+Some modules need an optional peer dependency too, such as `notistack` for notifications; the
+[Usage](/docs/forest-ui/getting-started/Usage) page lists them.
+
+To try an upcoming release, install the `develop` tag: `yarn add @forest/ui@develop`.
+
+### TypeScript
+
+Forest-UI's types resolve with `"moduleResolution": "bundler"`, the default of Vite's and Next.js's templates. Set it in
+your `tsconfig.json` if your project uses something else:
+
+```json
+{
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler"
+  }
+}
+```
+
+`node16` and `nodenext` aren't supported yet.
+
+### Upgrading
+
+Upgrade with your package manager, e.g. `yarn up @forest/ui`. Major versions contain breaking changes: read the changelog
+before moving to one. With Claude Code, `/forest-ui:upgrade` from the [Claude plugin](/docs/forest-ui/getting-started/ClaudePlugin)
+lists the breaking changes since your version and updates your code for them.
+
+## Submodule
+
+You can also add Forest-UI's source to your repo as a git submodule, and build it with your app. Run the following
+command in the root of your repo:
 
 ```bash
 git submodule add https://github.com/George-Madeley/Forest-UI.git /path/to/imports/forest-ui
 ```
 
-You now need to link Forest-UI to you application to TypeScript by adding the following fields to your `tsconfig.json`:
+Link Forest-UI to your application's TypeScript by adding the following fields to your `tsconfig.json`:
 
 ```json
 {
@@ -47,6 +83,6 @@ In your Vite config, add the following:
 
 <CodeBlock language="typescript">{viteConfig}</CodeBlock>
 
-You can now use components a functions from Forest-UI, with the `@forest/ui` alias, within your project.
+You can now use components and functions from Forest-UI, with the `@forest/ui` alias, within your project.
 
-If you have any linters or formatters, its recommended to ignore the forest-ui submodule o prevent any unwanted changes.
+If you have any linters or formatters, it's recommended to ignore the forest-ui submodule to prevent any unwanted changes.

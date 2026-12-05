@@ -14,8 +14,7 @@ First work out how the project gets the libraries:
 - **npm:** `@forest/ui` is in the project's `package.json` dependencies.
 - **Neither:** ask which the user wants. For a submodule, they add it as the forest-ui Installation docs page describes
   (`git submodule add https://github.com/George-Madeley/Forest-UI.git <path>`), then run this skill again. For npm,
-  add `@forest/ui` (and `@forest/geomap`) with the project's package manager; it needs the registry that hosts the `@forest`
-  scope configured, so ask before installing.
+  the packages are public on npmjs.org. Ask the user to confirm before installing, then add `@forest/ui` (and `@forest/geomap`) with the project's package manager.
 
 Set up GeoMap too if `$ARGUMENTS` contains `geomap`, or if the user asks for maps.
 

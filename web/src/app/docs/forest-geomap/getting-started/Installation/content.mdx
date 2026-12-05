@@ -9,15 +9,21 @@ Add Forest GeoMap to a web app that already uses Forest UI.
 <Alert severity="info" title="Forest UI comes first">
   Forest GeoMap is built on Forest UI and lives in the same repository. Follow
   the [Forest UI installation](/docs/forest-ui/getting-started/Installation)
-  first; the submodule it adds already contains GeoMap.
+  first. GeoMap is published to the same registry, and the submodule already
+  contains it.
 </Alert>
 
 ## Dependencies
 
-GeoMap draws maps with Leaflet. Install it and its React bindings:
+GeoMap draws maps with Leaflet. Install it and its React bindings, with GeoMap itself if you install Forest UI as a
+package:
 
 ```bash
+# Package
+yarn add @forest/geomap leaflet react-leaflet
+# Submodule
 yarn add leaflet react-leaflet
+
 yarn add -D @types/leaflet
 ```
 
@@ -29,7 +35,7 @@ yarn add protomaps-leaflet
 
 ## Paths
 
-Point the `@forest/geomap` alias at the submodule, next to `@forest/ui`, in your `tsconfig.json`:
+With the submodule, point the `@forest/geomap` alias at the submodule, next to `@forest/ui`, in your `tsconfig.json`:
 
 {/* prettier-ignore */}
 ```json
@@ -104,7 +110,7 @@ import { tileKey } from "@forest/geomap/utils/geoMapTileStore";
 
 The tile store's functions use IndexedDB, so call them in the browser; importing the module on the server is safe.
 
-You can now import GeoMap components with the `@forest/geomap` alias. Start with the [Map guide](/docs/forest-geomap/map).
+You can now import GeoMap components from `@forest/geomap`. Start with the [Map guide](/docs/forest-geomap/map).
 
 The package has no side effects, so bundlers drop the components you don't use, even when importing from `@forest/geomap`
 itself.

@@ -13,19 +13,23 @@ import {
   SyntaxHighlighterProps,
 } from "react-syntax-highlighter";
 import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import ini from "react-syntax-highlighter/dist/esm/languages/prism/ini";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
+import yaml from "react-syntax-highlighter/dist/esm/languages/prism/yaml";
 
 import { darkCodeTheme, lightCodeTheme } from "./codeThemes";
 
 // The full Prism build bundles every language. Add a language here before
 // using it in a `CodeBlock`, `CodePreview`, or TSDoc code fence.
 SyntaxHighlighter.registerLanguage("bash", bash);
+SyntaxHighlighter.registerLanguage("ini", ini);
 SyntaxHighlighter.registerLanguage("json", json);
 SyntaxHighlighter.registerLanguage("tsx", tsx);
 SyntaxHighlighter.registerLanguage("typescript", typescript);
 SyntaxHighlighter.registerLanguage("ts", typescript);
+SyntaxHighlighter.registerLanguage("yaml", yaml);
 
 /**
  * Nothing to subscribe to: only whether the component has hydrated matters.
