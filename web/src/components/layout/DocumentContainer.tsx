@@ -43,7 +43,12 @@ export default function DocumentContainer<TRoute extends string>({
           component="section"
           ref={rootRef}
           size="grow"
-          sx={{ overflow: "auto", height: "100%" }}
+          sx={{
+            overflow: "auto",
+            height: "100%",
+            display: "flex",
+            flexDirection: "column",
+          }}
         >
           <PageContainer {...pageContainerProps}>
             <Box sx={{ pb: 2 }}>
