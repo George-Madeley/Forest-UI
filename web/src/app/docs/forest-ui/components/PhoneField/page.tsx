@@ -54,6 +54,14 @@ export default async function Page() {
             countries in alphabetical order and is searchable using the
             keyboard.
           </Typography>
+          <Typography>
+            Digits typed without a leading <Code>+</Code> are read as a number
+            in the selected country, so typing <Code>7700900123</Code> with the
+            UK selected gives <Code>+447700900123</Code>. Leave out the
+            country&apos;s trunk prefix (the leading <Code>0</Code> in the UK),
+            or type the number in international form. A <Code>ref</Code> reaches
+            the <Code>&lt;input&gt;</Code>.
+          </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />
           </CodePreview>

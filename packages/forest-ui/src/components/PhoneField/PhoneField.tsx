@@ -12,7 +12,7 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { forwardRef } from "react";
+import { ChangeEvent, forwardRef, useImperativeHandle } from "react";
 import {
   CountryIso2,
   defaultCountries,
@@ -118,6 +118,9 @@ const PhoneFieldCountryOption = styled(MenuItem, {
  * Phone number field component. Wraps `react-international-phone`'s
  * `usePhoneInput` hook with a themed MUI `TextField` and country dial-code
  * `Select` adornment.
+ *
+ * Digits typed without a leading `+` are read as a number in the selected
+ * country, without its trunk prefix. The ref points at the `<input>`.
  */
 export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
   function PhoneField(inProps, ref) {
@@ -130,6 +133,9 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       onChange,
       src,
       disableDialCodePrefill = true,
+      defaultCountry = "us",
+      className,
+      slotProps,
       ...textFieldProps
     } = props;
 
@@ -141,7 +147,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       country,
       setCountry,
     } = usePhoneInput({
-      defaultCountry: props.defaultCountry ?? "us",
+      defaultCountry,
       value: value,
       countries: defaultCountries,
       // Prevents the library from auto-inserting the default/selected
@@ -157,6 +163,32 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
        */
       onChange: (data) => onChange(data.phone),
     });
+
+    useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
+      ref,
+      () => inputRef.current,
+      [inputRef]
+    );
+
+    /**
+     * Passes typed text to `usePhoneInput`, reading digits typed without a
+     * leading `+` as a national number in the selected country.
+     *
+     * @param event - The input change event.
+     * @returns The phone number, as `usePhoneInput` reports it.
+     */
+    const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+      /** The text in the input. */
+      const raw = event.target.value;
+      if (/^\s*\d/.test(raw)) {
+        event.target.value = `+${country.dialCode}${raw.trim()}`;
+      }
+      return handlePhoneValueChange(event);
+    };
+
+    /** The consumer's `input` slot props, when given as an object. */
+    const inputSlotProps =
+      typeof slotProps?.input === "object" ? slotProps.input : undefined;
 
     /**
      * Handles a country change from the dial-code `Select` dropdown.
@@ -184,12 +216,15 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
     return (
       <PhoneFieldInput
         {...textFieldProps}
-        className={phoneFieldClasses.root}
+        className={[phoneFieldClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
         inputRef={inputRef}
-        onChange={handlePhoneValueChange}
-        ref={ref}
+        onChange={handleInputChange}
         slotProps={{
+          ...slotProps,
           input: {
+            ...inputSlotProps,
             startAdornment: (
               <InputAdornment
                 className={phoneFieldClasses.adornment}
@@ -211,6 +246,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
                   }}
                   className={phoneFieldClasses.countrySelect}
                   disabled={textFieldProps.disabled}
+                  inputProps={{ "aria-label": "Country" }}
                   onChange={handleChange}
                   renderValue={handleRender}
                   value={country.iso2}

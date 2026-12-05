@@ -1,5 +1,5 @@
 import { createTheme } from "@mui/material/styles";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -178,5 +178,52 @@ describe("PhoneField", () => {
     );
 
     expect(selectedCountry()).toBe("fr");
+  });
+
+  it("keeps defaultCountry off the DOM", () => {
+    /** Console errors, such as React's unknown prop warning. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderControlled("", { defaultCountry: "gb" });
+
+    expect(document.querySelector("[defaultcountry]")).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("forwards the ref to the input", () => {
+    /** Ref to the input. */
+    const ref = createRef<HTMLInputElement>();
+    renderWithProviders(
+      <PhoneField label="Phone" onChange={() => {}} ref={ref} value="" />
+    );
+
+    expect(ref.current).toBe(input());
+  });
+
+  it("keeps the consumer's className and slotProps", () => {
+    renderControlled("", {
+      className: "mine",
+      slotProps: { htmlInput: { "data-testid": "phone-input" } },
+    });
+
+    expect(input().closest(`.${phoneFieldClasses.root}`)).toHaveClass("mine");
+    expect(screen.getByTestId("phone-input")).toBe(input());
+  });
+
+  it("reads typed national digits as a number in the selected country", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("", { defaultCountry: "gb" });
+
+    await userEvent.type(input(), "7700900123");
+
+    expect(onChange).toHaveBeenLastCalledWith("+447700900123");
+  });
+
+  it("names the country select", () => {
+    renderControlled("");
+
+    expect(
+      screen.getByRole("combobox", { name: "Country" })
+    ).toBeInTheDocument();
   });
 });
