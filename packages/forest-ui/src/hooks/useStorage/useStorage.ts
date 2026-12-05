@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { Serializable, WidenBoolean } from "../../types/serializable";
+import { JsonSerializable, WidenBoolean } from "../../types/serializable";
 
 /** Event dispatched after a same-window write, as `storage` only fires in other windows. */
 const STORAGE_CHANGE_EVENT = "storage-change";
@@ -95,7 +95,7 @@ export type UseStorageReturn<T> = readonly [
  */
 export default function useStorage<T>(
   key: string,
-  initialState: () => T & Serializable,
+  initialState: () => T & JsonSerializable,
   storageObject: Storage | undefined
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
@@ -121,7 +121,7 @@ export default function useStorage<T>(
  */
 export default function useStorage<T>(
   key: string,
-  initialState: T & Serializable,
+  initialState: T & JsonSerializable,
   storageObject: Storage | undefined
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
@@ -148,7 +148,7 @@ export default function useStorage<T>(
  */
 export default function useStorage<T>(
   key: string,
-  initialState: (T & Serializable) | (() => T & Serializable),
+  initialState: (T & JsonSerializable) | (() => T & JsonSerializable),
   storageObject: Storage | undefined
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
@@ -159,7 +159,7 @@ export default function useStorage<T>(
  * @param storageObject - See the overloads.
  * @returns See the overloads.
  */
-export default function useStorage<T extends Serializable>(
+export default function useStorage<T extends JsonSerializable>(
   key: string,
   initialState: T | (() => T),
   storageObject: Storage | undefined

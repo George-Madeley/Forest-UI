@@ -67,7 +67,8 @@ export default async function Page() {
                 found in local storage, or a function returning it. The state
                 type is inferred from it as <Code>useState</Code> does, so
                 <Code>useLocalStorage(&quot;count&quot;, 0)</Code> holds a
-                <Code>number</Code>.
+                <Code>number</Code>. Values are stored as JSON, so{" "}
+                <Code>bigint</Code> isn&apos;t allowed.
               </Typography>
             </BulletListItem>
           </List>

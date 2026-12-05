@@ -62,4 +62,13 @@ describe("useLocalStorage", () => {
     expect(result.current.lazy[0]).toBe("b");
     expect(result.current.flag[0]).toBe(true);
   });
+
+  it("rejects bigint, which JSON can't store", () => {
+    renderHook(() => {
+      // @ts-expect-error bigint isn't JSON serialisable
+      useLocalStorage("big", 1n);
+      // @ts-expect-error bigint isn't JSON serialisable
+      useLocalStorage<bigint>("big", () => 1n);
+    });
+  });
 });

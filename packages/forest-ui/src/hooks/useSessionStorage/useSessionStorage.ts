@@ -1,6 +1,6 @@
 "use client";
 
-import { Serializable, WidenBoolean } from "../../types/serializable";
+import { JsonSerializable, WidenBoolean } from "../../types/serializable";
 import useStorage, { UseStorageReturn } from "../useStorage";
 
 /**
@@ -21,7 +21,7 @@ import useStorage, { UseStorageReturn } from "../useStorage";
  */
 export default function useSessionStorage<T>(
   key: string,
-  initialState: () => T & Serializable
+  initialState: () => T & JsonSerializable
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
  * Allows a component to sync state with storage and persist after refresh.
@@ -40,7 +40,7 @@ export default function useSessionStorage<T>(
  */
 export default function useSessionStorage<T>(
   key: string,
-  initialState: T & Serializable
+  initialState: T & JsonSerializable
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
  * Allows a component to sync state with storage and persist after refresh.
@@ -59,7 +59,7 @@ export default function useSessionStorage<T>(
  */
 export default function useSessionStorage<T>(
   key: string,
-  initialState: (T & Serializable) | (() => T & Serializable)
+  initialState: (T & JsonSerializable) | (() => T & JsonSerializable)
 ): UseStorageReturn<WidenBoolean<T>>;
 /**
  * Implementation of the overloads above.
@@ -70,7 +70,7 @@ export default function useSessionStorage<T>(
  */
 export default function useSessionStorage<T>(
   key: string,
-  initialState: (T & Serializable) | (() => T & Serializable)
+  initialState: (T & JsonSerializable) | (() => T & JsonSerializable)
 ) {
   return useStorage<T>(
     key,
