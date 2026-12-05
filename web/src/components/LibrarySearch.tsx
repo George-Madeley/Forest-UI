@@ -11,7 +11,14 @@ import { SxProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import { useForkRef } from "@mui/material/utils";
 import { useRouter } from "next/navigation";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import {
   DocsSearchOption,
@@ -99,8 +106,41 @@ function TagHighlightInput({
   );
 }
 
+/**
+ * Nothing to subscribe to: the platform doesn't change.
+ *
+ * @returns A no-op unsubscribe.
+ */
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 export default function LibrarySearch(props: LibrarySearchProps) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  // "Ctrl K" on the server and other platforms, "⌘K" on Apple ones.
+  const shortcut = useSyncExternalStore(
+    subscribeToNothing,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"),
+    () => "Ctrl K"
+  );
+
+  useEffect(() => {
+    /**
+     * Focuses the search box on Ctrl+K or ⌘K, from anywhere on the page.
+     *
+     * @param event - The key press.
+     */
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "k") return;
+      if (!(event.metaKey || event.ctrlKey)) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const [inputValue, setInputValue] = useState("");
   const [options, setOptions] = useState<DocsSearchOption[] | null>(null);
   const loading = useRef(false);
@@ -151,16 +191,41 @@ export default function LibrarySearch(props: LibrarySearchProps) {
         <TextField
           {...params}
           fullWidth
+          inputRef={inputRef}
           placeholder="Search docs... (e.g. hook: debounce)"
           slotProps={{
             ...params.slotProps,
             htmlInput: {
               ...params.slotProps.htmlInput,
               "aria-label": "Search docs",
+              "aria-keyshortcuts": "Control+K Meta+K",
             },
             input: {
               ...params.slotProps.input,
               inputComponent: TagHighlightInput,
+              endAdornment: (
+                <>
+                  <Box
+                    aria-hidden
+                    component="kbd"
+                    sx={{
+                      display: { xs: "none", md: "inline-flex" },
+                      px: 0.75,
+                      py: 0.25,
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 1,
+                      color: "text.secondary",
+                      fontFamily: "inherit",
+                      fontSize: 12,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {shortcut}
+                  </Box>
+                  {params.slotProps.input.endAdornment}
+                </>
+              ),
               startAdornment: (
                 <InputAdornment position="start">
                   <SearchIcon />

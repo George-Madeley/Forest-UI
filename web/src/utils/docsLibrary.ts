@@ -106,8 +106,15 @@ function buildPageSearchOptions(
     if (item.children?.length)
       return buildPageSearchOptions(item.children, item.title ?? section);
     if (typeof item.title !== "string") return [];
+    const { description } = item as NavigationItemExt<DocsRoute>;
     return [
-      { title: item.title, href: item.href, kind: "page", context: section },
+      {
+        title: item.title,
+        href: item.href,
+        kind: "page",
+        context: section,
+        ...(typeof description === "string" && { description }),
+      },
     ];
   });
 }

@@ -10,6 +10,10 @@ export interface DocsSearchOption {
    * Section of a page, or the title of the page documenting a symbol.
    */
   context: string;
+  /**
+   * A page's description, searched when its title doesn't match.
+   */
+  description?: string;
 }
 
 /**
@@ -127,6 +131,22 @@ function scoreMatch(title: string, text: string): number | null {
 }
 
 /**
+ * Ranks a description match below every title match.
+ *
+ * @param description - The option's description, if it has one.
+ * @param text - The query's free text, lower case.
+ * @returns 5 when the description contains every word of the text, or null.
+ */
+function scoreDescription(
+  description: string | undefined,
+  text: string
+): number | null {
+  const lower = description?.toLowerCase();
+  if (!lower) return null;
+  return text.split(/\s+/).every((word) => lower.includes(word)) ? 5 : null;
+}
+
+/**
  * Filters and ranks docs search options for a query.
  *
  * Without text, matches keep their original order, and without tags as well
@@ -150,7 +170,9 @@ export function searchDocs(
 
   return candidates
     .flatMap((option) => {
-      const score = scoreMatch(option.title, text);
+      const score =
+        scoreMatch(option.title, text) ??
+        scoreDescription(option.description, text);
       return score === null ? [] : [{ option, score }];
     })
     .toSorted(
