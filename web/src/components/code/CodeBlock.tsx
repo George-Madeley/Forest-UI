@@ -1,6 +1,11 @@
 "use client";
 
+import CheckIcon from "@mui/icons-material/Check";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import { useColorScheme } from "@mui/material/styles";
+import Tooltip from "@mui/material/Tooltip";
 import { useSyncExternalStore } from "react";
 import {
   PrismLight as SyntaxHighlighter,
@@ -10,6 +15,8 @@ import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
+
+import useClipboard from "~/hooks/useClipboard";
 
 import { darkCodeTheme, lightCodeTheme } from "./codeThemes";
 
@@ -30,7 +37,10 @@ function subscribeToNothing(): () => void {
   return () => {};
 }
 
-export default function CodeBlock(props: SyntaxHighlighterProps) {
+export default function CodeBlock({
+  customStyle,
+  ...props
+}: SyntaxHighlighterProps) {
   const { colorScheme } = useColorScheme();
   // The scheme isn't known on the server, so render light until hydrated to
   // keep the server and client markup the same.
@@ -39,17 +49,40 @@ export default function CodeBlock(props: SyntaxHighlighterProps) {
     () => true,
     () => false
   );
+  const { canCopy, copied, copy } = useClipboard();
 
   return (
-    <SyntaxHighlighter
-      customStyle={{
-        borderRadius: "8px",
-        padding: "16px",
-        maxWidth: "100%",
-        overflowX: "auto",
-      }}
-      {...props}
-      style={hydrated && colorScheme === "dark" ? darkCodeTheme : lightCodeTheme}
-    />
+    <Box sx={{ position: "relative" }}>
+      <SyntaxHighlighter
+        customStyle={{
+          borderRadius: "8px",
+          padding: "16px",
+          maxWidth: "100%",
+          overflowX: "auto",
+          ...customStyle,
+          ...(canCopy && { paddingRight: 48 }),
+        }}
+        {...props}
+        style={
+          hydrated && colorScheme === "dark" ? darkCodeTheme : lightCodeTheme
+        }
+      />
+      {canCopy && (
+        <Tooltip title={copied ? "Copied" : "Copy code"}>
+          <IconButton
+            aria-label={copied ? "Copied" : "Copy code"}
+            onClick={() => copy(String(props.children).trimEnd())}
+            size="small"
+            sx={{ position: "absolute", top: 6, right: 6 }}
+          >
+            {copied ? (
+              <CheckIcon color="success" fontSize="small" />
+            ) : (
+              <ContentCopyIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
+      )}
+    </Box>
   );
 }
