@@ -110,11 +110,13 @@ export default async function Page() {
             you need a numerical representation.
           </Typography>
           <Typography>
-            In the DDM format, <Code>helperText</Code> is shown once for both
-            inputs, and an <Code>id</Code> becomes{" "}
-            <Code>{"${id}-degrees"}</Code> and <Code>{"${id}-minutes"}</Code>.
-            Typing the maximum degrees (90 for latitude, 180 for longitude)
-            resets the minutes to 0, so the value stays in range.
+            In the DDM and DMS formats, <Code>helperText</Code> is shown once
+            for all inputs, and an <Code>id</Code> becomes{" "}
+            <Code>{"${id}-degrees"}</Code>, <Code>{"${id}-minutes"}</Code> and,
+            for DMS, <Code>{"${id}-seconds"}</Code>. Typing the maximum degrees
+            (90 for latitude, 180 for longitude) resets the minutes and seconds
+            to 0, so the value stays in range. DMS seconds are whole numbers,
+            which limits the precision to about 30 m.
           </Typography>
           <CodePreview code={formatExample} language="tsx">
             <FormatExample />

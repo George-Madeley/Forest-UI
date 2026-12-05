@@ -280,4 +280,78 @@ describe("CoordinateDmsField", () => {
       ).not.toBeNull();
     }
   });
+
+  it.each([
+    ["lat", "90"],
+    ["lng", "180"],
+  ] as const)(
+    "resets the minutes and seconds when %s degrees reach %s",
+    async (direction, typed) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled(direction, {
+        degrees: 10,
+        minutes: 30,
+        seconds: 15,
+        cardinal: direction === "lat" ? "N" : "E",
+      });
+
+      await userEvent.clear(field("Degrees"));
+      await userEvent.type(field("Degrees"), typed);
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          degrees: Number(typed),
+          minutes: 0,
+          seconds: 0,
+        })
+      );
+      expect(field("Minutes")).toHaveValue("0");
+      expect(field("Seconds")).toHaveValue("0");
+    }
+  );
+
+  it("renders the helper text once", () => {
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        helperText="Pick a point"
+        onChange={() => {}}
+        value={north}
+      />
+    );
+
+    expect(screen.getAllByText("Pick a point")).toHaveLength(1);
+  });
+
+  it("keeps split off the DOM", () => {
+    /** Console errors, such as React's unknown attribute warning. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        onChange={() => {}}
+        split
+        value={north}
+      />
+    );
+
+    expect(document.querySelector("[split]")).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("derives a distinct id for each input from id", () => {
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        id="spot"
+        onChange={() => {}}
+        value={north}
+      />
+    );
+
+    expect(field("Degrees")).toHaveAttribute("id", "spot-degrees");
+    expect(field("Minutes")).toHaveAttribute("id", "spot-minutes");
+    expect(field("Seconds")).toHaveAttribute("id", "spot-seconds");
+  });
 });

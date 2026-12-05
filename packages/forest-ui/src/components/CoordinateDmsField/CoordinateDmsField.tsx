@@ -31,7 +31,11 @@ export interface CoordinateDmsFieldProps extends Omit<
    */
   onChange: (value: Dms) => void;
   /**
-   * Whether to split the field into separate degree/minute/second inputs.
+   * Has no effect; the field always renders separate degree, minute and
+   * second inputs.
+   *
+   * @deprecated Not implemented. It will be removed in the next major
+   * release.
    */
   split?: boolean;
   /**
@@ -73,7 +77,9 @@ const CoordinateDmsFieldInput = styled(TextField, {
 });
 
 /**
- * DMS coordinate input component.
+ * DMS coordinate input component. Seconds are whole numbers, so the
+ * precision is about 30 m; fractional seconds in `value` are truncated for
+ * display.
  *
  * @param props - The field props.
  * @returns A themed DMS input stack.
@@ -89,8 +95,18 @@ export const CoordinateDmsField = forwardRef<
   });
 
   /** Remaining `TextField` props are forwarded to every subfield. */
-  const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
-    props;
+  const {
+    direction,
+    value,
+    onChange,
+    spacing,
+    onBlur,
+    helperText,
+    id,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the DOM
+    split,
+    ...textFieldProps
+  } = props;
 
   /** The input class plus the consumer's `className`, for each subfield. */
   const inputClassName = [
@@ -175,7 +191,8 @@ export const CoordinateDmsField = forwardRef<
 
   /**
    * Accepts an optionally signed integer and emits it once it is within
-   * `maxDegrees`; the sign sets the cardinal (S/W when negative).
+   * `maxDegrees`; the sign sets the cardinal (S/W when negative). Reaching
+   * `maxDegrees` resets the minutes and seconds to 0.
    */
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -204,11 +221,20 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
+    /** Whether the minutes and seconds must drop to 0 to stay within range. */
+    const resetRest =
+      degrees === maxDegrees && (value.minutes > 0 || value.seconds > 0);
+    if (resetRest) {
+      setMinutesText("0");
+      setSecondsText("0");
+    }
+
     emitChange({
       ...value,
       cardinal:
         direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E",
       degrees,
+      ...(resetRest ? { minutes: 0, seconds: 0 } : {}),
     });
   };
 
@@ -309,6 +335,7 @@ export const CoordinateDmsField = forwardRef<
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
+        id={id && `${id}-degrees`}
         label="Degrees"
         onBlur={handleBlur}
         onChange={handleDegreeChange}
@@ -325,6 +352,7 @@ export const CoordinateDmsField = forwardRef<
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
+        id={id && `${id}-minutes`}
         label="Minutes"
         onBlur={handleBlur}
         onChange={handleMinutesChange}
@@ -343,6 +371,7 @@ export const CoordinateDmsField = forwardRef<
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
+        id={id && `${id}-seconds`}
         label="Seconds"
         onBlur={handleBlur}
         onChange={handleSecondsChange}
@@ -358,8 +387,8 @@ export const CoordinateDmsField = forwardRef<
         type="text"
         value={secondsText}
       />
-      {props.helperText && (
-        <FormHelperText error={props.error}>{props.helperText}</FormHelperText>
+      {helperText && (
+        <FormHelperText error={props.error}>{helperText}</FormHelperText>
       )}
     </CoordinateDmsFieldRoot>
   );
