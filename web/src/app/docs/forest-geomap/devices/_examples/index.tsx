@@ -9,3 +9,7 @@ export const UsageExample = dynamic(() => import("./GeoMapDevices-usage"), {
 export const FollowExample = dynamic(() => import("./GeoMapDevices-follow"), {
   ssr: false,
 });
+export const UserLocationExample = dynamic(
+  () => import("./GeoMapDevices-userLocation"),
+  { ssr: false }
+);

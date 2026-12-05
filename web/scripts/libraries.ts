@@ -123,6 +123,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-geomap/devices": [
           "components/GeoMapDevice",
           "components/GeoMapFocusControl",
+          "hooks/useGeoMapUserLocation",
         ],
         "/docs/forest-geomap/layers": [
           "components/GeoMapLayerControl",

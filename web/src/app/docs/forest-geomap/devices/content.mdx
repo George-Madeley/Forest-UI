@@ -2,9 +2,10 @@ import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import { FollowExample, UsageExample } from "./_examples";
+import { FollowExample, UsageExample, UserLocationExample } from "./_examples";
 import followExample from "./_examples/GeoMapDevices-follow?raw";
 import usageExample from "./_examples/GeoMapDevices-usage?raw";
+import userLocationExample from "./_examples/GeoMapDevices-userLocation?raw";
 
 # Devices
 
@@ -47,6 +48,18 @@ positions, and `trailLength` limits how many.
 
 <CodePreview code={followExample} language="tsx">
   <FollowExample />
+</CodePreview>
+
+### The user's location
+
+`useGeoMapUserLocation` from `@forest/geomap/hooks/useGeoMapUserLocation` tracks the user's position, to draw with a
+`GeoMapDevice`. The browser asks for permission the first time it is enabled. It returns the latest `location`, with the
+`latitude`, `longitude`, `accuracy` in metres, `heading` when moving, and `timestamp`, or `null` while there is none.
+`error` says why there is no position: the user denied it, it failed, or the browser has no geolocation, which needs
+HTTPS or a page on localhost. Turning it off stops tracking and clears the position.
+
+<CodePreview code={userLocationExample} language="tsx">
+  <UserLocationExample />
 </CodePreview>
 
 <SeeMore href="/docs/forest-geomap/devices" />
