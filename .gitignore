@@ -5,6 +5,7 @@ node_modules
 /.pnp
 .pnp.js
 .yarn/install-4.12.0.cjs
+.yarn/install-state.gz
 
 # testing
 coverage
