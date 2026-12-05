@@ -207,4 +207,18 @@ describe("GeoMapLoadingIndicator", () => {
       expect(bar()).toHaveClass(geoMapLoadingIndicatorClasses.positionBottom)
     );
   });
+
+  it("names the progress bar, or uses the given name", async () => {
+    /** The rendered indicator. */
+    const { fire, bar } = await renderIndicator();
+    fire("streets", "loading");
+    expect(bar()).toHaveAccessibleName("Loading map tiles");
+
+    /** An indicator with its own name. */
+    const named = await renderIndicator({ "aria-label": "Chargement" });
+    named.fire("streets", "loading");
+    expect(screen.getAllByRole("progressbar").at(-1)).toHaveAccessibleName(
+      "Chargement"
+    );
+  });
 });

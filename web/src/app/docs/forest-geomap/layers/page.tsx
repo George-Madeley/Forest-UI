@@ -54,7 +54,8 @@ export default async function Page() {
             control&apos;s base layers as radio items and its overlays as
             checkbox items, each with whether it is selected.{" "}
             <Code>GeoMapLoadingIndicator</Code> shows a progress bar while tiles
-            load.
+            load, named &quot;Loading map tiles&quot; for screen readers unless
+            you pass an <Code>aria-label</Code>.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

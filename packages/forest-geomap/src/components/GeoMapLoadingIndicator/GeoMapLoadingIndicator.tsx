@@ -28,6 +28,11 @@ export interface GeoMapLoadingIndicatorProps {
    */
   color?: LinearProgressProps["color"];
   /**
+   * Accessible name of the progress bar.
+   * @default "Loading map tiles"
+   */
+  "aria-label"?: string;
+  /**
    * Class name applied to the root element.
    */
   className?: string;
@@ -112,6 +117,7 @@ export default function GeoMapLoadingIndicator(
   /** The progress bar. */
   const bar = (
     <GeoMapLoadingIndicatorRoot
+      aria-label={themedProps["aria-label"] ?? "Loading map tiles"}
       className={[
         geoMapLoadingIndicatorClasses.root,
         position === "top" ? geoMapLoadingIndicatorClasses.positionTop : "",
