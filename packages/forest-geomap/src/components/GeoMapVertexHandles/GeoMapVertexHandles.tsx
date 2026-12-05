@@ -112,6 +112,7 @@ export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
           selected={
             selectedVertex?.shape === shapeId && selectedVertex.index === index
           }
+          title={`Vertex ${index + 1} of ${positions.length}`}
         />
       ))}
       {Array.from({ length: Math.max(edges, 0) }, (_, index) => {
@@ -126,6 +127,7 @@ export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
             onDrag={(p) => onDraft(insert(index + 1, p))}
             onDragEnd={(p) => commitResize(insert(index + 1, p))}
             position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}
+            title="Insert vertex"
             variant="midpoint"
           />
         );

@@ -90,6 +90,13 @@ export default async function Page() {
               <Typography>Rectangles: drag a corner to resize.</Typography>
             </BulletListItem>
           </List>
+          <Typography>
+            Handles also work from the keyboard. Tab moves between them, the
+            arrow keys move the focused handle by 10 pixels (1 with Shift), and
+            Enter or Space selects a vertex, ready for Delete. Each handle has a
+            name for screen readers, such as &quot;Vertex 2 of 5&quot; or
+            &quot;Insert vertex&quot;.
+          </Typography>
           <CodePreview code={editingExample} language="tsx">
             <EditingExample />
           </CodePreview>

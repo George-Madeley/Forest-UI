@@ -7,9 +7,10 @@ import {
   LeafletEvent,
   Marker as LeafletMarker,
 } from "leaflet";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Marker } from "react-leaflet";
 
+import useGeoMap from "../../hooks/useGeoMap";
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
 
@@ -36,7 +37,8 @@ export interface GeoMapHandleProps {
    */
   selected?: boolean;
   /**
-   * Accessible title of the handle.
+   * Accessible title of the handle, e.g. "Vertex 2 of 5". Give every handle
+   * one: it names the handle for screen readers.
    */
   title?: string;
   /**
@@ -72,6 +74,9 @@ function draggedPosition(event: LeafletEvent): GeoMapPosition {
  * A draggable handle for editing shapes. Use it to build custom editable
  * shapes. Render inside a `GeoMap`. When dropped, the handle returns to
  * `position` unless the parent updates it, so rejected edits snap back.
+ * Handles are focusable buttons: the arrow keys move one by 10 pixels (1
+ * with Shift), calling `onDrag` and `onDragEnd`, and Enter or Space calls
+ * `onClick`.
  */
 export default function GeoMapHandle(props: GeoMapHandleProps) {
   /** Latitude and longitude, compared by value. */
@@ -86,6 +91,8 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
 
   /** The Leaflet marker. */
   const markerRef = useRef<LeafletMarker>(null);
+  /** The map, for moving the handle by screen pixels. */
+  const { map } = useGeoMap();
   /** Number of drops, so each drop re-renders with the parent's update. */
   const [drops, setDrops] = useState(0);
   // Leaflet leaves a dropped marker where it was dropped. Move it to
@@ -140,12 +147,53 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
     [onDrag, onDragEnd, onClick, onContextMenu]
   );
 
+  useEffect(() => {
+    /** The handle's element, recreated when its icon changes. */
+    const element = markerRef.current?.getElement();
+    if (!element || !map) return;
+    /**
+     * Moves the handle with the arrow keys, 10 pixels at a time or 1 with
+     * Shift, and reports Enter and Space as clicks.
+     *
+     * @param event - The key event.
+     */
+    const onKeyDown = (event: KeyboardEvent) => {
+      /** Screen offset of each arrow key. */
+      const step = event.shiftKey ? 1 : 10;
+      /** The offset for this key, if it is an arrow key. */
+      const offset = {
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+      }[event.key];
+      if (offset) {
+        /** The new position. */
+        const moved = map.containerPointToLatLng(
+          map.latLngToContainerPoint(position).add([offset[0], offset[1]])
+        );
+        /** The new position as a GeoMap position. */
+        const next: GeoMapPosition = [moved.lat, moved.lng];
+        onDrag?.(next);
+        onDragEnd?.(next);
+      } else if (event.key === "Enter" || event.key === " ") {
+        onClick?.();
+      } else {
+        return;
+      }
+      // Keep the map from panning or scrolling as well.
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    element.addEventListener("keydown", onKeyDown);
+    return () => element.removeEventListener("keydown", onKeyDown);
+  }, [map, icon, position, onDrag, onDragEnd, onClick]);
+
   return (
     <Marker
       draggable
       eventHandlers={eventHandlers}
       icon={icon}
-      keyboard={false}
       position={position}
       ref={markerRef}
       title={props.title}

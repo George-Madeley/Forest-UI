@@ -2,7 +2,12 @@ import { Marker } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
 import { dragMarker, layersOf } from "../../../tests/utils/leaflet";
-import { act, renderMap, waitFor } from "../../../tests/utils/render";
+import {
+  act,
+  fireEvent,
+  renderMap,
+  waitFor,
+} from "../../../tests/utils/render";
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
 import GeoMapVertexHandles, {
@@ -163,6 +168,30 @@ describe("GeoMapVertexHandles", () => {
       [2, 0],
       [1, -1],
     ]);
+  });
+
+  it("names each vertex and midpoint handle", async () => {
+    /** The rendered handles. */
+    const { at, markers } = await renderHandles();
+
+    expect(at([0, 2]).getElement()).toHaveAccessibleName("Vertex 2 of 4");
+    expect(
+      markers().filter(
+        (marker) =>
+          marker.getElement()?.getAttribute("title") === "Insert vertex"
+      )
+    ).toHaveLength(4);
+  });
+
+  it("selects a vertex with Enter", async () => {
+    /** The rendered handles. */
+    const { at, geoMap } = await renderHandles();
+
+    act(() => {
+      fireEvent.keyDown(at([2, 2]).getElement()!, { key: "Enter" });
+    });
+
+    expect(geoMap().selectedVertex).toEqual({ shape: "square", index: 2 });
   });
 
   it("selects a vertex when clicked", async () => {

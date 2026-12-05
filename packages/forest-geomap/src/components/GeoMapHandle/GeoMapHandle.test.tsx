@@ -3,7 +3,12 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { dragMarker, layersOf } from "../../../tests/utils/leaflet";
-import { act, renderMap, waitFor } from "../../../tests/utils/render";
+import {
+  act,
+  fireEvent,
+  renderMap,
+  waitFor,
+} from "../../../tests/utils/render";
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
 import GeoMapHandle, { GeoMapHandleProps } from "./GeoMapHandle";
@@ -167,5 +172,56 @@ describe("GeoMapHandle", () => {
 
     expect(onClick).toHaveBeenCalledOnce();
     expect(onContextMenu).toHaveBeenCalledOnce();
+  });
+
+  it("is a focusable, named button", async () => {
+    /** The rendered handle. */
+    const { marker } = await renderHandle({ title: "Vertex 1 of 3" });
+    /** The handle's element. */
+    const element = marker().getElement();
+
+    expect(element).toHaveAttribute("role", "button");
+    expect(element).toHaveAttribute("tabindex", "0");
+    expect(element).toHaveAccessibleName("Vertex 1 of 3");
+  });
+
+  it("moves with the arrow keys, by less with Shift", async () => {
+    /** Movement callbacks. */
+    const onDrag = vi.fn();
+    /** Drop callback. */
+    const onDragEnd = vi.fn();
+    /** The rendered handle. */
+    const { marker, geoMap } = await renderHandle({ onDrag, onDragEnd });
+    /** The map. */
+    const map = geoMap().map;
+    if (!map) throw new Error("No map");
+    /** The handle's position on screen. */
+    const start = map.latLngToContainerPoint(props.position);
+
+    fireEvent.keyDown(marker().getElement()!, { key: "ArrowRight" });
+    /** Where the handle was moved to, on screen. */
+    const moved = map.latLngToContainerPoint(onDragEnd.mock.lastCall![0]);
+    expect(moved.x - start.x).toBeCloseTo(10, 0);
+    expect(moved.y - start.y).toBeCloseTo(0, 0);
+    expect(onDrag).toHaveBeenCalledWith(onDragEnd.mock.lastCall![0]);
+
+    fireEvent.keyDown(marker().getElement()!, {
+      key: "ArrowUp",
+      shiftKey: true,
+    });
+    /** Where the second move went, on screen. */
+    const up = map.latLngToContainerPoint(onDragEnd.mock.lastCall![0]);
+    expect(up.y - start.y).toBeCloseTo(-1, 0);
+  });
+
+  it.each(["Enter", " "])("reports %j as a click", async (key) => {
+    /** Click callback. */
+    const onClick = vi.fn();
+    /** The rendered handle. */
+    const { marker } = await renderHandle({ onClick });
+
+    fireEvent.keyDown(marker().getElement()!, { key });
+
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });
