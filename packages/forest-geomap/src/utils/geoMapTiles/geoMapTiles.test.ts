@@ -236,6 +236,17 @@ describe("offlineTileRanges", () => {
     ]);
   });
 
+  it("covers fractional map zooms with whole tile zooms", () => {
+    expect(
+      offlineTileRanges(source(), london, 2.5, 3.5).map(({ z }) => z)
+    ).toEqual([2, 3, 4]);
+    expect(
+      offlineTileRanges(source(), london, 4.5, 6).every(({ z }) =>
+        Number.isInteger(z)
+      )
+    ).toBe(true);
+  });
+
   it("returns nothing when the zoom range is reversed", () => {
     expect(offlineTileRanges(source(), london, 5, 3)).toEqual([]);
   });

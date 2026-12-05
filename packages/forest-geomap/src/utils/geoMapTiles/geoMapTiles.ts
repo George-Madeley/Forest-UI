@@ -181,6 +181,8 @@ export interface GeoMapOfflineSource {
  * Returns the tile ranges needed to view some bounds offline between two map
  * zoom levels. Bounds that cross the antimeridian, or reach beyond ±180, are
  * split with {@link splitBounds}, so they cover the tiles on both sides.
+ * Fractional map zooms, as with `zoomSnap` below 1, are widened to whole
+ * zoom levels: `minZoom` is rounded down and `maxZoom` up.
  * @param source - The layer's offline source.
  * @param bounds - The bounds to cover.
  * @param minZoom - Lowest map zoom level.
@@ -196,7 +198,7 @@ export function offlineTileRanges(
 ): GeoMapTileRange[] {
   /** Tile zoom levels needed. */
   const zooms = new Set(
-    span(minZoom, maxZoom).map((z) =>
+    span(Math.floor(minZoom), Math.ceil(maxZoom)).map((z) =>
       Math.max(source.minZoom, Math.min(source.maxZoom, z + source.zoomOffset))
     )
   );
