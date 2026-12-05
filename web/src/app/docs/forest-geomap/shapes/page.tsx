@@ -133,8 +133,10 @@ export default async function Page() {
             <Code>fromGeoJSON</Code> from{" "}
             <Code>@forest/geomap/utils/geoMap</Code> convert shapes; a circle
             becomes a <Code>Point</Code> with a <Code>radius</Code> property.
-            Shapes that cross the antimeridian (180° longitude) are not split,
-            so their longitudes can fall outside -180 to 180.
+            Shapes have no holes, so <Code>fromGeoJSON</Code> keeps only a
+            polygon&apos;s outer ring. Shapes that cross the antimeridian (180°
+            longitude) are not split, so their longitudes can fall outside -180
+            to 180.
           </Typography>
           <CodePreview code={drawingExample} language="tsx">
             <DrawingExample />

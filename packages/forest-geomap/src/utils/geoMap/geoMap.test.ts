@@ -237,6 +237,39 @@ describe("fromGeoJSON", () => {
     ).toEqual({ type: "circle", center: [2, 1], radius: expected });
   });
 
+  it("keeps only the outer ring of a polygon with holes", () => {
+    expect(
+      fromGeoJSON({
+        type: "Feature",
+        properties: null,
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [0, 0],
+              [10, 0],
+              [10, 10],
+              [0, 0],
+            ],
+            [
+              [2, 2],
+              [4, 2],
+              [4, 4],
+              [2, 2],
+            ],
+          ],
+        },
+      })
+    ).toEqual({
+      type: "polygon",
+      positions: [
+        [0, 0],
+        [0, 10],
+        [10, 10],
+      ],
+    });
+  });
+
   it("reads a polygon from elsewhere, with or without a closing position", () => {
     /** The expected shape. */
     const shape = {

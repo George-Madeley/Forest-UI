@@ -153,6 +153,8 @@ export function toGeoJSON(shape: GeoMapShape): GeoJSON.Feature {
  * Converts a GeoJSON feature made by {@link toGeoJSON} back to a shape. Other
  * `Polygon`, `LineString`, and `Point` features are also accepted; a `Point`
  * needs a `radius` property that is a number, or numeric text, of 0 or more.
+ * Shapes have no holes, so only a `Polygon`'s outer ring is kept; its holes
+ * are dropped.
  * @param feature - The GeoJSON feature.
  * @returns The shape, or `null` if the feature can't be represented.
  */
