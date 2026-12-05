@@ -49,4 +49,5 @@ Branch off `release`, and make sure the PR title and commits follow [Conventiona
 - [ ] `yarn lint` passes
 - [ ] Affected libraries build (`yarn workspace @forest/ui build`, ...)
 - [ ] Changes to `packages/*` are documented in TSDoc and on the docs site
+- [ ] API reports are updated (`yarn api:report`) if the public API changed
 - [ ] Commits follow Conventional Commits

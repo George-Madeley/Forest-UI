@@ -14,6 +14,7 @@
     "@commitlint/types": "^20.5.0",
     "@eslint/compat": "^1.3.1",
     "@eslint/js": "^9.39.1",
+    "@microsoft/api-extractor": "^7.60.2",
     "@next/eslint-plugin-next": "^16.4.5",
     "@playwright/mcp": "^0.0.85",
     "@semantic-release/changelog": "^6.0.3",
@@ -73,6 +74,8 @@
     "yaml": "^2.8.3"
   },
   "scripts": {
+    "api:check": "node scripts/api-report.ts --check",
+    "api:report": "node scripts/api-report.ts",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "release": "semantic-release",

@@ -14,6 +14,8 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
 - `yarn typecheck`: typecheck every workspace that has a `typecheck` script
+- `yarn api:report` / `yarn api:check`: write, or check (CI), the API Extractor report next to each module
+  (`<Name>/<Name>.api.md`) from the built declarations, so build the libraries first
 - `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
   / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
 
@@ -42,7 +44,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     prototype helpers (`String.prototype.toTitleCase`, `Object.merge`, ...) for side effect only; nothing in the
     libraries may import or call it. `package.json` lists it in `sideEffects` and exports it; keep both when moving it.
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
-  - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
+  - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation),
+    and the generated `Component.api.md`.
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
 - `packages/forest-ui-claude` (`@forest/ui-claude`): the `forest-ui` Claude Code plugin for consumers of `@forest/ui` and
   `@forest/geomap`, who get it with the libraries: from their forest-ui submodule, or as the `@forest/ui-claude` npm package.
@@ -118,6 +121,10 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
   `new-component` skill scaffolds a component's tests in either library.
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
 - Commit scopes: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
+- Public API changes to `packages/forest-ui` or `packages/forest-geomap` need `yarn api:report` (after a build) and the
+  updated `<Name>.api.md` files committed; CI fails on stale reports. They're generated but committed on purpose,
+  so the PR diff shows the API change module by module. `scripts/api-report.ts` writes one per folder with an
+  `index.ts` and source of its own; category barrels get none. Never edit them by hand.
 - Use the `breaking` type for changes that break consumers of a published package; semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor).
 - semantic-release handles versioning and the changelog. Don't bump versions by hand.
 

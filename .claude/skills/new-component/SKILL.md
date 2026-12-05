@@ -104,7 +104,7 @@ Don't touch `web/src/gen/` in either library; it is regenerated on dev/build.
 
 - `yarn lint:fix`, which also sorts the named imports the templates can't order for every name
 - `yarn workspace @forest/<ui|geomap> test`
-- `yarn workspace @forest/<ui|geomap> build`
+- `yarn workspace @forest/<ui|geomap> build`, then `yarn api:report`, which creates the component's `<Name>.api.md`
 - `yarn workspace web typecheck`
 
 Report the files created, and stop so the user can review.

@@ -51,6 +51,9 @@ jobs:
           # The docs site is built by the Dockerize stage.
           yarn workspaces foreach -Ap --topological-dev --exclude web run build
 
+      - name: API report
+        run: yarn api:check
+
       - name: Version
         run: |
           # A dry run writes the upcoming version to .release-version. On
