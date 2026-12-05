@@ -250,7 +250,8 @@ export default async function Page() {
                   <TableCell>
                     Opens a prompt dialog requesting user input. Resolves to the
                     entered string when confirmed, or <Code>null</Code> when
-                    cancelled.
+                    cancelled. The title defaults to <Code>Prompt</Code>, and{" "}
+                    <Code>msg</Code> labels the text field for screen readers.
                   </TableCell>
                 </TableRow>
                 <TableRow>

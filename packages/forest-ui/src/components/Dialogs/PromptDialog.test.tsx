@@ -34,6 +34,49 @@ describe("PromptDialog", () => {
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
+  it("defaults the title to Prompt", () => {
+    renderPrompt({ msg: "Name the device" });
+
+    expect(screen.getByRole("heading", { name: "Prompt" })).toBeInTheDocument();
+  });
+
+  it("names the text field after the message, without a trailing space", () => {
+    renderPrompt({ msg: "Name the device" });
+
+    expect(
+      screen.getByRole("textbox", { name: "Name the device" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Name the device").textContent).toBe(
+      "Name the device"
+    );
+  });
+
+  it("gives stacked prompts distinct input ids", () => {
+    renderWithProviders(
+      <>
+        <PromptDialog
+          container={undefined}
+          onClose={async () => {}}
+          open
+          payload={{ msg: "First" }}
+        />
+        <PromptDialog
+          container={undefined}
+          onClose={async () => {}}
+          open
+          payload={{ msg: "Second" }}
+        />
+      </>
+    );
+    /** Ids of both text fields. */
+    const ids = screen
+      .getAllByRole("textbox", { hidden: true })
+      .map((input) => input.id);
+
+    expect(new Set(ids).size).toBe(2);
+    expect(ids).not.toContain("name");
+  });
+
   it("uses the title and button texts from the payload", () => {
     renderPrompt({
       msg: "Name the device",

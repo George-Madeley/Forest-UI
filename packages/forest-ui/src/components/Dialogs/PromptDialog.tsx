@@ -7,7 +7,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
-import { ReactNode, SyntheticEvent, useState } from "react";
+import { ReactNode, SyntheticEvent, useId, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -64,6 +64,8 @@ export default function PromptDialog({
 
   /** Form field name used to read the submitted value from `FormData`. */
   const name = "input";
+  /** Id prefix of the message and text field. */
+  const id = useId();
   return (
     <Dialog
       container={container}
@@ -100,17 +102,20 @@ export default function PromptDialog({
         },
       }}
     >
-      <DialogTitle>{payload.title ?? "Confirm"}</DialogTitle>
+      <DialogTitle>{payload.title ?? "Prompt"}</DialogTitle>
       <DialogContent>
-        <DialogContentText>{payload.msg} </DialogContentText>
+        <DialogContentText id={`${id}-message`}>
+          {payload.msg}
+        </DialogContentText>
         <TextField
           autoFocus
           fullWidth
-          id="name"
+          id={`${id}-input`}
           margin="dense"
           name={name}
           onChange={(event) => setInput(event.target.value)}
           required
+          slotProps={{ htmlInput: { "aria-labelledby": `${id}-message` } }}
           type="text"
           value={input}
           variant="standard"
