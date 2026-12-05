@@ -134,4 +134,41 @@ describe("Link", () => {
 
     expect(ref.current).toBe(link());
   });
+
+  it("lets onClick cancel router navigation with preventDefault", () => {
+    /** The rendered link, whose onClick cancels the navigation. */
+    const { navigate } = renderRouted({
+      /**
+       * Cancels the navigation.
+       *
+       * @param event - The click event.
+       */
+      onClick: (event) => event.preventDefault(),
+    });
+
+    fireEvent.click(link());
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("calls onClick before navigating", () => {
+    /** Order of the calls. */
+    const calls: string[] = [];
+    /** The stub router. */
+    const router = createTestRouter({
+      navigate: vi.fn(() => {
+        calls.push("navigate");
+      }),
+    });
+    renderWithProviders(
+      <Link href="/devices" onClick={() => calls.push("onClick")}>
+        Devices
+      </Link>,
+      { router }
+    );
+
+    fireEvent.click(link());
+
+    expect(calls).toEqual(["onClick", "navigate"]);
+  });
 });

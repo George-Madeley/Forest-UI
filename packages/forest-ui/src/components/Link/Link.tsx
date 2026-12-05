@@ -11,7 +11,7 @@ import {
 import routerContext from "../../contexts/routerContext";
 
 /**
- * @ignore - internal component.
+ * Props of {@link Link}.
  */
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /**
@@ -42,7 +42,8 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
      * Click handler that routes client-side when a router is present, otherwise
      * the caller's `onClick` so the browser navigates natively. Cross-origin
      * links, modified clicks, and new-tab or download targets are left to the
-     * browser.
+     * browser. The caller's `onClick` runs first and can cancel the navigation
+     * with `event.preventDefault()`.
      */
     const handleLinkClick = useMemo(() => {
       if (!router) {
@@ -65,9 +66,11 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
           onClick?.(event);
           return;
         }
+        onClick?.(event);
+        // As with a native link, the caller's onClick can cancel navigation.
+        if (event.defaultPrevented) return;
         event.preventDefault();
         router.navigate(url.pathname + url.search + url.hash, { history });
-        onClick?.(event);
       };
     }, [router, onClick, history]);
 
