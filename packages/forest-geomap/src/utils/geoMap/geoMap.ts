@@ -151,8 +151,8 @@ export function toGeoJSON(shape: GeoMapShape): GeoJSON.Feature {
 
 /**
  * Converts a GeoJSON feature made by {@link toGeoJSON} back to a shape. Other
- * `Polygon`, `LineString`, and `Point` (with a `radius` property) features are
- * also accepted.
+ * `Polygon`, `LineString`, and `Point` features are also accepted; a `Point`
+ * needs a `radius` property that is a number, or numeric text, of 0 or more.
  * @param feature - The GeoJSON feature.
  * @returns The shape, or `null` if the feature can't be represented.
  */
@@ -170,9 +170,16 @@ export function fromGeoJSON(feature: GeoJSON.Feature): GeoMapShape | null {
   const geometry = feature.geometry;
   switch (geometry?.type) {
     case "Point": {
-      /** Radius from the feature's properties. */
-      const radius = Number(feature.properties?.radius);
-      return Number.isFinite(radius)
+      /** Radius as written in the feature's properties. */
+      const raw: unknown = feature.properties?.radius;
+      /** The radius as a number; `NaN` unless it is a number or numeric text. */
+      const radius =
+        typeof raw === "number"
+          ? raw
+          : typeof raw === "string" && raw.trim() !== ""
+            ? Number(raw)
+            : NaN;
+      return Number.isFinite(radius) && radius >= 0
         ? { type: "circle", center: latLng(geometry.coordinates), radius }
         : null;
     }

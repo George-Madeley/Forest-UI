@@ -210,6 +210,33 @@ describe("fromGeoJSON", () => {
     ).toBeNull();
   });
 
+  it.each([null, "", true, -5, "abc"])(
+    "returns null for a point with a radius of %j",
+    (radius) => {
+      expect(
+        fromGeoJSON({
+          type: "Feature",
+          properties: { radius },
+          geometry: { type: "Point", coordinates: [1, 2] },
+        })
+      ).toBeNull();
+    }
+  );
+
+  it.each([
+    [0, 0],
+    [25, 25],
+    ["25", 25],
+  ])("reads a point with a radius of %j as a circle", (radius, expected) => {
+    expect(
+      fromGeoJSON({
+        type: "Feature",
+        properties: { radius },
+        geometry: { type: "Point", coordinates: [1, 2] },
+      })
+    ).toEqual({ type: "circle", center: [2, 1], radius: expected });
+  });
+
   it("reads a polygon from elsewhere, with or without a closing position", () => {
     /** The expected shape. */
     const shape = {
