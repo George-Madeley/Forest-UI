@@ -123,7 +123,8 @@ const defaultLabels: GeoMapDownloadControlLabels = {
   minZoom: "Lowest zoom level",
   maxZoom: "Highest zoom level",
   /** Describes how many tiles the current view needs. */
-  tiles: (count) => `${count.toLocaleString()} tiles for the current view`,
+  tiles: (count) =>
+    `${count.toLocaleString()} ${count === 1 ? "tile" : "tiles"} for the current view`,
   /** Shown when a download would exceed `maxTiles`. */
   tooMany: (max) =>
     `Too many tiles. Zoom in or choose fewer zoom levels (maximum ${max.toLocaleString()}).`,
@@ -132,7 +133,8 @@ const defaultLabels: GeoMapDownloadControlLabels = {
     `${(done + skipped + failed).toLocaleString()} of ${total.toLocaleString()}` +
     (failed ? ` (${failed.toLocaleString()} failed)` : ""),
   /** Describes how many tiles are saved. */
-  saved: (count) => `${count.toLocaleString()} tiles saved`,
+  saved: (count) =>
+    `${count.toLocaleString()} ${count === 1 ? "tile" : "tiles"} saved`,
   download: "Download",
   cancel: "Cancel",
   delete: "Delete saved",

@@ -82,7 +82,7 @@ const defaultLabels: GeoMapOfflineListLabels = {
   empty: "No maps saved for offline use.",
   /** Describes a saved layer. */
   details: (layer, size) =>
-    `${layer.count.toLocaleString()} tiles · ${size} · zoom ${layer.minZoom}–${layer.maxZoom}`,
+    `${layer.count.toLocaleString()} ${layer.count === 1 ? "tile" : "tiles"} · ${size} · zoom ${layer.minZoom}–${layer.maxZoom}`,
   /** Describes storage usage. */
   storage: (usage, quota) => `Using ${usage} of ${quota} browser storage`,
   /** Accessible label of a delete button. */

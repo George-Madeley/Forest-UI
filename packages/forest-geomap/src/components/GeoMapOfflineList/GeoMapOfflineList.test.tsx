@@ -112,6 +112,14 @@ describe("GeoMapOfflineList", () => {
     ]);
   });
 
+  it("says 1 tile, not 1 tiles", async () => {
+    await putTiles([tile("streets", 8, 3)]);
+    /** The rendered list. */
+    const { container } = await renderList();
+
+    expect(items(container)).toEqual([["streets", "1 tile · 3 B · zoom 8–8"]]);
+  });
+
   it("shows registered layers by their titles", async () => {
     await saveLayers();
     /** The rendered map. */

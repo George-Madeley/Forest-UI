@@ -306,6 +306,28 @@ describe("GeoMapDownloadControl", () => {
     ).toBe(true);
   });
 
+  it("says 1 tile, not 1 tiles", async () => {
+    await putTile({
+      layer: "streets",
+      z: 2,
+      x: 2,
+      y: 1,
+      url: "https://t/2/2/1.png",
+      data: new Blob(["png"]),
+    });
+    /** The open panel, for an area that needs one tile at zoom 2. */
+    const { panel, map, getBounds } = await openPanel({
+      defaultZoomRange: [2, 2],
+    });
+    getBounds.mockReturnValue(latLngBounds([51.5, 0.1], [51.6, 0.2]));
+    act(() => {
+      map.fire("moveend");
+    });
+
+    expect(panel).toHaveTextContent("1 tile for the current view");
+    await waitFor(() => expect(panel).toHaveTextContent("1 tile saved"));
+  });
+
   it("follows changes to the map's zoom limits while open", async () => {
     /** The open panel. */
     const { panel, map } = await openPanel();
