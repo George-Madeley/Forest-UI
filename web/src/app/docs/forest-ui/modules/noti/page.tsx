@@ -252,8 +252,9 @@ export default async function Page() {
               over again, therefore, <Code>useNoti</Code> provides a{" "}
               <Code>addErrorNoti()</Code> function which takes in a type{" "}
               <Code>unknown</Code>. The function performs all of the type
-              checking for you and aims to display the error code and message.
-              The message is always shown as plain text.
+              checking for you and aims to display the error code and message. A
+              thrown string or other primitive is shown as the message. The
+              message is always shown as plain text.
             </Typography>
             <CodePreview code={addErrorExample} language="tsx">
               <AddErrorExample />

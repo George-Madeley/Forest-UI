@@ -136,13 +136,26 @@ describe("useNoti with NotiProvider", () => {
 
     act(() => {
       result.current.addErrorNoti({});
-      result.current.addErrorNoti("not an object");
+      result.current.addErrorNoti(undefined);
     });
 
     expect(await screen.findByText("Network Error")).toBeInTheDocument();
     expect(
       await screen.findByText("[Code: -1] - Unknown error")
     ).toBeInTheDocument();
+  });
+
+  it("addErrorNoti shows thrown strings and numbers as the message", async () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+
+    act(() => {
+      result.current.addErrorNoti("Session expired");
+      result.current.addErrorNoti(404);
+    });
+
+    expect(await screen.findByText("Session expired")).toBeInTheDocument();
+    expect(await screen.findByText("404")).toBeInTheDocument();
   });
 
   it("closeNoti dismisses a notification", async () => {

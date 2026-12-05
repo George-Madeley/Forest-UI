@@ -14,7 +14,8 @@ import notiContext, {
 interface UseNotiReturn {
   /**
    * Add a notification of an error object. The function will infer the message,
-   * error code, and stack to then add an error notification
+   * error code, and stack to then add an error notification. Thrown strings
+   * and other primitives are shown as the message.
    * @param error - The caught error to display as a notification
    * @returns the noti unique identifier
    */
@@ -193,7 +194,8 @@ export default function useNoti(): UseNotiReturn {
 
   /**
    * Add a notification of an error object. The function will infer the message,
-   * error code, and stack to then add an error notification
+   * error code, and stack to then add an error notification. Thrown strings
+   * and other primitives are shown as the message.
    * @param error - The caught error to display as a notification
    */
   const addError = useCallback(
@@ -210,7 +212,9 @@ export default function useNoti(): UseNotiReturn {
         key: identifier,
       };
 
-      if (typeof err === "object" && err !== null) {
+      if (typeof err !== "object" && err !== undefined) {
+        notification = { ...notification, message: String(err), code: "" };
+      } else if (err !== null && err !== undefined) {
         /** The error code, if present. */
         const code: string = "code" in err ? (err.code as string) : "";
         /** The error message, defaulting to a network error. */

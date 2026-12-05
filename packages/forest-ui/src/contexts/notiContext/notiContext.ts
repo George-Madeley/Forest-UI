@@ -40,8 +40,9 @@ export type NotiContentOptions = {
    */
   variant?: Exclude<OptionsObject["variant"], "default">;
   /**
-   * Renders a string `message` as HTML. Only set this for trusted content;
-   * without it, strings are shown as plain text.
+   * Renders a string `message` as HTML. Only set this for trusted content:
+   * HTML from users or servers can inject scripts (XSS). Without it, strings
+   * are shown as plain text.
    * @default false
    */
   html?: boolean;
