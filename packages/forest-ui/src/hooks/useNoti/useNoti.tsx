@@ -95,7 +95,11 @@ export default function useNoti(): UseNotiReturn {
   const formatNotification = useCallback((notification: Noti) => {
     /** The formatted notification text. */
     let content = "";
-    if (notification.code) {
+    if (
+      notification.code !== undefined &&
+      notification.code !== null &&
+      notification.code !== ""
+    ) {
       content += `[Code: ${notification.code}] - `;
     }
     content += `${notification.message}`;
@@ -151,6 +155,12 @@ export default function useNoti(): UseNotiReturn {
       }
       enqueueSnackbar(body, {
         ...notification,
+        /**
+         * Runs the caller's `onExited`, then `onLeave`.
+         *
+         * @param node - The exited snackbar element.
+         * @param key - The snackbar's key.
+         */
         onExited: (node, key) => {
           notification.onExited?.(node, key);
           notification.onLeave?.();

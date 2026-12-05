@@ -94,7 +94,9 @@ export default async function Page() {
               On top of holding the Noti state, the <Code>NotiProvider</Code>{" "}
               also provides an in-built Noti drawer to house all of the
               committed Notis. The <Code>useNoti</Code> hook provides to means
-              to toggle the open state of this drawer.
+              to toggle the open state of this drawer. Escape, a click on the
+              backdrop and the close button all close it, and timestamps are
+              shown in the user&apos;s locale.
             </Typography>
             <CodePreview code={drawerExample} language="tsx">
               <DrawerExample />

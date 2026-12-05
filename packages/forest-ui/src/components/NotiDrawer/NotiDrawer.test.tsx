@@ -180,4 +180,85 @@ describe("NotiDrawer", () => {
 
     expect(result.current.drawerOpen).toBe(false);
   });
+
+  it("closes the provider's drawer on Escape", async () => {
+    /** The notification functions. */
+    const { result } = renderHook(() => useNoti(), {
+      /**
+       * Provides the notifications with the built-in drawer.
+       *
+       * @param props - The children.
+       * @returns The children inside the provider.
+       */
+      wrapper: (props: PropsWithChildren) => (
+        <NotiProvider>{props.children}</NotiProvider>
+      ),
+    });
+    act(() => result.current.toggleDrawerOpen(true));
+    expect(
+      await screen.findByRole("button", { name: "Close notifications" })
+    ).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+
+    expect(result.current.drawerOpen).toBe(false);
+  });
+
+  it("keeps the consumer's className on the root", () => {
+    renderHook(() => useNoti(), {
+      /**
+       * Provides the notifications and a drawer with a class.
+       *
+       * @param props - The children.
+       * @returns The children beside the drawer.
+       */
+      wrapper: (props: PropsWithChildren) => (
+        <NotiProvider disableNotiDrawer>
+          {props.children}
+          <NotiDrawer className="mine" data-testid="drawer" open />
+        </NotiProvider>
+      ),
+    });
+
+    expect(screen.getByTestId("drawer")).toHaveClass(
+      notiDrawerClasses.root,
+      "mine"
+    );
+  });
+
+  it("prefixes a code of 0", () => {
+    /** The notification functions. */
+    const result = renderDrawer();
+    act(() => {
+      result.current.addNoti("Zero", { commit: true, code: 0 });
+    });
+
+    expect(items()[0]).toHaveTextContent("[Code: 0] - Zero");
+  });
+
+  it("formats the time in the user's locale", () => {
+    /** Spy on time formatting. */
+    const format = vi.spyOn(Date.prototype, "toLocaleTimeString");
+    /** The notification functions. */
+    const result = renderDrawer();
+    act(() => {
+      result.current.addNoti("Now", { commit: true });
+    });
+
+    expect(format).toHaveBeenCalled();
+    expect(format.mock.calls.every((args) => args[0] === undefined)).toBe(true);
+    format.mockRestore();
+  });
+
+  it("describes each Close button with its notification", () => {
+    /** The notification functions. */
+    const result = renderDrawer();
+    act(() => {
+      result.current.addNoti("First", { commit: true });
+    });
+
+    expect(
+      within(items()[0]).getByRole("button", { name: "Close" })
+    ).toHaveAccessibleDescription("First");
+  });
 });

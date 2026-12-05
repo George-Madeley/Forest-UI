@@ -10,7 +10,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { useCallback } from "react";
+import { useCallback, useId } from "react";
 
 import { Noti } from "../../contexts/notiContext";
 import useNoti from "../../hooks/useNoti";
@@ -130,6 +130,16 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
   const props = useThemeProps({ props: inProps, name: notiDrawerName });
   /** Committed notifications plus the drawer toggle and removal actions. */
   const { committedNoti, toggleDrawerOpen, removeNoti } = useNoti();
+  /** Prefix of the ids that link each Close button to its message. */
+  const idPrefix = useId();
+  /** Drawer props; `className` and `onClose` are merged with the defaults. */
+  const {
+    // eslint-disable-next-line react/prop-types
+    className,
+    // eslint-disable-next-line react/prop-types
+    onClose,
+    ...drawerProps
+  } = props;
 
   /**
    * Formats a notification's message payload for display in the drawer.
@@ -146,8 +156,12 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
     ) {
       /** Display text built from the optional code prefix and the message. */
       let content = "";
-      if (notification.code) {
-        content += `[Code: ${notification.code ?? -1}] - `;
+      if (
+        notification.code !== undefined &&
+        notification.code !== null &&
+        notification.code !== ""
+      ) {
+        content += `[Code: ${notification.code}] - `;
       }
       content += `${notification.message}`;
       return content;
@@ -156,7 +170,11 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
   }, []);
 
   return (
-    <NotiDrawerRoot {...props} className={notiDrawerClasses.root}>
+    <NotiDrawerRoot
+      {...drawerProps}
+      className={[notiDrawerClasses.root, className].filter(Boolean).join(" ")}
+      onClose={onClose ?? (() => toggleDrawerOpen(false))}
+    >
       <NotiDrawerContainer className={notiDrawerClasses.container} spacing={1}>
         <NotiDrawerHeader className={notiDrawerClasses.header} direction="row">
           <IconButton
@@ -211,6 +229,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                       ? noti.action(noti.key)
                       : noti.action}
                     <Button
+                      aria-describedby={`${idPrefix}-${noti.key}`}
                       className={notiDrawerClasses.itemCloseButton}
                       color="inherit"
                       onClick={() => removeNoti(noti.key)}
@@ -227,6 +246,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                 <Stack className={notiDrawerClasses.itemBody}>
                   <Typography
                     className={notiDrawerClasses.itemMessage}
+                    id={`${idPrefix}-${noti.key}`}
                     variant="body2"
                   >
                     {formatNoti(noti)}
@@ -236,7 +256,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                     sx={{ opacity: 0.8 }}
                     variant="caption"
                   >
-                    {new Date(noti.date).toLocaleTimeString("en-US")}
+                    {new Date(noti.date).toLocaleTimeString()}
                   </Typography>
                 </Stack>
               </NotiDrawerItem>
