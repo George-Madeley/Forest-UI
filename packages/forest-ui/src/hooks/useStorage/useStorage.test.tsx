@@ -166,6 +166,25 @@ describe("useStorage", () => {
     expect(result.current[0]).toBe("in memory");
   });
 
+  it("keeps separate memory fallbacks for local and session storage", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    /** Hooks for the same key in each storage area. */
+    const { result } = renderHook(() => ({
+      local: useStorage<string>("shared-key", "local", localStorage),
+      session: useStorage<string>("shared-key", "session", sessionStorage),
+    }));
+
+    act(() => result.current.local[1]("changed"));
+
+    expect(result.current.local[0]).toBe("changed");
+    expect(result.current.session[0]).toBe("session");
+  });
+
   it("works in memory without a storage object", () => {
     /** The hook rendered without storage. */
     const { result } = renderHook(() =>

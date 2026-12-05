@@ -14,8 +14,36 @@ import { JsonSerializable, WidenBoolean } from "../../types/serializable";
 /** Event dispatched after a same-window write, as `storage` only fires in other windows. */
 const STORAGE_CHANGE_EVENT = "storage-change";
 
-/** Values kept in memory when the storage object is missing or throws. */
-const memoryStorage = new Map<string, string>();
+/** Detail of a `storage-change` event. */
+interface StorageChangeDetail {
+  /** The written key. */
+  key: string;
+  /** The storage area written to; `undefined` for the memory-only store. */
+  storageArea: Storage | undefined;
+}
+
+/** Values kept in memory per storage area when it throws. */
+const memoryStorages = new WeakMap<Storage, Map<string, string>>();
+/** Values kept in memory when there is no storage object. */
+const detachedMemoryStorage = new Map<string, string>();
+
+/**
+ * Gets the in-memory fallback of a storage area, so blocked local and
+ * session storage don't share values.
+ *
+ * @param storageObject - The storage area, if any.
+ * @returns The fallback map for that area.
+ */
+function getMemoryStorage(storageObject: Storage | undefined) {
+  if (!storageObject) return detachedMemoryStorage;
+  /** The area's existing fallback map. */
+  let memory = memoryStorages.get(storageObject);
+  if (!memory) {
+    memory = new Map();
+    memoryStorages.set(storageObject, memory);
+  }
+  return memory;
+}
 
 /**
  * Reads a raw value, falling back to memory when storage is unavailable.
@@ -30,7 +58,7 @@ function readRaw(storageObject: Storage | undefined, key: string) {
   } catch {
     // Storage can throw when blocked by browser privacy settings.
   }
-  return memoryStorage.get(key) ?? null;
+  return getMemoryStorage(storageObject).get(key) ?? null;
 }
 
 /**
@@ -55,8 +83,10 @@ function writeRaw(
   } catch {
     // Storage can throw when blocked or full; keep the value in memory instead.
   }
-  if (raw === null) memoryStorage.delete(key);
-  else memoryStorage.set(key, raw);
+  /** The area's in-memory fallback. */
+  const memory = getMemoryStorage(storageObject);
+  if (raw === null) memory.delete(key);
+  else memory.set(key, raw);
 }
 
 /**
@@ -216,10 +246,13 @@ export default function useStorage<T extends JsonSerializable>(
       /**
        * Handles writes from this window.
        *
-       * @param event - The `storage-change` event, whose detail holds the key.
+       * @param event - The `storage-change` event, whose detail holds the key
+       * and storage area.
        */
       const onChangeEvent = (event: Event) => {
-        if ((event as CustomEvent<{ key: string }>).detail?.key === key)
+        /** The written key and storage area. */
+        const detail = (event as CustomEvent<StorageChangeDetail>).detail;
+        if (detail?.key === key && detail.storageArea === storageObject)
           onChange();
       };
       window.addEventListener("storage", onStorage);
@@ -249,7 +282,9 @@ export default function useStorage<T extends JsonSerializable>(
         next === undefined ? null : JSON.stringify(next)
       );
       window.dispatchEvent(
-        new CustomEvent(STORAGE_CHANGE_EVENT, { detail: { key } })
+        new CustomEvent<StorageChangeDetail>(STORAGE_CHANGE_EVENT, {
+          detail: { key, storageArea: storageObject },
+        })
       );
     },
     [key, storageObject]
