@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderMap,
@@ -126,5 +127,13 @@ describe("GeoMapScaleControl", () => {
         )
       ).bars()
     ).toEqual([["5 mi", 85]]);
+  });
+});
+
+describe("GeoMapScaleControl accessibility", () => {
+  it("has no violations with both bars shown", async () => {
+    await renderScale({ unit: "both" });
+
+    await expectNoA11yViolations();
   });
 });

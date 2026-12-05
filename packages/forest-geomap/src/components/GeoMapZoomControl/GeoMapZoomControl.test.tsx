@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   fireEvent,
@@ -199,5 +200,21 @@ describe("GeoMapZoomControl", () => {
         ".leaflet-bottom.leaflet-right"
       )
     ).not.toBeNull();
+  });
+});
+
+describe("GeoMapZoomControl accessibility", () => {
+  it("has no violations", async () => {
+    await renderZoom();
+    await screen.findByRole("button", { name: "Zoom in" });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations at the maximum zoom, with zooming in disabled", async () => {
+    await renderZoom({}, { mapProps: { zoom: 18 } });
+    await waitFor(() => expect(button("Zoom in")).toBeDisabled());
+
+    await expectNoA11yViolations();
   });
 });

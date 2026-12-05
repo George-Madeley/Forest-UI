@@ -34,12 +34,14 @@ export interface GeoMapLayerControlProps {
    */
   icon?: ReactNode;
   /**
-   * Heading of the base layer section.
+   * Heading of the base layer section, which also names it for assistive
+   * technology.
    * @default "Base layers"
    */
   baseLayersLabel?: ReactNode;
   /**
-   * Heading of the overlay section.
+   * Heading of the overlay section, which also names it for assistive
+   * technology.
    * @default "Overlays"
    */
   overlaysLabel?: ReactNode;
@@ -117,7 +119,11 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
         slotProps={{ list: { id: menuId } }}
       >
         {baseLayers.length > 0 && (
-          <ListSubheader>
+          <ListSubheader
+            aria-labelledby={`${menuId}-base`}
+            id={`${menuId}-base`}
+            role="separator"
+          >
             {themedProps.baseLayersLabel ?? "Base layers"}
           </ListSubheader>
         )}
@@ -130,20 +136,22 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
             role="menuitemradio"
             selected={entry.name === baseLayer}
           >
-            <ListItemIcon>
+            <ListItemIcon aria-hidden inert>
               <Radio
-                aria-hidden
                 checked={entry.name === baseLayer}
                 disableRipple
                 size="small"
-                tabIndex={-1}
               />
             </ListItemIcon>
             <ListItemText>{entry.title}</ListItemText>
           </MenuItem>
         ))}
         {overlays.length > 0 && (
-          <ListSubheader>
+          <ListSubheader
+            aria-labelledby={`${menuId}-overlays`}
+            id={`${menuId}-overlays`}
+            role="separator"
+          >
             {themedProps.overlaysLabel ?? "Overlays"}
           </ListSubheader>
         )}
@@ -155,14 +163,8 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
             onClick={() => entry.setVisible(!entry.visible)}
             role="menuitemcheckbox"
           >
-            <ListItemIcon>
-              <Checkbox
-                aria-hidden
-                checked={entry.visible}
-                disableRipple
-                size="small"
-                tabIndex={-1}
-              />
+            <ListItemIcon aria-hidden inert>
+              <Checkbox checked={entry.visible} disableRipple size="small" />
             </ListItemIcon>
             <ListItemText>{entry.title}</ListItemText>
           </MenuItem>

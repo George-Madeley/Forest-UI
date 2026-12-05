@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { Circle, latLng, LatLngBounds } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   dragMarker,
   layersOf,
@@ -259,5 +260,33 @@ describe("GeoMapCircle", () => {
     );
 
     expect(circle().options).toMatchObject({ color: "#00ff00", weight: 7 });
+  });
+});
+
+describe("GeoMapCircle accessibility", () => {
+  it("has no violations with a permanent tooltip", async () => {
+    await renderCircle({ tooltip: "Zone A", tooltipPermanent: true });
+    await screen.findByText("Zone A");
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with its popup open", async () => {
+    /** The rendered circle. */
+    const { circle } = await renderCircle({ popup: "Depot" });
+    act(() => {
+      circle().fire("click", { latlng: circle().getLatLng() });
+    });
+    await screen.findByText("Depot");
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with its edit handles", async () => {
+    /** The rendered circle. */
+    const { map } = await renderCircle({ editable: true });
+    markerTitled(map(), "Move");
+
+    await expectNoA11yViolations();
   });
 });

@@ -25,8 +25,9 @@ top of it. Switching layers never removes devices or shapes.
 Give every layer a unique `name` and a `title` for the layer control. A second layer with the same name replaces the
 first and logs a warning. The first base layer is shown until the user (or `setBaseLayer`) picks another. Set
 `base={false}` to make an overlay, which the layer control can show and hide. Screen readers announce the control's base
-layers as radio items and its overlays as checkbox items, each with whether it is selected. `GeoMapLoadingIndicator`
-shows a progress bar while tiles load, named "Loading map tiles" for screen readers unless you pass an `aria-label`.
+layers as radio items and its overlays as checkbox items, each with whether it is selected, and the two sections'
+headings (`baseLayersLabel` and `overlaysLabel`) as named separators. `GeoMapLoadingIndicator` shows a progress bar
+while tiles load, named "Loading map tiles" for screen readers unless you pass an `aria-label`.
 
 <CodePreview code={usageExample} language="tsx">
   <UsageExample />

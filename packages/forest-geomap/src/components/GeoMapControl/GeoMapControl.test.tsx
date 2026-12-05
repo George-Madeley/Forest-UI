@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   fireEvent,
   renderMap,
@@ -196,4 +197,28 @@ describe("getControlTooltipPlacement", () => {
       expect(getControlTooltipPlacement(position, orientation)).toBe(placement);
     }
   );
+});
+
+describe("GeoMapControl accessibility", () => {
+  it("has no violations on the map", async () => {
+    await renderControl();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations rendered in place, outside the map", async () => {
+    renderWithProviders(
+      <GeoMapProvider>
+        <GeoMap />
+        <section aria-label="Toolbar">
+          <GeoMapControl position="none">
+            <button type="button">Locate</button>
+          </GeoMapControl>
+        </section>
+      </GeoMapProvider>
+    );
+    await screen.findByRole("button", { name: "Locate" });
+
+    await expectNoA11yViolations();
+  });
 });

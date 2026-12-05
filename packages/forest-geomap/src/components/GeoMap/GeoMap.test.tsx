@@ -3,6 +3,7 @@ import { latLngBounds } from "leaflet";
 import { createRef, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   fireEvent,
@@ -328,5 +329,19 @@ describe("GeoMap", () => {
     });
 
     expect(map().getZoom()).toBe(5);
+  });
+});
+
+describe("GeoMap accessibility", () => {
+  it("has no violations", async () => {
+    await renderReady();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with Leaflet's zoom buttons", async () => {
+    await renderReady({ mapProps: { zoomControl: true } });
+
+    await expectNoA11yViolations();
   });
 });

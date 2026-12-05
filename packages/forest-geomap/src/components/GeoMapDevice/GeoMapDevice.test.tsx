@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { Circle, latLng, Marker, Polyline } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { layersOf } from "../../../tests/utils/leaflet";
 import {
   act,
@@ -413,5 +414,39 @@ describe("GeoMapDevice", () => {
     );
 
     await waitFor(() => expect(root()).toHaveClass(geoMapDeviceClasses.puck));
+  });
+});
+
+describe("GeoMapDevice accessibility", () => {
+  it("has no violations as a titled pin", async () => {
+    /** The rendered device. */
+    const { root } = await renderDevice({ title: "Van 7" });
+    await waitFor(() => expect(root()).toBeTruthy());
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations as a puck with a heading", async () => {
+    /** The rendered device. */
+    const { root } = await renderDevice({ heading: 45 });
+    await waitFor(() => expect(root()).toHaveClass(geoMapDeviceClasses.puck));
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a permanent tooltip and its popup open", async () => {
+    /** The rendered device. */
+    const { marker } = await renderDevice({
+      popup: "Driver: Sam",
+      tooltip: "Van 7",
+      tooltipPermanent: true,
+    });
+    await screen.findByText("Van 7");
+    act(() => {
+      marker().fire("click");
+    });
+    await screen.findByText("Driver: Sam");
+
+    await expectNoA11yViolations();
   });
 });

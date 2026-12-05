@@ -3,6 +3,7 @@ import { GridLayer, GridLayerOptions } from "leaflet";
 import type { LabelRule, PaintRule, Zxy } from "protomaps-leaflet";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   RenderMapOptions,
@@ -417,5 +418,13 @@ describe("GeoMapVectorLayer", () => {
         )
       ).layerOptions()?.lang
     ).toBe("fr");
+  });
+});
+
+describe("GeoMapVectorLayer accessibility", () => {
+  it("has no violations", async () => {
+    await renderLayer();
+
+    await expectNoA11yViolations();
   });
 });

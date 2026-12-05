@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   RenderMapOptions,
@@ -176,6 +177,32 @@ describe("GeoMapLayerControl", () => {
     expect(within(menu).queryByRole("checkbox")).toBeNull();
   });
 
+  it("separates the sections with separators named by their headings", async () => {
+    /** The open menu. */
+    const { menu } = await openMenu({ overlaysLabel: <b>Extras</b> });
+
+    expect(
+      within(menu)
+        .getAllByRole("separator")
+        .map((separator) => separator.textContent)
+    ).toEqual(["Base layers", "Extras"]);
+    expect(
+      within(menu).getByRole("separator", { name: "Base layers" })
+    ).toBeInTheDocument();
+    expect(
+      within(menu).getByRole("separator", { name: "Extras" })
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the items' radios and checkboxes out of the tab order", async () => {
+    /** The open menu. */
+    const { menu } = await openMenu();
+
+    for (const input of menu.querySelectorAll("input")) {
+      expect(input.closest("[inert]")).not.toBeNull();
+    }
+  });
+
   it("leaves out a section without layers", async () => {
     /** The open menu. */
     const { menu } = await openMenu(
@@ -250,5 +277,25 @@ describe("GeoMapLayerControl", () => {
     );
 
     expect(within(menu).getByText("Maps")).toBeInTheDocument();
+  });
+});
+
+describe("GeoMapLayerControl accessibility", () => {
+  it("has no violations when closed", async () => {
+    renderMap(
+      <>
+        {layers}
+        <GeoMapLayerControl />
+      </>
+    );
+    await screen.findByRole("button", { name: "Layers" });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the menu open", async () => {
+    await openMenu();
+
+    await expectNoA11yViolations();
   });
 });

@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderMap,
@@ -220,5 +221,15 @@ describe("GeoMapLoadingIndicator", () => {
     expect(screen.getAllByRole("progressbar").at(-1)).toHaveAccessibleName(
       "Chargement"
     );
+  });
+});
+
+describe("GeoMapLoadingIndicator accessibility", () => {
+  it("has no violations while layers are loading", async () => {
+    /** The rendered indicator. */
+    const { bar } = await renderIndicator();
+    await waitFor(() => expect(bar()).not.toBeNull());
+
+    await expectNoA11yViolations();
   });
 });

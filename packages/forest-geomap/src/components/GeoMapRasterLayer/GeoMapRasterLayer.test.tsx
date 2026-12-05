@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { point, TileLayer } from "leaflet";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { layersOf } from "../../../tests/utils/leaflet";
 import {
   renderMap,
@@ -258,5 +259,13 @@ describe("GeoMapRasterLayer", () => {
         )
       ).layer().options
     ).toMatchObject({ attribution: "© Theme", tileSize: 512 });
+  });
+});
+
+describe("GeoMapRasterLayer accessibility", () => {
+  it("has no violations with its tiles and attribution shown", async () => {
+    await renderLayer({ attribution: "© OpenStreetMap" });
+
+    await expectNoA11yViolations();
   });
 });

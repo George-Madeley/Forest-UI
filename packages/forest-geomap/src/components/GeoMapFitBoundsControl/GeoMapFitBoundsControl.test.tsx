@@ -3,6 +3,7 @@ import { LatLngBounds, latLngBounds } from "leaflet";
 import { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   RenderMapOptions,
@@ -221,5 +222,14 @@ describe("GeoMapFitBoundsControl", () => {
     );
 
     expect(fitBounds.mock.calls[0][1]).toMatchObject({ maxZoom: 9 });
+  });
+});
+
+describe("GeoMapFitBoundsControl accessibility", () => {
+  it("has no violations", async () => {
+    await renderFit();
+    await screen.findByRole("button");
+
+    await expectNoA11yViolations();
   });
 });

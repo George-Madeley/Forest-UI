@@ -9,6 +9,7 @@ import {
 } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { layersOf } from "../../../tests/utils/leaflet";
 import {
   act,
@@ -451,5 +452,24 @@ describe("GeoMapDraw", () => {
       color: "#00ff00",
       dashArray: "6 6",
     });
+  });
+});
+
+describe("GeoMapDraw accessibility", () => {
+  it("has no violations without a drawing tool", async () => {
+    await renderDraw(null);
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations while drawing a polygon", async () => {
+    /** The rendered drawing layer. */
+    const { click, move, vertices } = await renderDraw("polygon");
+    click(51.5, -0.2);
+    click(51.6, -0.1);
+    move(51.5, 0);
+    expect(vertices()).toHaveLength(2);
+
+    await expectNoA11yViolations();
   });
 });

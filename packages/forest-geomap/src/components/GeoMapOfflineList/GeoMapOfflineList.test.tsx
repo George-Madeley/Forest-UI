@@ -1,6 +1,7 @@
 import { createTheme, Theme } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   renderWithProviders,
@@ -278,3 +279,18 @@ function germanDetails(layer: { count: number }) {
 function germanDelete(title: string) {
   return `${title} löschen`;
 }
+
+describe("GeoMapOfflineList accessibility", () => {
+  it("has no violations when nothing is saved", async () => {
+    await renderList();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with saved layers", async () => {
+    await saveLayers();
+    await renderList();
+
+    await expectNoA11yViolations();
+  });
+});

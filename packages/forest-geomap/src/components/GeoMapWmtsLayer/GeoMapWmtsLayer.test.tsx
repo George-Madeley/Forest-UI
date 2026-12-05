@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { point, TileLayer } from "leaflet";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   RenderMapOptions,
@@ -241,5 +242,13 @@ describe("GeoMapWmtsLayer", () => {
         ).tileUrl()
       ).searchParams.get("STYLE")
     ).toBe("night");
+  });
+});
+
+describe("GeoMapWmtsLayer accessibility", () => {
+  it("has no violations", async () => {
+    await renderLayer();
+
+    await expectNoA11yViolations();
   });
 });

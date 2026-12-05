@@ -2,6 +2,7 @@ import { latLng, Marker } from "leaflet";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { dragMarker, layersOf } from "../../../tests/utils/leaflet";
 import {
   act,
@@ -223,5 +224,13 @@ describe("GeoMapHandle", () => {
     fireEvent.keyDown(marker().getElement()!, { key });
 
     expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe("GeoMapHandle accessibility", () => {
+  it("has no violations", async () => {
+    await renderHandle({ title: "Move" });
+
+    await expectNoA11yViolations();
   });
 });

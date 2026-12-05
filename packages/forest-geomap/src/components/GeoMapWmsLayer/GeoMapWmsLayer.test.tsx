@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { CRS, point, TileLayer } from "leaflet";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderMap,
   RenderMapOptions,
@@ -192,5 +193,13 @@ describe("GeoMapWmsLayer", () => {
         .query()
         .get("format")
     ).toBe("image/webp");
+  });
+});
+
+describe("GeoMapWmsLayer accessibility", () => {
+  it("has no violations", async () => {
+    await renderLayer();
+
+    await expectNoA11yViolations();
   });
 });

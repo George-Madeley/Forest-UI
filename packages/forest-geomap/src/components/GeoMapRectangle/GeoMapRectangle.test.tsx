@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { latLng, latLngBounds, Marker, Rectangle } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { dragMarker, layersOf } from "../../../tests/utils/leaflet";
 import {
   act,
@@ -270,5 +271,19 @@ describe("GeoMapRectangle", () => {
     );
 
     expect(rectangles()[0].options.color).toBe("#00ff00");
+  });
+});
+
+describe("GeoMapRectangle accessibility", () => {
+  it("has no violations", async () => {
+    await renderRectangle();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with its resize handles shown", async () => {
+    await renderRectangle({ editable: true });
+
+    await expectNoA11yViolations();
   });
 });

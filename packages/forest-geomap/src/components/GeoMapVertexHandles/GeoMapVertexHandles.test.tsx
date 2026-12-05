@@ -1,6 +1,7 @@
 import { Marker } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { dragMarker, layersOf } from "../../../tests/utils/leaflet";
 import {
   act,
@@ -283,5 +284,31 @@ describe("GeoMapVertexHandles", () => {
     expect(
       at([0, 0]).getElement()?.querySelector(`.${geoMapClasses.handleSelected}`)
     ).toBeNull();
+  });
+});
+
+describe("GeoMapVertexHandles accessibility", () => {
+  it("has no violations", async () => {
+    await renderHandles();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a vertex selected", async () => {
+    /** The rendered handles. */
+    const { at } = await renderHandles();
+
+    act(() => {
+      at([2, 0]).fire("click");
+    });
+    await waitFor(() =>
+      expect(
+        at([2, 0])
+          .getElement()
+          ?.querySelector(`.${geoMapClasses.handleSelected}`)
+      ).not.toBeNull()
+    );
+
+    await expectNoA11yViolations();
   });
 });

@@ -3,6 +3,7 @@ import { latLngBounds } from "leaflet";
 import { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderMap,
@@ -465,5 +466,48 @@ describe("GeoMapDownloadControl", () => {
         )
       ).panel
     ).toHaveTextContent("Zoom levels: 5–6");
+  });
+});
+
+describe("GeoMapDownloadControl accessibility", () => {
+  it("has no violations when closed", async () => {
+    renderMap(
+      <>
+        {streets}
+        <GeoMapDownloadControl />
+      </>
+    );
+    await screen.findByRole("button", { name: "Save map for offline use" });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with its panel open", async () => {
+    await openPanel();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations while downloading", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(
+      (_url, init) =>
+        new Promise((_resolve, reject) =>
+          init?.signal?.addEventListener("abort", () =>
+            reject(init.signal?.reason)
+          )
+        )
+    );
+    /** The open panel. */
+    const { panel } = await openPanel();
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Download" })
+    );
+    await within(panel).findByRole("button", { name: "Cancel" });
+
+    await expectNoA11yViolations();
+
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Cancel" })
+    );
   });
 });

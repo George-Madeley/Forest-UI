@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   fireEvent,
@@ -246,5 +247,26 @@ describe("GeoMapDrawControl", () => {
     expect(
       screen.getAllByRole("button").map((element) => element.ariaLabel)
     ).toEqual(["Draw rectangle"]);
+  });
+});
+
+describe("GeoMapDrawControl accessibility", () => {
+  it("has no violations with every button", async () => {
+    await renderDraw({ onClear: vi.fn() });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a tool chosen", async () => {
+    await renderDraw();
+    click(button("Draw polygon"));
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when disabled", async () => {
+    await renderDraw({ disabled: true });
+
+    await expectNoA11yViolations();
   });
 });

@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderMap,
@@ -150,5 +151,21 @@ describe("GeoMapFocusControl", () => {
     );
 
     expect(button.closest(".leaflet-top.leaflet-right")).not.toBeNull();
+  });
+});
+
+describe("GeoMapFocusControl accessibility", () => {
+  it("has no violations when not following", async () => {
+    await renderFocus();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations while following", async () => {
+    /** The rendered control. */
+    const { button } = await renderFocus();
+    await userEvent.click(button);
+
+    await expectNoA11yViolations();
   });
 });

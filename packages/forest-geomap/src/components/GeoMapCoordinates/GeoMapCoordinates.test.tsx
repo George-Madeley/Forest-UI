@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { latLng } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderMap,
@@ -214,5 +215,19 @@ describe("GeoMapCoordinates", () => {
     );
 
     expect(screen.getByText("Niveau 10")).toBeInTheDocument();
+  });
+});
+
+describe("GeoMapCoordinates accessibility", () => {
+  it("has no violations", async () => {
+    await renderReadout();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations without the zoom level", async () => {
+    await renderReadout({ showZoom: false });
+
+    await expectNoA11yViolations();
   });
 });
