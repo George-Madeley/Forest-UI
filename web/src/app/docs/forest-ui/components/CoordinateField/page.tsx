@@ -59,7 +59,9 @@ export default async function Page() {
             <Code>direction</Code> prop (<Code>lat</Code> or <Code>lng</Code>)
             and a controlled <Code>value</Code> with an <Code>onChange</Code>{" "}
             callback. The inputs set <Code>inputMode</Code>, so mobile devices
-            show a numeric or decimal keypad.
+            show a numeric or decimal keypad. A <Code>ref</Code> reaches the
+            root element, and <Code>CoordinateFieldProps</Code> is exported for
+            typing wrappers.
           </Typography>
 
           <CodePreview code={usageExample} language="tsx">

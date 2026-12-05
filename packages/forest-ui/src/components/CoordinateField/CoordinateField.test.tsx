@@ -1,12 +1,13 @@
 import { createTheme } from "@mui/material/styles";
-import { describe, expect, it, vi } from "vitest";
+import { createRef } from "react";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   renderWithProviders,
   screen,
   userEvent,
 } from "../../../tests/utils/render";
-import CoordinateField from "./CoordinateField";
+import CoordinateField, { CoordinateFieldProps } from "./CoordinateField";
 import coordinateFieldClasses from "./coordinateFieldClasses";
 
 describe("CoordinateField", () => {
@@ -142,5 +143,49 @@ describe("CoordinateField", () => {
         .getByLabelText("Latitude")
         .closest(`.${coordinateFieldClasses.root}`)
     ).not.toBeNull();
+  });
+
+  it.each([
+    ["decimal", { degrees: 1, minutes: 2, cardinal: "N" }],
+    ["decimal", { degrees: 1, minutes: 2, seconds: 3, cardinal: "N" }],
+    ["DDM", { degrees: 1, minutes: 2, seconds: 3, cardinal: "N" }],
+  ] as const)(
+    "throws for %s with a value of a more precise format",
+    (format, value) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      expect(() =>
+        renderWithProviders(
+          <CoordinateField
+            direction="lat"
+            format={format}
+            onChange={() => {}}
+            value={value}
+          />
+        )
+      ).toThrow("Coordinate format does not match value type");
+      vi.restoreAllMocks();
+    }
+  );
+
+  it("forwards the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    renderWithProviders(
+      <CoordinateField
+        direction="lat"
+        onChange={() => {}}
+        ref={ref}
+        value={{ degrees: 1, cardinal: "N" }}
+      />
+    );
+
+    expect(ref.current).toHaveClass(coordinateFieldClasses.root);
+  });
+
+  it("exports its props type", () => {
+    expectTypeOf<CoordinateFieldProps<"DDM">["format"]>().toEqualTypeOf<
+      "DDM" | undefined
+    >();
   });
 });
