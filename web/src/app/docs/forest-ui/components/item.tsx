@@ -17,6 +17,7 @@ import { phoneFieldNavItem } from "./PhoneField/item";
 import { plateButtonNavItem } from "./PlateButton/item";
 import { remoteIconNavItem } from "./RemoteIcon/item";
 import { responsiveButtonNavItem } from "./ResponsiveButton/item";
+import { scrollToTopNavItem } from "./ScrollToTop/item";
 import { toggleFormNavItem } from "./ToggleForm/item";
 
 export const componentsNavItem: NavigationItemExt<Route> = {
@@ -39,6 +40,7 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     plateButtonNavItem,
     remoteIconNavItem,
     responsiveButtonNavItem,
+    scrollToTopNavItem,
     toggleFormNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1

@@ -3,6 +3,7 @@
 import PageContainer, {
   PageContainerProps,
 } from "@forest/ui/components/PageContainer";
+import ScrollToTop from "@forest/ui/components/ScrollToTop";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
@@ -15,7 +16,6 @@ import { RouteNavigationMap } from "~/utils/flattenNavigation";
 import Wave from "../Wave";
 import Footer from "./Footer";
 import MobileToc from "./MobileToc";
-import ScrollToTop from "./ScrollToTop";
 import Toc from "./Toc";
 
 interface DocumentContainerProps<
@@ -75,7 +75,7 @@ export default function DocumentContainer<TRoute extends string>({
           <Toc />
         </Grid>
       </Grid>
-      <ScrollToTop />
+      <ScrollToTop target={rootRef} />
     </TocProvider>
   );
 }

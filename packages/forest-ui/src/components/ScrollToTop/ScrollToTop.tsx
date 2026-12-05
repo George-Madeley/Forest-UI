@@ -1,0 +1,123 @@
+"use client";
+
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import Fade from "@mui/material/Fade";
+import IconButton, { IconButtonProps } from "@mui/material/IconButton";
+import { styled, useThemeProps } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { forwardRef, MouseEvent, RefObject, useEffect, useState } from "react";
+
+import scrollToTopClasses, { scrollToTopName } from "./scrollToTopClasses";
+
+/**
+ * Scroll to top props.
+ *
+ * Extends {@link IconButtonProps}. `children` replaces the default arrow icon.
+ */
+export interface ScrollToTopProps extends IconButtonProps {
+  /**
+   * The element that scrolls. Without one, the window does.
+   */
+  target?: RefObject<HTMLElement | null>;
+  /**
+   * How far, in pixels, the target must be scrolled down before the button
+   * shows.
+   * @default 200
+   */
+  threshold?: number;
+}
+
+/**
+ * Themed `IconButton` used as the root of `ScrollToTop`, fixed to the bottom
+ * right of the viewport.
+ */
+const ScrollToTopRoot = styled(IconButton, {
+  name: scrollToTopName,
+  slot: "root",
+})(({ theme }) => ({
+  position: "fixed",
+  bottom: theme.spacing(3),
+  right: theme.spacing(3),
+  zIndex: theme.zIndex.fab,
+  backgroundColor: (theme.vars ?? theme).palette.primary.dark,
+  color: (theme.vars ?? theme).palette.primary.contrastText,
+  "&:hover": {
+    backgroundColor: (theme.vars ?? theme).palette.primary.main,
+  },
+}));
+
+/**
+ * A floating button that fades in once the page, or `target`, is scrolled
+ * past `threshold`, and scrolls it back to the top. It scrolls smoothly
+ * unless the user prefers reduced motion. It's unmounted while hidden, so it
+ * never takes focus off screen.
+ */
+export const ScrollToTop = forwardRef<HTMLButtonElement, ScrollToTopProps>(
+  function ScrollToTop(inProps, ref) {
+    /** Props merged with theme default props for `scrollToTopName`. */
+    const props = useThemeProps({ props: inProps, name: scrollToTopName });
+
+    /** ScrollToTop-only props; `iconButtonProps` is forwarded to the `IconButton`. */
+    const {
+      target,
+      threshold = 200,
+      children = <ArrowUpwardIcon />,
+      className,
+      onClick,
+      "aria-label": ariaLabel = "Scroll to top",
+      ...iconButtonProps
+    } = props;
+
+    /** Whether the target is scrolled past the threshold. */
+    const [show, setShow] = useState(false);
+    /** Whether the user prefers reduced motion. */
+    const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+
+    useEffect(() => {
+      /** The element that scrolls; the window without one. */
+      const element = target?.current;
+      /** Where scroll events come from. */
+      const scroller = element ?? window;
+
+      /** Shows the button while the scroller is past the threshold. */
+      const update = () =>
+        setShow((element ? element.scrollTop : window.scrollY) > threshold);
+
+      update();
+      scroller.addEventListener("scroll", update, { passive: true });
+      return () => scroller.removeEventListener("scroll", update);
+    }, [target, threshold]);
+
+    /**
+     * Scrolls the target to the top, unless an `onClick` prevented it.
+     *
+     * @param event - The click.
+     */
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (event.defaultPrevented) return;
+      (target?.current ?? window).scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    };
+
+    return (
+      <Fade in={show} timeout={reduceMotion ? 0 : undefined} unmountOnExit>
+        <ScrollToTopRoot
+          {...iconButtonProps}
+          aria-label={ariaLabel}
+          className={[scrollToTopClasses.root, className]
+            .filter(Boolean)
+            .join(" ")}
+          onClick={handleClick}
+          ref={ref}
+        >
+          {children}
+        </ScrollToTopRoot>
+      </Fade>
+    );
+  }
+);
+
+export default ScrollToTop;

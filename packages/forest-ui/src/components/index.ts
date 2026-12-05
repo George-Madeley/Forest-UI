@@ -29,6 +29,8 @@ export { default as RemoteIcon } from "./RemoteIcon";
 export * from "./RemoteIcon";
 export { default as ResponsiveButton } from "./ResponsiveButton";
 export * from "./ResponsiveButton";
+export { default as ScrollToTop } from "./ScrollToTop";
+export * from "./ScrollToTop";
 export { default as ThemeSwitcher } from "./ThemeSwitcher";
 export * from "./ThemeSwitcher";
 export { default as ToggleForm } from "./ToggleForm";

@@ -1,0 +1,39 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/ScrollToTop-usage?example";
+
+# ScrollToTop
+
+<MuiEnhancedChip
+  componentName="ScrollToTop"
+  overridePath="/components/ScrollToTop/scrollToTopOverrides"
+/>
+
+The `ScrollToTop` is a floating button that fades in once the page is scrolled down, and scrolls it back to the top
+when clicked.
+
+## API
+
+### Usage
+
+Render one `ScrollToTop` anywhere on the page. It's fixed to the bottom right of the viewport, and shows once the window
+is scrolled more than `threshold` pixels (200 by default). While hidden, it's unmounted, so keyboard users never tab
+onto it off screen.
+
+It scrolls smoothly, or instantly when the user prefers reduced motion.
+
+### Scrolling containers
+
+When the content scrolls inside an element rather than the window, as in a dashboard layout, pass a ref to that element
+as `target`. The example also positions the button inside its container with `sx`.
+
+<UsageExample />
+
+### Icon and label
+
+The button shows an up arrow and is labelled "Scroll to top" for screen readers. Pass an icon as `children`, and an
+`aria-label`, to change them. It accepts every `IconButton` prop; an `onClick` that calls `event.preventDefault()` stops
+the scroll.
+
+<SeeMore href="/docs/forest-ui/components/ScrollToTop" />
