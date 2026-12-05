@@ -183,6 +183,9 @@ export default function Navbar(props: NavBarProps) {
                 {props.buttons}
               </Stack>
               <IconButton
+                aria-controls="site-menu"
+                aria-expanded={open}
+                aria-label="Open menu"
                 onClick={() => setOpen((prev) => !prev)}
                 sx={{ display: { xs: "inline-flex", md: "none" } }}
               >
@@ -194,9 +197,12 @@ export default function Navbar(props: NavBarProps) {
               </IconButton>
               <Drawer
                 anchor="right"
+                id="site-menu"
+                onClose={() => setOpen(false)}
                 open={open}
                 slotProps={{
                   paper: {
+                    "aria-label": "Site menu",
                     sx: {
                       minWidth: { xs: "100vw", sm: "300px" },
                     },
@@ -212,7 +218,10 @@ export default function Navbar(props: NavBarProps) {
                   }}
                 >
                   <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
-                    <IconButton onClick={() => setOpen((prev) => !prev)}>
+                    <IconButton
+                      aria-label="Close menu"
+                      onClick={() => setOpen(false)}
+                    >
                       <MenuOpenIcon sx={{ translate: "scaleX(-1)" }} />
                     </IconButton>
                   </Stack>

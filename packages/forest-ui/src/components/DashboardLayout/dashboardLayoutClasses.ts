@@ -53,6 +53,10 @@ export interface DashboardLayoutClasses {
    */
   navigationNav: string;
   /**
+   * "Skip to content" link, shown when it has keyboard focus.
+   */
+  skipLink: string;
+  /**
    * Main content area class.
    */
   main: string;
@@ -117,6 +121,7 @@ const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
     "actions",
     "navigationDrawer",
     "navigationNav",
+    "skipLink",
     "main",
     "content",
     "menuButton",

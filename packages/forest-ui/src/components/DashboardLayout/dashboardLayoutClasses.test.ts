@@ -23,6 +23,7 @@ describe("dashboardLayoutClasses", () => {
       actions: "ForestDashboardLayout-actions",
       navigationDrawer: "ForestDashboardLayout-navigationDrawer",
       navigationNav: "ForestDashboardLayout-navigationNav",
+      skipLink: "ForestDashboardLayout-skipLink",
       main: "ForestDashboardLayout-main",
       content: "ForestDashboardLayout-content",
       menuButton: "ForestDashboardLayout-menuButton",

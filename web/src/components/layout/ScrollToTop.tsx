@@ -53,6 +53,7 @@ export default function ScrollToTop() {
           transition={{ duration: 0.3 }}
         >
           <IconButton
+            aria-label="Scroll to top"
             onClick={handleClick}
             sx={{
               position: "fixed",

@@ -10,10 +10,8 @@ import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
 import json from "react-syntax-highlighter/dist/esm/languages/prism/json";
 import tsx from "react-syntax-highlighter/dist/esm/languages/prism/tsx";
 import typescript from "react-syntax-highlighter/dist/esm/languages/prism/typescript";
-import {
-  vs,
-  vscDarkPlus,
-} from "react-syntax-highlighter/dist/esm/styles/prism";
+
+import { darkCodeTheme, lightCodeTheme } from "./codeThemes";
 
 // The full Prism build bundles every language. Add a language here before
 // using it in a `CodeBlock`, `CodePreview`, or TSDoc code fence.
@@ -51,7 +49,7 @@ export default function CodeBlock(props: SyntaxHighlighterProps) {
         overflowX: "auto",
       }}
       {...props}
-      style={hydrated && colorScheme === "dark" ? vscDarkPlus : vs}
+      style={hydrated && colorScheme === "dark" ? darkCodeTheme : lightCodeTheme}
     />
   );
 }

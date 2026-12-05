@@ -16,7 +16,14 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { ComponentType, ReactNode, useEffect, useRef, useState } from "react";
+import {
+  ComponentType,
+  KeyboardEvent,
+  ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import NextLink from "~/components/NextLink";
 
@@ -135,6 +142,29 @@ export default function GeoMapShowcase() {
   // about to scroll into view.
   const [mapRef, mapSeen] = useSeen<HTMLDivElement>("200px");
 
+  /**
+   * Moves between the tabs with the arrow, Home and End keys, as a tablist
+   * should, focusing and selecting the new tab.
+   *
+   * @param event - The key press on the tablist.
+   */
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const index = features.findIndex((feature) => feature.id === selected.id);
+    const next = {
+      ArrowDown: index + 1,
+      ArrowRight: index + 1,
+      ArrowUp: index - 1,
+      ArrowLeft: index - 1,
+      Home: 0,
+      End: features.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const feature = features[(next + features.length) % features.length];
+    setSelectedId(feature.id);
+    document.getElementById(`geomap-showcase-tab-${feature.id}`)?.focus();
+  };
+
   return (
     <Stack component="section" sx={{ gap: { xs: 3, md: 5 } }}>
       <Stack sx={{ gap: 1.5, maxWidth: 640 }}>
@@ -155,58 +185,71 @@ export default function GeoMapShowcase() {
       </Stack>
       <Grid container spacing={{ xs: 2, md: 4 }}>
         <Grid size={{ xs: 12, md: 4 }}>
-          <Stack role="tablist" sx={{ gap: 1.5, height: "100%" }}>
-            {features.map((feature) => {
-              const active = feature.id === selected.id;
-              return (
-                <ButtonBase
-                  aria-selected={active}
-                  key={feature.id}
-                  onClick={() => setSelectedId(feature.id)}
-                  role="tab"
-                  sx={{
-                    display: "block",
-                    textAlign: "left",
-                    borderRadius: 3,
-                    p: 2,
-                    border: 1,
-                    borderColor: active ? "primary.main" : "divider",
-                    bgcolor: "background.paper",
-                    boxShadow: active ? 4 : 0,
-                    transition: "all 200ms",
-                    flex: 1,
-                    "&:hover": { borderColor: "primary.main" },
-                  }}
-                >
-                  <Stack
-                    direction="row"
-                    sx={{ gap: 1.5, alignItems: "center" }}
+          <Stack sx={{ gap: 1.5, height: "100%" }}>
+            <Stack
+              aria-label="Forest GeoMap features"
+              aria-orientation="vertical"
+              onKeyDown={handleTabKeyDown}
+              role="tablist"
+              sx={{ gap: 1.5, flex: 1 }}
+            >
+              {features.map((feature) => {
+                const active = feature.id === selected.id;
+                return (
+                  <ButtonBase
+                    aria-controls="geomap-showcase-panel"
+                    aria-selected={active}
+                    id={`geomap-showcase-tab-${feature.id}`}
+                    key={feature.id}
+                    onClick={() => setSelectedId(feature.id)}
+                    role="tab"
+                    sx={{
+                      display: "block",
+                      textAlign: "left",
+                      borderRadius: 3,
+                      p: 2,
+                      border: 1,
+                      borderColor: active ? "primary.main" : "divider",
+                      bgcolor: "background.paper",
+                      boxShadow: active ? 4 : 0,
+                      transition: "all 200ms",
+                      flex: 1,
+                      "&:hover": { borderColor: "primary.main" },
+                    }}
+                    tabIndex={active ? 0 : -1}
                   >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        p: 1,
-                        borderRadius: 2,
-                        color: active ? "primary.contrastText" : "primary.main",
-                        bgcolor: active ? "primary.main" : "action.hover",
-                      }}
+                    <Stack
+                      direction="row"
+                      sx={{ gap: 1.5, alignItems: "center" }}
                     >
-                      {feature.icon}
-                    </Box>
-                    <Typography sx={{ fontWeight: 600 }} variant="subtitle1">
-                      {feature.title}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          p: 1,
+                          borderRadius: 2,
+                          color: active
+                            ? "primary.contrastText"
+                            : "primary.main",
+                          bgcolor: active ? "primary.main" : "action.hover",
+                        }}
+                      >
+                        {feature.icon}
+                      </Box>
+                      <Typography sx={{ fontWeight: 600 }} variant="subtitle1">
+                        {feature.title}
+                      </Typography>
+                    </Stack>
+                    <Typography
+                      color="text.secondary"
+                      sx={{ mt: 1 }}
+                      variant="body2"
+                    >
+                      {feature.description}
                     </Typography>
-                  </Stack>
-                  <Typography
-                    color="text.secondary"
-                    sx={{ mt: 1 }}
-                    variant="body2"
-                  >
-                    {feature.description}
-                  </Typography>
-                </ButtonBase>
-              );
-            })}
+                  </ButtonBase>
+                );
+              })}
+            </Stack>
             <Button
               component={NextLink}
               endIcon={<ArrowForwardIcon />}
@@ -221,7 +264,9 @@ export default function GeoMapShowcase() {
         </Grid>
         <Grid size={{ xs: 12, md: 8 }}>
           <Paper
+            aria-labelledby={`geomap-showcase-tab-${selected.id}`}
             elevation={8}
+            id="geomap-showcase-panel"
             role="tabpanel"
             sx={{ borderRadius: 4, overflow: "hidden" }}
           >

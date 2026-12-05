@@ -128,6 +128,7 @@ export default function Footer<TRoute extends string>({
         </Stack>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <IconButton
+            aria-label="Portfolio"
             href={PORTFOLIO_LINK}
             sx={{
               color: "text.secondary",
@@ -136,6 +137,7 @@ export default function Footer<TRoute extends string>({
             <LanguageIcon />
           </IconButton>
           <IconButton
+            aria-label="GitHub"
             href={GITHUB_LINK}
             sx={{
               color: "text.secondary",

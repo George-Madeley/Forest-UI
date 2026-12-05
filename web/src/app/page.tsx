@@ -51,6 +51,7 @@ export default function Page() {
             buttons={[
               <ThemeSwitcher key="theme-switcher" />,
               <IconButton
+                aria-label="Portfolio"
                 color="primary"
                 href={PORTFOLIO_LINK}
                 key="portfolio-button"
@@ -58,6 +59,7 @@ export default function Page() {
                 <LanguageIcon />
               </IconButton>,
               <IconButton
+                aria-label="GitHub"
                 color="primary"
                 href={GITHUB_LINK}
                 key="github-button"
@@ -79,60 +81,57 @@ export default function Page() {
               },
             ]}
           />
-          <Hero
-            button={
-              <Button
-                component={NextLink}
-                endIcon={<ArrowForwardIcon />}
-                href={
-                  "/docs/forest-ui/getting-started/Overview" satisfies Route
-                }
-                sx={{ mt: 5 }}
-                variant="contained"
-              >
-                Get Started
-              </Button>
-            }
-            captionLine="A developer-first React component library for web apps"
-            headLine="Forest UI"
-            sx={{ height: "40vh", justifyContent: "center" }}
-            tag={<HeroTag />}
-            techLabels={[
-              {
-                label: "React",
-                alt: "React Docs",
-                src: "/images/react.svg",
-                href: "https://react.dev/",
-              },
-              {
-                label: "Next.JS",
-                alt: "Next.Js Docs",
-                src: "/images/next-js.svg",
-                href: "https://nextjs.org/",
-              },
-              {
-                label: "Material UI",
-                alt: "Material UI Docs",
-                src: "/images/material-ui.svg",
-                href: "https://mui.com/",
-              },
-              {
-                label: "TypeScript",
-                alt: "TypeScript Docs",
-                src: "/images/typescript.svg",
-                href: "https://www.typescriptlang.org/",
-              },
-              {
-                label: "JavaScript",
-                alt: "JavaScript Docs",
-                src: "/images/javascript.svg",
-                href: "https://www.javascript.com/",
-              },
-            ]}
-          />
-          <UiShowcase />
-          <GeoMapShowcase />
-          <ClaudePluginShowcase />
+          <Stack component="main" sx={{ gap: 20 }}>
+            <Hero
+              button={
+                <Button
+                  component={NextLink}
+                  endIcon={<ArrowForwardIcon />}
+                  href={
+                    "/docs/forest-ui/getting-started/Overview" satisfies Route
+                  }
+                  sx={{ mt: 5 }}
+                  variant="contained"
+                >
+                  Get Started
+                </Button>
+              }
+              captionLine="A developer-first React component library for web apps"
+              headLine="Forest UI"
+              sx={{ height: "40vh", justifyContent: "center" }}
+              tag={<HeroTag />}
+              techLabels={[
+                {
+                  label: "React",
+                  src: "/images/react.svg",
+                  href: "https://react.dev/",
+                },
+                {
+                  label: "Next.JS",
+                  src: "/images/next-js.svg",
+                  href: "https://nextjs.org/",
+                },
+                {
+                  label: "Material UI",
+                  src: "/images/material-ui.svg",
+                  href: "https://mui.com/",
+                },
+                {
+                  label: "TypeScript",
+                  src: "/images/typescript.svg",
+                  href: "https://www.typescriptlang.org/",
+                },
+                {
+                  label: "JavaScript",
+                  src: "/images/javascript.svg",
+                  href: "https://www.javascript.com/",
+                },
+              ]}
+            />
+            <UiShowcase />
+            <GeoMapShowcase />
+            <ClaudePluginShowcase />
+          </Stack>
           <Footer />
         </Stack>
       </Container>

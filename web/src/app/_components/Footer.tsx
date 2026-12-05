@@ -152,7 +152,7 @@ export default function Footer() {
           <Grid container spacing={{ xs: 3, sm: 2 }}>
             {columns.map((column) => (
               <Grid
-                aria-labelledby={`footer-${column.title}`}
+                aria-labelledby={`footer-${column.title.toLowerCase().replaceAll(" ", "-")}`}
                 component="nav"
                 key={column.title}
                 size={{ xs: 6, sm: 3 }}
@@ -170,7 +170,7 @@ export default function Footer() {
                   {column.icon}
                   <Typography
                     component="h2"
-                    id={`footer-${column.title}`}
+                    id={`footer-${column.title.toLowerCase().replaceAll(" ", "-")}`}
                     sx={{ fontWeight: 600, color: "text.primary" }}
                     variant="subtitle2"
                   >

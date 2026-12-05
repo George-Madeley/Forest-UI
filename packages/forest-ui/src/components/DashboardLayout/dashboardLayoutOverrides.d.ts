@@ -21,6 +21,7 @@ declare module "@mui/material/styles" {
       | "actions"
       | "navigationDrawer"
       | "navigationNav"
+      | "skipLink"
       | "main"
       | "content"
       | "menuButton"

@@ -82,6 +82,30 @@ describe("PageContainer", () => {
     );
   });
 
+  it("renders the title as the page's h1", () => {
+    renderAt("/devices/42");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Device 42" })
+    ).toBeInTheDocument();
+  });
+
+  it("names the breadcrumb landmark", () => {
+    renderAt("/devices/42");
+
+    expect(
+      screen.getByRole("navigation", { name: "Breadcrumb" })
+    ).toBeInTheDocument();
+  });
+
+  it("renders the title as titleComponent", () => {
+    renderAt("/devices/42", { titleComponent: "h2" });
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Device 42" })
+    ).toHaveClass(pageContainerClasses.title);
+  });
+
   it("renders the children in the body", () => {
     renderAt("/");
 

@@ -9,6 +9,7 @@ import NextLink from "~/components/NextLink";
 const lightTheme: ColorSystemOptions = {
   palette: {
     primary: {
+      // Dark enough for 4.5:1 with white text and against the backgrounds.
       main: "#27732c",
     },
     secondary: {
@@ -25,6 +26,8 @@ const darkTheme: ColorSystemOptions = {
   palette: {
     primary: {
       main: "#8fbfa9",
+      // White on this green is only 2.1:1; near-black is 8.7:1.
+      contrastText: "rgba(0, 0, 0, 0.87)",
     },
     secondary: {
       main: "#8fbfa9",

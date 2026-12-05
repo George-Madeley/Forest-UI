@@ -12,7 +12,7 @@ import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import { PaletteMode } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { PropsWithChildren, ReactNode, useState } from "react";
+import { PropsWithChildren, ReactNode, useId, useState } from "react";
 import { SyntaxHighlighterProps } from "react-syntax-highlighter";
 
 import CodeBlock from "./CodeBlock";
@@ -32,6 +32,7 @@ export default function CodePreview(props: CodePreviewProps) {
   const { code, children, defaultExpanded = false } = props;
 
   const [mode, setMode] = useState<PaletteMode>("dark");
+  const codeId = useId();
 
   const handleClick = () => {
     switch (mode) {
@@ -62,7 +63,10 @@ export default function CodePreview(props: CodePreviewProps) {
             <Typography color="text.secondary" variant="body2">
               Preview
             </Typography>
-            <IconButton onClick={handleClick}>
+            <IconButton
+              aria-label={`Preview in ${mode === "dark" ? "light" : "dark"} mode`}
+              onClick={handleClick}
+            >
               {
                 (
                   {
@@ -95,16 +99,21 @@ export default function CodePreview(props: CodePreviewProps) {
         defaultExpanded={defaultExpanded}
         disableGutters
         elevation={0}
+        slotProps={{ heading: { component: "div" } }}
         sx={{
           borderTop: 1,
           borderColor: "divider",
           "&::before": { display: "none" },
         }}
       >
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <AccordionSummary
+          aria-controls={codeId}
+          expandIcon={<ExpandMoreIcon />}
+        >
           <Chip label="Show Code" />
         </AccordionSummary>
         <AccordionDetails
+          id={codeId}
           sx={{
             p: 0,
           }}

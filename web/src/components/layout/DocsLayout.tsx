@@ -38,8 +38,8 @@ export default function DocsLayout(props: DocsLayoutProps) {
       slots={{
         appTitle: <LibrarySwitcher current={props.library} />,
         toolbarActions: (
-          <Stack direction="row" sx={{ flex: 1 }}>
-            <Stack sx={{ flex: 1, alignItems: "center" }}>
+          <Stack direction="row" sx={{ flex: 1, minWidth: 0 }}>
+            <Stack sx={{ flex: 1, minWidth: 0, alignItems: "center" }}>
               <LibrarySearch
                 indexUrl={`${library?.href}/search.json`}
                 sx={{

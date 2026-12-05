@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 
 import GeoMap from "@forest/geomap/components/GeoMap";
 import GeoMapCircle from "@forest/geomap/components/GeoMapCircle";
+import GeoMapControl from "@forest/geomap/components/GeoMapControl";
 import GeoMapDevice from "@forest/geomap/components/GeoMapDevice";
 import GeoMapDraw from "@forest/geomap/components/GeoMapDraw";
 import GeoMapDrawControl from "@forest/geomap/components/GeoMapDrawControl";
@@ -20,6 +21,10 @@ import GeoMapVectorLayer from "@forest/geomap/components/GeoMapVectorLayer";
 import GeoMapZoomControl from "@forest/geomap/components/GeoMapZoomControl";
 import { GeoMapPosition, GeoMapShape } from "@forest/geomap/utils/geoMap";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import PauseIcon from "@mui/icons-material/Pause";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
 import { useEffect, useState } from "react";
 
 const osmAttribution =
@@ -81,11 +86,17 @@ function orbitHeading(step: number, rx: number, ry: number, phase = 0) {
 
 export function DevicesDemo() {
   const [step, setStep] = useState(0);
+  // Starts still for users who ask for reduced motion; the demo only renders
+  // in the browser, so the media query is available.
+  const [paused, setPaused] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
+    if (paused) return;
     const timer = setInterval(() => setStep((s) => s + 1), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   const trail = (rx: number, ry: number, phase: number) =>
     Array.from({ length: Math.min(step, 12) }, (_, i) =>
@@ -126,6 +137,16 @@ export function DevicesDemo() {
       />
       <GeoMapFocusControl deviceId="van" />
       <GeoMapFitBoundsControl kinds={["device"]} />
+      <GeoMapControl position="bottomleft">
+        <Paper elevation={2}>
+          <IconButton
+            aria-label={paused ? "Play the devices" : "Pause the devices"}
+            onClick={() => setPaused((wasPaused) => !wasPaused)}
+          >
+            {paused ? <PlayArrowIcon /> : <PauseIcon />}
+          </IconButton>
+        </Paper>
+      </GeoMapControl>
       <GeoMapZoomControl />
     </GeoMap>
   );

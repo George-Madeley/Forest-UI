@@ -1,6 +1,7 @@
 "use client";
 
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -42,12 +43,21 @@ export default function LibrarySwitcher(props: LibrarySwitcherProps) {
         aria-controls={anchor ? "library-switcher" : undefined}
         aria-expanded={Boolean(anchor)}
         aria-haspopup="menu"
+        aria-label={`${current.title}, switch library`}
         color="inherit"
         endIcon={<ExpandMoreIcon />}
         onClick={(event) => setAnchor(event.currentTarget)}
-        sx={{ fontWeight: 700, textTransform: "none", whiteSpace: "nowrap" }}
+        sx={{
+          minWidth: 0,
+          fontWeight: 700,
+          textTransform: "none",
+          whiteSpace: "nowrap",
+          "& .MuiButton-endIcon": { ml: { xs: 0, sm: 1 } },
+        }}
       >
-        {current.title}
+        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+          {current.title}
+        </Box>
       </Button>
       <LibraryMenu
         anchorEl={anchor}

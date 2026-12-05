@@ -62,6 +62,7 @@ export default function SectionHeading({
 
   return (
     <Typography
+      component={`h${Math.min(level + 2, 6)}`}
       id={id}
       ref={trackingRef}
       variant={levelToVariant(level)}

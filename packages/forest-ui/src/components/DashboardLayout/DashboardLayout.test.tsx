@@ -246,6 +246,43 @@ describe("DashboardLayout", () => {
     ).toHaveClass(dashboardLayoutClasses.content);
   });
 
+  it("names the navigation landmark", () => {
+    renderLayout(1200);
+
+    expect(
+      screen.getByRole("navigation", { name: "Main navigation" })
+    ).toHaveClass(dashboardLayoutClasses.navigationNav);
+  });
+
+  it("renders the content as the main landmark", () => {
+    renderLayout(1200);
+
+    expect(screen.getByRole("main")).toHaveClass(
+      dashboardLayoutClasses.content
+    );
+  });
+
+  it("starts the tab order with a link that skips to the content", async () => {
+    renderLayout(1200);
+    /** The main content, which the skip link targets. */
+    const main = screen.getByRole("main");
+
+    await userEvent.tab();
+    /** The first link in the tab order. */
+    const skipLink = screen.getByRole("link", { name: "Skip to content" });
+    expect(skipLink).toHaveFocus();
+    expect(skipLink).toHaveClass(dashboardLayoutClasses.skipLink);
+    expect(skipLink).toHaveAttribute("href", `#${main.id}`);
+  });
+
+  it("names the skip link with skipLinkText", () => {
+    renderLayout(1200, { skipLinkText: "Aller au contenu" });
+
+    expect(
+      screen.getByRole("link", { name: "Aller au contenu" })
+    ).toBeInTheDocument();
+  });
+
   it("forwards the ref to the root", () => {
     /** Ref for the root. */
     const ref = createRef<HTMLDivElement>();

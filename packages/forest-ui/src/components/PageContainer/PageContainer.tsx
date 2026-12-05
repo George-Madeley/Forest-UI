@@ -9,6 +9,7 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import {
+  ElementType,
   ForwardedRef,
   forwardRef,
   HTMLAttributes,
@@ -96,6 +97,13 @@ export interface PageContainerProps<TRoute extends string = string>
    * Hides the page title when `true`.
    */
   hideTitle?: boolean;
+  /**
+   * Element of the page title. It looks like an `h4` whichever element it is;
+   * use a lower heading if the page already has an `h1`.
+   *
+   * @defaultValue "h1"
+   */
+  titleComponent?: ElementType;
   /**
    * Hides the breadcrumb row when `true`.
    */
@@ -305,7 +313,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             .join(" ")}
         >
           {!props.hideBreadcrumbs && (
-            <Breadcrumbs>
+            <Breadcrumbs aria-label="Breadcrumb">
               {startIndex > 0 && (
                 <Button
                   aria-expanded={showBreadcrumbs}
@@ -356,7 +364,11 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             ownerState={ownerState}
           >
             {resolvedTitle && !props.hideTitle ? (
-              <Typography className={pageContainerClasses.title} variant="h4">
+              <Typography
+                className={pageContainerClasses.title}
+                component={props.titleComponent ?? "h1"}
+                variant="h4"
+              >
                 {resolvedTitle}
               </Typography>
             ) : null}

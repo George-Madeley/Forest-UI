@@ -7,6 +7,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import type { Metadata, Viewport } from "next";
 import { ReactNode, Suspense } from "react";
 
+import MotionProvider from "~/components/MotionProvider";
 import theme from "~/styles/theme";
 
 export const metadata: Metadata = {
@@ -44,7 +45,9 @@ export default function Layout({
         <AppRouterCacheProvider options={{ enableCssLayer: true }}>
           <Suspense fallback={<LinearProgress />}>
             <NextAppProvider theme={theme}>
-              <DialogsProvider>{children}</DialogsProvider>
+              <DialogsProvider>
+                <MotionProvider>{children}</MotionProvider>
+              </DialogsProvider>
             </NextAppProvider>
           </Suspense>
         </AppRouterCacheProvider>

@@ -6,17 +6,19 @@ import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import { useRouter } from "next/navigation";
 
 import useToc from "~/hooks/useToc";
 
 export default function Toc() {
-  const router = useRouter();
   const { headings, visible } = useToc();
+  const currentId = headings.find((heading) =>
+    visible?.some((entry) => entry.target.id === heading.id)
+  )?.id;
 
   return (
     <List
-      component="aside"
+      aria-label="Table of contents"
+      component="nav"
       dense
       subheader={
         <ListSubheader
@@ -40,8 +42,10 @@ export default function Toc() {
       {headings.length ? (
         headings.map((heading) => (
           <ListItemButton
+            aria-current={heading.id === currentId ? "location" : undefined}
+            component="a"
+            href={`#${heading.id}`}
             key={heading.id}
-            onClick={() => router.push(`#${heading.id}`)}
             selected={visible?.some((h) => h.target.id === heading.id)}
             sx={{
               mx: 1,

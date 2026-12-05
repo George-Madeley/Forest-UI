@@ -2,7 +2,6 @@
 
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import Link from "@mui/material/Link";
 import Stack, { StackProps } from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
@@ -14,7 +13,6 @@ import Wave from "~/components/Wave";
 
 interface TechLabel {
   label: string;
-  alt: string;
   src: string;
   href: string;
 }
@@ -119,39 +117,30 @@ export default function Hero({
             viewport={{ once: true }}
             whileInView={{ opacity: 1, scale: 1 }}
           >
-            <Link
+            <Chip
+              clickable
+              component="a"
               href={item.href}
-              sx={{
-                textDecoration: "none",
-                color: "unset",
+              icon={
+                <Image
+                  alt=""
+                  height={16}
+                  src={item.src}
+                  style={{ marginRight: 1 }}
+                  width={16}
+                />
+              }
+              label={item.label}
+              rel="noopener noreferrer"
+              slotProps={{
+                label: {
+                  sx: { py: 0.75, px: 1, typography: "caption2" },
+                },
               }}
-            >
-              <Chip
-                icon={
-                  <Image
-                    alt={item.alt}
-                    height={16}
-                    src={item.src}
-                    style={{
-                      marginRight: 1,
-                    }}
-                    width={16}
-                  />
-                }
-                label={item.label}
-                onClick={() => {
-                  // Done to render an onHover animation
-                  console.log(`Navigating to ${item.href}`);
-                }}
-                slotProps={{
-                  label: {
-                    sx: { py: 0.75, px: 1, typography: "caption2" },
-                  },
-                }}
-                sx={{ height: 32, px: 1 }}
-                variant="filled"
-              />
-            </Link>
+              sx={{ height: 32, px: 1 }}
+              target="_blank"
+              variant="filled"
+            />
           </motion.div>
         ))}
       </Stack>

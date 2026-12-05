@@ -87,7 +87,9 @@ export default function TileButton<TRoute extends string>({
             <Typography
               color="text.secondary"
               sx={{
-                display: "-webkit-box",
+                // Clamped where cards sit side by side; in full on phones,
+                // where there's no hover to reveal the rest.
+                display: { xs: "block", sm: "-webkit-box" },
                 WebkitBoxOrient: "vertical",
                 WebkitLineClamp: 3,
                 overflow: "hidden",

@@ -154,6 +154,10 @@ export default function LibrarySearch(props: LibrarySearchProps) {
           placeholder="Search docs... (e.g. hook: debounce)"
           slotProps={{
             ...params.slotProps,
+            htmlInput: {
+              ...params.slotProps.htmlInput,
+              "aria-label": "Search docs",
+            },
             input: {
               ...params.slotProps.input,
               inputComponent: TagHighlightInput,

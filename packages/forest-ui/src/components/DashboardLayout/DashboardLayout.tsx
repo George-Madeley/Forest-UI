@@ -185,6 +185,13 @@ export interface DashboardLayoutProps<
    * @defaultValue "medium"
    */
   size?: "small" | "medium";
+  /**
+   * Text of the link, first in the tab order, that skips past the app bar and
+   * navigation to the page's content. It's hidden until it has keyboard focus.
+   *
+   * @defaultValue "Skip to content"
+   */
+  skipLinkText?: string;
 }
 
 /**
@@ -418,9 +425,10 @@ const DashboardLayoutMain = styled("div", {
 });
 
 /**
- * Scrolling wrapper around the children.
+ * Scrolling wrapper around the children: the page's main landmark, and the
+ * skip link's target.
  */
-const DashboardLayoutContent = styled("div", {
+const DashboardLayoutContent = styled("main", {
   name: dashboardLayoutName,
   slot: "content",
 })({
@@ -428,7 +436,33 @@ const DashboardLayoutContent = styled("div", {
   flexDirection: "column",
   flex: 1,
   overflow: "auto",
+  "&:focus": { outline: "none" },
 });
+
+/**
+ * Link to the main content, off screen until it has keyboard focus.
+ */
+const DashboardLayoutSkipLink = styled("a", {
+  name: dashboardLayoutName,
+  slot: "skipLink",
+})(({ theme }) => ({
+  position: "fixed",
+  top: 8,
+  left: 8,
+  zIndex: theme.zIndex.tooltip + 1,
+  padding: "8px 16px",
+  borderRadius: (theme.vars ?? theme).shape.borderRadius,
+  backgroundColor: (theme.vars ?? theme).palette.background.paper,
+  color: (theme.vars ?? theme).palette.primary.main,
+  boxShadow: (theme.vars ?? theme).shadows[4],
+  ...theme.typography.button,
+  transform: "translateY(-200%)",
+  "&:focus": {
+    transform: "none",
+    outline: `2px solid ${(theme.vars ?? theme).palette.primary.main}`,
+    outlineOffset: 2,
+  },
+}));
 
 /**
  * Responsive dashboard application shell.
@@ -513,6 +547,8 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
 
     /** Id of the navigation, which the menu button controls. */
     const navigationId = useId();
+    /** Id of the main content, which the skip link targets. */
+    const mainId = useId();
 
     /**
      * Whether the drawer has been opened or closed since mount.
@@ -697,6 +733,12 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
           ref={ref}
           sx={{ ...props.sx }}
         >
+          <DashboardLayoutSkipLink
+            className={dashboardLayoutClasses.skipLink}
+            href={`#${mainId}`}
+          >
+            {props.skipLinkText ?? "Skip to content"}
+          </DashboardLayoutSkipLink>
           <DashboardLayoutAppBar
             className={dashboardLayoutClasses.appBar}
             color="inherit"
@@ -827,6 +869,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
             >
               <Toolbar />
               <DashboardLayoutNav
+                aria-label="Main navigation"
                 className={dashboardLayoutClasses.navigationNav}
                 id={navigationId}
                 ownerState={ownerState}
@@ -853,7 +896,11 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
 
           <DashboardLayoutMain className={dashboardLayoutClasses.main}>
             <Toolbar sx={{ displayPrint: "none" }} />
-            <DashboardLayoutContent className={dashboardLayoutClasses.content}>
+            <DashboardLayoutContent
+              className={dashboardLayoutClasses.content}
+              id={mainId}
+              tabIndex={-1}
+            >
               {props.children}
             </DashboardLayoutContent>
           </DashboardLayoutMain>
