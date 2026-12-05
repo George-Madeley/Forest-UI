@@ -222,8 +222,21 @@ describe("matchPath", () => {
     );
   });
 
+  it("prefers a static sibling to a dynamic one", () => {
+    expect(matchPath(navigation, "/devices/settings")?.title).toBe("Settings");
+  });
+
   it("searches breadth-first, so a shallower match wins", () => {
-    expect(matchPath(navigation, "/devices/settings")?.title).toBe("Device");
+    /** A prefix match at the top level and an exact one below it. */
+    const nested: LayoutNavigation = [
+      {
+        href: "/a",
+        title: "A",
+        match: "prefix",
+        children: [{ href: "/a/b", title: "B" }],
+      },
+    ];
+    expect(matchPath(nested, "/a/b")?.title).toBe("A");
   });
 
   it("returns null when nothing matches", () => {

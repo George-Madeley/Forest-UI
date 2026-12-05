@@ -865,7 +865,10 @@ export default async function Page() {
 
           <Typography>
             The navigation tree is traversed breadth-first. Nested children are
-            checked after the items in the current level.
+            checked after the items in the current level, so a shallower match
+            wins. Within a level, the match with the fewest dynamic segments
+            wins, so <Code>/devices/settings</Code> beats{" "}
+            <Code>/devices/:id</Code> whatever their order.
           </Typography>
 
           <TableContainer>

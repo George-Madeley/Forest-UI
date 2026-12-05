@@ -261,7 +261,9 @@ export function isItemActive(
  * An item matches when {@link isItemActive} passes or, as a fallback, when
  * its `href` exactly matches the pathname.
  *
- * Traverses nested children breadth-first and returns the first match found.
+ * Traverses nested children breadth-first, so a match at a shallower level
+ * wins. Within a level, the match with the fewest dynamic segments wins, so
+ * `/devices/settings` beats `/devices/:id`; ties go to the first declared.
  *
  * @typeParam TRoute - String union of allowed routes used in navigation.
  * @param navigation - Navigation tree to search.
@@ -272,17 +274,32 @@ export function matchPath<TRoute extends string>(
   navigation: LayoutNavigation<TRoute>,
   path: string
 ): NavigationPageItem<TRoute> | null {
-  /** FIFO queue of items still to visit; used as a queue for breadth-first order. */
-  const stack: NavigationItem<TRoute>[] = [...navigation];
+  /** Items of the level being searched. */
+  let level: NavigationItem<TRoute>[] = [...navigation];
 
-  while (stack.length) {
-    /** Next item to check; non-null because the loop runs only while `stack` is non-empty. */
-    const item = stack.shift()!;
-    if (!isPageItem(item)) continue;
+  while (level.length) {
+    /** Best match of this level so far. */
+    let best: NavigationPageItem<TRoute> | null = null;
+    /** Number of dynamic segments in `best`'s `href`. */
+    let bestScore = Infinity;
+    /** Items of the next level. */
+    const next: NavigationItem<TRoute>[] = [];
 
-    if (isItemActive(item, path) || matchesRoute(item.href, path)) return item;
+    for (const item of level) {
+      if (!isPageItem(item)) continue;
+      if (item.children) next.push(...item.children);
+      if (!isItemActive(item, path) && !matchesRoute(item.href, path)) continue;
 
-    if (item.children) stack.push(...item.children);
+      /** Number of dynamic segments in the item's `href`. */
+      const score = toSegments(item.href).filter(isDynamicSegment).length;
+      if (score < bestScore) {
+        best = item;
+        bestScore = score;
+      }
+    }
+
+    if (best) return best;
+    level = next;
   }
 
   return null;
