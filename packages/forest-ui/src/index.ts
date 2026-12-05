@@ -1,5 +1,3 @@
-import "./utils/overrides";
-
 export * from "./components";
 export * from "./contexts";
 export * from "./hooks";

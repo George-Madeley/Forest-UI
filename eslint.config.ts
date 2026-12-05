@@ -164,4 +164,45 @@ export default defineConfig([
       "jsdoc/check-param-names": "warn",
     },
   },
+  {
+    // The libraries don't load @forest/ui/overrides, so its global declarations
+    // typecheck but these calls would fail at runtime.
+    files: [
+      "packages/forest-geomap/src/**/*.{ts,tsx}",
+      "packages/forest-ui/src/**/*.{ts,tsx}",
+      "packages/*/tests/**/*.{ts,tsx}",
+      "web/src/**/*.{ts,tsx}",
+    ],
+    ignores: ["packages/forest-ui/src/utils/overrides/**"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        ...["explicitEntries", "explicitKeys", "explicitValues"].map(
+          (property) => ({
+            object: "Object",
+            property,
+            message: `Use ${property} from @forest/ui/utils/collections.`,
+          })
+        ),
+        {
+          object: "Object",
+          property: "merge",
+          message: "Use mergeDefined from @forest/ui/utils/collections.",
+        },
+        {
+          object: "Number",
+          property: "withUnits",
+          message: "Use withUnits from @forest/ui/utils/numbers.",
+        },
+        ...["clamp", "toFixedDown"].map((property) => ({
+          property,
+          message: `Use ${property} from @forest/ui/utils/numbers.`,
+        })),
+        {
+          property: "toTitleCase",
+          message: "Use toTitleCase from @forest/ui/utils/strings.",
+        },
+      ],
+    },
+  },
 ]);

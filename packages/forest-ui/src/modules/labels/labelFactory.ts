@@ -1,5 +1,5 @@
-import "../../utils/overrides";
-
+import { explicitEntries } from "../../utils/collections";
+import { toTitleCase } from "../../utils/strings";
 import LabelEnumCollection, {
   EnumDetails,
   EnumValue,
@@ -191,7 +191,7 @@ type EnumEntry<TEnum extends EnumType> = [
  * @returns The explicitly typed enum entries.
  */
 function getEntries<TEnum extends EnumType>(object: TEnum): EnumEntry<TEnum>[] {
-  return (Object.explicitEntries(object) as EnumEntry<TEnum>[]).filter(
+  return (explicitEntries(object) as EnumEntry<TEnum>[]).filter(
     ([key, value]) =>
       !(typeof value === "string" && object[value] === Number(key))
   );
@@ -332,7 +332,7 @@ export default function createLabelFactory(
       unit = "";
     }
 
-    label = label.toTitleCase();
+    label = toTitleCase(label);
 
     /**
      * All replacements applied to the generated label.

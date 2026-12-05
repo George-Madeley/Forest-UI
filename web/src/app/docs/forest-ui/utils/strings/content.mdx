@@ -1,0 +1,17 @@
+# Strings
+
+Helpers for formatting strings.
+
+## API
+
+### toTitleCase
+
+`toTitleCase()` capitalises the first character of every word. The rest of each word, and the whitespace between
+words, is left unchanged.
+
+```tsx
+import { toTitleCase } from "@forest/ui";
+
+toTitleCase("hello big world"); // "Hello Big World"
+toTitleCase("hELLO mcDonald"); // "HELLO McDonald"
+```

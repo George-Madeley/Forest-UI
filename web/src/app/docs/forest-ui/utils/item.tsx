@@ -6,7 +6,9 @@ import { collectionsNavItem } from "./collections/item";
 import UtilsIllustration from "./illustration";
 import { isHtmlNavItem } from "./isHtml/item";
 import { navigationNavItem } from "./navigation/item";
+import { numbersNavItem } from "./numbers/item";
 import { retryAsyncNavItem } from "./retryAsync/item";
+import { stringsNavItem } from "./strings/item";
 
 export const utilsNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/utils",
@@ -18,6 +20,8 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     isHtmlNavItem,
     retryAsyncNavItem,
     navigationNavItem,
+    numbersNavItem,
+    stringsNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1
   ),

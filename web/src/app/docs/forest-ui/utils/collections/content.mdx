@@ -23,4 +23,36 @@ mapProperties({ a: 1, b: 2, c: 3 }, ([key, value]) =>
 
 When two entries map to the same key, the later one wins.
 
+### explicitEntries, explicitKeys and explicitValues
+
+`explicitEntries()`, `explicitKeys()` and `explicitValues()` return the same as `Object.entries()`, `Object.keys()` and
+`Object.values()`, but typed with the object's own keys and values instead of `string` and `any`.
+
+```tsx
+import { explicitEntries, explicitKeys } from "@forest/ui";
+
+const sizes = { small: 8, large: 16 };
+
+explicitKeys(sizes); // ("small" | "large")[]
+explicitEntries(sizes); // ["small" | "large", number][]
+```
+
+The types assume the object has no other properties. TypeScript allows extra properties on an object of type `T`, so
+only use these when you know its shape.
+
+### mergeDefined
+
+`mergeDefined()` merges two objects, like `{ ...a, ...b }`, but ignores `undefined` on both sides: a property that `b`
+sets to `undefined` doesn't erase the value from `a`. `null` counts as a value. Neither object is modified.
+
+```tsx
+import { mergeDefined } from "@forest/ui";
+
+const defaults = { size: "medium", color: "primary" };
+const props = { size: undefined, color: "error" };
+
+const spread = { ...defaults, ...props }; // { size: undefined, color: "error" }
+const merged = mergeDefined(defaults, props); // { size: "medium", color: "error" }
+```
+
 <SeeMore href="/docs/forest-ui/utils/collections" />

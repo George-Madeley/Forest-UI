@@ -1,14 +1,44 @@
+/**
+ * Opt-in prototype helpers, installed by `import "@forest/ui/overrides"`.
+ *
+ * @deprecated Import the functions from `@forest/ui` instead: `toTitleCase`, `clamp`, `toFixedDown`,
+ * `withUnits`, `explicitEntries`, `explicitValues`, `explicitKeys` and `mergeDefined`.
+ * @packageDocumentation
+ */
 import { Entry } from "../../types/utility";
+import {
+  explicitEntries,
+  explicitKeys,
+  explicitValues,
+  mergeDefined,
+} from "../collections";
+import { clamp, toFixedDown, withUnits } from "../numbers";
+import { toTitleCase } from "../strings";
 
 declare global {
-  /** Instance helpers added to `Number.prototype` by this module. */
+  /** Instance helpers added to `Number.prototype` by `@forest/ui/overrides`. */
   interface Number {
+    /**
+     * Truncates towards zero to `digits` decimal places.
+     *
+     * @deprecated Use `toFixedDown(value, digits)` from `@forest/ui`.
+     */
     toFixedDown(digits: number): number;
+    /**
+     * Restricts the number to `[min, max]`.
+     *
+     * @deprecated Use `clamp(value, min, max)` from `@forest/ui`.
+     */
     clamp(min: number, max: number): number;
   }
 
-  /** Static helpers added to `Number` by this module. */
+  /** Static helpers added to `Number` by `@forest/ui/overrides`. */
   interface NumberConstructor {
+    /**
+     * Formats a value followed by its unit.
+     *
+     * @deprecated Use `withUnits` from `@forest/ui`.
+     */
     withUnits(obj: {
       /** The numeric value to format. */
       val: number;
@@ -19,20 +49,44 @@ declare global {
     }): string;
   }
 
-  /** Typed static helpers added to `Object` by this module. */
+  /** Typed static helpers added to `Object` by `@forest/ui/overrides`. */
   interface ObjectConstructor {
+    /**
+     * `Object.entries()`, typed.
+     *
+     * @deprecated Use `explicitEntries` from `@forest/ui`.
+     */
     explicitEntries<T extends object>(obj: T): Entry<T>[];
+    /**
+     * `Object.values()`, typed.
+     *
+     * @deprecated Use `explicitValues` from `@forest/ui`.
+     */
     explicitValues<T extends object>(obj: T): T[keyof T][];
+    /**
+     * `Object.keys()`, typed.
+     *
+     * @deprecated Use `explicitKeys` from `@forest/ui`.
+     */
     explicitKeys<T extends object>(obj: T): (keyof T)[];
-
+    /**
+     * Merges `b` into `a`, ignoring `undefined` values.
+     *
+     * @deprecated Use `mergeDefined` from `@forest/ui`.
+     */
     merge<A extends object, B extends object>(
       a: A,
       b: B
     ): Partial<Omit<A, keyof B> & B>;
   }
 
-  /** Instance helpers added to `String.prototype` by this module. */
+  /** Instance helpers added to `String.prototype` by `@forest/ui/overrides`. */
   interface String {
+    /**
+     * Capitalises the first character of every word.
+     *
+     * @deprecated Use `toTitleCase(str)` from `@forest/ui`.
+     */
     toTitleCase(): string;
   }
 }
@@ -58,141 +112,17 @@ function define<T extends object, K extends keyof T>(
   });
 }
 
-/**
- * Capitalises the first character of every whitespace-separated word. The rest
- * of each word is left unchanged, so `"hELLO"` becomes `"HELLO"`.
- *
- * @returns The title-cased string.
- */
-define(String.prototype, "toTitleCase", function (this: string): string {
-  return this.replace(
-    /\w\S*/g,
-    (word) => word.charAt(0).toUpperCase() + word.substr(1)
-  );
+define(String.prototype, "toTitleCase", function (this: string) {
+  return toTitleCase(String(this));
 });
-
-/**
- * A wrapper around `Object.entries()` which returns the same value but typed as
- * `Entry<T>`.
- *
- * @param obj - The object to get the entries of.
- * @returns A list of typed key-value pairs of the given object
- */
-define(Object, "explicitEntries", function <
-  T extends object,
->(obj: T): Entry<T>[] {
-  return Object.entries(obj) as [keyof T, T[keyof T]][];
+define(Object, "explicitEntries", explicitEntries);
+define(Object, "explicitValues", explicitValues);
+define(Object, "explicitKeys", explicitKeys);
+define(Object, "merge", mergeDefined);
+define(Number.prototype, "toFixedDown", function (this: number, digits) {
+  return toFixedDown(Number(this), digits);
 });
-
-/**
- * A wrapper around `Object.values()` which returns the same value but types as
- * `T[keyof T][]`
- *
- * @param obj - The object to get the values of.
- * @returns A list of typed values of the given object.
- */
-define(Object, "explicitValues", function <
-  T extends object,
->(obj: T): T[keyof T][] {
-  return Object.values(obj) as T[keyof T][];
+define(Number.prototype, "clamp", function (this: number, min, max) {
+  return clamp(Number(this), min, max);
 });
-
-/**
- * A wrapper around `Object.keys()` which returns the same value but types as
- * `(keyof T)[]`
- *
- * @param obj - THe object to get the keys of.
- * @returns A list of typed keys of the given object.
- */
-define(Object, "explicitKeys", function <
-  T extends object,
->(obj: T): (keyof T)[] {
-  return Object.keys(obj) as (keyof T)[];
-});
-
-/**
- * Merges two objects of the same type together. This can be done with the
- * spread operator but the spread operator only works when the attributes of
- * either object are not explicitly defined. This works by overriding an
- * undefined attribute in `a` with its counterpart in `b`.
- *
- * @param a - initial object
- * @param b - overriding object
- *
- * @returns the combined object
- */
-define(Object, "merge", function <
-  A extends object,
-  B extends object,
->(a: A, b: B): Partial<A & B> {
-  /** `a` without its `undefined` properties, so they cannot hide values from `b`. */
-  const aNoUndefined = Object.fromEntries(
-    Object.explicitEntries(a).filter(([, aValue]) => aValue !== undefined) as [
-      keyof A,
-      A[keyof A],
-    ][]
-  ) as A;
-  /** `b` without its `undefined` properties, so they cannot erase values from `a`. */
-  const bNoUndefined = Object.fromEntries(
-    Object.explicitEntries(b).filter(([, bValue]) => bValue !== undefined) as [
-      keyof B,
-      B[keyof B],
-    ][]
-  ) as B;
-  /** Defined properties of `a`, overridden by the defined properties of `b`. */
-  const res: Partial<A & B> = {
-    ...aNoUndefined,
-    ...bNoUndefined,
-  };
-  return res;
-});
-
-/**
- * Truncates the number towards zero to `digits` decimal places, unlike
- * `toFixed`, which rounds.
- *
- * @param digits - Number of decimal places to keep.
- * @returns The truncated number.
- */
-define(
-  Number.prototype,
-  "toFixedDown",
-  function (this: number, digits: number): number {
-    /** Scale that moves the kept decimal places left of the point. */
-    const factor = 10 ** digits;
-    // toPrecision absorbs float error such as 0.29 * 100 = 28.999999999999996
-    return Math.trunc(Number((Number(this) * factor).toPrecision(15))) / factor;
-  }
-);
-
-/**
- * Restricts the number to the inclusive range `[min, max]`.
- *
- * @param min - Lower bound.
- * @param max - Upper bound.
- * @returns `min` if the number is below it, `max` if above it, otherwise the
- * number.
- */
-define(
-  Number.prototype,
-  "clamp",
-  function (this: number, min: number, max: number): number {
-    return Math.min(Math.max(Number(this), min), max);
-  }
-);
-
-/**
- * Formats a value followed by its unit, separated by a space.
- *
- * @param obj - The value to format.
- * @param obj.val - The numeric value.
- * @param obj.unit - Unit label shown after the value.
- * @param obj.fixed - Number of decimal places; omit to keep the value as is.
- * @returns The formatted string, e.g. `"12.50 km"`.
- */
-define(Number, "withUnits", function ({ val, unit, fixed }): string {
-  return `${fixed === undefined ? val : val.toFixed(fixed)} ${unit}`;
-});
-
-// Empty export to allow these functions to accessed globally
-export {};
+define(Number, "withUnits", withUnits);

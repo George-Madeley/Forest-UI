@@ -1,0 +1,41 @@
+# Numbers
+
+Helpers for rounding, restricting and formatting numbers.
+
+## API
+
+### clamp
+
+`clamp()` restricts a number to an inclusive range: it returns `min` if the number is below it, `max` if above it, and
+the number otherwise.
+
+```tsx
+import { clamp } from "@forest/ui";
+
+clamp(15, 0, 10); // 10
+clamp(-5, 0, 10); // 0
+clamp(5, 0, 10); // 5
+```
+
+### toFixedDown
+
+`toFixedDown()` truncates a number towards zero to the given number of decimal places. Unlike `toFixed`, it doesn't
+round, and it returns a number rather than a string.
+
+```tsx
+import { toFixedDown } from "@forest/ui";
+
+toFixedDown(1.239, 2); // 1.23
+toFixedDown(-1.239, 2); // -1.23
+```
+
+### withUnits
+
+`withUnits()` formats a value followed by its unit, separated by a space. Pass `fixed` to set the decimal places.
+
+```tsx
+import { withUnits } from "@forest/ui";
+
+withUnits({ val: 12.5, unit: "km" }); // "12.5 km"
+withUnits({ val: 12.5, unit: "km", fixed: 2 }); // "12.50 km"
+```

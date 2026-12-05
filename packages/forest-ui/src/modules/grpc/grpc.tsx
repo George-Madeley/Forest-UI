@@ -1,7 +1,5 @@
 "use client";
 
-import "../../utils/overrides";
-
 import {
   QueryKey,
   useMutation,
@@ -43,6 +41,7 @@ import {
 } from "react";
 
 import { ExplicitOmit } from "../../types/utility";
+import { mergeDefined } from "../../utils/collections";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
@@ -318,7 +317,7 @@ export default function createGrpc<
     /** The client created by the provider. */
     const client = context.client;
     /** Provider metadata, overridden by any metadata passed in `options`. */
-    const { metadata: defaultMetadata } = Object.merge(
+    const { metadata: defaultMetadata } = mergeDefined(
       { metadata: context.metadata },
       options ?? {}
     );
@@ -389,7 +388,7 @@ export default function createGrpc<
      * Provider settings merged with `options`; `metadata` is applied per call
      * and the rest is forwarded to `useMutation`.
      */
-    const { metadata: defaultMetadata, ...useMutationOptions } = Object.merge(
+    const { metadata: defaultMetadata, ...useMutationOptions } = mergeDefined(
       { metadata: context.metadata },
       options ?? {}
     );
@@ -472,7 +471,7 @@ export default function createGrpc<
       onSuccess,
       onError,
       ...useQueryOptions
-    } = Object.merge({ metadata: context.metadata }, options ?? {});
+    } = mergeDefined({ metadata: context.metadata }, options ?? {});
 
     return useQuery({
       ...useQueryOptions,
