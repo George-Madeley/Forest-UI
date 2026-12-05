@@ -2,6 +2,7 @@ import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
+import HooksIllustration from "./illustration";
 import { useActivePageNavItem } from "./useActivePage/item";
 import { useArrayNavItem } from "./useArray/item";
 import { useDebounceNavItem } from "./useDebounce/item";
@@ -21,6 +22,7 @@ export const hooksNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/hooks",
   title: "Hooks",
   description: "A collection of Forest-UI hooks.",
+  illustration: HooksIllustration,
   children: [
     useActivePageNavItem,
     useArrayNavItem,

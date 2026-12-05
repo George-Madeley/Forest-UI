@@ -113,6 +113,27 @@ function buildPageSearchOptions(
 }
 
 /**
+ * A navigation tree without the items' illustrations. They're components, which
+ * can't be passed from the server to the sidebar, and only contents cards use
+ * them.
+ *
+ * @param navigation - The navigation tree.
+ * @returns The same tree, without illustrations.
+ */
+function withoutIllustrations(
+  navigation: LayoutNavigation<DocsRoute>
+): LayoutNavigation<DocsRoute> {
+  return navigation.map((item) => {
+    if (item.kind === "header" || item.kind === "divider") return item;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { illustration, ...rest } = item as NavigationItemExt<DocsRoute>;
+    return rest.children
+      ? { ...rest, children: withoutIllustrations(rest.children) }
+      : rest;
+  });
+}
+
+/**
  * Builds a library's docs navigation and search.
  *
  * @param pages - The library's guide pages.
@@ -123,9 +144,10 @@ export function createDocsLibrary(
   pages: LayoutNavigation<DocsRoute>,
   apiLibrary?: ApiLibraryId
 ): DocsLibraryNavigation {
+  const sidebarPages = withoutIllustrations(pages);
   const navigation: LayoutNavigation<DocsRoute> = apiLibrary
-    ? [...pages, { kind: "divider" }, apiNavItem(apiLibrary)]
-    : pages;
+    ? [...sidebarPages, { kind: "divider" }, apiNavItem(apiLibrary)]
+    : sidebarPages;
   const pageSearchOptions = buildPageSearchOptions(pages);
 
   return {
