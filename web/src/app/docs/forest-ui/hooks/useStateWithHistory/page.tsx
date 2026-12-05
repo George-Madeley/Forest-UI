@@ -41,7 +41,9 @@ export default async function Page() {
           <List dense>
             <BulletListItem>
               <Typography>
-                <Code>defaultValue</Code> is the initial value of the state
+                <Code>defaultValue</Code> is the initial value of the state. The
+                state type is inferred from it as <Code>useState</Code> does, so{" "}
+                <Code>useStateWithHistory(0)</Code> holds a <Code>number</Code>.
               </Typography>
             </BulletListItem>
             <BulletListItem>

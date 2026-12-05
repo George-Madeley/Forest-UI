@@ -64,7 +64,10 @@ export default async function Page() {
             <BulletListItem>
               <Typography>
                 <Code>initialState</Code> the initial value of the state if no
-                found in local storage.
+                found in local storage, or a function returning it. The state
+                type is inferred from it as <Code>useState</Code> does, so
+                <Code>useLocalStorage(&quot;count&quot;, 0)</Code> holds a
+                <Code>number</Code>.
               </Typography>
             </BulletListItem>
           </List>

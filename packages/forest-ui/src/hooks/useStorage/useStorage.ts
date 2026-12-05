@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { Serializable } from "../../types/serializable";
+import { Serializable, WidenBoolean } from "../../types/serializable";
 
 /** Event dispatched after a same-window write, as `storage` only fires in other windows. */
 const STORAGE_CHANGE_EVENT = "storage-change";
@@ -60,6 +60,18 @@ function writeRaw(
 }
 
 /**
+ * Value returned by {@link useStorage}, {@link useLocalStorage} and
+ * {@link useSessionStorage}.
+ *
+ * @typeParam T - Type of the stored value.
+ */
+export type UseStorageReturn<T> = readonly [
+  value: T,
+  setValue: Dispatch<SetStateAction<T>>,
+  remove: () => void,
+];
+
+/**
  * Allows a component to sync state with storage and persist after refresh.
  *
  * If two components access storage with the same key, their states will remain
@@ -71,16 +83,87 @@ function writeRaw(
  * `initialState` is not written to storage until the value is set. Stored
  * values that are not valid JSON read as `initialState`.
  *
+ * The state type is inferred from `initialState` the way `useState` infers
+ * it, so an `initialState` of `0` gives a `number` state, not the literal `0`.
+ *
+ * @typeParam T - Type of the stored value.
+ * @param key - The unique key to assign to the state
+ * @param initialState - Function returning the value used when nothing is
+ * stored, called once
+ * @param storageObject - The storage object to save the data to.
+ * @returns The value, setter, and remover to remove the key from storage
+ */
+export default function useStorage<T>(
+  key: string,
+  initialState: () => T & Serializable,
+  storageObject: Storage | undefined
+): UseStorageReturn<WidenBoolean<T>>;
+/**
+ * Allows a component to sync state with storage and persist after refresh.
+ *
+ * If two components access storage with the same key, their states will remain
+ * in sync with each other, including across tabs. If one component changes the
+ * state, the other will re-render with that new state value.
+ *
+ * During server rendering and hydration the value is `initialState`; the
+ * stored value follows immediately after, so server and client markup match.
+ * `initialState` is not written to storage until the value is set. Stored
+ * values that are not valid JSON read as `initialState`.
+ *
+ * The state type is inferred from `initialState` the way `useState` infers
+ * it, so an `initialState` of `0` gives a `number` state, not the literal `0`.
+ *
+ * @typeParam T - Type of the stored value.
  * @param key - The unique key to assign to the state
  * @param initialState - The value used when nothing is stored
  * @param storageObject - The storage object to save the data to.
  * @returns The value, setter, and remover to remove the key from storage
  */
+export default function useStorage<T>(
+  key: string,
+  initialState: T & Serializable,
+  storageObject: Storage | undefined
+): UseStorageReturn<WidenBoolean<T>>;
+/**
+ * Allows a component to sync state with storage and persist after refresh.
+ *
+ * If two components access storage with the same key, their states will remain
+ * in sync with each other, including across tabs. If one component changes the
+ * state, the other will re-render with that new state value.
+ *
+ * During server rendering and hydration the value is `initialState`; the
+ * stored value follows immediately after, so server and client markup match.
+ * `initialState` is not written to storage until the value is set. Stored
+ * values that are not valid JSON read as `initialState`.
+ *
+ * The state type is inferred from `initialState` the way `useState` infers
+ * it, so an `initialState` of `0` gives a `number` state, not the literal `0`.
+ *
+ * @typeParam T - Type of the stored value.
+ * @param key - The unique key to assign to the state
+ * @param initialState - The value used when nothing is stored, or a function
+ * returning it
+ * @param storageObject - The storage object to save the data to.
+ * @returns The value, setter, and remover to remove the key from storage
+ */
+export default function useStorage<T>(
+  key: string,
+  initialState: (T & Serializable) | (() => T & Serializable),
+  storageObject: Storage | undefined
+): UseStorageReturn<WidenBoolean<T>>;
+/**
+ * Implementation of the overloads above.
+ *
+ * @param key - See the overloads.
+ * @param initialState - See the overloads.
+ * @param storageObject - See the overloads.
+ * @returns See the overloads.
+ */
 export default function useStorage<T extends Serializable>(
   key: string,
   initialState: T | (() => T),
   storageObject: Storage | undefined
-) {
+): UseStorageReturn<T> {
   /** `initialState`, resolved once so snapshots stay referentially stable. */
   // eslint-disable-next-line react/hook-use-state -- only the lazily resolved initial value is needed
   const [initialValue] = useState(initialState);

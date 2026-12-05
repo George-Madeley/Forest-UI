@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { act, renderHook } from "../../../tests/utils/render";
 import useLocalStorage from "./useLocalStorage";
@@ -36,5 +36,30 @@ describe("useLocalStorage", () => {
 
     expect(localStorage.getItem("key")).toBeNull();
     expect(result.current[0]).toBe("initial");
+  });
+
+  it("infers widened types from the initial state", () => {
+    /** The hook rendered with plain and lazy initial states. */
+    const { result } = renderHook(() => ({
+      count: useLocalStorage("count", 0),
+      lazy: useLocalStorage("lazy", () => "a"),
+      flag: useLocalStorage("flag", false),
+      theme: useLocalStorage<"light" | "dark">("theme", "light"),
+    }));
+
+    expectTypeOf(result.current.count[0]).toEqualTypeOf<number>();
+    expectTypeOf(result.current.lazy[0]).toEqualTypeOf<string>();
+    expectTypeOf(result.current.flag[0]).toEqualTypeOf<boolean>();
+    expectTypeOf(result.current.theme[0]).toEqualTypeOf<"light" | "dark">();
+
+    act(() => {
+      result.current.count[1](1);
+      result.current.lazy[1]("b");
+      result.current.flag[1](true);
+    });
+
+    expect(result.current.count[0]).toBe(1);
+    expect(result.current.lazy[0]).toBe("b");
+    expect(result.current.flag[0]).toBe(true);
   });
 });

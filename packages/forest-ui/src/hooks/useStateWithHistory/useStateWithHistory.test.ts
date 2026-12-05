@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { act, renderHook } from "../../../tests/utils/render";
 import useStateWithHistory from "./useStateWithHistory";
@@ -145,5 +145,24 @@ describe("useStateWithHistory", () => {
 
     expect(result.current[1]).toBe(set);
     expect(result.current[2]).toMatchObject({ back, forward, go });
+  });
+
+  it("infers widened types from the default value", () => {
+    /** The hook rendered with a number and a boolean default. */
+    const { result } = renderHook(() => ({
+      count: useStateWithHistory(0),
+      flag: useStateWithHistory(false),
+    }));
+
+    expectTypeOf(result.current.count[0]).toEqualTypeOf<number>();
+    expectTypeOf(result.current.flag[0]).toEqualTypeOf<boolean>();
+
+    act(() => {
+      result.current.count[1](1);
+      result.current.flag[1](true);
+    });
+
+    expect(result.current.count[0]).toBe(1);
+    expect(result.current.flag[0]).toBe(true);
   });
 });

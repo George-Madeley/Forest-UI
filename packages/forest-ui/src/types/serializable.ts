@@ -9,3 +9,12 @@ export type Serializable =
   | bigint
   | null
   | undefined;
+
+/**
+ * Widens `true` and `false` to `boolean`, leaving every other type as it is.
+ * Hooks use it so that a boolean initial value doesn't fix the state to that
+ * literal.
+ *
+ * @typeParam T - The type to widen.
+ */
+export type WidenBoolean<T> = T extends boolean ? boolean : T;

@@ -63,7 +63,10 @@ export default async function Page() {
             <BulletListItem>
               <Typography>
                 <Code>initialState</Code> the initial value of the state if no
-                found in session storage.
+                found in session storage, or a function returning it. The state
+                type is inferred from it as <Code>useState</Code> does, so
+                <Code>useSessionStorage(&quot;count&quot;, 0)</Code> holds a
+                <Code>number</Code>.
               </Typography>
             </BulletListItem>
           </List>

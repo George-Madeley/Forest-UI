@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/refs */
 import { Dispatch, SetStateAction, useCallback, useRef, useState } from "react";
 
-import { Serializable } from "../../types/serializable";
+import { Serializable, WidenBoolean } from "../../types/serializable";
 
 /**
  * Return type of the `useStateWithHistory` hook.
@@ -70,10 +70,25 @@ type UseStateWithHistoryReturn<T> = [
  * to the index passed as an argument and updates the state with the value at
  * that index in the history array.
  *
+ * The state type is inferred from `defaultValue` the way `useState` infers
+ * it, so `useStateWithHistory(0)` holds a `number`, not the literal `0`.
+ *
+ * @typeParam T - Type of the state.
  * @param defaultValue - Initial value of the state
  * @param capacity - An optional argument that sets the maximum number of states
  * that should be stored in history [default: 10].
  * @returns the value, the setter function, and methods to navigate the history.
+ */
+export default function useStateWithHistory<T>(
+  defaultValue: T & Serializable,
+  capacity?: number
+): UseStateWithHistoryReturn<WidenBoolean<T>>;
+/**
+ * Implementation of the overloads above.
+ *
+ * @param defaultValue - See the overloads.
+ * @param capacity - See the overloads.
+ * @returns See the overloads.
  */
 export default function useStateWithHistory<T extends Serializable>(
   defaultValue: T,
