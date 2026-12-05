@@ -57,6 +57,10 @@ export interface DashboardLayoutClasses {
    */
   main: string;
   /**
+   * Scrolling wrapper around the children, inside the main content area.
+   */
+  content: string;
+  /**
    * Menu toggle button class.
    */
   menuButton: string;
@@ -114,6 +118,7 @@ const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
     "navigationDrawer",
     "navigationNav",
     "main",
+    "content",
     "menuButton",
     "drawerOpen",
     "drawerClosed",

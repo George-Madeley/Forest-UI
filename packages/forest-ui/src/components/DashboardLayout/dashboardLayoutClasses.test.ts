@@ -24,6 +24,7 @@ describe("dashboardLayoutClasses", () => {
       navigationDrawer: "ForestDashboardLayout-navigationDrawer",
       navigationNav: "ForestDashboardLayout-navigationNav",
       main: "ForestDashboardLayout-main",
+      content: "ForestDashboardLayout-content",
       menuButton: "ForestDashboardLayout-menuButton",
       drawerOpen: "ForestDashboardLayout-drawerOpen",
       drawerClosed: "ForestDashboardLayout-drawerClosed",

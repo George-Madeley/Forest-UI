@@ -215,6 +215,37 @@ describe("DashboardLayout", () => {
     );
   });
 
+  it("exposes the drawer state on the menu button", async () => {
+    renderLayout(1200);
+    await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+    expect(menuButton()).toHaveAttribute("aria-expanded", "true");
+    expect(menuButton()).toHaveAttribute(
+      "aria-controls",
+      document.querySelector(`.${dashboardLayoutClasses.navigationNav}`)?.id
+    );
+    expect(menuButton().getAttribute("aria-controls")).toBeTruthy();
+
+    await userEvent.click(menuButton());
+    expect(menuButton()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("renders a single title area", () => {
+    renderLayout(1200);
+
+    expect(
+      document.querySelectorAll(`.${dashboardLayoutClasses.titleArea}`)
+    ).toHaveLength(1);
+  });
+
+  it("wraps the children in a themable content slot", () => {
+    renderLayout(1200);
+
+    expect(
+      screen.getByRole("status", { hidden: true }).parentElement
+    ).toHaveClass(dashboardLayoutClasses.content);
+  });
+
   it("forwards the ref to the root", () => {
     /** Ref for the root. */
     const ref = createRef<HTMLDivElement>();

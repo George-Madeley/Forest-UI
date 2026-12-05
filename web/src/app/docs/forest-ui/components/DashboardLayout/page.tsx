@@ -115,7 +115,11 @@ export default async function Page() {
             in its mini state, or <Code>disableCollapsibleSidebar</Code> to
             force the drawer to remain fully expanded on desktop and tablet.
             Until the user opens or closes the drawer, it follows the default
-            for the current screen size, including after server rendering.
+            for the current screen size, including after server rendering. The
+            menu button reports whether the drawer is expanded with{" "}
+            <Code>aria-expanded</Code>, and points at the navigation with{" "}
+            <Code>aria-controls</Code>. The children scroll inside the{" "}
+            <Code>content</Code> slot, which theme overrides can style.
           </Typography>
 
           <CodePreview code={collapsibleExample} language="tsx">

@@ -22,6 +22,7 @@ declare module "@mui/material/styles" {
       | "navigationDrawer"
       | "navigationNav"
       | "main"
+      | "content"
       | "menuButton"
       | "drawerOpen"
       | "drawerClosed"

@@ -28,6 +28,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -305,7 +306,7 @@ const DashboardLayoutToolbar = styled(Toolbar, {
 const DashboardLayoutTitleLink = styled(Link, {
   name: dashboardLayoutName,
   slot: "titleLink",
-})({ textDecoration: "none" });
+})({ textDecoration: "none", display: "flex", alignItems: "center" });
 
 /**
  * Title/logo wrapper slot.
@@ -417,6 +418,19 @@ const DashboardLayoutMain = styled("div", {
 });
 
 /**
+ * Scrolling wrapper around the children.
+ */
+const DashboardLayoutContent = styled("div", {
+  name: dashboardLayoutName,
+  slot: "content",
+})({
+  display: "flex",
+  flexDirection: "column",
+  flex: 1,
+  overflow: "auto",
+});
+
+/**
  * Responsive dashboard application shell.
  *
  * Handles:
@@ -496,6 +510,9 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      */
     const [drawerState, setDrawerState] =
       useState<DrawerState>(defaultDrawerState);
+
+    /** Id of the navigation, which the menu button controls. */
+    const navigationId = useId();
 
     /**
      * Whether the drawer has been opened or closed since mount.
@@ -726,6 +743,10 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
                   >
                     <div>
                       <IconButton
+                        aria-controls={
+                          props.hideNavigation ? undefined : navigationId
+                        }
+                        aria-expanded={drawerExpanded}
                         aria-label={`${drawerExpanded ? "Collapse" : "Expand"} navigation menu`}
                         className={dashboardLayoutClasses.menuButton}
                         color="inherit"
@@ -744,25 +765,21 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
                     className={dashboardLayoutClasses.titleLink}
                     href={props.branding?.homeUrl ?? "/"}
                   >
-                    <DashboardLayoutTitleArea
-                      className={dashboardLayoutClasses.titleArea}
+                    <DashboardLayoutTitleLogo
+                      className={dashboardLayoutClasses.titleLogo}
                     >
-                      <DashboardLayoutTitleLogo
-                        className={dashboardLayoutClasses.titleLogo}
-                      >
-                        {props.branding?.logo}
-                      </DashboardLayoutTitleLogo>
-                      <DashboardLayoutTitleText
-                        className={dashboardLayoutClasses.titleText}
-                        sx={{
-                          color: (theme.vars ?? theme).palette.primary.main,
-                          ml: 1,
-                        }}
-                        variant="h6"
-                      >
-                        {props.branding?.title ?? "App"}
-                      </DashboardLayoutTitleText>
-                    </DashboardLayoutTitleArea>
+                      {props.branding?.logo}
+                    </DashboardLayoutTitleLogo>
+                    <DashboardLayoutTitleText
+                      className={dashboardLayoutClasses.titleText}
+                      sx={{
+                        color: (theme.vars ?? theme).palette.primary.main,
+                        ml: 1,
+                      }}
+                      variant="h6"
+                    >
+                      {props.branding?.title ?? "App"}
+                    </DashboardLayoutTitleText>
                   </DashboardLayoutTitleLink>
                 )}
               </DashboardLayoutTitleArea>
@@ -811,6 +828,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
               <Toolbar />
               <DashboardLayoutNav
                 className={dashboardLayoutClasses.navigationNav}
+                id={navigationId}
                 ownerState={ownerState}
                 sx={{
                   ...(hasTransitions
@@ -835,16 +853,9 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
 
           <DashboardLayoutMain className={dashboardLayoutClasses.main}>
             <Toolbar sx={{ displayPrint: "none" }} />
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                flex: 1,
-                overflow: "auto",
-              }}
-            >
+            <DashboardLayoutContent className={dashboardLayoutClasses.content}>
               {props.children}
-            </div>
+            </DashboardLayoutContent>
           </DashboardLayoutMain>
         </DashboardLayoutRoot>
       </dashboardContext.Provider>
