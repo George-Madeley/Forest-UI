@@ -5,18 +5,15 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import Grid from "@mui/material/Grid";
-import { OverridableComponent } from "@mui/material/OverridableComponent";
 import Stack from "@mui/material/Stack";
 import { useTheme } from "@mui/material/styles";
-import { SvgIconTypeMap } from "@mui/material/SvgIcon";
-import { Dispatch, SetStateAction } from "react";
+import { SvgIconProps } from "@mui/material/SvgIcon";
+import { ComponentType, Dispatch, SetStateAction } from "react";
 
 import CodeBlock from "~/components/code/CodeBlock";
 
 export interface SelectedIcon {
-  icon: OverridableComponent<SvgIconTypeMap<object, "svg">> & {
-    muiName: string;
-  };
+  icon: ComponentType<SvgIconProps>;
   name: string;
   title: string;
 }
