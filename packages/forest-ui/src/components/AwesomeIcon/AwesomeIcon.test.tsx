@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import AwesomeIcon from "./AwesomeIcon";
-import { awesomeIconName } from "./awesomeIconClasses";
+import awesomeIconClasses, { awesomeIconName } from "./awesomeIconClasses";
 
 /** A minimal Font Awesome icon: a filled square. */
 const square: IconDefinition = {
@@ -66,6 +66,26 @@ describe("AwesomeIcon", () => {
       "fa-mine",
       "fa-spin"
     );
+  });
+
+  it("merges slotProps.fontAwesome.style with the sizing style", () => {
+    renderWithProviders(
+      <AwesomeIcon
+        icon={square}
+        slotProps={{ fontAwesome: { style: { color: "red" } } }}
+      />
+    );
+
+    expect(document.querySelector("svg.fa-square")).toHaveStyle({
+      color: "rgb(255, 0, 0)",
+      width: "100%",
+    });
+  });
+
+  it("applies the root class next to className", () => {
+    renderWithProviders(<AwesomeIcon className="mine" icon={square} />);
+
+    expect(muiIcon()).toHaveClass(awesomeIconClasses.root, "mine");
   });
 
   it("forwards the ref to the MUI icon", () => {

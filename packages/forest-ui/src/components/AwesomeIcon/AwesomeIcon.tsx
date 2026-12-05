@@ -10,7 +10,10 @@ import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
 import { forwardRef } from "react";
 
 import { ExplicitOmit } from "../../types/utility";
-import { AwesomeIconClassKey, awesomeIconName } from "./awesomeIconClasses";
+import awesomeIconClasses, {
+  AwesomeIconClassKey,
+  awesomeIconName,
+} from "./awesomeIconClasses";
 
 /**
  * Props for the AwesomeIcon component
@@ -46,13 +49,19 @@ const AwesomeIconRoot = styled(SvgIcon, {
 const AwesomeIcon = forwardRef<SVGSVGElement, AwesomeIconProps>(
   function MuiAwesomeIcon(inProps, ref) {
     /** Theme-resolved props, split into the icon, slot props and the remaining `SvgIcon` props. */
-    const { icon, slotProps, ...svgProps } = useThemeProps({
+    const { icon, slotProps, className, ...svgProps } = useThemeProps({
       props: inProps,
       name: awesomeIconName,
     });
 
     return (
-      <AwesomeIconRoot ref={ref} {...svgProps}>
+      <AwesomeIconRoot
+        ref={ref}
+        {...svgProps}
+        className={[awesomeIconClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+      >
         <svg
           height="24"
           preserveAspectRatio="xMidYMid meet"
@@ -65,6 +74,7 @@ const AwesomeIcon = forwardRef<SVGSVGElement, AwesomeIconProps>(
             style={{
               width: "100%",
               height: "unset",
+              ...slotProps?.fontAwesome?.style,
             }}
           />
         </svg>
