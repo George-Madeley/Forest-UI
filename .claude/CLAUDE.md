@@ -13,6 +13,7 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
+- `yarn typecheck`: typecheck every workspace that has a `typecheck` script
 - `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
   / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
 

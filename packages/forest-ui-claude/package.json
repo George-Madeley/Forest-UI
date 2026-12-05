@@ -23,6 +23,7 @@
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.build.json && tsx scripts/generatePluginDocs.ts && cp ../../CHANGELOG.md CHANGELOG.md",
     "clean": "rm -rf dist CHANGELOG.md skills/*/references",
     "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },

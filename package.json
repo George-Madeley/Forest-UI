@@ -76,7 +76,8 @@
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint --fix . && prettier --write .",
     "release": "semantic-release",
-    "test": "yarn workspaces foreach -A --exclude web --exclude tests run test"
+    "test": "yarn workspaces foreach -A --exclude web --exclude tests run test",
+    "typecheck": "yarn workspaces foreach -Apt --exclude forest-ui run typecheck"
   },
   "type": "module",
   "version": "2.0.0",

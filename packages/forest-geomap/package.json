@@ -132,6 +132,7 @@
     "clean": "rm -rf dist",
     "dev": "vite build --watch",
     "test": "vitest run",
+    "typecheck": "tsc -b --noEmit",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },
