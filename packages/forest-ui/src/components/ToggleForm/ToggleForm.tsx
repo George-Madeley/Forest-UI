@@ -169,6 +169,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
       slotProps,
       children,
       spacing,
+      className,
       ...stackProps
     } = props;
 
@@ -181,9 +182,13 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
     return (
       <ToggleFormRoot
         {...stackProps}
-        className={[toggleFormClasses.root, toggleFormClasses[variant]].join(
-          " "
-        )}
+        className={[
+          toggleFormClasses.root,
+          toggleFormClasses[variant],
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={ownerState}
         ref={ref}
         spacing={spacing}
@@ -191,7 +196,12 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
         {header}
         <CollapseSlot
           {...slotProps?.collapse}
-          className={toggleFormClasses.collapse}
+          className={[
+            toggleFormClasses.collapse,
+            slotProps?.collapse?.className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
           in={open}
           ownerState={ownerState}
           timeout="auto"

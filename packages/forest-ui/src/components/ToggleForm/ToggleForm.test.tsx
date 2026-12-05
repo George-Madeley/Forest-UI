@@ -138,4 +138,25 @@ describe("ToggleForm", () => {
 
     expect(screen.getByTestId("form")).toHaveClass(toggleFormClasses.sectioned);
   });
+
+  it("keeps the consumer's root and collapse classes", () => {
+    renderWithProviders(
+      <ToggleForm
+        className="mine"
+        data-testid="form"
+        header="Header"
+        open
+        slotProps={{ collapse: { className: "my-collapse" } }}
+      >
+        Body
+      </ToggleForm>
+    );
+    /** The root. */
+    const root = screen.getByTestId("form");
+
+    expect(root).toHaveClass(toggleFormClasses.root, "mine");
+    expect(root.querySelector(`.${toggleFormClasses.collapse}`)).toHaveClass(
+      "my-collapse"
+    );
+  });
 });
