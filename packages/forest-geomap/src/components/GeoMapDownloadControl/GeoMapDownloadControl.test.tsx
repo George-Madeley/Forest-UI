@@ -306,6 +306,23 @@ describe("GeoMapDownloadControl", () => {
     ).toBe(true);
   });
 
+  it("follows changes to the map's zoom limits while open", async () => {
+    /** The open panel. */
+    const { panel, map } = await openPanel();
+    /** The slider's upper thumb. */
+    const upper = () =>
+      within(panel).getByRole("slider", { name: "Highest zoom level" });
+    expect(upper()).toHaveAttribute("aria-valuemax", "18");
+    await waitFor(() => expect(panel).toHaveTextContent("tiles saved"));
+
+    act(() => {
+      map.setMaxZoom(11);
+    });
+
+    expect(upper()).toHaveAttribute("aria-valuemax", "11");
+    expect(panel).toHaveTextContent("Zoom levels: 10–11");
+  });
+
   it("follows the map's view while open", async () => {
     /** The open panel. */
     const { panel, map, getBounds } = await openPanel({

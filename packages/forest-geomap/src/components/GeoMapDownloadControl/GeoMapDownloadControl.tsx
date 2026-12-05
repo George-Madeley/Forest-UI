@@ -182,11 +182,19 @@ export default function GeoMapDownloadControl(
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   /** Id of the panel's title, which labels the panel. */
   const titleId = useId();
-  /** Lowest and highest zoom levels of the map. */
-  const zoomLimits: [number, number] = [
-    map?.getMinZoom() ?? 0,
-    map?.getMaxZoom() ?? 18,
-  ];
+  /** Lowest and highest zoom levels of the map, kept in step with it. */
+  const [zoomLimits, setZoomLimits] = useState<[number, number]>([0, 18]);
+
+  useEffect(() => {
+    if (!map) return;
+    /** Reads the map's zoom limits. */
+    const update = () => setZoomLimits([map.getMinZoom(), map.getMaxZoom()]);
+    update();
+    map.on("zoomlevelschange", update);
+    return () => {
+      map.off("zoomlevelschange", update);
+    };
+  }, [map]);
   /** Selected zoom range. */
   const [zoomRange, setZoomRange] = useState<[number, number]>(
     themedProps.defaultZoomRange ?? [10, 12]
