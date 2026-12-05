@@ -103,8 +103,13 @@ export default function useGeoMapOffline(
   const name = layer?.name;
   /** The layer's offline source. */
   const source = layer?.offline;
-  /** Number of saved tiles. */
-  const [savedCount, setSavedCount] = useState<number | null>(null);
+  /** Number of saved tiles, with the layer it was counted for. */
+  const [counted, setCounted] = useState<{
+    name: string;
+    count: number | null;
+  } | null>(null);
+  /** The count, if it belongs to the current layer. */
+  const savedCount = name && counted?.name === name ? counted.count : null;
   /** Progress of the current or last download. */
   const [progress, setProgress] = useState<GeoMapDownloadProgress | null>(null);
   /** Whether a download is running. */
@@ -119,8 +124,8 @@ export default function useGeoMapOffline(
     /** Re-reads the saved tile count. */
     const refresh = () =>
       countTiles(name)
-        .then((count) => current && setSavedCount(count))
-        .catch(() => current && setSavedCount(null));
+        .then((count) => current && setCounted({ name, count }))
+        .catch(() => current && setCounted({ name, count: null }));
     refresh();
     /** Stops listening for changes. */
     const unsubscribe = subscribeTiles(refresh);

@@ -187,6 +187,40 @@ describe("useGeoMapOffline", () => {
     });
   });
 
+  describe("savedCount without a layer", () => {
+    it("resets to null when the layer goes away, and while another loads", async () => {
+      await putTile({
+        layer: "osm",
+        z: 1,
+        x: 0,
+        y: 0,
+        url: "https://t/1/0/0.png",
+        data: new Blob(["png"]),
+      });
+      /** The hook, rendered for a layer chosen by prop. */
+      const { result, rerender } = renderHook(
+        ({ name }: { name: string }) => useGeoMapOffline(name),
+        {
+          initialProps: { name: "osm" },
+          wrapper: mockGeoMapContext({
+            layers: [entry("osm", source), entry("live")],
+            baseLayer: "osm",
+          }).wrapper,
+        }
+      );
+      await waitFor(() => expect(result.current.savedCount).toBe(1));
+
+      rerender({ name: "missing" });
+      expect(result.current.layer).toBeNull();
+      expect(result.current.savedCount).toBeNull();
+
+      rerender({ name: "osm" });
+      await waitFor(() => expect(result.current.savedCount).toBe(1));
+      rerender({ name: "live" });
+      expect(result.current.savedCount).toBeNull();
+    });
+  });
+
   describe("viewBounds", () => {
     it("returns null without a map", () => {
       expect(renderOffline().result.current.viewBounds()).toBeNull();
