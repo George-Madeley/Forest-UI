@@ -1,19 +1,29 @@
 "use client";
 
 import Grid, { GridProps } from "@mui/material/Grid";
-import { styled, Theme, useTheme, useThemeProps } from "@mui/material/styles";
+import {
+  styled,
+  SxProps,
+  Theme,
+  useTheme,
+  useThemeProps,
+} from "@mui/material/styles";
 import { SvgIconOwnProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { forwardRef, ReactNode } from "react";
+import { forwardRef, HTMLAttributes, ReactNode } from "react";
 
 import { ExplicitExtract } from "../../types/utility";
 import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
 
 /**
- * Icon Status Row Props
+ * Icon Status Row Props. Other attributes, such as `className` and `data-*`,
+ * are passed to the root element.
  */
-export interface IconStatusProps {
+export interface IconStatusProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "color" | "children"
+> {
   /**
    * Status heading. If a sting, number, or boolean is used, `IconStatus` wraps
    * the heading an formats the text accordingly.
@@ -71,6 +81,11 @@ export interface IconStatusProps {
    * - undefined: determined by the size of the view port
    */
   size?: "small" | "medium";
+  /**
+   * The system prop that allows defining system overrides as well as
+   * additional CSS styles, applied to the root.
+   */
+  sx?: SxProps<Theme>;
 }
 
 /**
@@ -173,12 +188,35 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
     /** Whether the viewport is below `sm`; picks the default size. */
     const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
 
-    /** `caption` normalised to an array of lines. */
-    const caption = props.caption
-      ? Array.isArray(props.caption)
-        ? props.caption
-        : [props.caption]
-      : [];
+    /* eslint-disable @typescript-eslint/no-unused-vars -- kept off the root */
+    /** Root attributes; the named props are read from `props` below. */
+    const {
+      heading,
+      color,
+      caption: captionProp,
+      disableCaptionStyling,
+      icon,
+      iconSize,
+      iconPosition,
+      disabled,
+      disableWrap,
+      size: sizeProp,
+      className,
+      sx,
+      ...rootProps
+    } = props;
+    /* eslint-enable @typescript-eslint/no-unused-vars */
+
+    /** `caption` normalised to an array of lines; `0` is a valid caption. */
+    const caption =
+      props.caption === null ||
+      props.caption === undefined ||
+      props.caption === "" ||
+      typeof props.caption === "boolean"
+        ? []
+        : Array.isArray(props.caption)
+          ? props.caption
+          : [props.caption];
 
     /** Explicit `size`, or one derived from the viewport width. */
     const size: NonNullable<IconStatusProps["size"]> =
@@ -203,6 +241,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
 
     return (
       <IconStatusRoot
+        {...rootProps}
         className={[
           iconStatusClasses.root,
           props.disabled ? iconStatusClasses.disabled : "",
@@ -215,11 +254,15 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
               disabled: iconStatusClasses.colorDisabled,
             } as Record<IconStatusProps["color"], string>
           )[props.color],
-        ].join(" ")}
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         container
         ownerState={ownerState}
         ref={ref}
         spacing={1}
+        sx={sx}
       >
         {(props.iconPosition !== "center" || !isMedium) && iconContainer}
         <IconStatusContent
@@ -251,7 +294,9 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
                   minWidth: "fit-content",
                 }}
               >
-                {props.heading}
+                {typeof props.heading === "boolean"
+                  ? String(props.heading)
+                  : props.heading}
               </Typography>
             ) : (
               props.heading

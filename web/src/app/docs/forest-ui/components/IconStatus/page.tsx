@@ -40,7 +40,9 @@ export default async function Page() {
       <Typography variant="subtitle1">
         <Code>IconStatus</Code> is a responsive component that renders takes in
         a heading, caption, icon, and color. The component styles the icon to
-        match the given color and organises the layout of the component.
+        match the given color and organises the layout of the component. Other
+        props, such as <Code>className</Code>, <Code>sx</Code> and{" "}
+        <Code>data-*</Code> attributes, are passed to the root element.
       </Typography>
       <Divider />
       <Stack spacing={2}>

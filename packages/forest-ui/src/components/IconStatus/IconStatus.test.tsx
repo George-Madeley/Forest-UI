@@ -217,4 +217,40 @@ describe("IconStatus", () => {
 
     expect(root()).toHaveClass(iconStatusClasses.small);
   });
+
+  it.each([true, false])(
+    "renders the boolean heading %s as text",
+    (heading) => {
+      renderWithProviders(
+        <IconStatus color="success" heading={heading} icon={icon} />
+      );
+
+      expect(screen.getByText(String(heading))).toBeInTheDocument();
+    }
+  );
+
+  it("renders a caption of 0", () => {
+    renderWithProviders(
+      <IconStatus caption={0} color="success" heading="Count" icon={icon} />
+    );
+
+    expect(screen.getByText("0")).toBeInTheDocument();
+  });
+
+  it("passes className, sx and other attributes to the root", () => {
+    renderWithProviders(
+      <IconStatus
+        className="mine"
+        color="success"
+        data-testid="status"
+        heading="Online"
+        icon={icon}
+        sx={{ opacity: 0.5 }}
+      />
+    );
+
+    expect(screen.getByTestId("status")).toBe(root());
+    expect(root()).toHaveClass(iconStatusClasses.root, "mine");
+    expect(root()).toHaveStyle({ opacity: "0.5" });
+  });
 });
