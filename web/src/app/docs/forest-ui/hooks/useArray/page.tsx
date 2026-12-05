@@ -69,13 +69,15 @@ export default async function Page() {
             <BulletListItem>
               <Typography>
                 <Code>update</Code> is a function that will enable you to update
-                an element at a specific index of the array.
+                an element at a specific index of the array. An index outside
+                the array leaves it unchanged.
               </Typography>
             </BulletListItem>
             <BulletListItem>
               <Typography>
                 <Code>remove</Code> is a function that will allow you to remove
-                an element at a specific index of the array.
+                an element at a specific index of the array. An index outside
+                the array leaves it unchanged.
               </Typography>
             </BulletListItem>
             <BulletListItem>

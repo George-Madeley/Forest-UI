@@ -104,6 +104,24 @@ describe("useArray", () => {
     expect(before).toEqual(["a", "b", "c"]);
   });
 
+  it.each([-1, 3, 5])("update ignores the out-of-range index %i", (index) => {
+    /** The rendered hook. */
+    const { result } = renderArray();
+
+    act(() => result.current.update(index, "x"));
+
+    expect(result.current.array).toEqual(["a", "b", "c"]);
+  });
+
+  it.each([-1, 3, 5])("remove ignores the out-of-range index %i", (index) => {
+    /** The rendered hook. */
+    const { result } = renderArray();
+
+    act(() => result.current.remove(index));
+
+    expect(result.current.array).toEqual(["a", "b", "c"]);
+  });
+
   it("keeps its functions stable across renders", () => {
     /** The rendered hook. */
     const { result } = renderArray();

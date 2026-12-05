@@ -30,14 +30,14 @@ interface UseArrayReturn<S> {
   filter: (callback: (value: S, index: number, array: S[]) => unknown) => void;
   /**
    * A function that will enable you to update an element at a specific index of
-   * the array
+   * the array. An index outside the array leaves it unchanged.
    * @param index - The index of the element to update.
    * @param newElement - The new value;
    */
   update: (index: number, newElement: S) => void;
   /**
    * A function that will allow you to remove an element to a particular index
-   * of the array
+   * of the array. An index outside the array leaves it unchanged.
    * @param index - The index of the element to remove
    */
   remove: (index: number) => void;
@@ -73,16 +73,16 @@ export default function useArray<S>(
    * Replaces the element at `index` with `newElement`; the length is unchanged.
    */
   const update = useCallback((index: number, newElement: S) => {
-    setArray((a) => [
-      ...a.slice(0, index),
-      newElement,
-      ...a.slice(index + 1, a.length),
-    ]);
+    setArray((a) =>
+      index < 0 || index >= a.length ? a : a.with(index, newElement)
+    );
   }, []);
 
   /** Removes the element at `index`, shifting later elements down. */
   const remove = useCallback((index: number) => {
-    setArray((a) => [...a.slice(0, index), ...a.slice(index + 1, a.length)]);
+    setArray((a) =>
+      index < 0 || index >= a.length ? a : a.toSpliced(index, 1)
+    );
   }, []);
 
   /** Empties the array. */
