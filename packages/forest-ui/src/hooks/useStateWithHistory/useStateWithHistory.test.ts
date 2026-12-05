@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 
 import { act, renderHook } from "../../../tests/utils/render";
@@ -34,6 +35,23 @@ describe("useStateWithHistory", () => {
     expect(result.current[0]).toBe(2);
     expect(result.current[2].history).toEqual([0, 1, 2]);
     expect(result.current[2].pointer).toBe(2);
+  });
+
+  it("records one entry per object update under StrictMode", () => {
+    /** The hook rendered with an object value inside StrictMode. */
+    const { result } = renderHook(
+      () => useStateWithHistory<{ n: number }>({ n: 0 }),
+      { wrapper: StrictMode }
+    );
+
+    act(() => result.current[1]((previous) => ({ n: previous.n + 1 })));
+
+    expect(result.current[0]).toEqual({ n: 1 });
+    expect(result.current[2].history).toEqual([{ n: 0 }, { n: 1 }]);
+
+    act(() => result.current[2].back());
+
+    expect(result.current[0]).toEqual({ n: 0 });
   });
 
   it("does not record a value equal to the current one", () => {

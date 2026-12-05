@@ -99,23 +99,24 @@ export default function useStateWithHistory<T extends Serializable>(
    */
   const set = useCallback(
     (newValue: T | ((prev: T) => T)) => {
-      setValue((prev) => {
-        /** New state, with function updaters applied to the previous value. */
-        const resolvedValue: T =
-          typeof newValue === "function" ? newValue(prev) : newValue;
-        if (historyRef.current[pointerRef.current] !== resolvedValue) {
-          if (pointerRef.current < historyRef.current.length - 1) {
-            historyRef.current.splice(pointerRef.current + 1);
-          }
-          historyRef.current.push(resolvedValue);
-
-          while (historyRef.current.length > capacity) {
-            historyRef.current.shift();
-          }
-          pointerRef.current = historyRef.current.length - 1;
+      /** Current value, kept in step with the state by every setter. */
+      const prev = historyRef.current[pointerRef.current];
+      /** New state, with function updaters applied to the previous value. */
+      const resolvedValue: T =
+        typeof newValue === "function" ? newValue(prev) : newValue;
+      // Updated outside a state updater, which StrictMode would call twice.
+      if (prev !== resolvedValue) {
+        if (pointerRef.current < historyRef.current.length - 1) {
+          historyRef.current.splice(pointerRef.current + 1);
         }
-        return resolvedValue;
-      });
+        historyRef.current.push(resolvedValue);
+
+        while (historyRef.current.length > capacity) {
+          historyRef.current.shift();
+        }
+        pointerRef.current = historyRef.current.length - 1;
+      }
+      setValue(resolvedValue);
     },
     [capacity]
   );
