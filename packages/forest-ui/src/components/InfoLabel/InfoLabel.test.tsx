@@ -148,6 +148,75 @@ describe("InfoLabel", () => {
       );
       await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     });
+
+    it("closes the tooltip on Escape", async () => {
+      renderWithProviders(
+        <InfoLabel info="Tip text" label="Name" variant="tooltip" />
+      );
+
+      await userEvent.click(showButton());
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+      await userEvent.keyboard("{Escape}");
+
+      await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    });
+
+    it("closes the tooltip on a click outside", async () => {
+      renderWithProviders(
+        <>
+          <InfoLabel info="Tip text" label="Name" variant="tooltip" />
+          <p>Elsewhere</p>
+        </>
+      );
+
+      await userEvent.click(showButton());
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+
+      await userEvent.click(screen.getByText("Elsewhere"));
+
+      await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+    });
+
+    it("colours the tooltip without CSS variables", async () => {
+      /** A theme without CSS variables, as createTheme gives by default. */
+      const theme = createTheme();
+      renderWithProviders(
+        <InfoLabel
+          info="Tip text"
+          label="Name"
+          severity="error"
+          variant="tooltip"
+        />,
+        { theme }
+      );
+
+      await userEvent.click(showButton());
+
+      expect(
+        (await screen.findByRole("tooltip")).querySelector(
+          ".MuiTooltip-tooltip"
+        )
+      ).toHaveStyle({ backgroundColor: theme.palette.error.main });
+    });
+  });
+
+  it("greys out a disabled label without CSS variables", () => {
+    /** A theme without CSS variables. */
+    const theme = createTheme();
+    renderWithProviders(<InfoLabel disabled info="Help" label="Name" />, {
+      theme,
+    });
+
+    expect(screen.getByText("Name")).toHaveStyle({
+      color: theme.palette.text.disabled,
+    });
+  });
+
+  it("shows the info button for an info of 0", () => {
+    renderWithProviders(<InfoLabel info={0} label="Name" />);
+
+    expect(showButton()).toBeInTheDocument();
   });
 
   describe("noti variant", () => {

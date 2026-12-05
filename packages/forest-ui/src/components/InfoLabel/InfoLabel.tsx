@@ -6,6 +6,7 @@ import ErrorIcon from "@mui/icons-material/Error";
 import InfoIcon from "@mui/icons-material/Info";
 import WarningIcon from "@mui/icons-material/Warning";
 import Alert, { AlertProps } from "@mui/material/Alert";
+import ClickAwayListener from "@mui/material/ClickAwayListener";
 import Collapse from "@mui/material/Collapse";
 import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
@@ -237,6 +238,18 @@ const InfoLabelRoot = styled(Grid, {
 }));
 
 /**
+ * Checks whether there is an info message to show; `0` counts as one.
+ *
+ * @param info - The info message.
+ * @returns `false` for `null`, `undefined`, booleans and `""`.
+ */
+const hasInfo = (info: ReactNode) =>
+  info !== null &&
+  info !== undefined &&
+  info !== "" &&
+  typeof info !== "boolean";
+
+/**
  * Info label text
  */
 const InfoLabelText = styled(Grid, {
@@ -245,8 +258,8 @@ const InfoLabelText = styled(Grid, {
 })<{ ownerState: InfoLabelOwnerState }>(({ ownerState, theme }) => ({
   paddingLeft: theme.spacing(ownerState.nested ?? 0),
   color: ownerState.disabled
-    ? theme.vars?.palette.text.disabled
-    : theme.vars?.palette.text.primary,
+    ? (theme.vars ?? theme).palette.text.disabled
+    : (theme.vars ?? theme).palette.text.primary,
 }));
 
 /**
@@ -358,7 +371,7 @@ const NotiWrapper = forwardRef<
           aria-label="Show information"
           className={infoLabelClasses.button}
           onClick={handleClick}
-          ownerState={{ hasInfo: !!props.info }}
+          ownerState={{ hasInfo: hasInfo(props.info) }}
         >
           <Icon severity={props.severity} slots={slots} />
         </InfoLabelIconButton>
@@ -413,7 +426,7 @@ const AlertWrapper = forwardRef<
             aria-label={open ? "Hide information" : "Show information"}
             className={infoLabelClasses.button}
             onClick={handleClick}
-            ownerState={{ hasInfo: !!props.info }}
+            ownerState={{ hasInfo: hasInfo(props.info) }}
           >
             <Icon cancel={open} severity={props.severity} slots={props.slots} />
           </InfoLabelIconButton>
@@ -446,65 +459,77 @@ const TooltipWrapper = forwardRef<
       ref={ref}
       {...props}
       infoButton={
-        <Tooltip
-          open={open}
-          title={props.info}
-          {...props.slotProps?.tooltip}
-          slotProps={{
-            ...props.slotProps?.tooltip?.slotProps,
-            /**
-             * Resolves the caller's tooltip slot props and appends their `sx`
-             * after the severity colours.
-             *
-             * @param ownerState - Tooltip owner state, for callback slot props.
-             * @returns The merged tooltip slot props.
-             */
-            tooltip: (ownerState) => {
-              /** Caller's tooltip slot props for this owner state. */
-              const resolved =
-                typeof tooltipSlotProps === "function"
-                  ? tooltipSlotProps(ownerState)
-                  : tooltipSlotProps;
-              return {
-                ...resolved,
-                sx: [
-                  {
-                    /**
-                     * Tooltip background from the severity's main colour.
-                     *
-                     * @param theme - Active MUI theme.
-                     * @returns The colour, or `undefined` when the theme has no CSS variables.
-                     */
-                    backgroundColor: (theme) =>
-                      theme.vars?.palette[props.severity ?? "info"].main,
-                    /**
-                     * Tooltip text colour from the severity's contrast text.
-                     *
-                     * @param theme - Active MUI theme.
-                     * @returns The colour, or `undefined` when the theme has no CSS variables.
-                     */
-                    color: (theme) =>
-                      theme.vars?.palette[props.severity ?? "info"]
-                        .contrastText,
-                  },
-                  ...(Array.isArray(resolved?.sx)
-                    ? resolved.sx
-                    : [resolved?.sx]),
-                ],
-              };
-            },
-          }}
-        >
-          <InfoLabelIconButton
-            aria-expanded={open}
-            aria-label={open ? "Hide information" : "Show information"}
-            className={infoLabelClasses.button}
-            onClick={handleClick}
-            ownerState={{ hasInfo: !!props.info }}
+        <ClickAwayListener onClickAway={() => setOpen(false)}>
+          <Tooltip
+            open={open}
+            title={props.info}
+            {...props.slotProps?.tooltip}
+            onClose={(event) => {
+              props.slotProps?.tooltip?.onClose?.(event);
+              // Opened by click, so moving the pointer away keeps it open.
+              if (event.type !== "mouseleave") setOpen(false);
+            }}
+            slotProps={{
+              ...props.slotProps?.tooltip?.slotProps,
+              /**
+               * Resolves the caller's tooltip slot props and appends their `sx`
+               * after the severity colours.
+               *
+               * @param ownerState - Tooltip owner state, for callback slot props.
+               * @returns The merged tooltip slot props.
+               */
+              tooltip: (ownerState) => {
+                /** Caller's tooltip slot props for this owner state. */
+                const resolved =
+                  typeof tooltipSlotProps === "function"
+                    ? tooltipSlotProps(ownerState)
+                    : tooltipSlotProps;
+                return {
+                  ...resolved,
+                  sx: [
+                    {
+                      /**
+                       * Tooltip background from the severity's main colour.
+                       *
+                       * @param theme - Active MUI theme.
+                       * @returns The colour.
+                       */
+                      backgroundColor: (theme) =>
+                        (theme.vars ?? theme).palette[props.severity ?? "info"]
+                          .main,
+                      /**
+                       * Tooltip text colour from the severity's contrast text.
+                       *
+                       * @param theme - Active MUI theme.
+                       * @returns The colour.
+                       */
+                      color: (theme) =>
+                        (theme.vars ?? theme).palette[props.severity ?? "info"]
+                          .contrastText,
+                    },
+                    ...(Array.isArray(resolved?.sx)
+                      ? resolved.sx
+                      : [resolved?.sx]),
+                  ],
+                };
+              },
+            }}
           >
-            <Icon cancel={open} severity={props.severity} slots={props.slots} />
-          </InfoLabelIconButton>
-        </Tooltip>
+            <InfoLabelIconButton
+              aria-expanded={open}
+              aria-label={open ? "Hide information" : "Show information"}
+              className={infoLabelClasses.button}
+              onClick={handleClick}
+              ownerState={{ hasInfo: hasInfo(props.info) }}
+            >
+              <Icon
+                cancel={open}
+                severity={props.severity}
+                slots={props.slots}
+              />
+            </InfoLabelIconButton>
+          </Tooltip>
+        </ClickAwayListener>
       }
     />
   );
@@ -564,7 +589,7 @@ const InfoLabelLayout = forwardRef<
             >
               {props.label}
             </InfoLabelText>
-            {props.info && (
+            {hasInfo(props.info) && (
               <InfoLabelButtonContainer size="auto">
                 {props.infoButton}
               </InfoLabelButtonContainer>
@@ -588,7 +613,7 @@ const InfoLabelLayout = forwardRef<
           >
             {props.children}
           </InfoLabelChild>
-          {props.info && (
+          {hasInfo(props.info) && (
             <InfoLabelButtonContainer size="auto">
               {props.infoButton}
             </InfoLabelButtonContainer>
@@ -613,7 +638,7 @@ const InfoLabelLayout = forwardRef<
           >
             {props.children}
           </InfoLabelChild>
-          {props.info && (
+          {hasInfo(props.info) && (
             <InfoLabelButtonContainer size="auto">
               {props.infoButton}
             </InfoLabelButtonContainer>

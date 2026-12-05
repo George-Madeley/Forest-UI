@@ -165,6 +165,8 @@ export default async function Page() {
             which allows the user to modify how the info message is displayed.
             There are three variants: <Code>&quot;alert&quot;</Code>,{" "}
             <Code>&quot;tooltip&quot;</Code>, and <Code>&quot;noti&quot;</Code>.
+            The tooltip opens and closes with the info button, and also closes
+            on Escape or a click outside it.
           </Typography>
           <Alert severity="warning">
             <AlertTitle>
