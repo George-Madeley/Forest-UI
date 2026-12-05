@@ -1,10 +1,8 @@
-import { pageMetadata } from "~/utils/docsLibrary";
+import { docsPage, pageMetadata } from "~/utils/docsLibrary";
 
 import Content from "./content.mdx";
 import { labelsNavItem } from "./item";
 
 export const metadata = pageMetadata(labelsNavItem);
 
-export default function Page() {
-  return <Content />;
-}
+export default docsPage(Content);

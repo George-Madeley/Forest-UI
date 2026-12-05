@@ -5,6 +5,7 @@ import {
 } from "@forest/ui/types/navigation";
 import { getItemTitle } from "@forest/ui/utils/navigation";
 import type { Metadata } from "next";
+import { ComponentType, createElement } from "react";
 
 import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
 import { DocsRoute } from "~/types/api";
@@ -174,6 +175,19 @@ export function createDocsLibrary(
     pageTitles: new Map(
       pageSearchOptions.map((option) => [option.href, option.title])
     ),
+  };
+}
+
+/**
+ * A docs page that renders its MDX content. Next needs a page's `metadata` and
+ * default export written out in its own file, so this saves only the body.
+ *
+ * @param Content - The page's compiled `content.mdx`.
+ * @returns The page component.
+ */
+export function docsPage(Content: ComponentType) {
+  return function Page() {
+    return createElement(Content);
   };
 }
 
