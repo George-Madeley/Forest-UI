@@ -35,9 +35,7 @@ function Probe() {
 
 describe("useClipboard", () => {
   beforeEach(() => {
-    writeText = vi.fn<(text: string) => Promise<void>>(() =>
-      Promise.resolve()
-    );
+    writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
     stubClipboard(true);
   });
 
@@ -55,9 +53,7 @@ describe("useClipboard", () => {
   ])("can't copy %s", (_, secure, clipboard) => {
     stubClipboard(secure, clipboard);
 
-    expect(renderHook(() => useClipboard()).result.current.canCopy).toBe(
-      false
-    );
+    expect(renderHook(() => useClipboard()).result.current.canCopy).toBe(false);
   });
 
   it("can't copy on the server", () => {
