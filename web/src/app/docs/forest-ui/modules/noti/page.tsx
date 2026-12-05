@@ -213,7 +213,8 @@ export default async function Page() {
               <BulletListItem>
                 <Typography>
                   <Code>onLeave</Code>: A callback that gets called when the
-                  notification leaves the staging area.
+                  notification leaves the screen, once its exit transition has
+                  finished.
                 </Typography>
               </BulletListItem>
               <BulletListItem>

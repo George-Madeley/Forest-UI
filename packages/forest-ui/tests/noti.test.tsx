@@ -189,20 +189,28 @@ describe("useNoti with NotiProvider", () => {
     ).toBeInTheDocument();
   });
 
-  it("calls onLeave by the time the notification has been dismissed", async () => {
+  it("calls onLeave once the notification has left, not when shown", async () => {
     /** The rendered hook. */
     const { result } = renderNoti();
     /** Callback for when the notification leaves. */
     const onLeave = vi.fn();
+    /** The caller's own exit callback, which must still run. */
+    const onExited = vi.fn();
     act(() => {
-      result.current.addNoti("Leaving", { onLeave });
+      result.current.addNoti("Leaving", { onLeave, onExited });
     });
+
+    expect(
+      await screen.findByRole("button", { name: "Dismiss notification" })
+    ).toBeInTheDocument();
+    expect(onLeave).not.toHaveBeenCalled();
 
     await userEvent.click(
       await screen.findByRole("button", { name: "Dismiss notification" })
     );
 
     await waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
+    expect(onExited).toHaveBeenCalledOnce();
   });
 
   it("passes notistack props through", async () => {

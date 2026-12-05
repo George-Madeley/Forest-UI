@@ -148,14 +148,17 @@ export default function useNoti(): UseNotiReturn {
       } else {
         body = notification.message;
       }
-      enqueueSnackbar(body, notification);
+      enqueueSnackbar(body, {
+        ...notification,
+        onExited: (node, key) => {
+          notification.onExited?.(node, key);
+          notification.onLeave?.();
+        },
+      });
       if (notification.commit) {
         commit(notification);
       } else {
         unstage(notification.key);
-      }
-      if (notification.onLeave) {
-        notification.onLeave();
       }
     },
     [commit, enqueueSnackbar, formatNotification, unstage]

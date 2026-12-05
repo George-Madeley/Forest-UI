@@ -22,7 +22,8 @@ export type NotiContentOptions = {
    */
   code?: number | string;
   /**
-   * Callback to run when the notification leaves
+   * Callback to run when the notification leaves, once its exit transition
+   * has finished
    */
   onLeave?: () => void;
   /**
