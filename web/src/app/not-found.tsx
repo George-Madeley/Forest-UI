@@ -31,8 +31,8 @@ export default function NotFound() {
             <Typography
               sx={{ width: { xs: 210, sm: 300 }, textAlign: "center" }}
             >
-              Looks like you&apos;ve taken a wrong turn. Lets get you back on
-              track!
+              Looks like you&apos;ve taken a wrong turn. Let&apos;s get you back
+              on track!
             </Typography>
             <Button
               component={NextLink}

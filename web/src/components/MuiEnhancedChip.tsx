@@ -20,7 +20,6 @@ export default function MuiEnhancedChip({
   const dialogs = useDialogs();
 
   const handleClick = () => {
-    console.log("click");
     dialogs.open(MuiEnhancedDialog, {
       overridePath,
       componentName,

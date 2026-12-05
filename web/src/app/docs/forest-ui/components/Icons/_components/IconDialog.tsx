@@ -53,7 +53,7 @@ export default function IconDialog({
       <DialogContent>
         <Stack>
           <CodeBlock language="typescript">
-            {`import ${selectedIcon.name}Icon from "@forest/ui/icons/${selectedIcon.name.replace("Icon", "")}";`}
+            {`import { ${selectedIcon.name} } from "@forest/ui/icons";`}
           </CodeBlock>
           <Grid
             columns={5}

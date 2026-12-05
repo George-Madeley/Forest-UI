@@ -52,10 +52,8 @@ export default function IconList() {
           <ToggleButtonGroup
             exclusive
             onChange={(_, value) => {
-              console.log(value);
               const found = components.find(([name]) => name === value);
               if (found) {
-                console.log("found");
                 const [name, component] = found;
                 setSelectedIcon({
                   title: toLabel(value.replace("Icon", "")).label,

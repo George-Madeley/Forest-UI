@@ -1,4 +1,4 @@
-import { apiCategories,ApiLibraryId } from "~/utils/api";
+import { apiCategories, ApiLibraryId } from "~/utils/api";
 
 import HeroTagChip, { HeroFact } from "./HeroTagChip";
 

@@ -74,7 +74,10 @@ export default function HeroTagChip({ facts }: { facts: HeroFact[] }) {
         color: "primary.main",
         typography: "body2",
         textDecoration: "none",
-        transition: theme.transitions.create(["border-color", "background-color"]),
+        transition: theme.transitions.create([
+          "border-color",
+          "background-color",
+        ]),
         "&:hover": {
           borderColor: "primary.main",
           bgcolor: `rgba(${theme.vars?.palette.primary.mainChannel} / 0.12)`,
