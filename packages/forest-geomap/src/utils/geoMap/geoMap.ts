@@ -81,7 +81,9 @@ function samePosition(a: ArrayLike<number>, b: ArrayLike<number>) {
  * Converts a shape to a GeoJSON feature. GeoJSON has no circle, so a circle
  * becomes a `Point` with a `radius` property in metres. Positions are written
  * as they are: shapes that cross the antimeridian are not split, so their
- * longitudes may fall outside -180 to 180, unlike RFC 7946 recommends.
+ * longitudes may fall outside -180 to 180, unlike RFC 7946 recommends. A
+ * polygon with fewer than three vertices can't form a valid ring, so it is
+ * written with no rings, like an empty polygon.
  * @param shape - The shape to convert.
  * @returns The GeoJSON feature, with `properties.shape` set to the shape type.
  */
@@ -111,9 +113,15 @@ export function toGeoJSON(shape: GeoMapShape): GeoJSON.Feature {
         properties: { shape: "polygon" },
         geometry: {
           type: "Polygon",
-          coordinates: positions.length
-            ? [(closed ? positions : [...positions, positions[0]]).map(lngLat)]
-            : [],
+          // A GeoJSON ring needs at least three distinct vertices.
+          coordinates:
+            positions.length - (closed ? 1 : 0) >= 3
+              ? [
+                  (closed ? positions : [...positions, positions[0]]).map(
+                    lngLat
+                  ),
+                ]
+              : [],
         },
       };
     }

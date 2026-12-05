@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { definedOptions, fromGeoJSON, GeoMapShape, toGeoJSON } from "./geoMap";
+import {
+  definedOptions,
+  fromGeoJSON,
+  GeoMapPosition,
+  GeoMapShape,
+  toGeoJSON,
+} from "./geoMap";
 
 describe("definedOptions", () => {
   it("drops undefined properties and keeps every other value", () => {
@@ -92,6 +98,27 @@ describe("toGeoJSON", () => {
       coordinates: [],
     });
   });
+
+  it.each<GeoMapPosition[]>([
+    [[0, 0]],
+    [
+      [0, 0],
+      [1, 1],
+    ],
+    [
+      [0, 0],
+      [1, 1],
+      [0, 0],
+    ],
+  ])(
+    "writes a polygon with fewer than three vertices with no rings",
+    (...positions) => {
+      expect(toGeoJSON({ type: "polygon", positions }).geometry).toEqual({
+        type: "Polygon",
+        coordinates: [],
+      });
+    }
+  );
 
   it("writes a polyline as an open line string", () => {
     expect(
