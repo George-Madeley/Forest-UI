@@ -12,7 +12,7 @@ import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useId, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import useGeoMapOffline from "../../hooks/useGeoMapOffline";
@@ -35,6 +35,16 @@ export interface GeoMapDownloadControlLabels {
   unsupported: string;
   /** Label of the zoom slider. */
   zoom: string;
+  /**
+   * Accessible name of the slider's lower thumb.
+   * @default "Lowest zoom level"
+   */
+  minZoom?: string;
+  /**
+   * Accessible name of the slider's upper thumb.
+   * @default "Highest zoom level"
+   */
+  maxZoom?: string;
   /** Describes how many tiles the current view needs. */
   tiles: (count: number) => string;
   /** Shown when a download would exceed `maxTiles`. */
@@ -110,6 +120,8 @@ const defaultLabels: GeoMapDownloadControlLabels = {
   title: "Save for offline use",
   unsupported: "This layer can't be saved for offline use.",
   zoom: "Zoom levels",
+  minZoom: "Lowest zoom level",
+  maxZoom: "Highest zoom level",
   /** Describes how many tiles the current view needs. */
   tiles: (count) => `${count.toLocaleString()} tiles for the current view`,
   /** Shown when a download would exceed `maxTiles`. */
@@ -168,6 +180,8 @@ export default function GeoMapDownloadControl(
   const offline = useGeoMapOffline(themedProps.layer);
   /** Element the panel is anchored to while open. */
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  /** Id of the panel's title, which labels the panel. */
+  const titleId = useId();
   /** Lowest and highest zoom levels of the map. */
   const zoomLimits: [number, number] = [
     map?.getMinZoom() ?? 0,
@@ -233,6 +247,8 @@ export default function GeoMapDownloadControl(
         sx={themedProps.sx}
       >
         <IconButton
+          aria-expanded={Boolean(anchor)}
+          aria-haspopup="dialog"
           aria-label={labels.button}
           className={geoMapDownloadControlClasses.button}
           onClick={(event) => {
@@ -259,6 +275,9 @@ export default function GeoMapDownloadControl(
         }}
         onClose={() => setAnchor(null)}
         open={Boolean(anchor)}
+        slotProps={{
+          paper: { "aria-labelledby": titleId, role: "dialog" },
+        }}
         transformOrigin={{
           vertical: position.startsWith("bottom") ? "bottom" : "top",
           horizontal: position.endsWith("right") ? "right" : "left",
@@ -267,7 +286,7 @@ export default function GeoMapDownloadControl(
         <GeoMapDownloadControlPanel
           className={geoMapDownloadControlClasses.panel}
         >
-          <Typography gutterBottom variant="subtitle2">
+          <Typography gutterBottom id={titleId} variant="subtitle2">
             {labels.title}
             {offline.layer ? `: ${offline.layer.title}` : ""}
           </Typography>
@@ -283,6 +302,9 @@ export default function GeoMapDownloadControl(
                 </Typography>
                 <Slider
                   disabled={offline.downloading}
+                  getAriaLabel={(thumb) =>
+                    (thumb === 0 ? labels.minZoom : labels.maxZoom) ?? ""
+                  }
                   marks
                   max={zoomLimits[1]}
                   min={zoomLimits[0]}
@@ -296,6 +318,7 @@ export default function GeoMapDownloadControl(
               </Box>
               <Typography
                 color={tooMany ? "error" : "text.primary"}
+                role="status"
                 variant="body2"
               >
                 {tooMany ? labels.tooMany(maxTiles) : labels.tiles(tileCount)}
@@ -303,7 +326,11 @@ export default function GeoMapDownloadControl(
               {progress && (
                 <Box>
                   <LinearProgress value={percent} variant="determinate" />
-                  <Typography color="text.secondary" variant="caption">
+                  <Typography
+                    color="text.secondary"
+                    role="status"
+                    variant="caption"
+                  >
                     {labels.progress(progress)}
                   </Typography>
                 </Box>

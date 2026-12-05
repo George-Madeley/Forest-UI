@@ -265,6 +265,47 @@ describe("GeoMapDownloadControl", () => {
     ).toHaveTextContent("Zoom levels: 2–18");
   });
 
+  it("names the zoom slider's thumbs", async () => {
+    /** The open panel. */
+    const { panel } = await openPanel();
+
+    expect(
+      within(panel).getByRole("slider", { name: "Lowest zoom level" })
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("slider", { name: "Highest zoom level" })
+    ).toBeInTheDocument();
+  });
+
+  it("opens its panel as a dialog labelled by its title", async () => {
+    /** The open panel. */
+    await openPanel();
+    /** The button that opens the panel. */
+    const button = screen.getByRole("button", {
+      hidden: true,
+      name: "Save map for offline use",
+    });
+
+    expect(button).toHaveAttribute("aria-haspopup", "dialog");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("dialog", { name: "Save for offline use: Streets" })
+    ).toBeInTheDocument();
+  });
+
+  it("announces the tile count in a live region", async () => {
+    /** The open panel. */
+    const { panel } = await openPanel();
+
+    expect(
+      within(panel)
+        .getAllByRole("status")
+        .some((region) =>
+          region.textContent?.includes("tiles for the current view")
+        )
+    ).toBe(true);
+  });
+
   it("follows the map's view while open", async () => {
     /** The open panel. */
     const { panel, map, getBounds } = await openPanel({
