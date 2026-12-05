@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useTimeout-usage";
-import usageExample from "./_examples/useTimeout-usage?raw";
+import UsageExample from "./_examples/useTimeout-usage?example";
 
 # useTimeout
 
@@ -34,8 +32,6 @@ In the following example, the count can be incremented as per normal. Clicking R
 which, when over, clears the state. If Clear is clicked during the three second timeout, the timer will be deleted and
 the state will not be cleared.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useTimeout" />

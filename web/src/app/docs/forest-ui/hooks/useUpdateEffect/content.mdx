@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useUpdateEffect-usage";
-import usageExample from "./_examples/useUpdateEffect-usage?raw";
+import UsageExample from "./_examples/useUpdateEffect-usage?example";
 
 # useUpdateEffect
 
@@ -23,9 +21,7 @@ Later runs, after a dependency changes, call the callback and return its cleanup
 Under `StrictMode`, React runs mount effects twice in development. The replayed run belongs to the same render, so it is
 skipped as well, and the callback still waits for the first update.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 This hook can be helpful in situations where you want to run some logic only when specific values change and not on the
 initial render. For example, when you want to fetch data from an API after the user has selected a particular option

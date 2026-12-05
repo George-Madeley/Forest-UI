@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useWindowSize-usage";
-import usageExample from "./_examples/useWindowSize-usage?raw";
+import UsageExample from "./_examples/useWindowSize-usage?example";
 
 # useWindowSize
 
@@ -20,9 +18,7 @@ server rendering and while the page hydrates, and the real size follows immediat
 
 It returns the `windowSize` object, which contains the current width and height of the browser window.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 This hook can be helpful in situations where you want to make a responsive design and adapt the layout or behavior of a
 component based on the size of the browser window.

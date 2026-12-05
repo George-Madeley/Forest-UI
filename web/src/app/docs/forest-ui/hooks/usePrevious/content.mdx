@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/usePrevious-usage";
-import usageExample from "./_examples/usePrevious-usage?raw";
+import UsageExample from "./_examples/usePrevious-usage?example";
 
 # usePrevious
 
@@ -18,8 +16,6 @@ previous value of the variable. The hook compares the current value with the pre
 updates the `previousRef` with the current value and the `currentRef` with the new value. Then, it returns the
 `previousRef.current`.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/usePrevious" />

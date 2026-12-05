@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useEventListener-usage";
-import usageExample from "./_examples/useEventListener-usage?raw";
+import UsageExample from "./_examples/useEventListener-usage?example";
 
 # useEventListener
 
@@ -24,8 +22,6 @@ The hook uses a built-in `useEffect` hook. `useEventListener` takes in three arg
 is used to set up the event listener when the component mounts and to remove the event listener when the component
 unmounts. It also updates the callback ref when the callback function changes.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useEventListener" />

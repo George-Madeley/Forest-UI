@@ -1,10 +1,7 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useOnMount-usage";
-import usageExample from "./_examples/useOnMount-usage?raw";
-import ResetExample from "./_examples/useOnMount-reset";
-import resetExample from "./_examples/useOnMount-reset?raw";
+import UsageExample from "./_examples/useOnMount-usage?example";
+import ResetExample from "./_examples/useOnMount-reset?example";
 
 # useOnMount
 
@@ -29,18 +26,14 @@ again, so the component stays set up.
 In the following examples, the `useOnMount` hook relies on the `count` variable but it only runs on start up, showing
 the notification. It never runs again despite how many times `count` changes.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 The `useOnMount` hook returns a reset function which, when called, resets the value of the `firstRenderRef` to true so
 that the next time one of the dependencies change, the callback gets run again.
 
 In the following example, once `reset` has been called, the next time `count` change, the callback runs again.
 
-<CodePreview code={resetExample} language="tsx">
-  <ResetExample />
-</CodePreview>
+<ResetExample />
 
 This hook can be helpful in situations where you want to run some logic only on mount and never again unless explicitly
 given permission to do so.

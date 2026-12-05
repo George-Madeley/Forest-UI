@@ -1,17 +1,11 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import BrandingExample from "./_examples/DashboardLayout-branding";
-import brandingExample from "./_examples/DashboardLayout-branding?raw";
-import CollapsibleExample from "./_examples/DashboardLayout-collapsible";
-import collapsibleExample from "./_examples/DashboardLayout-collapsible?raw";
-import NestedExample from "./_examples/DashboardLayout-nested";
-import nestedExample from "./_examples/DashboardLayout-nested?raw";
-import ToolbarExample from "./_examples/DashboardLayout-toolbar";
-import toolbarExample from "./_examples/DashboardLayout-toolbar?raw";
-import UsageExample from "./_examples/DashboardLayout-usage";
-import usageExample from "./_examples/DashboardLayout-usage?raw";
+import BrandingExample from "./_examples/DashboardLayout-branding?example";
+import CollapsibleExample from "./_examples/DashboardLayout-collapsible?example";
+import NestedExample from "./_examples/DashboardLayout-nested?example";
+import ToolbarExample from "./_examples/DashboardLayout-toolbar?example";
+import UsageExample from "./_examples/DashboardLayout-usage?example";
 
 # DashboardLayout
 
@@ -32,9 +26,7 @@ Render `DashboardLayout` with a `navigation` tree and your page content as child
 beneath an `AppProvider` (or one of its framework-specific wrappers), since active-page highlighting relies on the
 router context.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### Responsive behavior
 
@@ -52,27 +44,21 @@ for the current screen size, including after server rendering. The menu button r
 with `aria-expanded`, and points at the navigation with `aria-controls`. The children scroll inside the `content` slot,
 which theme overrides can style.
 
-<CodePreview code={collapsibleExample} language="tsx">
-  <CollapsibleExample />
-</CodePreview>
+<CollapsibleExample />
 
 ### Branding
 
 Use the `branding` prop to configure the app title, logo, and home link shown in the app bar. Pass `branding={ null }`
 to remove the default title block entirely, or use `slots.appTitle` to fully replace it with custom content.
 
-<CodePreview code={brandingExample} language="tsx">
-  <BrandingExample />
-</CodePreview>
+<BrandingExample />
 
 ### Toolbar actions
 
 Use `slots.toolbarActions` to render content — such as search, notifications, or a user menu — on the right side of the
 top app bar.
 
-<CodePreview code={toolbarExample} language="tsx">
-  <ToolbarExample />
-</CodePreview>
+<ToolbarExample />
 
 ### Nested navigation
 
@@ -92,9 +78,7 @@ Items whose `href` contains a dynamic segment (e.g. `/devices/:deviceId`) are no
 target cannot be determined without a pathname. A parent left without children is rendered as a leaf. Keep dynamic items
 in the tree so `PageContainer` and `useActivePage` can resolve titles and breadcrumbs for them.
 
-<CodePreview code={nestedExample} language="tsx">
-  <NestedExample />
-</CodePreview>
+<NestedExample />
 
 ### Hiding and disabling items
 

@@ -78,8 +78,8 @@ export default async function config(): Promise<NextConfig> {
     webpack: (webpackConfig) => {
       for (const [index, rule] of webpackConfig.module.rules.entries()) {
         // In dev, React Refresh appends its runtime to code in the browser
-        // bundle only, so a `?raw` import would differ from the server's and
-        // break hydration.
+        // bundle only, so a `?raw` or `?example` import would differ from the
+        // server's and break hydration.
         if (
           Array.isArray(rule?.use) &&
           !rule.resourceQuery &&
@@ -91,13 +91,18 @@ export default async function config(): Promise<NextConfig> {
             ).includes("react-refresh")
           )
         ) {
-          rule.resourceQuery = { not: [/raw/] };
+          rule.resourceQuery = { not: [/raw/, /example/] };
         }
         if (!rule.test && rule.oneOf) {
           webpackConfig.module.rules[index].oneOf = [
             {
               resourceQuery: /raw/,
               type: "asset/source",
+            },
+            {
+              resourceQuery: /example/,
+              type: "javascript/auto",
+              use: resolve(process.cwd(), "loaders/exampleLoader.ts"),
             },
           ].concat(webpackConfig.module.rules[index].oneOf);
         }

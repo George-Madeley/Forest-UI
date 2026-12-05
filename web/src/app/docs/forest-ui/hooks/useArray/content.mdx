@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useArray-usage";
-import usageExample from "./_examples/useArray-usage?raw";
+import UsageExample from "./_examples/useArray-usage?example";
 
 # useArray
 
@@ -31,8 +29,6 @@ All the functions that change the array state use the `setArray` function. Still
 immutability of the state by creating a new array, adding or removing the elements, and then passing it to the setArray
 function.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useArray" />

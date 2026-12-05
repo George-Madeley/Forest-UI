@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "fs";
-import { dirname, join, posix } from "path";
+import { dirname, extname, join, posix } from "path";
 
 /**
  * Where links to docs site routes point in the generated markdown.
@@ -163,17 +163,29 @@ function fence(code: string, language: string): string {
  */
 export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
   const source = readFileSync(file, "utf8");
-  const rawImports = new Map<string, string>();
-  for (const [, name, path] of source.matchAll(
-    /^import\s+([A-Za-z_$][\w$]*)\s+from\s+"([^"]+)\?raw";?$/gm
-  )) {
-    const base = join(dirname(file), path);
-    const resolved = sourceExtensions
-      .map((extension) => `${base}${extension}`)
-      .find((candidate) => existsSync(candidate));
-    if (!resolved) throw new Error(`${file}: can't resolve ${path}?raw`);
-    rawImports.set(name, resolved);
-  }
+  /**
+   * Source files of the page's imports with a query, by imported name.
+   */
+  const queryImports = (query: string) => {
+    const imports = new Map<string, string>();
+    for (const [, name, path] of source.matchAll(
+      new RegExp(
+        `^import\\s+([A-Za-z_$][\\w$]*)\\s+from\\s+"([^"]+)\\?${query}";?$`,
+        "gm"
+      )
+    )) {
+      const base = join(dirname(file), path);
+      const resolved = sourceExtensions
+        .map((extension) => `${base}${extension}`)
+        .find((candidate) => existsSync(candidate));
+      if (!resolved) throw new Error(`${file}: can't resolve ${path}?${query}`);
+      imports.set(name, resolved);
+    }
+    return imports;
+  };
+  const rawImports = queryImports("raw");
+  // `?example` imports render the example with its source; here, just the source.
+  const exampleImports = queryImports("example");
   const readRaw = (expression: string) => {
     const path = rawImports.get(expression);
     if (!path) throw new Error(`${file}: {${expression}} isn't a ?raw import`);
@@ -205,10 +217,17 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
       case "SeeMore":
       case "SiteOnly":
         return "";
-      default:
+      default: {
+        const example = exampleImports.get(name);
+        if (example)
+          return fence(
+            readFileSync(example, "utf8"),
+            extname(example).slice(1)
+          );
         throw new Error(
           `${file}: <${name}> has no markdown mapping in packages/forest-ui-claude/scripts/mdxToMarkdown.ts`
         );
+      }
     }
   };
 

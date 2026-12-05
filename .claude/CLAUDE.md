@@ -68,7 +68,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     `SiteOnly`, for content with no markdown equivalent (e.g. interactive demos), which the guides leave out.
   - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui` and `@forest/geomap`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
   - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
-  - Webpack supports `?raw` imports for showing example source.
+  - `import X from "./_examples/Name?example"` gives a component that renders the example in a `CodePreview` with its
+    source (`web/loaders/exampleLoader.ts`); use `<X />` on its own line. `?raw` imports give just the source.
 - `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
 - The root `tsconfig.json` maps `@forest/ui` and `@forest/geomap` to their `src` folders.
 

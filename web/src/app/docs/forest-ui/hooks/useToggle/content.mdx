@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useToggle-usage";
-import usageExample from "./_examples/useToggle-usage?raw";
+import UsageExample from "./_examples/useToggle-usage?example";
 
 # useToggle
 
@@ -17,8 +15,6 @@ elements: the current value and a function called `toggleValue` that toggles the
 function accepts one parameter. It sets the value to the parameter If the parameter is boolean. Otherwise, it toggles
 the current value. `toggleValue` keeps the same identity across renders, so it is safe to use in dependency arrays.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useToggle" />

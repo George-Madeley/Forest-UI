@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useStateWithHistory-usage";
-import usageExample from "./_examples/useStateWithHistory-usage?raw";
+import UsageExample from "./_examples/useStateWithHistory-usage?example";
 
 # useStateWithHistory
 
@@ -39,8 +37,6 @@ The hook returns an array with two elements:
 - The current state value,
 - An object that contains the history array, the pointer, and the functions `set`, `back`, `forward`, and `go`.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useStateWithHistory" />

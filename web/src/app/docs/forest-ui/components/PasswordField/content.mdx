@@ -1,13 +1,9 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import StrengthExample from "./_examples/PasswordField-strength";
-import strengthExample from "./_examples/PasswordField-strength?raw";
-import UsageExample from "./_examples/PasswordField-usage";
-import usageExample from "./_examples/PasswordField-usage?raw";
-import ValidationExample from "./_examples/PasswordField-validation";
-import validationExample from "./_examples/PasswordField-validation?raw";
+import StrengthExample from "./_examples/PasswordField-strength?example";
+import UsageExample from "./_examples/PasswordField-usage?example";
+import ValidationExample from "./_examples/PasswordField-validation?example";
 
 # PasswordField
 
@@ -30,9 +26,7 @@ component instead.
 It should be noted that if the browser has an password management extension installed (i.e., KeePass), a secondary
 password visibility toggle may be visible. This will not interfere with the `PasswordFields`'s `IconButton`.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### Show Strength
 
@@ -40,17 +34,13 @@ The `PasswordField` contains a a `showStrength` prop which when set, the compone
 measurement. This is calculated using `zxcvbn` library. The filled segments get a class for the score, from
 `colorError_` (1) through `colorWarning` and `colorSuccess` to `colorSuccess_` (4), for styling overrides.
 
-<CodePreview code={strengthExample} language="tsx">
-  <StrengthExample />
-</CodePreview>
+<StrengthExample />
 
 ### Validate Strength
 
 `zxcvbn` provides a function that can be used to check the strength of the entered password. This can be combined with a
 form validation library such as `react-hook-form` to ensure a user enters a password of s given strength.
 
-<CodePreview code={validationExample} language="tsx">
-  <ValidationExample />
-</CodePreview>
+<ValidationExample />
 
 <SeeMore href="/docs/forest-ui/components/PasswordField" />

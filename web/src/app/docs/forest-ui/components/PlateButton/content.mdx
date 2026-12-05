@@ -1,13 +1,9 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import ColorExample from "./_examples/PlateButton-color";
-import colorExample from "./_examples/PlateButton-color?raw";
-import StatesExample from "./_examples/PlateButton-states";
-import statesExample from "./_examples/PlateButton-states?raw";
-import UsageExample from "./_examples/PlateButton-usage";
-import usageExample from "./_examples/PlateButton-usage?raw";
+import ColorExample from "./_examples/PlateButton-color?example";
+import StatesExample from "./_examples/PlateButton-states?example";
+import UsageExample from "./_examples/PlateButton-usage?example";
 
 # PlateButton
 
@@ -26,18 +22,14 @@ a user in a thumbnail-esq fashion.
 The `PlateButton` extends the `CardActionArea` props but requires the developer to provide an `Icon` prop. This can be
 set to any icon from the Material UI library.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### Colors
 
 The `PlateButton` provides a `color` prop allowing the developer to change the background color. This limited to the
 colors defined within the Material UI's theme color palette.
 
-<CodePreview code={colorExample} language="tsx">
-  <ColorExample />
-</CodePreview>
+<ColorExample />
 
 The color placement is randomized causing differences each mount. To ensure the colors remain in a fixed location after
 each mount, the `PlateButton` provides a `seed` prop. The color placement of the colors is dependent on this `seed`,
@@ -48,9 +40,7 @@ Without one, the placement stays the same across re-renders of a mounted button.
 
 The `PlateButton` still supports the pre-existing button states such as `loading` and `disabled`.
 
-<CodePreview code={statesExample} language="tsx">
-  <StatesExample />
-</CodePreview>
+<StatesExample />
 
 The color placement is randomized causing differences each mount. To ensure the colors remain in a fixed location after
 each mount, the `PlateButton` provides a `seed` prop. The color placement of the colors is dependent on this `seed`,

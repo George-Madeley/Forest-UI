@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useSessionStorage-usage";
-import usageExample from "./_examples/useSessionStorage-usage?raw";
+import UsageExample from "./_examples/useSessionStorage-usage?example";
 
 # useSessionStorage
 
@@ -35,8 +33,6 @@ The hook is safe to use in server-rendered pages. During server rendering and hy
 the stored value follows immediately after, so server and client markup match. `initialState` is not written to session
 storage until the value is set, and a stored value that is not valid JSON reads as `initialState`.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useSessionStorage" />

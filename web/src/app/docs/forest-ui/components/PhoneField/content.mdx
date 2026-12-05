@@ -1,11 +1,8 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/PhoneField-usage";
-import usageExample from "./_examples/PhoneField-usage?raw";
-import ValidateExample from "./_examples/PhoneField-validation";
-import validateExample from "./_examples/PhoneField-validation?raw";
+import UsageExample from "./_examples/PhoneField-usage?example";
+import ValidateExample from "./_examples/PhoneField-validation?example";
 
 # PhoneField
 
@@ -29,9 +26,7 @@ Digits typed without a leading `+` are read as a number in the selected country,
 selected gives `+447700900123`. Leave out the country's trunk prefix (the leading `0` in the UK), or type the number in
 international form. A `ref` reaches the `<input>`.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <Alert severity="info" title="Requirements">
 To render the component correctly, you will need to add `"react-international-phone/style.css"` to you imports, which
@@ -54,9 +49,7 @@ or to the `<link>` in you HTML file:
 The `react-international-phone` library recommends using the `google-libphonenumber` library to validate the entered
 phone number. This can be integrated into a for management library such as `react-hook-form`:
 
-<CodePreview code={validateExample} language="tsx">
-  <ValidateExample />
-</CodePreview>
+<ValidateExample />
 
 ### Serve Maps Locally
 

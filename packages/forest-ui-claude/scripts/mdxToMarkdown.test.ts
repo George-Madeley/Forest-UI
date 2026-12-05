@@ -80,6 +80,15 @@ import Usage from "./_examples/Demo-usage";
     );
   });
 
+  it("turns a ?example import into a code block of its example", () => {
+    expect(
+      convert(`import Usage from "./_examples/Demo-usage?example";
+
+<Usage />
+`)
+    ).toBe("```tsx\nexport const a = 1;\n```");
+  });
+
   it("turns CodeBlock into a code block of its ?raw expression or its text", () => {
     expect(
       convert(`import usage from "./_examples/Demo-usage?raw";

@@ -1,14 +1,9 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import FromExample from "./_examples/labels-from";
-import fromExample from "./_examples/labels-from?raw";
-import GetEnumLabelExample from "./_examples/labels-getEnumLabel";
-import getEnumLabelExample from "./_examples/labels-getEnumLabel?raw";
-import SelectExample from "./_examples/labels-select";
-import selectExample from "./_examples/labels-select?raw";
-import ToLabelExample from "./_examples/labels-toLabel";
-import toLabelExample from "./_examples/labels-toLabel?raw";
+import FromExample from "./_examples/labels-from?example";
+import GetEnumLabelExample from "./_examples/labels-getEnumLabel?example";
+import SelectExample from "./_examples/labels-select?example";
+import ToLabelExample from "./_examples/labels-toLabel?example";
 
 # Labels
 
@@ -38,9 +33,7 @@ call, pass the corresponding option directly to `toLabel` or `getEnumLabel` inst
 `toLabel` is the most basic function that `createLabelFactory` returns. At its core, `toLabel` takes in a string in
 snake- or camel-case and formats it into human readable text.
 
-<CodePreview code={toLabelExample} language="tsx">
-  <ToLabelExample />
-</CodePreview>
+<ToLabelExample />
 
 The function finds every word in the given string, separates them with a whitespace delimiter, and converts them to
 title case. As a result, there may be instances where the formatting is incorrect. An example might be the car brand
@@ -68,9 +61,7 @@ looping over every generated label. Iteration follows the declaration order of t
 new array sorted by the given comparator, or by ascending value when none is given. The reverse mappings TypeScript adds
 to numeric enums are skipped, so they don't show up as extra entries.
 
-<CodePreview code={getEnumLabelExample} language="tsx">
-  <GetEnumLabelExample />
-</CodePreview>
+<GetEnumLabelExample />
 
 `getEnumLabel` extends the options of `toLabel` with `overwrites`:
 
@@ -91,9 +82,7 @@ In addition, if you use protobuf and `ts-proto` to compile your protobuf message
 will automatically update when you recompile! No need to manually add, delete, or modify the pre-existing labels. This
 is super helpful when you have a dropdown/select menu with options based on the protobuf enums.
 
-<CodePreview code={selectExample} language="tsx">
-  <SelectExample />
-</CodePreview>
+<SelectExample />
 
 ### `EnumLabelCollection.from`
 
@@ -102,8 +91,6 @@ pass the enum details straight to `EnumLabelCollection.from`. The result is the 
 returned by `getEnumLabel`, keyed by each entry's `value` and iterated in the order given. Duplicate values throw a
 `TypeError`.
 
-<CodePreview code={fromExample} language="tsx">
-  <FromExample />
-</CodePreview>
+<FromExample />
 
 <SeeMore href="/docs/forest-ui/modules/labels" />

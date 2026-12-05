@@ -1,13 +1,9 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import SizeExample from "./_examples/ButtonDropdown-size";
-import sizeExample from "./_examples/ButtonDropdown-size?raw";
-import UsageExample from "./_examples/ButtonDropdown-usage";
-import usageExample from "./_examples/ButtonDropdown-usage?raw";
-import VariantsExample from "./_examples/ButtonDropdown-variants";
-import variantsExample from "./_examples/ButtonDropdown-variants?raw";
+import SizeExample from "./_examples/ButtonDropdown-size?example";
+import UsageExample from "./_examples/ButtonDropdown-usage?example";
+import VariantsExample from "./_examples/ButtonDropdown-variants?example";
 
 # ButtonDropdown
 
@@ -27,9 +23,7 @@ different kinds of device.
 Give the component a list of `options`. Each option has a `label`, an `icon` and an `onSelect` action. The first option
 is the one the button starts with.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 Choosing an option:
 
@@ -45,9 +39,7 @@ the button. Escape closes it and returns focus to the toggle, which reports whet
 `variant` takes the same values as a Material UI `Button`: `text` (the default), `outlined` and `contained`. The
 `color`, `disabled` and `fullWidth` props work the same way too.
 
-<CodePreview code={variantsExample} language="tsx">
-  <VariantsExample />
-</CodePreview>
+<VariantsExample />
 
 #### Size
 
@@ -58,9 +50,7 @@ label is shown in a tooltip. The menu always shows the labels.
 up, until the next breakpoint that has one. This keeps the icon-only button on small screens, where the toolbar has less
 room.
 
-<CodePreview code={sizeExample} language="tsx">
-  <SizeExample />
-</CodePreview>
+<SizeExample />
 
 <Alert severity="info" title="Icons are the only label on small screens">
   Give every option a clear icon, because the icon is all that shows at the

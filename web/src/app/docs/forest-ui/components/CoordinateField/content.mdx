@@ -1,11 +1,8 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import FormatExample from "./_examples/CoordinateField-format";
-import formatExample from "./_examples/CoordinateField-format?raw";
-import UsageExample from "./_examples/CoordinateField-usage";
-import usageExample from "./_examples/CoordinateField-usage?raw";
+import FormatExample from "./_examples/CoordinateField-format?example";
+import UsageExample from "./_examples/CoordinateField-usage?example";
 
 # CoordinateField
 
@@ -25,9 +22,7 @@ To use the `CoordinateField`, you must provide a `direction` prop (`lat` or `lng
 `onChange` callback. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
 root element, and `CoordinateFieldProps` is exported for typing wrappers.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <Alert severity="warning" title="Controlled Components">
   `CoordinateField` is fully controlled. You must provide both a `value` and an
@@ -50,9 +45,7 @@ In the DDM and DMS formats, `helperText` is shown once for all inputs, and an `i
 minutes and seconds to 0, so the value stays in range. DMS seconds are whole numbers, which limits the precision to
 about 30 m.
 
-<CodePreview code={formatExample} language="tsx">
-  <FormatExample />
-</CodePreview>
+<FormatExample />
 
 <Alert severity="warning" title="Cardinal Sign Handling">
 The signed direction is stored in the coordinate's `cardinal` field, not by storing negative numeric values in the

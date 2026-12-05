@@ -1,14 +1,9 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import AddExample from "./_examples/Noti-add";
-import addExample from "./_examples/Noti-add?raw";
-import AddErrorExample from "./_examples/Noti-addError";
-import addErrorExample from "./_examples/Noti-addError?raw";
-import CloseExample from "./_examples/Noti-close";
-import closeExample from "./_examples/Noti-close?raw";
-import DrawerExample from "./_examples/Noti-drawer";
-import drawerExample from "./_examples/Noti-drawer?raw";
+import AddExample from "./_examples/Noti-add?example";
+import AddErrorExample from "./_examples/Noti-addError?example";
+import CloseExample from "./_examples/Noti-close?example";
+import DrawerExample from "./_examples/Noti-drawer?example";
 
 # Noti
 
@@ -44,9 +39,7 @@ On top of holding the Noti state, the `NotiProvider` also provides an in-built N
 Notis. The `useNoti` hook provides to means to toggle the open state of this drawer. Escape, a click on the backdrop
 and the close button all close it, and timestamps are shown in the user's locale.
 
-<CodePreview code={drawerExample} language="tsx">
-  <DrawerExample />
-</CodePreview>
+<DrawerExample />
 
 #### Notistack
 
@@ -82,9 +75,7 @@ In addition to providing the same props as the `SnackbarProvider`, `NotiProvider
 provides the developer with the ability to added a notification. This function takes in either a `string` or a
 `ReactNode`.
 
-<CodePreview code={addExample} language="tsx">
-  <AddExample />
-</CodePreview>
+<AddExample />
 
 `useNoti` takes in a second optional argument `options` which extends the `enqueueSnackbar()` options from Notistack.
 Therefore, if you already use `enqueueSnackbar` throughout your code, this can be easily replaced with `useNoti`. The
@@ -113,9 +104,7 @@ associated with the key is not null. This can be difficult to do over and over a
 aims to display the error code and message. A thrown string or other primitive is shown as the message. The message
 is always shown as plain text.
 
-<CodePreview code={addErrorExample} language="tsx">
-  <AddErrorExample />
-</CodePreview>
+<AddErrorExample />
 
 #### Close Notification
 
@@ -124,9 +113,7 @@ Both `addNoti()` and `addErrorNoti()` return a unique identifier to the added No
 removes it from the staging area. To _remove_ a notification from the committed area, use `removeNoti()`. If not key is
 provided, all staged Notification will be closed.
 
-<CodePreview code={closeExample} language="tsx">
-  <CloseExample />
-</CodePreview>
+<CloseExample />
 
 #### Remove Notification
 

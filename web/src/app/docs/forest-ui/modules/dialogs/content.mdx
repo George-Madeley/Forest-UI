@@ -1,18 +1,12 @@
 import CodeBlock from "~/components/code/CodeBlock";
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import AlertExample from "./_examples/dialogs-alert";
-import alertExample from "./_examples/dialogs-alert?raw";
-import ConfirmExample from "./_examples/dialogs-confirm";
-import confirmExample from "./_examples/dialogs-confirm?raw";
-import CustomDialogExample from "./_examples/dialogs-custom";
-import customDialogExample from "./_examples/dialogs-custom?raw";
+import AlertExample from "./_examples/dialogs-alert?example";
+import ConfirmExample from "./_examples/dialogs-confirm?example";
+import CustomDialogExample from "./_examples/dialogs-custom?example";
 import overrideExample from "./_examples/dialogs-override?raw";
-import PromptExample from "./_examples/dialogs-prompt";
-import promptExample from "./_examples/dialogs-prompt?raw";
-import UsageExample from "./_examples/dialogs-usage";
-import usageExample from "./_examples/dialogs-usage?raw";
+import PromptExample from "./_examples/dialogs-prompt?example";
+import UsageExample from "./_examples/dialogs-usage?example";
 
 # Dialogs
 
@@ -41,9 +35,7 @@ The `useDialogs` hook exposes this API to descendant components, along with thre
 Wrap the part of your application that needs access to dialogs with `DialogsProvider`. This is typically done once, near
 the root of the application.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### `DialogsProvider` props
 
@@ -71,26 +63,20 @@ of a provider throws an error.
 Use `alert` to display a message with a single acknowledgement action. The returned promise resolves once the user
 closes the dialog.
 
-<CodePreview code={alertExample} language="tsx">
-  <AlertExample />
-</CodePreview>
+<AlertExample />
 
 ### Confirm dialogs
 
 Use `confirm` to ask the user to confirm or cancel an action. The returned promise resolves to `true` or `false`.
 
-<CodePreview code={confirmExample} language="tsx">
-  <ConfirmExample />
-</CodePreview>
+<ConfirmExample />
 
 ### Prompt dialogs
 
 Use `prompt` to request text input from the user. The returned promise resolves to the entered string, or `null` if the
 user cancels.
 
-<CodePreview code={promptExample} language="tsx">
-  <PromptExample />
-</CodePreview>
+<PromptExample />
 
 ### Custom dialogs
 
@@ -100,9 +86,7 @@ props (matching `DialogProps<P, R>`), and call `onClose(result)` when it should 
 `open` accepts a payload of any shape, forwarded to the component as `payload`, and returns a promise that resolves with
 whatever result the dialog passes to `onClose`.
 
-<CodePreview code={customDialogExample} language="tsx">
-  <CustomDialogExample />
-</CodePreview>
+<CustomDialogExample />
 
 `options.onClose` can be used to run logic (such as an async request) before the dialog's promise resolves and the
 dialog is removed from the stack.

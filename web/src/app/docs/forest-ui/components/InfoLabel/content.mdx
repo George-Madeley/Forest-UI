@@ -1,25 +1,15 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import AlertPositionExample from "./_examples/InfoLabel-alertPosition";
-import alertPositionExample from "./_examples/InfoLabel-alertPosition?raw";
-import IconsExample from "./_examples/InfoLabel-icons";
-import iconsExample from "./_examples/InfoLabel-icons?raw";
-import LabelExample from "./_examples/InfoLabel-label";
-import labelExample from "./_examples/InfoLabel-label?raw";
-import NestedExample from "./_examples/InfoLabel-nested";
-import nestedExample from "./_examples/InfoLabel-nested?raw";
-import SeverityExample from "./_examples/InfoLabel-severity";
-import severityExample from "./_examples/InfoLabel-severity?raw";
-import SizeExample from "./_examples/InfoLabel-size";
-import sizeExample from "./_examples/InfoLabel-size?raw";
-import SlotPropsExample from "./_examples/InfoLabel-slotProps";
-import slotPropsExample from "./_examples/InfoLabel-slotProps?raw";
-import UsageExample from "./_examples/InfoLabel-usage";
-import usageExample from "./_examples/InfoLabel-usage?raw";
-import VariantsExample from "./_examples/InfoLabel-variants";
-import variantsExample from "./_examples/InfoLabel-variants?raw";
+import AlertPositionExample from "./_examples/InfoLabel-alertPosition?example";
+import IconsExample from "./_examples/InfoLabel-icons?example";
+import LabelExample from "./_examples/InfoLabel-label?example";
+import NestedExample from "./_examples/InfoLabel-nested?example";
+import SeverityExample from "./_examples/InfoLabel-severity?example";
+import SizeExample from "./_examples/InfoLabel-size?example";
+import SlotPropsExample from "./_examples/InfoLabel-slotProps?example";
+import UsageExample from "./_examples/InfoLabel-usage?example";
+import VariantsExample from "./_examples/InfoLabel-variants?example";
 
 # InfoLabel
 
@@ -47,15 +37,11 @@ use the ability to chose how to display the info text:
 The `InfoLabel` component wraps a given child with a info button only requiring the info message to display. The info
 button is reachable with the keyboard and labelled for screen readers.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 `InfoLabel` require an `info` prop, however, a `label` prop can also be provided
 
-<CodePreview code={labelExample} language="tsx">
-  <LabelExample />
-</CodePreview>
+<LabelExample />
 
 ### Sizes
 
@@ -63,18 +49,14 @@ The `InfoLabel` contains a `size` props with two sizes; `"medium"` and `"small"`
 will decide what size to use based on your screen size, however, by setting the prop, you can force the component to
 always use one size over the other.
 
-<CodePreview code={sizeExample} language="tsx">
-  <SizeExample />
-</CodePreview>
+<SizeExample />
 
 ### Nesting
 
 The `InfoLabel` contains a `nested` which allows the user to modify the left padding of the component whilst still
 keeping the contents inline. This is useful for when you want to show that a given field is a child of another.
 
-<CodePreview code={nestedExample} language="tsx">
-  <NestedExample />
-</CodePreview>
+<NestedExample />
 
 Unlike adjusting the padding/margin of a containing component, `nested` ensures the other wrapped child component stays
 inline with neighboring `InfoLabel` with different nesting
@@ -84,9 +66,7 @@ inline with neighboring `InfoLabel` with different nesting
 The `InfoLabel`, despite have "info" in its name, supports different severities such as `"info"` (default), `"success"`,
 `"warning"`, and `"error"`:
 
-<CodePreview code={severityExample} language="tsx">
-  <SeverityExample />
-</CodePreview>
+<SeverityExample />
 
 Again, the severity styling can be modified using the MUI theme.
 
@@ -102,9 +82,7 @@ Escape or a click outside it.
   to set up the Noti system, please see: [Noti](/docs/forest-ui/modules/noti)
 </Alert>
 
-<CodePreview code={variantsExample} language="tsx">
-  <VariantsExample />
-</CodePreview>
+<VariantsExample />
 
 Each variant has their own associated component. `InfoLabel` exposes these components props via the `slotProps` prop.
 This allows the user to modify the props of the `Alert`, `Tooltip`, and `Noti` components. To learn more about these
@@ -117,26 +95,20 @@ components APIs, please see:
 Despite exposing the underlying API for these components, the user cannot change the variant of the `Alert` nor the
 `Noti` component.
 
-<CodePreview code={slotPropsExample} language="tsx">
-  <SlotPropsExample />
-</CodePreview>
+<SlotPropsExample />
 
 #### Alert Position
 
 The exposed `Alert` API contains an additional prop unique to this variant which is not apart of the standard Material
 UI API. This prop is the `position` prop which dictates whether the `Alert` appears above or below the `InfoLabel`.
 
-<CodePreview code={alertPositionExample} language="tsx">
-  <AlertPositionExample />
-</CodePreview>
+<AlertPositionExample />
 
 ### Icons
 
 `InfoLabel` has a `slots` props that allows you to replace the default active and cancel icons for all the different
 variants.
 
-<CodePreview code={iconsExample} language="tsx">
-  <IconsExample />
-</CodePreview>
+<IconsExample />
 
 <SeeMore href="/docs/forest-ui/components/InfoLabel" />

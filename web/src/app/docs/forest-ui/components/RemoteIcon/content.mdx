@@ -1,15 +1,10 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import CacheExample from "./_examples/RemoteIcon-cache";
-import cacheExample from "./_examples/RemoteIcon-cache?raw";
-import StatesExample from "./_examples/RemoteIcon-states";
-import statesExample from "./_examples/RemoteIcon-states?raw";
-import StylingExample from "./_examples/RemoteIcon-styling";
-import stylingExample from "./_examples/RemoteIcon-styling?raw";
-import UsageExample from "./_examples/RemoteIcon-usage";
-import usageExample from "./_examples/RemoteIcon-usage?raw";
+import CacheExample from "./_examples/RemoteIcon-cache?example";
+import StatesExample from "./_examples/RemoteIcon-states?example";
+import StylingExample from "./_examples/RemoteIcon-styling?example";
+import UsageExample from "./_examples/RemoteIcon-usage?example";
 
 # RemoteIcon
 
@@ -28,9 +23,7 @@ icon colors and sizes.
 
 Pass the location of the SVG with the `url` prop and a `cache` to share fetched icons between components.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 The SVG should:
 
@@ -47,18 +40,14 @@ The SVG should:
 
 `RemoteIcon` accepts every `SvgIcon` prop, so `color`, `fontSize` and `sx` work the same as on any Material UI icon.
 
-<CodePreview code={stylingExample} language="tsx">
-  <StylingExample />
-</CodePreview>
+<StylingExample />
 
 #### Loading and Fallback
 
 `loading` is rendered while the SVG is being fetched and `fallback` when the request fails or the SVG has no paths. Both
 render nothing by default.
 
-<CodePreview code={statesExample} language="tsx">
-  <StatesExample />
-</CodePreview>
+<StatesExample />
 
 #### Cache
 
@@ -74,8 +63,6 @@ component mounts or its `url` changes.
 
 Failed requests are not cached, so they are retried the next time the icon mounts.
 
-<CodePreview code={cacheExample} language="tsx">
-  <CacheExample />
-</CodePreview>
+<CacheExample />
 
 <SeeMore href="/docs/forest-ui/components/RemoteIcon" />

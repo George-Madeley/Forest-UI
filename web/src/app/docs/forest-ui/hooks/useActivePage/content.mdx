@@ -1,10 +1,7 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import BreadcrumbsExample from "./_examples/useActivePage-breadcrumbs";
-import breadcrumbsExample from "./_examples/useActivePage-breadcrumbs?raw";
-import UsageExample from "./_examples/useActivePage-usage";
-import usageExample from "./_examples/useActivePage-usage?raw";
+import BreadcrumbsExample from "./_examples/useActivePage-breadcrumbs?example";
+import UsageExample from "./_examples/useActivePage-usage?example";
 
 # useActivePage
 
@@ -70,17 +67,13 @@ are skipped, and nested `children` are searched after the items in the current l
 
 Use `useActivePage` to display the current page title, for example in a page header or document title.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### Rendering breadcrumbs
 
 The `breadcrumbs` array can be used to render a breadcrumb trail from the navigation root to the active page.
 
-<CodePreview code={breadcrumbsExample} language="tsx">
-  <BreadcrumbsExample />
-</CodePreview>
+<BreadcrumbsExample />
 
 ### Errors
 

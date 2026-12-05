@@ -1,8 +1,6 @@
-import CodePreview from "~/components/code/CodePreview";
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/useDebounce-usage";
-import usageExample from "./_examples/useDebounce-usage?raw";
+import UsageExample from "./_examples/useDebounce-usage?example";
 
 # useDebounce
 
@@ -24,8 +22,6 @@ The hook uses a built-in `useEffect` hook and the `useTimeout` hook. `useDebounc
 delay. A `useEffect` resets the timeout whenever any dependency changes, and `useTimeout` clears it when the component
 unmounts, so a pending call never fires after unmount.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 <SeeMore href="/docs/forest-ui/hooks/useDebounce" />

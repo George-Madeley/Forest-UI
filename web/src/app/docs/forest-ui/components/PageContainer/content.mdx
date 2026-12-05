@@ -1,15 +1,10 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs";
-import breadcrumbsExample from "./_examples/PageContainer-breadcrumbs?raw";
-import DynamicExample from "./_examples/PageContainer-dynamic";
-import dynamicExample from "./_examples/PageContainer-dynamic?raw";
-import ToolbarExample from "./_examples/PageContainer-toolbar";
-import toolbarExample from "./_examples/PageContainer-toolbar?raw";
-import UsageExample from "./_examples/PageContainer-usage";
-import usageExample from "./_examples/PageContainer-usage?raw";
+import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs?example";
+import DynamicExample from "./_examples/PageContainer-dynamic?example";
+import ToolbarExample from "./_examples/PageContainer-toolbar?example";
+import UsageExample from "./_examples/PageContainer-usage?example";
 
 # PageContainer
 
@@ -31,9 +26,7 @@ resolve the current page's title and breadcrumb chain from the active router pat
 The component must be rendered beneath an `AppProvider`, or one of its framework-specific wrappers, because active-page
 resolution relies on the router context.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 ### Resolved page content
 
@@ -60,9 +53,7 @@ collapsed behind an overflow button that users can toggle to reveal the full pat
 `hideLastBreadcrumb` doesn't count towards the limit. The last breadcrumb is marked as the current page for screen
 readers.
 
-<CodePreview code={breadcrumbsExample} language="tsx">
-  <BreadcrumbsExample />
-</CodePreview>
+<BreadcrumbsExample />
 
 The breadcrumbs are a navigation landmark named "Breadcrumb".
 
@@ -77,18 +68,14 @@ them against the current router pathname:
   declare the same segments.
 - Title functions are only accepted on dynamic routes when `TRoute` is a literal union of routes.
 
-<CodePreview code={dynamicExample} language="tsx">
-  <DynamicExample />
-</CodePreview>
+<DynamicExample />
 
 ### Toolbar
 
 Supply `slots.toolbar` to render actions or other content on the right side of the page header. The toolbar is rendered
 alongside the page title and is commonly used for buttons, filters, or page-level actions.
 
-<CodePreview code={toolbarExample} language="tsx">
-  <ToolbarExample />
-</CodePreview>
+<ToolbarExample />
 
 ### Props
 

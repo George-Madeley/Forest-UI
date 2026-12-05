@@ -1,15 +1,10 @@
-import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import NonBooleanExample from "./_examples/ToggleForm-nonBoolean";
-import nonBooleanExample from "./_examples/ToggleForm-nonBoolean?raw";
-import SectionedExample from "./_examples/ToggleForm-sectioned";
-import sectionedExample from "./_examples/ToggleForm-sectioned?raw";
-import UsageExample from "./_examples/ToggleForm-usage";
-import usageExample from "./_examples/ToggleForm-usage?raw";
-import VariantExample from "./_examples/ToggleForm-variant";
-import variantExample from "./_examples/ToggleForm-variant?raw";
+import NonBooleanExample from "./_examples/ToggleForm-nonBoolean?example";
+import SectionedExample from "./_examples/ToggleForm-sectioned?example";
+import UsageExample from "./_examples/ToggleForm-usage?example";
+import VariantExample from "./_examples/ToggleForm-variant?example";
 
 # ToggleForm
 
@@ -29,16 +24,12 @@ value of the `open` prop. The component provides a `header` prop to pass in a `R
 the open and close state of the component. Used for when the developer wants to hide related form items behind a toggle
 on/off input element.
 
-<CodePreview code={usageExample} language="tsx">
-  <UsageExample />
-</CodePreview>
+<UsageExample />
 
 The `header` component does not need to be exclusively a boolean input; you can use any type of input as long as the
 entered value can be processed into a boolean value to then toggle the open state of the `ToggleForm` component.
 
-<CodePreview code={nonBooleanExample} language="tsx">
-  <NonBooleanExample />
-</CodePreview>
+<NonBooleanExample />
 
 ### Variants
 
@@ -49,13 +40,9 @@ entered value can be processed into a boolean value to then toggle the open stat
 - `"sectioned"` — the content is shown behind an indented rule on its left. Each level of nested sectioned forms adds a
   rule, so deep forms stay easy to follow.
 
-<CodePreview code={variantExample} language="tsx">
-  <VariantExample />
-</CodePreview>
+<VariantExample />
 
-<CodePreview code={sectionedExample} language="tsx">
-  <SectionedExample />
-</CodePreview>
+<SectionedExample />
 
 With `nested`, the content is indented and an open form leaves space below it, so stacked forms stay apart.
 
