@@ -7,6 +7,7 @@ import {
   userEvent,
 } from "../../../tests/utils/render";
 import CoordinateField from "./CoordinateField";
+import coordinateFieldClasses from "./coordinateFieldClasses";
 
 describe("CoordinateField", () => {
   it("renders the decimal field by default", () => {
@@ -124,5 +125,22 @@ describe("CoordinateField", () => {
     );
 
     expect(screen.getByLabelText("Decimal Minutes")).toHaveValue("2");
+  });
+
+  it("applies the root class", () => {
+    renderWithProviders(
+      <CoordinateField
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 1, cardinal: "N" }}
+      />
+    );
+
+    expect(
+      screen
+        .getByLabelText("Latitude")
+        .closest(`.${coordinateFieldClasses.root}`)
+    ).not.toBeNull();
   });
 });

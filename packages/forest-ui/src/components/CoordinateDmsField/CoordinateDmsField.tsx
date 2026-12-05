@@ -7,6 +7,7 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
 import { Dms, isCardinalNegative } from "../../utils/coordinates";
+import coordinateDmsFieldClasses from "./coordinateDmsFieldClasses";
 
 /**
  * Props for the DMS coordinate field.
@@ -90,6 +91,14 @@ export const CoordinateDmsField = forwardRef<
   /** Remaining `TextField` props are forwarded to every subfield. */
   const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
     props;
+
+  /** The input class plus the consumer's `className`, for each subfield. */
+  const inputClassName = [
+    coordinateDmsFieldClasses.input,
+    textFieldProps.className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   /** Raw degrees input text; a leading "-" encodes an S/W cardinal. */
   const [degreesText, setDegreesText] = useState(
@@ -292,14 +301,19 @@ export const CoordinateDmsField = forwardRef<
   };
 
   return (
-    <CoordinateDmsFieldRoot ownerState={{ spacing }} ref={ref}>
+    <CoordinateDmsFieldRoot
+      className={coordinateDmsFieldClasses.root}
+      ownerState={{ spacing }}
+      ref={ref}
+    >
       <CoordinateDmsFieldInput
         {...textFieldProps}
-        inputMode="numeric"
+        className={inputClassName}
         label="Degrees"
         onBlur={handleBlur}
         onChange={handleDegreeChange}
         slotProps={{
+          htmlInput: { inputMode: "numeric" },
           input: {
             endAdornment: <InputAdornment position="end">&deg;</InputAdornment>,
           },
@@ -310,11 +324,12 @@ export const CoordinateDmsField = forwardRef<
       />
       <CoordinateDmsFieldInput
         {...textFieldProps}
-        inputMode="numeric"
+        className={inputClassName}
         label="Minutes"
         onBlur={handleBlur}
         onChange={handleMinutesChange}
         slotProps={{
+          htmlInput: { inputMode: "numeric" },
           input: {
             endAdornment: (
               <InputAdornment position="end">&prime;</InputAdornment>
@@ -327,11 +342,12 @@ export const CoordinateDmsField = forwardRef<
       />
       <CoordinateDmsFieldInput
         {...textFieldProps}
-        inputMode="numeric"
+        className={inputClassName}
         label="Seconds"
         onBlur={handleBlur}
         onChange={handleSecondsChange}
         slotProps={{
+          htmlInput: { inputMode: "numeric" },
           input: {
             endAdornment: (
               <InputAdornment position="end">&Prime;</InputAdornment>

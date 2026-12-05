@@ -8,6 +8,7 @@ import {
 } from "../../../tests/utils/render";
 import { Dms } from "../../utils/coordinates";
 import CoordinateDmsField from "./CoordinateDmsField";
+import coordinateDmsFieldClasses from "./coordinateDmsFieldClasses";
 
 /**
  * Renders the field with its value held in state, as a form would.
@@ -252,5 +253,31 @@ describe("CoordinateDmsField", () => {
     await userEvent.tab();
 
     expect(onBlur).toHaveBeenCalledOnce();
+  });
+
+  it("puts inputMode on the inputs and applies the root and input classes", () => {
+    renderWithProviders(
+      <CoordinateDmsField
+        direction="lat"
+        onChange={() => {}}
+        value={{ degrees: 1, minutes: 2, seconds: 3, cardinal: "N" }}
+      />
+    );
+
+    for (const [label, mode] of [
+      ["Degrees", "numeric"],
+      ["Minutes", "numeric"],
+      ["Seconds", "numeric"],
+    ]) {
+      /** The subfield's input. */
+      const input = screen.getByLabelText(label);
+      expect(input).toHaveAttribute("inputmode", mode);
+      expect(
+        input.closest(`.${coordinateDmsFieldClasses.input}`)
+      ).not.toBeNull();
+      expect(
+        input.closest(`.${coordinateDmsFieldClasses.root}`)
+      ).not.toBeNull();
+    }
   });
 });

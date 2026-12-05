@@ -15,6 +15,7 @@ import {
   Decimal,
   toDecimalDisplayString,
 } from "../../utils/coordinates";
+import coordinateDecimalFieldClasses from "./coordinateDecimalFieldClasses";
 
 /**
  * Props for the decimal coordinate field component.
@@ -67,7 +68,19 @@ export const CoordinateDecimalField = forwardRef<
   });
 
   /** `onBlur` is chained after the text reset; the rest go to the TextField. */
-  const { direction, value, onChange, onBlur, ...textFieldProps } = props;
+  const {
+    direction,
+    value,
+    onChange,
+    onBlur,
+    className,
+    slotProps,
+    ...textFieldProps
+  } = props;
+
+  /** The consumer's `htmlInput` slot props, when given as an object. */
+  const htmlInputProps =
+    typeof slotProps?.htmlInput === "object" ? slotProps.htmlInput : undefined;
 
   // Local, free-form text the user is actively editing. This lets the input
   // sit in "invalid but in-progress" states (e.g. "-", "", "-1.") without
@@ -149,10 +162,25 @@ export const CoordinateDecimalField = forwardRef<
   return (
     <CoordinateDecimalFieldRoot
       {...textFieldProps}
-      inputMode="decimal"
+      className={[coordinateDecimalFieldClasses.root, className]
+        .filter(Boolean)
+        .join(" ")}
       onBlur={handleBlur}
       onChange={handleChange}
       ref={ref}
+      slotProps={{
+        ...slotProps,
+        htmlInput: {
+          ...htmlInputProps,
+          className: [
+            coordinateDecimalFieldClasses.input,
+            htmlInputProps?.className,
+          ]
+            .filter(Boolean)
+            .join(" "),
+          inputMode: "decimal",
+        },
+      }}
       type="text"
       value={text}
     />

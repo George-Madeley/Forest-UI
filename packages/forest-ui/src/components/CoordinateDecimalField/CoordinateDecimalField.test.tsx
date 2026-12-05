@@ -8,6 +8,7 @@ import {
 } from "../../../tests/utils/render";
 import { Decimal } from "../../utils/coordinates";
 import CoordinateDecimalField from "./CoordinateDecimalField";
+import coordinateDecimalFieldClasses from "./coordinateDecimalFieldClasses";
 
 /**
  * Renders the field with its value held in state, as a form would.
@@ -168,5 +169,25 @@ describe("CoordinateDecimalField", () => {
 
     expect(input()).toBeDisabled();
     expect(screen.getByText("Latitude")).toBeInTheDocument();
+  });
+
+  it("puts inputMode and the input class on the input, and the root class on the root", () => {
+    renderWithProviders(
+      <CoordinateDecimalField
+        className="mine"
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 1, cardinal: "N" }}
+      />
+    );
+    /** The text input. */
+    const input = screen.getByLabelText("Latitude");
+
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    expect(input).toHaveClass(coordinateDecimalFieldClasses.input);
+    expect(input.closest(`.${coordinateDecimalFieldClasses.root}`)).toHaveClass(
+      "mine"
+    );
   });
 });

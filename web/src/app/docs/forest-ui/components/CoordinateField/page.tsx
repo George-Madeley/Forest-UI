@@ -58,7 +58,8 @@ export default async function Page() {
             To use the <Code>CoordinateField</Code>, you must provide a{" "}
             <Code>direction</Code> prop (<Code>lat</Code> or <Code>lng</Code>)
             and a controlled <Code>value</Code> with an <Code>onChange</Code>{" "}
-            callback.
+            callback. The inputs set <Code>inputMode</Code>, so mobile devices
+            show a numeric or decimal keypad.
           </Typography>
 
           <CodePreview code={usageExample} language="tsx">

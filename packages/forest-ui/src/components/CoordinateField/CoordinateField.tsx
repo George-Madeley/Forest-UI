@@ -16,6 +16,7 @@ import {
 import { CoordinateDdmField } from "../CoordinateDdmField";
 import { CoordinateDecimalField } from "../CoordinateDecimalField";
 import { CoordinateDmsField } from "../CoordinateDmsField";
+import coordinateFieldClasses from "./coordinateFieldClasses";
 
 /**
  * Props for the coordinate field wrapper.
@@ -101,7 +102,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
    */
   if (format === "DDM" && isDdm(value)) {
     return (
-      <CoordinateFieldRoot>
+      <CoordinateFieldRoot className={coordinateFieldClasses.root}>
         <CoordinateDdmField
           {...textFieldProps}
           autoComplete="off"
@@ -117,7 +118,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
 
   if (format === "DMS" && isDms(value)) {
     return (
-      <CoordinateFieldRoot>
+      <CoordinateFieldRoot className={coordinateFieldClasses.root}>
         <CoordinateDmsField
           {...textFieldProps}
           autoComplete="off"
@@ -133,7 +134,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
 
   if (format === "decimal" && isDecimal(value)) {
     return (
-      <CoordinateFieldRoot>
+      <CoordinateFieldRoot className={coordinateFieldClasses.root}>
         <CoordinateDecimalField
           {...textFieldProps}
           autoComplete="off"

@@ -7,6 +7,7 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
 import { Ddm, isCardinalNegative } from "../../utils/coordinates";
+import coordinateDdmFieldClasses from "./coordinateDdmFieldClasses";
 
 /**
  * Props for the DDM coordinate field.
@@ -90,6 +91,14 @@ export const CoordinateDdmField = forwardRef<
   /** Remaining `TextField` props are forwarded to every subfield. */
   const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
     props;
+
+  /** The input class plus the consumer's `className`, for each subfield. */
+  const inputClassName = [
+    coordinateDdmFieldClasses.input,
+    textFieldProps.className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   /** Decimal places kept for minutes; extra digits are truncated. */
   const numberDecimals = 4;
@@ -244,14 +253,19 @@ export const CoordinateDdmField = forwardRef<
   };
 
   return (
-    <CoordinateDdmFieldRoot ownerState={{ spacing }} ref={ref}>
+    <CoordinateDdmFieldRoot
+      className={coordinateDdmFieldClasses.root}
+      ownerState={{ spacing }}
+      ref={ref}
+    >
       <CoordinateDdmFieldInput
         {...textFieldProps}
-        inputMode="numeric"
+        className={inputClassName}
         label="Degrees"
         onBlur={handleBlur}
         onChange={handleDegreeChange}
         slotProps={{
+          htmlInput: { inputMode: "numeric" },
           input: {
             endAdornment: <InputAdornment position="end">&deg;</InputAdornment>,
           },
@@ -262,11 +276,12 @@ export const CoordinateDdmField = forwardRef<
       />
       <CoordinateDdmFieldInput
         {...textFieldProps}
-        inputMode="decimal"
+        className={inputClassName}
         label="Decimal Minutes"
         onBlur={handleBlur}
         onChange={handleMinutesChange}
         slotProps={{
+          htmlInput: { inputMode: "decimal" },
           input: {
             endAdornment: (
               <InputAdornment position="end">&prime;</InputAdornment>
