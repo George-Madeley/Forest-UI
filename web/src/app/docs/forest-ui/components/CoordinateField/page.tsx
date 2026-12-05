@@ -109,6 +109,13 @@ export default async function Page() {
             <Code>CoordinateFormatType</Code>. Use <Code>toNumber()</Code> when
             you need a numerical representation.
           </Typography>
+          <Typography>
+            In the DDM format, <Code>helperText</Code> is shown once for both
+            inputs, and an <Code>id</Code> becomes{" "}
+            <Code>{"${id}-degrees"}</Code> and <Code>{"${id}-minutes"}</Code>.
+            Typing the maximum degrees (90 for latitude, 180 for longitude)
+            resets the minutes to 0, so the value stays in range.
+          </Typography>
           <CodePreview code={formatExample} language="tsx">
             <FormatExample />
           </CodePreview>

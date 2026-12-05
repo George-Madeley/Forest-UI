@@ -31,7 +31,11 @@ export interface CoordinateDdmFieldProps extends Omit<
    */
   onChange: (value: Ddm) => void;
   /**
-   * Whether to split into two input fields.
+   * Has no effect; the field always renders separate degree and minute
+   * inputs.
+   *
+   * @deprecated Not implemented. It will be removed in the next major
+   * release.
    */
   split?: boolean;
   /**
@@ -89,8 +93,18 @@ export const CoordinateDdmField = forwardRef<
   });
 
   /** Remaining `TextField` props are forwarded to every subfield. */
-  const { direction, value, onChange, spacing, onBlur, ...textFieldProps } =
-    props;
+  const {
+    direction,
+    value,
+    onChange,
+    spacing,
+    onBlur,
+    helperText,
+    id,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the DOM
+    split,
+    ...textFieldProps
+  } = props;
 
   /** The input class plus the consumer's `className`, for each subfield. */
   const inputClassName = [
@@ -161,7 +175,8 @@ export const CoordinateDdmField = forwardRef<
 
   /**
    * Accepts an optionally signed integer and emits it once it is within
-   * `maxDegrees`; the sign sets the cardinal (S/W when negative).
+   * `maxDegrees`; the sign sets the cardinal (S/W when negative). Reaching
+   * `maxDegrees` resets the minutes to 0.
    */
   const handleDegreeChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -189,11 +204,16 @@ export const CoordinateDdmField = forwardRef<
       return;
     }
 
+    /** Whether the minutes must drop to 0 to stay within range. */
+    const resetMinutes = degrees === maxDegrees && value.minutes > 0;
+    if (resetMinutes) setMinutesText("0");
+
     emitChange({
       ...value,
       cardinal:
         direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E",
       degrees,
+      minutes: resetMinutes ? 0 : value.minutes,
     });
   };
 
@@ -261,6 +281,7 @@ export const CoordinateDdmField = forwardRef<
       <CoordinateDdmFieldInput
         {...textFieldProps}
         className={inputClassName}
+        id={id && `${id}-degrees`}
         label="Degrees"
         onBlur={handleBlur}
         onChange={handleDegreeChange}
@@ -277,6 +298,7 @@ export const CoordinateDdmField = forwardRef<
       <CoordinateDdmFieldInput
         {...textFieldProps}
         className={inputClassName}
+        id={id && `${id}-minutes`}
         label="Decimal Minutes"
         onBlur={handleBlur}
         onChange={handleMinutesChange}
@@ -292,8 +314,8 @@ export const CoordinateDdmField = forwardRef<
         type="text"
         value={minutesText}
       />
-      {props.helperText && (
-        <FormHelperText error={props.error}>{props.helperText}</FormHelperText>
+      {helperText && (
+        <FormHelperText error={props.error}>{helperText}</FormHelperText>
       )}
     </CoordinateDdmFieldRoot>
   );

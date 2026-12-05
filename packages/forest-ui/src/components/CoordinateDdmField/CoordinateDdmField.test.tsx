@@ -283,4 +283,71 @@ describe("CoordinateDdmField", () => {
       ).not.toBeNull();
     }
   });
+
+  it.each([
+    ["lat", "90"],
+    ["lng", "180"],
+  ] as const)(
+    "resets the minutes when %s degrees reach %s",
+    async (direction, typed) => {
+      /** The rendered field. */
+      const { onChange } = renderControlled(direction, {
+        degrees: 10,
+        minutes: 30,
+        cardinal: direction === "lat" ? "N" : "E",
+      });
+
+      await userEvent.clear(degrees());
+      await userEvent.type(degrees(), typed);
+
+      expect(onChange).toHaveBeenLastCalledWith(
+        expect.objectContaining({ degrees: Number(typed), minutes: 0 })
+      );
+      expect(minutes()).toHaveValue("0");
+    }
+  );
+
+  it("renders the helper text once", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        helperText="Pick a point"
+        onChange={() => {}}
+        value={{ degrees: 1, minutes: 2, cardinal: "N" }}
+      />
+    );
+
+    expect(screen.getAllByText("Pick a point")).toHaveLength(1);
+  });
+
+  it("keeps split off the DOM", () => {
+    /** Console errors, such as React's unknown attribute warning. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        onChange={() => {}}
+        split
+        value={{ degrees: 1, minutes: 2, cardinal: "N" }}
+      />
+    );
+
+    expect(document.querySelector("[split]")).toBeNull();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("derives a distinct id for each input from id", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        id="spot"
+        onChange={() => {}}
+        value={{ degrees: 1, minutes: 2, cardinal: "N" }}
+      />
+    );
+
+    expect(degrees()).toHaveAttribute("id", "spot-degrees");
+    expect(minutes()).toHaveAttribute("id", "spot-minutes");
+  });
 });
