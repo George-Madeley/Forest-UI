@@ -162,9 +162,24 @@ export default function Account(inProps: AccountProps) {
   /** Id linking the avatar button to the popover. */
   const popoverId = useId();
 
-  /** Class names of the root element. */
-  const rootClassName = (slot: string) =>
-    [accountClasses.root, slot, className ?? ""].join(" ");
+  /**
+   * Joins class names, skipping empty ones.
+   *
+   * @param classNames - The class names, some possibly undefined.
+   * @returns The space-separated class names.
+   */
+  const joinClasses = (...classNames: (string | undefined)[]) =>
+    classNames.filter(Boolean).join(" ");
+
+  /**
+   * Class names of the root element.
+   *
+   * @param slot - The class of the slot rendered as the root.
+   * @param slotClassName - The consumer's class for that slot.
+   * @returns The root's class names.
+   */
+  const rootClassName = (slot: string, slotClassName?: string) =>
+    joinClasses(accountClasses.root, slot, className, slotClassName);
 
   /** The signed-in user, if any. */
   const user = session?.user;
@@ -178,7 +193,10 @@ export default function Account(inProps: AccountProps) {
         sx={sx}
         variant="contained"
         {...slotProps?.signInButton}
-        className={rootClassName(accountClasses.signInButton)}
+        className={rootClassName(
+          accountClasses.signInButton,
+          slotProps?.signInButton?.className
+        )}
       >
         {labels.signIn}
       </AccountSignInButton>
@@ -199,7 +217,10 @@ export default function Account(inProps: AccountProps) {
           onClick={(event) => setAnchorEl(event.currentTarget)}
           sx={sx}
           {...slotProps?.avatarButton}
-          className={rootClassName(accountClasses.avatarButton)}
+          className={rootClassName(
+            accountClasses.avatarButton,
+            slotProps?.avatarButton?.className
+          )}
         >
           <AccountPreview avatarProps={slotProps?.avatar} user={user} />
         </AccountAvatarButton>
@@ -212,7 +233,10 @@ export default function Account(inProps: AccountProps) {
         open={open}
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         {...slotProps?.popover}
-        className={accountClasses.popover}
+        className={joinClasses(
+          accountClasses.popover,
+          slotProps?.popover?.className
+        )}
       >
         <AccountPreview
           avatarProps={slotProps?.avatar}
@@ -225,7 +249,10 @@ export default function Account(inProps: AccountProps) {
             <AccountMenu
               onClick={() => setAnchorEl(null)}
               {...slotProps?.menu}
-              className={accountClasses.menu}
+              className={joinClasses(
+                accountClasses.menu,
+                slotProps?.menu?.className
+              )}
             >
               {children}
             </AccountMenu>
@@ -245,7 +272,10 @@ export default function Account(inProps: AccountProps) {
                 startIcon={<LogoutIcon />}
                 variant="outlined"
                 {...slotProps?.signOutButton}
-                className={accountClasses.signOutButton}
+                className={joinClasses(
+                  accountClasses.signOutButton,
+                  slotProps?.signOutButton?.className
+                )}
               >
                 {labels.signOut}
               </AccountSignOutButton>

@@ -199,6 +199,50 @@ describe("Account", () => {
     );
   });
 
+  it("keeps slot classNames next to the component's classes", async () => {
+    renderAccount(
+      <Account
+        slotProps={{
+          avatarButton: { className: "my-avatar-button" },
+          popover: { className: "my-popover" },
+          menu: { className: "my-menu" },
+          signOutButton: { className: "my-sign-out" },
+        }}
+      >
+        <MenuItem>Settings</MenuItem>
+      </Account>,
+      { session }
+    );
+
+    expect(avatarButton()).toHaveClass(
+      accountClasses.avatarButton,
+      "my-avatar-button"
+    );
+    await userEvent.click(avatarButton());
+    expect(document.querySelector(`.${accountClasses.popover}`)).toHaveClass(
+      "my-popover"
+    );
+    expect(screen.getByRole("menu")).toHaveClass(
+      accountClasses.menu,
+      "my-menu"
+    );
+    expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
+      accountClasses.signOutButton,
+      "my-sign-out"
+    );
+  });
+
+  it("keeps the sign-in button's slot className", () => {
+    renderAccount(
+      <Account slotProps={{ signInButton: { className: "my-sign-in" } }} />
+    );
+
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveClass(
+      accountClasses.signInButton,
+      "my-sign-in"
+    );
+  });
+
   it("reads default props from the theme", () => {
     renderAccount(<Account />, {
       theme: createTheme({
