@@ -5,6 +5,7 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CircleIcon from "@mui/icons-material/Circle";
+import EditIcon from "@mui/icons-material/Edit";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LanguageIcon from "@mui/icons-material/Language";
 import Button from "@mui/material/Button";
@@ -22,6 +23,10 @@ import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
 interface FooterProps<TRoute extends string> {
   flatNavigation?: RouteNavigationMap<TRoute>;
+  /**
+   * Whether the page's source is MDX, which gets an "Edit this page" link.
+   */
+  editable?: boolean;
 }
 
 /**
@@ -31,6 +36,7 @@ interface FooterProps<TRoute extends string> {
  */
 export default function Footer<TRoute extends string>({
   flatNavigation = {} as RouteNavigationMap<TRoute>,
+  editable,
 }: FooterProps<TRoute>) {
   /**
    * Gets the current pathname to index the `flatNavigation` object to get the
@@ -51,6 +57,18 @@ export default function Footer<TRoute extends string>({
 
   return (
     <Stack spacing={1} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
+      {editable && (
+        <Button
+          href={`${GITHUB_LINK}/_edit/release/web/src/app${pathname}/content.mdx`}
+          rel="noopener noreferrer"
+          size="small"
+          startIcon={<EditIcon />}
+          sx={{ alignSelf: "flex-start", textTransform: "none" }}
+          target="_blank"
+        >
+          Edit this page on GitHub
+        </Button>
+      )}
       {(next || prev) && (
         <>
           <Divider flexItem />

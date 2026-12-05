@@ -14,6 +14,7 @@ import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
 import Wave from "../Wave";
 import Footer from "./Footer";
+import MobileToc from "./MobileToc";
 import ScrollToTop from "./ScrollToTop";
 import Toc from "./Toc";
 
@@ -21,10 +22,15 @@ interface DocumentContainerProps<
   TRoute extends string,
 > extends PageContainerProps<TRoute> {
   routeNavigationMap?: RouteNavigationMap<TRoute>;
+  /**
+   * Routes whose source is MDX, which get an "Edit this page" link.
+   */
+  editablePages?: string[];
 }
 
 export default function DocumentContainer<TRoute extends string>({
   children,
+  editablePages,
   routeNavigationMap,
   ...pageContainerProps
 }: DocumentContainerProps<TRoute>) {
@@ -43,8 +49,12 @@ export default function DocumentContainer<TRoute extends string>({
             <Box sx={{ pb: 2 }}>
               <Wave />
             </Box>
+            <MobileToc />
             <Box sx={{ flex: 1 }}>{children}</Box>
-            <Footer flatNavigation={routeNavigationMap} />
+            <Footer
+              editable={editablePages?.includes(pathname)}
+              flatNavigation={routeNavigationMap}
+            />
           </PageContainer>
         </Grid>
         <Divider flexItem orientation="vertical" />

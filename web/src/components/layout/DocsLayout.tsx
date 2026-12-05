@@ -8,6 +8,7 @@ import LibrarySwitcher from "~/components/layout/LibrarySwitcher";
 import LibrarySearch from "~/components/LibrarySearch";
 import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
 import { DocsLibraryNavigation } from "~/utils/docsLibrary";
+import { getEditablePages } from "~/utils/editablePages";
 
 interface DocsLayoutProps extends PropsWithChildren {
   /**
@@ -54,6 +55,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
       }}
     >
       <DocumentContainer
+        editablePages={getEditablePages()}
         hideIcons
         navigation={props.docs.navigation}
         routeNavigationMap={props.docs.flatNavigation}
