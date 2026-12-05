@@ -124,7 +124,11 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `breaking`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
 - Commit scopes: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Use the `breaking` type for changes that break consumers of a published package; semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor).
-- semantic-release handles versioning and the changelog. Don't bump versions by hand.
+- semantic-release handles versioning and the changelog. Don't bump versions by hand. After tagging, it publishes
+  `@forest/ui`, `@forest/geomap` and `@forest/ui-claude` (every non-private workspace) to the npm registry
+  (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`), with the token
+  from the `NPM_TOKEN` secret; `develop` releases go out under the `develop` tag. Keep any new
+  workspace that mustn't be published `private`.
 
 ## Response style
 

@@ -79,8 +79,10 @@ jobs:
           name: docker-image
           path: forest_ui-*-docker.tar.gz
 
+      # An npm automation token, to publish to npmjs.org.
       - name: Release
         if: github.event_name != 'pull_request'
         run: yarn release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

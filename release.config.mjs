@@ -48,6 +48,10 @@ export default {
         verifyReleaseCmd: "echo ${nextRelease.version} > .release-version",
         prepareCmd:
           "ts-node ./scripts/sync-versions ${nextRelease.version} && ts-node ./scripts/sync-issue-templates ${nextRelease.version} && yarn install --no-immutable",
+        // Runs after the release commit and tag. The plugin package ships the
+        // changelog, which only now has this release's notes.
+        publishCmd:
+          "cp CHANGELOG.md packages/forest-ui-claude/CHANGELOG.md && yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag ${nextRelease.channel || 'latest'}",
       },
     ],
     [
