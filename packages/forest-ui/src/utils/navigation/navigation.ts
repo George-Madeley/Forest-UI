@@ -322,10 +322,10 @@ export function hasSelectedNavigationChildren<TRoute extends string>(
 
   return item.children.some((nestedItem) => {
     if (!isPageItem(nestedItem)) return false;
-    if (nestedItem.children) {
-      return hasSelectedNavigationChildren(nestedItem, activePagePath);
-    }
-    return matchesRoute(nestedItem.href, activePagePath);
+    return (
+      matchesRoute(nestedItem.href, activePagePath) ||
+      hasSelectedNavigationChildren(nestedItem, activePagePath)
+    );
   });
 }
 

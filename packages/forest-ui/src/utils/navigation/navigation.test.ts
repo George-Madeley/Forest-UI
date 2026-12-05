@@ -255,6 +255,24 @@ describe("hasSelectedNavigationChildren", () => {
     ).toBe(true);
   });
 
+  it("is true when an active child has children of its own", () => {
+    /** A parent whose only child has a child of its own. */
+    const parent: NavigationPageItem = {
+      href: "/devices",
+      title: "Devices",
+      children: [
+        {
+          href: "/devices/settings",
+          title: "Settings",
+          children: [{ href: "/devices/settings/advanced", title: "Advanced" }],
+        },
+      ],
+    };
+    expect(hasSelectedNavigationChildren(parent, "/devices/settings")).toBe(
+      true
+    );
+  });
+
   it("is false without children, an active path or a match", () => {
     expect(hasSelectedNavigationChildren(devices, undefined)).toBe(false);
     expect(hasSelectedNavigationChildren(devices, "/users")).toBe(false);
