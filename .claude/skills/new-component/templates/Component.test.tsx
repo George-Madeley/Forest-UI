@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import Placeholder from "./Placeholder";
 import placeholderClasses, { placeholderName } from "./placeholderClasses";
@@ -34,4 +35,12 @@ describe("Placeholder", () => {
   });
 
   it.todo("__behaviour__");
+});
+
+describe("Placeholder accessibility", () => {
+  it("has no violations", async () => {
+    renderWithProviders(<Placeholder>content</Placeholder>);
+
+    await expectNoA11yViolations();
+  });
 });

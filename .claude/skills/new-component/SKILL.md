@@ -54,7 +54,8 @@ that MUI maps to a global class (`active`, `checked`, `disabled`, `error`, `expa
 `get<Name>UtilityClass("<slot>")` returns it, as the existing class tests do.
 
 In the component test, replace `it.todo("__behaviour__")` with one `it.todo` per behaviour the description implies, so
-the gaps show in the test run until they are written. GeoMap components only work inside a map, so their test renders
+the gaps show in the test run until they are written. Keep the accessibility test, and add one per state that renders
+different markup (e.g. a menu open); `tests/accessibility.test.ts` fails without it. GeoMap components only work inside a map, so their test renders
 with `renderMap` from `tests/utils/render.tsx`; read the map state with the `geoMap()` it returns, and Leaflet layers with
 `layersOf` from `tests/utils/leaflet.ts`.
 

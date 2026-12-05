@@ -94,6 +94,9 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
   needs the same export, and all its files in folders, before the release that adds it.
 - The docs generator (`web/scripts/library.ts`) reads these exports to show folder import paths, at any depth, so a
   new category export needs no change there.
+- Every component file (a PascalCase `.tsx` under `src/components`) has a `.test.tsx` next to it that calls
+  `expectNoA11yViolations` for each state that renders different markup; `tests/accessibility.test.ts` fails when one
+  doesn't. Fix a violation in the component, not by excluding the rule.
 - Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Modules left
   out of the barrel because they need an optional peer (e.g. `NotiProvider`, `useNoti`) are imported by their path
   under `../src`, matching the consumer's deep import. Use them for
