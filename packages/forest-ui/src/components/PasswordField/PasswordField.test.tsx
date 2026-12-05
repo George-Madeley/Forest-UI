@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import zxcvbn from "zxcvbn";
 
 import {
   fireEvent,
@@ -116,6 +117,75 @@ describe("PasswordField", () => {
 
     fireEvent.change(input(), { target: { value: "" } });
     expect(filledSegments()).toBe(0);
+  });
+
+  it.each([
+    "correct horse battery staple 9!",
+    "Tr0ub4dor",
+    "tiger2007x",
+    "kittens12",
+    "password1",
+  ])("applies the score's class to the filled segments for %j", (value) => {
+    renderWithProviders(<PasswordField label="Password" showStrength />);
+    fireEvent.change(input(), { target: { value } });
+    /** Class of each score from 1 to 4, as documented. */
+    const scoreClasses = [
+      undefined,
+      passwordFieldClasses.colorError_,
+      passwordFieldClasses.colorWarning,
+      passwordFieldClasses.colorSuccess,
+      passwordFieldClasses.colorSuccess_,
+    ];
+    /** The class for this value's score. */
+    const scoreClass = scoreClasses[zxcvbn(value).score];
+    /** Segments carrying the score's class. */
+    const classed = scoreClass
+      ? document.querySelectorAll(`.${scoreClass}`).length
+      : 0;
+
+    expect(classed).toBe(scoreClass ? filledSegments() : 0);
+  });
+
+  it("applies the disabled class to the root", () => {
+    renderWithProviders(<PasswordField disabled label="Password" />);
+
+    expect(input().closest(`.${passwordFieldClasses.root}`)).toHaveClass(
+      passwordFieldClasses.disabled
+    );
+  });
+
+  it("calls onVisibilityChange once per click under StrictMode", async () => {
+    /** Visibility change callback. */
+    const onVisibilityChange = vi.fn();
+    renderWithProviders(
+      <StrictMode>
+        <PasswordField
+          label="Password"
+          onVisibilityChange={onVisibilityChange}
+        />
+      </StrictMode>
+    );
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show password" })
+    );
+
+    expect(onVisibilityChange.mock.calls).toEqual([[true]]);
+  });
+
+  it.each([
+    ["with an id", "pw"],
+    ["without an id", undefined],
+  ])("describes the input with the helper text %s", (_, id) => {
+    renderWithProviders(
+      <PasswordField
+        helperText="At least 8 characters"
+        id={id}
+        label="Password"
+      />
+    );
+
+    expect(input()).toHaveAccessibleDescription("At least 8 characters");
   });
 
   it("scores an initial value", () => {

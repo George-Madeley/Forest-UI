@@ -8,7 +8,7 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { ChangeEvent, forwardRef, ReactNode, useState } from "react";
+import { ChangeEvent, forwardRef, ReactNode, useId, useState } from "react";
 import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
 import passwordFieldClasses, {
@@ -43,7 +43,8 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, ""> {
    * Helper text to render underneath the field (and strength segments, if
    * shown). Rendered as a `<span>` rather than the default `TextField`
    * `<p>` to avoid invalid DOM nesting when combined with the strength
-   * segments.
+   * segments. The input's `aria-describedby` points at it, using an id
+   * derived from `id`, or a generated one.
    */
   helperText?: ReactNode;
 }
@@ -230,30 +231,66 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
      * `onVisibilityChange`, if provided.
      */
     const handleVisibilityChange = () => {
-      setShowPassword((prev) => {
-        onVisibilityChange?.(!prev);
-        return !prev;
-      });
+      /** The visibility after this click. */
+      const next = !showPassword;
+      setShowPassword(next);
+      onVisibilityChange?.(next);
     };
+
+    /** Generated id, used when the consumer passes none. */
+    const generatedId = useId();
+    /** The input's id. */
+    const fieldId = id ?? generatedId;
 
     /**
      * The `id` applied to the helper text element, used to associate it
      * with the input via `aria-describedby`.
      */
-    const helperTextId = helperText && id ? `${id}-helper-text` : undefined;
+    const helperTextId = helperText ? `${fieldId}-helper-text` : undefined;
+
+    /** Class of the filled segments, by score; score 0 has none. */
+    const scoreClass =
+      passwordStrength === null
+        ? ""
+        : [
+            "",
+            passwordFieldClasses.colorError_,
+            passwordFieldClasses.colorWarning,
+            passwordFieldClasses.colorSuccess,
+            passwordFieldClasses.colorSuccess_,
+          ][passwordStrength];
+
+    /** The consumer's `htmlInput` slot props, when given as an object. */
+    const htmlInputProps =
+      typeof textFieldProps.slotProps?.htmlInput === "object"
+        ? textFieldProps.slotProps.htmlInput
+        : undefined;
 
     return (
       <PasswordFieldRoot
-        className={passwordFieldClasses.root}
+        className={[
+          passwordFieldClasses.root,
+          props.disabled ? passwordFieldClasses.disabled : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={ownerState}
       >
         <PasswordFieldInput
           {...textFieldProps}
           className={passwordFieldClasses.input}
-          id={id}
+          id={fieldId}
           onChange={handleChange}
           ref={ref}
           slotProps={{
+            ...textFieldProps.slotProps,
+            htmlInput: {
+              ...htmlInputProps,
+              "aria-describedby":
+                [htmlInputProps?.["aria-describedby"], helperTextId]
+                  .filter(Boolean)
+                  .join(" ") || undefined,
+            },
             input: {
               autoComplete: "new-password",
               role: "presentation",
@@ -278,7 +315,6 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             },
           }}
           type={showPassword ? "text" : "password"}
-          {...(helperTextId ? { "aria-describedby": helperTextId } : {})}
         />
         {showStrength && (
           <PasswordFieldStrength
@@ -287,7 +323,14 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           >
             {([0, 1, 2, 3, 4] as ZXCVBNScore[]).map((value) => (
               <PasswordFieldSegment
-                className={passwordFieldClasses.segment}
+                className={[
+                  passwordFieldClasses.segment,
+                  passwordStrength !== null && passwordStrength >= value
+                    ? scoreClass
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 key={value}
                 ownerState={ownerState}
                 value={value}

@@ -71,7 +71,10 @@ export default async function Page() {
             The <Code>PasswordField</Code> contains a a{" "}
             <Code>showStrength</Code> prop which when set, the component will
             render a password strength measurement. This is calculated using{" "}
-            <Code>zxcvbn</Code> library.
+            <Code>zxcvbn</Code> library. The filled segments get a class for the
+            score, from <Code>colorError_</Code> (1) through{" "}
+            <Code>colorWarning</Code> and <Code>colorSuccess</Code> to{" "}
+            <Code>colorSuccess_</Code> (4), for styling overrides.
           </Typography>
           <CodePreview code={strengthExample} language="tsx">
             <StrengthExample />
