@@ -69,7 +69,61 @@ export function latLngToTile(
 }
 
 /**
- * Returns the range of tiles covering some bounds at one zoom level.
+ * Wraps a longitude into -180 to 180, leaving ones already in range as they
+ * are.
+ * @param lng - The longitude.
+ * @returns The wrapped longitude.
+ */
+const wrapLng = (lng: number) =>
+  lng < -180 || lng > 180 ? ((((lng + 180) % 360) + 360) % 360) - 180 : lng;
+
+/**
+ * Splits bounds at the antimeridian. Longitudes outside -180 to 180 are
+ * wrapped first, and bounds whose west edge is then east of their east edge
+ * cross the antimeridian, so they become two bounds, one on each side.
+ * Bounds 360° wide or wider cover the whole world.
+ * @param bounds - The bounds to split.
+ * @returns One or two bounds, none crossing the antimeridian.
+ */
+export function splitBounds(bounds: GeoMapBounds): GeoMapBounds[] {
+  /** Edges of the bounds. */
+  const [[south, west], [north, east]] = bounds;
+  if (east - west >= 360) {
+    return [
+      [
+        [south, -180],
+        [north, 180],
+      ],
+    ];
+  }
+  /** West edge in -180 to 180. */
+  const wrappedWest = wrapLng(west);
+  /** East edge in -180 to 180. */
+  const wrappedEast = wrapLng(east);
+  if (wrappedWest <= wrappedEast) {
+    return [
+      [
+        [south, wrappedWest],
+        [north, wrappedEast],
+      ],
+    ];
+  }
+  return [
+    [
+      [south, wrappedWest],
+      [north, 180],
+    ],
+    [
+      [south, -180],
+      [north, wrappedEast],
+    ],
+  ];
+}
+
+/**
+ * Returns the range of tiles covering some bounds at one zoom level. The
+ * bounds must not cross the antimeridian; use {@link splitBounds} first if
+ * they might, or {@link offlineTileRanges}, which does.
  * @param bounds - The bounds to cover.
  * @param z - Zoom level.
  * @param tileSize - Tile size in pixels.
@@ -92,10 +146,13 @@ export function tilesInBounds(
 /**
  * Returns the number of tiles in a range.
  * @param range - The tile range.
- * @returns The number of tiles.
+ * @returns The number of tiles; 0 for an inverted range.
  */
 export function rangeSize(range: GeoMapTileRange): number {
-  return (range.maxX - range.minX + 1) * (range.maxY - range.minY + 1);
+  return (
+    Math.max(0, range.maxX - range.minX + 1) *
+    Math.max(0, range.maxY - range.minY + 1)
+  );
 }
 
 /**
@@ -122,12 +179,14 @@ export interface GeoMapOfflineSource {
 
 /**
  * Returns the tile ranges needed to view some bounds offline between two map
- * zoom levels.
+ * zoom levels. Bounds that cross the antimeridian, or reach beyond ±180, are
+ * split with {@link splitBounds}, so they cover the tiles on both sides.
  * @param source - The layer's offline source.
  * @param bounds - The bounds to cover.
  * @param minZoom - Lowest map zoom level.
  * @param maxZoom - Highest map zoom level.
- * @returns One range per tile zoom level.
+ * @returns One range per tile zoom level, or two where the bounds cross the
+ * antimeridian.
  */
 export function offlineTileRanges(
   source: GeoMapOfflineSource,
@@ -141,9 +200,13 @@ export function offlineTileRanges(
       Math.max(source.minZoom, Math.min(source.maxZoom, z + source.zoomOffset))
     )
   );
+  /** The bounds, split at the antimeridian. */
+  const parts = splitBounds(bounds);
   return [...zooms]
     .sort((a, b) => a - b)
-    .map((z) => tilesInBounds(bounds, z, source.tileSize));
+    .flatMap((z) =>
+      parts.map((part) => tilesInBounds(part, z, source.tileSize))
+    );
 }
 
 /**

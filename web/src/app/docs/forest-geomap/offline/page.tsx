@@ -112,7 +112,10 @@ await offline.download({ minZoom: 12, maxZoom: 14 });`}
             counts and lists the tiles an area needs, and the tile store
             don&apos;t import Leaflet, so they can also be imported on the
             server. <Code>geoMapOffline</Code> imports Leaflet, so it only runs
-            in the browser.
+            in the browser. Areas that cross the antimeridian, written with a
+            west edge east of the east edge or with longitudes beyond ±180, are
+            split in two (<Code>splitBounds</Code>), so the tiles on both sides
+            are counted and saved.
           </Typography>
           <Typography>
             Downloaded tiles are saved in batches, one transaction each. If a

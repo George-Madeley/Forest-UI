@@ -8,6 +8,7 @@ import {
   offlineTileRanges,
   rangeSize,
   span,
+  splitBounds,
   tilesInBounds,
 } from "./geoMapTiles";
 
@@ -108,7 +109,86 @@ describe("tilesInBounds", () => {
   });
 });
 
+describe("splitBounds", () => {
+  it("keeps bounds that don't cross the antimeridian", () => {
+    expect(splitBounds(london)).toEqual([london]);
+  });
+
+  it("splits bounds whose west edge is east of their east edge", () => {
+    expect(
+      splitBounds([
+        [0, 170],
+        [10, -170],
+      ])
+    ).toEqual([
+      [
+        [0, 170],
+        [10, 180],
+      ],
+      [
+        [0, -180],
+        [10, -170],
+      ],
+    ]);
+  });
+
+  it("wraps and splits longitudes beyond ±180", () => {
+    /** The two halves of a view from 170 to 190. */
+    const halves: GeoMapBounds[] = [
+      [
+        [0, 170],
+        [10, 180],
+      ],
+      [
+        [0, -180],
+        [10, -170],
+      ],
+    ];
+    expect(
+      splitBounds([
+        [0, 170],
+        [10, 190],
+      ])
+    ).toEqual(halves);
+    expect(
+      splitBounds([
+        [0, -190],
+        [10, -170],
+      ])
+    ).toEqual(halves);
+    expect(
+      splitBounds([
+        [0, 190],
+        [10, 210],
+      ])
+    ).toEqual([
+      [
+        [0, -170],
+        [10, -150],
+      ],
+    ]);
+  });
+
+  it("covers the whole world for bounds 360° or wider", () => {
+    expect(
+      splitBounds([
+        [0, -200],
+        [10, 200],
+      ])
+    ).toEqual([
+      [
+        [0, -180],
+        [10, 180],
+      ],
+    ]);
+  });
+});
+
 describe("rangeSize", () => {
+  it("counts an inverted range as empty", () => {
+    expect(rangeSize({ z: 4, minX: 15, maxX: 0, minY: 7, maxY: 8 })).toBe(0);
+  });
+
   it("counts every tile in the range", () => {
     expect(
       rangeSize({ z: 10, minX: 510, maxX: 512, minY: 339, maxY: 341 })
@@ -162,6 +242,53 @@ describe("offlineTileRanges", () => {
 });
 
 describe("countOfflineTiles", () => {
+  it("counts the tiles on both sides of the antimeridian", () => {
+    /** Tiles from 170 to 180 plus tiles from -180 to -170. */
+    const expected =
+      countOfflineTiles(
+        source(),
+        [
+          [0, 170],
+          [10, 180],
+        ],
+        3,
+        5
+      ) +
+      countOfflineTiles(
+        source(),
+        [
+          [0, -180],
+          [10, -170],
+        ],
+        3,
+        5
+      );
+
+    expect(expected).toBeGreaterThan(0);
+    expect(
+      countOfflineTiles(
+        source(),
+        [
+          [0, 170],
+          [10, -170],
+        ],
+        3,
+        5
+      )
+    ).toBe(expected);
+    expect(
+      countOfflineTiles(
+        source(),
+        [
+          [0, 170],
+          [10, 190],
+        ],
+        3,
+        5
+      )
+    ).toBe(expected);
+  });
+
   it("adds up the tiles of every zoom level", () => {
     expect(countOfflineTiles(source(), london, 2, 4)).toBe(2 + 2 + 2);
     expect(countOfflineTiles(source(), london, 10, 10)).toBe(9);
