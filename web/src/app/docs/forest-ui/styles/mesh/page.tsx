@@ -57,7 +57,9 @@ export default async function Page() {
                 background remains fixed after re-renders. If not specified,{" "}
                 <Code>Math.random()</Code> is used instead causing the mesh to
                 change color due to color selection when the component
-                re-renders.
+                re-renders. Seeds in [0, 1) are used as they are, and any other
+                number, such as a whole-number id, is hashed into that range, so
+                each seed gives its own mesh.
               </Typography>
             </BulletListItem>
           </List>

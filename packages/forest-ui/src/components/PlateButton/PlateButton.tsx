@@ -4,7 +4,7 @@ import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
 
 import getMesh from "../../styles/getMesh";
 import plateButtonClasses, { plateButtonName } from "./plateButtonClasses";
@@ -20,9 +20,9 @@ export interface PlateButtonProps extends Omit<
   "color" | "startIcon" | "endIcon"
 > {
   /**
-   * Seed for the background mesh. If undefined, the mesh will be random on
-   * every re-render. If set, the background mesh will be constant on every
-   * re-render.
+   * Seed for the background mesh. If undefined, a random seed is picked once
+   * per mount, so the mesh stays the same across re-renders. Any number
+   * works; see {@link getMesh}.
    */
   seed?: number;
   /**
@@ -145,12 +145,16 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
     /** Props merged with theme default props for `plateButtonName`. */
     const props = useThemeProps({ props: inProps, name: plateButtonName });
 
+    /** Seed used without a `seed` prop, picked once per mount. */
+    // eslint-disable-next-line react/hook-use-state -- the seed never changes
+    const [randomSeed] = useState(Math.random);
+
     /** PlateButton-only props with defaults; `buttonProps` is forwarded to the `Button`. */
     const {
-      // eslint-disable-next-line react-hooks/purity
-      seed = Math.random(),
+      seed = randomSeed,
       icon,
       color = "primary",
+      className,
       ...buttonProps
     } = props;
 
@@ -164,7 +168,9 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
     return (
       <PlateButtonRoot
         {...buttonProps}
-        className={plateButtonClasses.root}
+        className={[plateButtonClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
         loadingIndicator={<CircularProgress color="inherit" size={50} />}
         ownerState={ownerState}
         ref={ref}

@@ -63,4 +63,25 @@ describe("getMesh", () => {
     );
     expect(random).toHaveBeenCalledOnce();
   });
+
+  it("gives whole-number seeds different meshes", () => {
+    /** Colours to pick from. */
+    const colors = ["c0", "c1", "c2", "c3", "c4"];
+    /** The meshes for seeds 1 to 5. */
+    const meshes = [1, 2, 3, 4, 5].map(
+      (seed) => getMesh(theme, colors, seed).backgroundImage
+    );
+
+    expect(new Set(meshes).size).toBeGreaterThan(1);
+    expect(getMesh(theme, colors, 2)).toEqual(getMesh(theme, colors, 2));
+  });
+
+  it.each([-0.5, 42.25, Infinity, NaN])(
+    "picks a defined colour for every gradient with the seed %s",
+    (seed) => {
+      expect(
+        gradientColors(getMesh(theme, ["c0", "c1"], seed).backgroundImage)
+      ).toEqual(Array(7).fill(expect.stringMatching(/^c[01]$/)));
+    }
+  );
 });

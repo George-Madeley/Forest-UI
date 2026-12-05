@@ -153,4 +153,31 @@ describe("PlateButton", () => {
       backgroundColor: theme.palette.error.light,
     });
   });
+
+  it("keeps a random mesh across re-renders without a seed", () => {
+    /** Random values that would give different meshes on each render. */
+    const seeds = [0.3, 0.7];
+    vi.spyOn(Math, "random").mockImplementation(() => seeds.shift() ?? 0.7);
+    /** The rendered button. */
+    const { rerender } = renderWithProviders(
+      <PlateButton>Devices</PlateButton>
+    );
+    /** The mesh after the first render. */
+    const first = mesh();
+
+    rerender(<PlateButton>Devices</PlateButton>);
+
+    expect(mesh()).toBe(first);
+    vi.restoreAllMocks();
+  });
+
+  it("keeps the consumer's className", () => {
+    renderWithProviders(
+      <PlateButton className="mine" seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(button()).toHaveClass(plateButtonClasses.root, "mine");
+  });
 });

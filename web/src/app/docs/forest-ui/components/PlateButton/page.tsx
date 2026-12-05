@@ -70,7 +70,9 @@ export default async function Page() {
             ensure the colors remain in a fixed location after each mount, the{" "}
             <Code>PlateButton</Code> provides a <Code>seed</Code> prop. The
             color placement of the colors is dependent on this <Code>seed</Code>
-            , therefore changing it changes the color placement.
+            , therefore changing it changes the color placement. Any number
+            works as a seed, including whole numbers such as an id. Without one,
+            the placement stays the same across re-renders of a mounted button.
           </Typography>
         </Stack>
         <Stack spacing={2}>

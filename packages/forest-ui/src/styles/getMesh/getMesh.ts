@@ -13,7 +13,9 @@ export type MeshColor<TTheme extends Theme = Theme> =
  * Generates a background mesh style
  * @param theme - The theme used to resolve theme-dependent colors
  * @param colors - The colors of the mesh
- * @param seed - The seed to make the random mesh deterministic
+ * @param seed - The seed to make the random mesh deterministic. Seeds in
+ * [0, 1) are used as they are; other numbers, including whole numbers, are
+ * hashed into that range first, so each gives its own mesh.
  * @returns The styling for the mesh
  */
 export default function getMesh<TTheme extends Theme = Theme>(
@@ -25,6 +27,12 @@ export default function getMesh<TTheme extends Theme = Theme>(
   "backgroundSize" | "backgroundPosition" | "backgroundImage"
 > {
   seed = seed ?? Math.random();
+  // Only the fraction of seed × n is used, so spread seeds outside [0, 1).
+  if (!(seed >= 0 && seed < 1)) {
+    /** The seed hashed into [0, 1); non-finite seeds hash as 0. */
+    const hashed = Math.sin(Number.isFinite(seed) ? seed : 0) * 10000;
+    seed = hashed - Math.floor(hashed);
+  }
 
   /** Index into `colors` derived from the fractional part of `seed * 1`. */
   const i0 = Math.floor((seed * 1 - Math.floor(seed * 1)) * colors.length);
