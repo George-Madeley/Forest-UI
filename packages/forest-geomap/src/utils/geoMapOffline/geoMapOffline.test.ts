@@ -107,6 +107,11 @@ describe("templateTileUrl", () => {
       { tileSize: 512, tms: true },
     ],
     [
+      "512-pixel tiles given as a point",
+      "https://t/{z}/{x}/{y}.png",
+      { tileSize: point(512, 512), tms: true },
+    ],
+    [
       "custom options",
       "https://t/{style}/{z}/{x}/{y}.png?key={key}",
       { style: "dark", key: apiKey } as TileLayerOptions,
@@ -147,6 +152,10 @@ describe("wmsTileUrl", () => {
     [
       "upper-case parameters and 512-pixel tiles",
       { layers: "roads", uppercase: true, tileSize: 512 },
+    ],
+    [
+      "512-pixel tiles given as a point",
+      { layers: "roads", tileSize: point(512, 512) },
     ],
   ])("builds the same URL as Leaflet for %s", (_name, options) => {
     /** The layer, on a map at zoom 4. */
@@ -195,6 +204,15 @@ describe("tileLayerOfflineSource", () => {
       minZoom: 2,
       maxZoom: 20,
     });
+  });
+
+  it("reads a tile size given as a point", () => {
+    expect(
+      tileLayerOfflineSource(
+        tileLayer("https://t/{z}/{x}/{y}.png", { tileSize: point(512, 512) }),
+        templateTileUrl
+      ).tileSize
+    ).toBe(512);
   });
 
   it("prefers the layer's native zoom levels", () => {

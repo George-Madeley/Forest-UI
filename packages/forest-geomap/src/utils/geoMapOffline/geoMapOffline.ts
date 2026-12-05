@@ -6,6 +6,7 @@ import {
   DoneCallback,
   point,
   TileLayer,
+  TileLayerOptions,
   Util,
 } from "leaflet";
 
@@ -151,6 +152,18 @@ export function enableOfflineTiles(
 }
 
 /**
+ * Reads a tile layer's tile size, which Leaflet accepts as a number or a
+ * point, as Leaflet's `getTileSize` does.
+ * @param options - The layer's options.
+ * @returns The tile width and height in pixels; 256 by default.
+ */
+function tileSizeOf(options: TileLayerOptions): { x: number; y: number } {
+  /** The size as given. */
+  const size = options.tileSize ?? 256;
+  return typeof size === "number" ? { x: size, y: size } : size;
+}
+
+/**
  * Builds the URL of a tile of an XYZ-style tile layer without needing a map,
  * as Leaflet's `getTileUrl` would for a Web Mercator map. Supports `{s}`,
  * `{x}`, `{y}`, `{-y}`, `{z}`, `{r}`, `tms`, `zoomOffset`, `zoomReverse`, and
@@ -172,8 +185,7 @@ export function templateTileUrl(
   /** Subdomains to rotate through. */
   const subdomains = options.subdomains ?? "";
   /** Tile size in pixels. */
-  const tileSize =
-    typeof options.tileSize === "number" ? options.tileSize : 256;
+  const tileSize = tileSizeOf(options).x;
   /** Tiles per side at this zoom. */
   const n = Math.round((2 ** z * 256) / tileSize);
   /** Row counted from the bottom, as TMS servers number them. */
@@ -209,12 +221,11 @@ export function wmsTileUrl(
   /** The layer's options. */
   const options = layer.options;
   /** Tile size in pixels. */
-  const tileSize =
-    typeof options.tileSize === "number" ? options.tileSize : 256;
+  const tileSize = tileSizeOf(options);
   /** Top-left pixel of the tile. */
-  const nwPoint = point(x * tileSize, y * tileSize);
+  const nwPoint = point(x * tileSize.x, y * tileSize.y);
   /** Bottom-right pixel of the tile. */
-  const sePoint = nwPoint.add([tileSize, tileSize]);
+  const sePoint = nwPoint.add([tileSize.x, tileSize.y]);
   /** CRS of the request. */
   const crs = options.crs ?? CRS.EPSG3857;
   /** Tile bounds in the request's CRS. */
@@ -418,7 +429,7 @@ export function tileLayerOfflineSource<Layer extends TileLayer>(
   /** The layer's options. */
   const options = layer.options;
   return {
-    tileSize: typeof options.tileSize === "number" ? options.tileSize : 256,
+    tileSize: tileSizeOf(options).x,
     zoomOffset: 0,
     minZoom: options.minNativeZoom ?? options.minZoom ?? 0,
     maxZoom: options.maxNativeZoom ?? options.maxZoom ?? 18,
