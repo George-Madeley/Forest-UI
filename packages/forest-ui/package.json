@@ -33,91 +33,91 @@
     "zxcvbn": "^4.4.2"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=20.19.0"
   },
   "exports": {
     ".": {
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.mjs",
-      "require": "./dist/cjs/index.cjs",
-      "types": "./dist/types/index.d.ts"
+      "require": "./dist/cjs/index.cjs"
     },
     "./*": {
+      "types": "./dist/types/*.d.ts",
       "import": "./dist/esm/*.mjs",
-      "require": "./dist/cjs/*.cjs",
-      "types": "./dist/types/*.d.ts"
+      "require": "./dist/cjs/*.cjs"
     },
     "./components/*": {
+      "types": "./dist/types/components/*/index.d.ts",
       "import": "./dist/esm/components/*/index.mjs",
-      "require": "./dist/cjs/components/*/index.cjs",
-      "types": "./dist/types/components/*/index.d.ts"
+      "require": "./dist/cjs/components/*/index.cjs"
     },
     "./components/*Overrides": {
       "types": "./dist/types/components/*Overrides.d.ts"
     },
     "./contexts": {
+      "types": "./dist/types/contexts/index.d.ts",
       "import": "./dist/esm/contexts/index.mjs",
-      "require": "./dist/cjs/contexts/index.cjs",
-      "types": "./dist/types/contexts/index.d.ts"
+      "require": "./dist/cjs/contexts/index.cjs"
     },
     "./contexts/*": {
+      "types": "./dist/types/contexts/*/index.d.ts",
       "import": "./dist/esm/contexts/*/index.mjs",
-      "require": "./dist/cjs/contexts/*/index.cjs",
-      "types": "./dist/types/contexts/*/index.d.ts"
+      "require": "./dist/cjs/contexts/*/index.cjs"
     },
     "./hooks": {
+      "types": "./dist/types/hooks/index.d.ts",
       "import": "./dist/esm/hooks/index.mjs",
-      "require": "./dist/cjs/hooks/index.cjs",
-      "types": "./dist/types/hooks/index.d.ts"
+      "require": "./dist/cjs/hooks/index.cjs"
     },
     "./hooks/*": {
+      "types": "./dist/types/hooks/*/index.d.ts",
       "import": "./dist/esm/hooks/*/index.mjs",
-      "require": "./dist/cjs/hooks/*/index.cjs",
-      "types": "./dist/types/hooks/*/index.d.ts"
+      "require": "./dist/cjs/hooks/*/index.cjs"
     },
     "./icons": {
+      "types": "./dist/types/icons/index.d.ts",
       "import": "./dist/esm/icons/index.mjs",
-      "require": "./dist/cjs/icons/index.cjs",
-      "types": "./dist/types/icons/index.d.ts"
+      "require": "./dist/cjs/icons/index.cjs"
     },
     "./modules/*": {
+      "types": "./dist/types/modules/*/index.d.ts",
       "import": "./dist/esm/modules/*/index.mjs",
-      "require": "./dist/cjs/modules/*/index.cjs",
-      "types": "./dist/types/modules/*/index.d.ts"
+      "require": "./dist/cjs/modules/*/index.cjs"
     },
     "./providers": {
+      "types": "./dist/types/providers/index.d.ts",
       "import": "./dist/esm/providers/index.mjs",
-      "require": "./dist/cjs/providers/index.cjs",
-      "types": "./dist/types/providers/index.d.ts"
+      "require": "./dist/cjs/providers/index.cjs"
     },
     "./providers/*": {
+      "types": "./dist/types/providers/*/index.d.ts",
       "import": "./dist/esm/providers/*/index.mjs",
-      "require": "./dist/cjs/providers/*/index.cjs",
-      "types": "./dist/types/providers/*/index.d.ts"
+      "require": "./dist/cjs/providers/*/index.cjs"
     },
     "./styles": {
+      "types": "./dist/types/styles/index.d.ts",
       "import": "./dist/esm/styles/index.mjs",
-      "require": "./dist/cjs/styles/index.cjs",
-      "types": "./dist/types/styles/index.d.ts"
+      "require": "./dist/cjs/styles/index.cjs"
     },
     "./styles/*": {
+      "types": "./dist/types/styles/*/index.d.ts",
       "import": "./dist/esm/styles/*/index.mjs",
-      "require": "./dist/cjs/styles/*/index.cjs",
-      "types": "./dist/types/styles/*/index.d.ts"
+      "require": "./dist/cjs/styles/*/index.cjs"
     },
     "./utils": {
+      "types": "./dist/types/utils/index.d.ts",
       "import": "./dist/esm/utils/index.mjs",
-      "require": "./dist/cjs/utils/index.cjs",
-      "types": "./dist/types/utils/index.d.ts"
+      "require": "./dist/cjs/utils/index.cjs"
     },
     "./utils/*": {
+      "types": "./dist/types/utils/*/index.d.ts",
       "import": "./dist/esm/utils/*/index.mjs",
-      "require": "./dist/cjs/utils/*/index.cjs",
-      "types": "./dist/types/utils/*/index.d.ts"
+      "require": "./dist/cjs/utils/*/index.cjs"
     },
     "./overrides": {
+      "types": "./dist/types/utils/overrides/index.d.ts",
       "import": "./dist/esm/utils/overrides/index.mjs",
-      "require": "./dist/cjs/utils/overrides/index.cjs",
-      "types": "./dist/types/utils/overrides/index.d.ts"
+      "require": "./dist/cjs/utils/overrides/index.cjs"
     },
     "./package.json": "./package.json"
   },
@@ -189,8 +189,7 @@
     }
   },
   "publishConfig": {
-    "access": "public",
-    "directory": "build"
+    "access": "public"
   },
   "resolutions": {
     "picomatch": "^4.0.4",
