@@ -1,6 +1,5 @@
 import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import ColorLensIcon from "@mui/icons-material/ColorLens";
 import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -10,7 +9,6 @@ import LanguageIcon from "@mui/icons-material/Language";
 import StorageIcon from "@mui/icons-material/Storage";
 import TypeSpecimenIcon from "@mui/icons-material/TypeSpecimen";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -29,6 +27,7 @@ import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
+import HeroTag from "./_components/HeroTag";
 import Navbar from "./_components/NavBar";
 import { geoMapGuideItems } from "./docs/forest-geomap/item";
 import { componentsNavItem } from "./docs/forest-ui/components/item";
@@ -107,18 +106,9 @@ export default function Page() {
               </Button>
             }
             captionLine="A developer-first React component library for web apps"
-            chip={
-              <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
-                Over 20+
-                <Chip
-                  color="primary"
-                  icon={<AutoAwesomeIcon />}
-                  label="Components"
-                />
-              </Stack>
-            }
             headLine="Forest UI"
             sx={{ height: "40vh", justifyContent: "center" }}
+            tag={<HeroTag />}
             techLabels={[
               {
                 label: "React",

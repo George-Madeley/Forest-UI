@@ -20,7 +20,10 @@ interface TechLabel {
 }
 
 interface HeroProps extends StackProps {
-  chip: ReactNode;
+  /**
+   * Tag above the headline.
+   */
+  tag: ReactNode;
   headLine: string;
   captionLine: string;
   button?: ReactNode;
@@ -28,7 +31,7 @@ interface HeroProps extends StackProps {
 }
 
 export default function Hero({
-  chip,
+  tag,
   headLine,
   captionLine,
   button,
@@ -36,6 +39,7 @@ export default function Hero({
   ...stackProps
 }: HeroProps) {
   const theme = useTheme();
+
   return (
     <Stack
       {...stackProps}
@@ -55,19 +59,7 @@ export default function Hero({
         viewport={{ once: true }}
         whileInView={{ opacity: 1, scale: [0.6, 1.15, 0.95, 1] }}
       >
-        <Chip
-          label={chip}
-          slotProps={{
-            label: {
-              sx: {
-                p: 0.5,
-                pl: 1.5,
-              },
-            },
-          }}
-          sx={{ height: "unset", borderRadius: "1000px" }}
-          variant="outlined"
-        />
+        {tag}
       </motion.div>
       <motion.div
         initial={{ opacity: 0, scale: 0.6 }}
