@@ -161,6 +161,30 @@ describe("getEnumLabel", () => {
   });
 });
 
+/** A numeric enum, which TypeScript compiles with reverse mappings. */
+enum Level {
+  Low,
+  High,
+}
+
+describe("getEnumLabel with a numeric enum", () => {
+  /** Labels of the Level enum. */
+  const labels = createLabelFactory().getEnumLabel(Level);
+
+  it("skips the reverse mappings", () => {
+    expect(labels.size).toBe(2);
+    expect(labels.map((details) => details.key)).toEqual(["Low", "High"]);
+  });
+
+  it("indexes the members by value", () => {
+    expect(labels[Level.High]).toEqual({
+      key: "High",
+      value: 1,
+      label: "High",
+    });
+  });
+});
+
 describe("getEnumLabelsByGroup", () => {
   /** The grouping values. */
   const Group = { Enabled: "on", Disabled: "off" } as const;

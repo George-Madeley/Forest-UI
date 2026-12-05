@@ -180,12 +180,9 @@ type EnumEntry<TEnum extends EnumType> = [
 ];
 
 /**
- * Gets the entries from an enum-like object.
- *
- * This uses `Object.explicitEntries` from the existing overrides module,
- * preserving the behavior of the original implementation, including any
- * handling already implemented there for TypeScript numeric enum reverse
- * mappings.
+ * Gets the entries from an enum-like object, without the reverse mappings
+ * TypeScript adds to numeric enums (e.g. `{ 0: "Active" }` for
+ * `Active = 0`).
  *
  * @typeParam TEnum - The enum-like object type.
  *
@@ -194,7 +191,10 @@ type EnumEntry<TEnum extends EnumType> = [
  * @returns The explicitly typed enum entries.
  */
 function getEntries<TEnum extends EnumType>(object: TEnum): EnumEntry<TEnum>[] {
-  return Object.explicitEntries(object) as EnumEntry<TEnum>[];
+  return (Object.explicitEntries(object) as EnumEntry<TEnum>[]).filter(
+    ([key, value]) =>
+      !(typeof value === "string" && object[value] === Number(key))
+  );
 }
 
 /**

@@ -152,7 +152,9 @@ export default async function Page() {
             <Code>toSorted</Code> for looping over every generated label.
             Iteration follows the declaration order of the given object;{" "}
             <Code>toSorted</Code> returns a new array sorted by the given
-            comparator, or by ascending value when none is given.
+            comparator, or by ascending value when none is given. The reverse
+            mappings TypeScript adds to numeric enums are skipped, so they
+            don&apos;t show up as extra entries.
           </Typography>
           <CodePreview code={getEnumLabelExample} language="tsx">
             <GetEnumLabelExample />
