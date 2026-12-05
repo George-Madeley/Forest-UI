@@ -282,32 +282,48 @@ export default function UiShowcase() {
             size={{ xs: 12, sm: 6, md: "grow" }}
             sx={{ listStyle: "none" }}
           >
-            <Stack direction="row" sx={{ gap: 1.5 }}>
-              <Box
-                sx={{
-                  display: "flex",
-                  alignSelf: "flex-start",
-                  p: 1,
-                  borderRadius: 2,
-                  color: "primary.main",
-                  bgcolor: "action.hover",
-                }}
-              >
-                {benefit.icon}
-              </Box>
-              <Box>
+            <Paper
+              sx={{
+                p: 2.5,
+                height: "100%",
+                borderRadius: 3,
+                transition: "all 200ms",
+                "&:hover": {
+                  borderColor: "primary.main",
+                  transform: "translateY(-2px)",
+                  boxShadow: 4,
+                },
+              }}
+              variant="outlined"
+            >
+              <Stack direction="row" sx={{ gap: 1.5, alignItems: "center" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    p: 1,
+                    borderRadius: 2,
+                    color: "primary.main",
+                    bgcolor: "action.hover",
+                  }}
+                >
+                  {benefit.icon}
+                </Box>
                 <Typography
                   component="h3"
                   sx={{ fontWeight: 600 }}
-                  variant="subtitle2"
+                  variant="subtitle1"
                 >
                   {benefit.title}
                 </Typography>
-                <Typography color="text.secondary" variant="body2">
-                  {benefit.description}
-                </Typography>
-              </Box>
-            </Stack>
+              </Stack>
+              <Typography
+                color="text.secondary"
+                sx={{ mt: 1.5 }}
+                variant="body2"
+              >
+                {benefit.description}
+              </Typography>
+            </Paper>
           </Grid>
         ))}
       </Grid>
