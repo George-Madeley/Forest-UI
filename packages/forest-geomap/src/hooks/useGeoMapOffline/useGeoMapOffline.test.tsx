@@ -212,6 +212,49 @@ describe("useGeoMapOffline", () => {
     });
   });
 
+  describe("viewBounds across the antimeridian", () => {
+    it.each([
+      ["170 to 190", 170, 190, 170, -170],
+      ["190 to 210", 190, 210, -170, -150],
+      ["-190 to -170", -190, -170, 170, -170],
+    ])(
+      "wraps a view from %s",
+      (_name, west, east, wrappedWest, wrappedEast) => {
+        /** A map showing the given longitudes. */
+        const map = londonMap();
+        vi.mocked(map.getBounds).mockReturnValue(
+          latLngBounds([-10, west], [10, east])
+        );
+
+        expect(renderOffline({ map }).result.current.viewBounds()).toEqual([
+          [-10, wrappedWest],
+          [10, wrappedEast],
+        ]);
+      }
+    );
+
+    it("estimates the tiles on both sides of the antimeridian", () => {
+      /** A map showing longitudes 170 to 190. */
+      const map = londonMap();
+      vi.mocked(map.getBounds).mockReturnValue(
+        latLngBounds([-10, 170], [10, 190])
+      );
+      /** The rendered hook. */
+      const { result } = renderOffline({ map });
+
+      expect(result.current.estimate(4, 4)).toBe(
+        result.current.estimate(4, 4, [
+          [-10, 170],
+          [10, 180],
+        ]) +
+          result.current.estimate(4, 4, [
+            [-10, -180],
+            [10, -170],
+          ])
+      );
+    });
+  });
+
   describe("estimate", () => {
     it("counts the tiles of the given bounds", () => {
       expect(renderOffline().result.current.estimate(2, 3, london)).toBe(4);

@@ -7,7 +7,11 @@ import {
   downloadTiles,
   GeoMapDownloadProgress,
 } from "../../utils/geoMapOffline";
-import { countOfflineTiles, GeoMapBounds } from "../../utils/geoMapTiles";
+import {
+  countOfflineTiles,
+  GeoMapBounds,
+  splitBounds,
+} from "../../utils/geoMapTiles";
 import {
   countTiles,
   deleteLayerTiles,
@@ -51,7 +55,10 @@ export interface UseGeoMapOfflineResult {
   /** Whether a download is running. */
   downloading: boolean;
   /**
-   * Returns the current view, clamped to the Web Mercator world.
+   * Returns the current view, clamped to the Web Mercator world. Longitudes
+   * are wrapped into -180 to 180, so a view across the antimeridian has its
+   * west edge east of its east edge; `estimate` and `download` cover both
+   * sides.
    * @returns The view bounds, or `null` before the map is ready.
    */
   viewBounds: () => GeoMapBounds | null;
@@ -127,15 +134,22 @@ export default function useGeoMapOffline(
 
   /**
    * Returns the current view as bounds, clamped to the Web Mercator world.
+   * Longitudes are wrapped into -180 to 180, so a view across the
+   * antimeridian has its west edge east of its east edge.
    * @returns The view bounds, or `null` without a map.
    */
   const viewBounds = useCallback((): GeoMapBounds | null => {
     if (!map) return null;
     /** The map's view. */
     const bounds = map.getBounds();
+    /** The view with wrapped longitudes, split at the antimeridian. */
+    const parts = splitBounds([
+      [bounds.getSouth(), bounds.getWest()],
+      [bounds.getNorth(), bounds.getEast()],
+    ]);
     return [
-      [Math.max(bounds.getSouth(), -85.05), Math.max(bounds.getWest(), -180)],
-      [Math.min(bounds.getNorth(), 85.05), Math.min(bounds.getEast(), 180)],
+      [Math.max(bounds.getSouth(), -85.05), parts[0][0][1]],
+      [Math.min(bounds.getNorth(), 85.05), parts[parts.length - 1][1][1]],
     ];
   }, [map]);
 
