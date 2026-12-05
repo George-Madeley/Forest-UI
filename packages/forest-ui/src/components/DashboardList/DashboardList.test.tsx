@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   renderWithProviders,
@@ -16,7 +16,10 @@ import dashboardContext, {
 import { LayoutNavigation } from "../../types/navigation";
 import { DashboardItemProps } from "../DashboardItem";
 import dashboardItemClasses from "../DashboardItem/dashboardItemClasses";
-import DashboardList from "./DashboardList";
+import DashboardList, {
+  DashboardListProps,
+  DashboardListSlots,
+} from "./DashboardList";
 import dashboardListClasses, {
   dashboardListName,
 } from "./dashboardListClasses";
@@ -289,6 +292,63 @@ describe("DashboardList", () => {
         .getAllByTestId("custom")
         .map((element) => element.firstChild?.textContent)
     ).toEqual(["Home", "Devices", "List"]);
+  });
+
+  it("gives hidden and disabled predicates the current pathname", () => {
+    /** Records the pathnames the predicates receive. */
+    const hidden = vi.fn(() => false);
+    /** Records the pathnames the predicates receive. */
+    const disabled = vi.fn(() => false);
+    renderList(
+      [
+        { href: "/", title: "Home", hidden, disabled },
+        {
+          href: "/devices",
+          title: "Devices",
+          children: [{ href: "/devices/:id", title: "Device" }],
+        },
+      ],
+      { pathname: "/devices/42" }
+    );
+
+    expect(hidden).toHaveBeenCalledWith({ pathname: "/devices/42" });
+    expect(disabled).toHaveBeenCalledWith({ pathname: "/devices/42" });
+  });
+
+  it("gives predicates the pathname when no item matches", () => {
+    /** Records the pathnames the predicate receives. */
+    const hidden = vi.fn(() => false);
+    renderList([{ href: "/", title: "Home", hidden }], {
+      pathname: "/settings",
+    });
+
+    expect(hidden).toHaveBeenCalledWith({ pathname: "/settings" });
+  });
+
+  it("tests custom matchers against the pathname", () => {
+    /** Custom matcher that records what it is given. */
+    const match = vi.fn((pathname: string) => pathname === "/reports/2024");
+    renderList(
+      [
+        { href: "/", title: "Home" },
+        { href: "/reports", title: "Reports", match },
+      ],
+      { pathname: "/reports/2024" }
+    );
+
+    expect(match).toHaveBeenCalledWith("/reports/2024");
+    expect(
+      screen
+        .getByRole("link", { name: "Reports" })
+        .closest(`.${dashboardItemClasses.root}`)
+    ).toHaveClass(dashboardItemClasses.selected);
+  });
+
+  it("exports its props and slots types", () => {
+    expectTypeOf<DashboardListProps["navigation"]>().toEqualTypeOf<
+      LayoutNavigation<string>
+    >();
+    expectTypeOf<DashboardListSlots>().toHaveProperty("dashboardItem");
   });
 
   it("forwards the ref to the list", () => {

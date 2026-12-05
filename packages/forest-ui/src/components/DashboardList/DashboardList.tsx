@@ -8,11 +8,13 @@ import {
   ForwardedRef,
   forwardRef,
   useCallback,
+  useContext,
   useMemo,
   useState,
 } from "react";
 
 import { DrawerState } from "../../contexts/dashboardContext";
+import routerContext from "../../contexts/routerContext";
 import useActivePage from "../../hooks/useActivePage";
 import useDashboard from "../../hooks/useDashboard";
 import {
@@ -38,7 +40,7 @@ import dashboardListClasses, {
 /**
  * Slot overrides for {@link DashboardList}.
  */
-interface DashboardListSlots {
+export interface DashboardListSlots {
   /**
    * Component used to render each page item.
    *
@@ -54,7 +56,7 @@ interface DashboardListSlots {
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  */
-interface DashboardListProps<TRoute extends string = string> {
+export interface DashboardListProps<TRoute extends string = string> {
   /**
    * Navigation items rendered by this list level.
    */
@@ -258,12 +260,15 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
      */
     const { dashboardItem: DashboardItemComponent = DashboardItem } = slots;
 
+    /** Current URL pathname, or `""` without a router. */
+    const pathname = useContext(routerContext)?.pathname ?? "";
+
     /**
      * Visibility/disabled evaluation context shared with item predicates.
      */
     const visibilityCtx = useMemo<NavigationPageItemVisibility>(
-      () => ({ pathname: activePage?.href ?? "" }),
-      [activePage?.href]
+      () => ({ pathname }),
+      [pathname]
     );
 
     /**
