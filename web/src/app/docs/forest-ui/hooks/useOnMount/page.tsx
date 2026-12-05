@@ -53,18 +53,16 @@ export default async function Page() {
             </BulletListItem>
           </List>
           <Typography>
-            The hook uses the <Code>useRef</Code> hook to create a reference{" "}
-            <Code>firstRenderRef</Code>
-            with the initial value as true. This reference will be used to track
-            the first render of the component.
+            The hook uses a ref, <Code>firstRenderRef</Code>, to track whether
+            the callback has run. The callback runs on mount and sets the ref to
+            false, so later dependency changes don&apos;t call it again.
           </Typography>
           <Typography>
-            The <Code>useEffect</Code> hook is used to call the callback on
-            mount. Inside the <Code>useEffect</Code> function, it checks whether
-            this is the first render of the component by checking the{" "}
-            <Code>firstRenderRef</Code> value. If yes, it calls the callback
-            code and sets the reference to false. Else, it continues without
-            calling the callback.
+            A cleanup returned by the callback runs on unmount, or before the
+            callback runs again after a reset. Dependency changes leave it set
+            up. Under <Code>StrictMode</Code>, React&apos;s simulated unmount in
+            development runs the cleanup and the callback runs again, so the
+            component stays set up.
           </Typography>
           <Typography>
             In the following examples, the <Code>useOnMount</Code> hook relies

@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { act, renderHook } from "../../../tests/utils/render";
@@ -74,5 +75,57 @@ describe("useOnMount", () => {
     rerender({ dep: 2 });
 
     expect(result.current).toBe(reset);
+  });
+
+  it("keeps the effect set up when a dependency changes", () => {
+    /** Cleanup returned by the effect. */
+    const cleanup = vi.fn();
+    /** The rendered hook. */
+    const { rerender, unmount } = renderOnMount(() => cleanup);
+
+    rerender({ dep: 2 });
+    expect(cleanup).not.toHaveBeenCalled();
+
+    unmount();
+    expect(cleanup).toHaveBeenCalledOnce();
+  });
+
+  it("cleans up the previous run before running again after reset", () => {
+    /** Order of setups and cleanups. */
+    const calls: string[] = [];
+    /** The rendered hook. */
+    const { result, rerender } = renderOnMount(() => {
+      calls.push("setup");
+      return () => calls.push("cleanup");
+    });
+
+    act(() => {
+      result.current();
+    });
+    rerender({ dep: 2 });
+
+    expect(calls).toEqual(["setup", "cleanup", "setup"]);
+  });
+
+  it("stays set up after the StrictMode effect replay", () => {
+    /** Called by the effect. */
+    const subscribe = vi.fn();
+    /** Cleanup returned by the effect. */
+    const unsubscribe = vi.fn();
+    /** The hook rendered inside StrictMode. */
+    const { unmount } = renderHook(
+      () =>
+        useOnMount(() => {
+          subscribe();
+          return unsubscribe;
+        }, []),
+      { wrapper: StrictMode }
+    );
+
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(unsubscribe).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(2);
   });
 });
