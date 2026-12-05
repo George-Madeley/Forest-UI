@@ -1,7 +1,7 @@
-import MapIcon from "@mui/icons-material/Map";
 import type { Route } from "next";
 import { ReactNode } from "react";
 
+import GeoMapIcon from "~/components/icons/GeoMapIcon";
 import UiIcon from "~/components/icons/UiIcon";
 
 /**
@@ -41,7 +41,7 @@ export const docsLibraries: DocsLibrary[] = [
     id: "geomap",
     title: "Forest GeoMap",
     description: "Interactive Leaflet maps themed with MUI.",
-    icon: <MapIcon />,
+    icon: <GeoMapIcon />,
     href: "/docs/forest-geomap",
   },
 ];
