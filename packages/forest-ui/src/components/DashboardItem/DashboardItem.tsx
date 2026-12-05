@@ -19,7 +19,6 @@ import {
   FocusEvent,
   ForwardedRef,
   forwardRef,
-  Fragment,
   KeyboardEvent,
   ReactNode,
   useState,
@@ -275,7 +274,7 @@ const DashboardItemIcon = styled("div", {
 const DashboardItemAvatar = styled("div", {
   name: dashboardItemName,
   slot: "avatar",
-})<{ ownerState: DashboardItemOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: DashboardItemOwnerState }>(() => ({
   width: 27,
   height: 27,
   borderRadius: "50%",
@@ -286,7 +285,6 @@ const DashboardItemAvatar = styled("div", {
   fontWeight: 500,
   color: "white",
   backgroundColor: "currentColor",
-  ...(ownerState.drawerState === "mini" && !ownerState.isPopover ? {} : {}),
 }));
 
 /**
@@ -475,7 +473,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
     };
 
     return (
-      <Fragment key={props.id}>
+      <>
         <DashboardItemRoot
           className={[
             dashboardItemClasses.root,
@@ -521,9 +519,11 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             className={dashboardItemClasses.button}
             disabled={disabled}
             onClick={
-              !item.children || dashboard.drawerState !== "mini"
-                ? handleClick
-                : () => setHoveredMiniSidebarItemId(id)
+              disabled
+                ? undefined
+                : !item.children || dashboard.drawerState !== "mini"
+                  ? handleClick
+                  : () => setHoveredMiniSidebarItemId(id)
             }
             {...(item.children && dashboard.drawerState === "mini"
               ? {
@@ -533,7 +533,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
               : {})}
             ownerState={ownerState}
             selected={selected}
-            {...(!item.children
+            {...(!item.children && !disabled
               ? {
                   LinkComponent,
                   href,
@@ -554,6 +554,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
                     dashboard.drawerState === "mini" &&
                     !isPopover ? (
                       <DashboardItemAvatar
+                        aria-hidden
                         className={dashboardItemClasses.avatar}
                         ownerState={ownerState}
                       >
@@ -622,7 +623,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             {renderNestedNavigation(item.children)}
           </Collapse>
         ) : null}
-      </Fragment>
+      </>
     );
   }
 );

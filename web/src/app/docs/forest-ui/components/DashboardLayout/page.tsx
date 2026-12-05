@@ -215,7 +215,9 @@ export default async function Page() {
             receiving a <Code>NavigationPageItemVisibility</Code> context
             (containing the current <Code>pathname</Code>). This allows
             visibility and availability to be computed dynamically, for example
-            based on feature flags or the current route.
+            based on feature flags or the current route. A disabled item has no{" "}
+            <Code>href</Code> and ignores clicks, so it can&apos;t be followed
+            even by assistive technology.
           </Typography>
 
           <Typography>

@@ -263,17 +263,12 @@ function getDrawerSxTransitionMixin(isExpanded: boolean, property: string) {
 const DashboardLayoutRoot = styled("div", {
   name: dashboardLayoutName,
   slot: "root",
-})<{ ownerState: DashboardLayoutOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: DashboardLayoutOwnerState }>(() => ({
   position: "relative",
   display: "flex",
   overflow: "hidden",
   height: "100vh",
   width: "100vw",
-  ...(ownerState.viewport === "desktop"
-    ? {}
-    : ownerState.viewport === "tablet"
-      ? {}
-      : {}),
 }));
 
 /**

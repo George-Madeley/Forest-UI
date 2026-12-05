@@ -200,6 +200,24 @@ describe("DashboardItem", () => {
       expect(button).toHaveClass("Mui-selected", "Mui-disabled");
     });
 
+    it("doesn't navigate from a disabled item", () => {
+      /** The callback and router. */
+      const { onClick, router } = renderItem(
+        { href: "/devices", title: "Devices" },
+        { props: { disabled: true } }
+      );
+      /** The item's button, whichever element it renders as. */
+      const button = document.querySelector<HTMLElement>(
+        `.${dashboardItemClasses.button}`
+      )!;
+
+      expect(button).not.toHaveAttribute("href");
+      fireEvent.click(button);
+
+      expect(router.navigate).not.toHaveBeenCalled();
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
     it("hides the icon with hideIcons", () => {
       renderItem(
         {
@@ -256,6 +274,17 @@ describe("DashboardItem", () => {
       expect(screen.getByText("Device settings")).toHaveClass(
         dashboardItemClasses.title
       );
+    });
+
+    it("leaves the initials out of the accessible name", () => {
+      renderItem(
+        { href: "/devices", title: "Device settings" },
+        { drawerState: "mini" }
+      );
+
+      expect(
+        screen.getByRole("link", { name: "Device settings" })
+      ).toBeInTheDocument();
     });
 
     it("opens a parent's flyout on click, and closes it on Escape", async () => {
