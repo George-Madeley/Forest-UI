@@ -45,6 +45,12 @@ isHtml("a < b and c > d"); // false`}
           <List dense>
             <BulletListItem>
               <Typography>
+                it contains a doctype or an <Code>html</Code>, <Code>head</Code>{" "}
+                or <Code>body</Code> tag,
+              </Typography>
+            </BulletListItem>
+            <BulletListItem>
+              <Typography>
                 the parsed body contains a common tag (<Code>div</Code>,{" "}
                 <Code>p</Code>, <Code>a</Code>, <Code>br</Code>,{" "}
                 <Code>table</Code>, headings, lists, ...), or
