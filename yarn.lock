@@ -1466,6 +1466,7 @@ __metadata:
     "@vitest/coverage-v8": "npm:^5.1.2"
     tsx: "npm:^4.23.13"
     typescript: "npm:^5.9.3"
+    vite: "npm:^8.0.10"
     vitest: "npm:^5.1.2"
   bin:
     forest-ui-claude: dist/scripts/connect.js
