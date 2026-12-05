@@ -51,19 +51,15 @@ export default async function Page() {
             </BulletListItem>
           </List>
           <Typography>
-            The hook uses the <Code>useRef</Code> hook to create a reference{" "}
-            <Code>firstRenderRef</Code>
-            with the initial value as true. This reference will be used to track
-            the first render of the component.
+            The hook wraps <Code>useEffect</Code>, and a ref records which
+            render&apos;s effect ran last. The first run, on mount, only records
+            it. Later runs, after a dependency changes, call the callback and
+            return its cleanup.
           </Typography>
           <Typography>
-            The <Code>useEffect</Code> hook is used to listen for changes in the
-            dependencies array and call the callback function. Inside the{" "}
-            <Code>useEffect</Code> function, it checks whether this is the first
-            render of the component by checking the <Code>firstRenderRef</Code>{" "}
-            value. If yes, it sets it to false and returns. If not, it means
-            this is an update, so it will call the callback function and return
-            the callback function.
+            Under <Code>StrictMode</Code>, React runs mount effects twice in
+            development. The replayed run belongs to the same render, so it is
+            skipped as well, and the callback still waits for the first update.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />

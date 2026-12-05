@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderHook } from "../../../tests/utils/render";
@@ -73,5 +74,24 @@ describe("useUpdateEffect", () => {
     rerender();
 
     expect(callback).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["with dependencies", (dep: number) => [dep]],
+    ["without dependencies", () => undefined],
+  ])("skips the mount under StrictMode %s", (_, getDeps) => {
+    /** The effect. */
+    const callback = vi.fn();
+    /** The hook rendered inside StrictMode. */
+    const { rerender } = renderHook(
+      ({ dep }) => useUpdateEffect(callback, getDeps(dep)),
+      { initialProps: { dep: 0 }, wrapper: StrictMode }
+    );
+
+    expect(callback).not.toHaveBeenCalled();
+
+    rerender({ dep: 1 });
+
+    expect(callback).toHaveBeenCalledOnce();
   });
 });
