@@ -11,7 +11,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
 import Radio from "@mui/material/Radio";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ReactNode, useState } from "react";
+import { ReactNode, useId, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
@@ -80,6 +80,8 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
   const { layers, baseLayer, setBaseLayer } = useGeoMap();
   /** Element the menu is anchored to while open. */
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  /** Id of the menu, referenced by the button. */
+  const menuId = useId();
 
   /** Registered base layers. */
   const baseLayers = layers.filter((l) => l.base);
@@ -97,6 +99,9 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
         sx={themedProps.sx}
       >
         <IconButton
+          aria-controls={anchor ? menuId : undefined}
+          aria-expanded={Boolean(anchor)}
+          aria-haspopup="menu"
           aria-label={themedProps["aria-label"] ?? "Layers"}
           className={geoMapLayerControlClasses.button}
           onClick={(event) => setAnchor(event.currentTarget)}
@@ -109,6 +114,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
         className={geoMapLayerControlClasses.menu}
         onClose={() => setAnchor(null)}
         open={Boolean(anchor)}
+        slotProps={{ list: { id: menuId } }}
       >
         {baseLayers.length > 0 && (
           <ListSubheader>
@@ -117,13 +123,16 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
         )}
         {baseLayers.map((entry) => (
           <MenuItem
+            aria-checked={entry.name === baseLayer}
             dense
             key={entry.name}
             onClick={() => setBaseLayer(entry.name)}
+            role="menuitemradio"
             selected={entry.name === baseLayer}
           >
             <ListItemIcon>
               <Radio
+                aria-hidden
                 checked={entry.name === baseLayer}
                 disableRipple
                 size="small"
@@ -140,12 +149,15 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
         )}
         {overlays.map((entry) => (
           <MenuItem
+            aria-checked={entry.visible}
             dense
             key={entry.name}
             onClick={() => entry.setVisible(!entry.visible)}
+            role="menuitemcheckbox"
           >
             <ListItemIcon>
               <Checkbox
+                aria-hidden
                 checked={entry.visible}
                 disableRipple
                 size="small"

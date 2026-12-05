@@ -135,6 +135,47 @@ describe("GeoMapLayerControl", () => {
     expect(control(menu, "Roads", "checkbox")).not.toBeChecked();
   });
 
+  it("exposes the menu on its button", async () => {
+    renderMap(
+      <>
+        {layers}
+        <GeoMapLayerControl />
+      </>
+    );
+    /** The button that opens the menu. */
+    const button = await screen.findByRole("button", { name: "Layers" });
+    expect(button).toHaveAttribute("aria-haspopup", "menu");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(button);
+
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(button).toHaveAttribute(
+      "aria-controls",
+      (await screen.findByRole("menu")).id
+    );
+  });
+
+  it("announces the layers' state on their items", async () => {
+    /** The open menu. */
+    const { menu } = await openMenu();
+
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "Streets" })
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "Satellite" })
+    ).toHaveAttribute("aria-checked", "false");
+    expect(
+      within(menu).getByRole("menuitemcheckbox", { name: "Roads" })
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(menu).getByRole("menuitemcheckbox", { name: "Rail" })
+    ).toHaveAttribute("aria-checked", "false");
+    expect(within(menu).queryByRole("radio")).toBeNull();
+    expect(within(menu).queryByRole("checkbox")).toBeNull();
+  });
+
   it("leaves out a section without layers", async () => {
     /** The open menu. */
     const { menu } = await openMenu(

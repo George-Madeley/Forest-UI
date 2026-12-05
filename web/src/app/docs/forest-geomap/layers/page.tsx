@@ -50,8 +50,11 @@ export default async function Page() {
             the first and logs a warning. The first base layer is shown until
             the user (or <Code>setBaseLayer</Code>) picks another. Set{" "}
             <Code>base=&#123;false&#125;</Code> to make an overlay, which the
-            layer control can show and hide. <Code>GeoMapLoadingIndicator</Code>{" "}
-            shows a progress bar while tiles load.
+            layer control can show and hide. Screen readers announce the
+            control&apos;s base layers as radio items and its overlays as
+            checkbox items, each with whether it is selected.{" "}
+            <Code>GeoMapLoadingIndicator</Code> shows a progress bar while tiles
+            load.
           </Typography>
           <CodePreview code={usageExample} language="tsx">
             <UsageExample />
