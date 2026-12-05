@@ -57,6 +57,10 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "hooks/useDashboard",
         ],
         "/docs/forest-ui/components/Icons": ["icons", "types/icon"],
+        "/docs/forest-ui/hooks/useLocalStorage": [
+          "hooks/useStorage",
+          "types/serializable",
+        ],
         "/docs/forest-ui/modules/app": [
           "providers/AppProvider",
           "providers/RouterProvider",
