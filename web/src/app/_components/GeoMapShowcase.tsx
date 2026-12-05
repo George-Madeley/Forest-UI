@@ -171,7 +171,7 @@ export default function GeoMapShowcase() {
                     p: 2,
                     border: 1,
                     borderColor: active ? "primary.main" : "divider",
-                    bgcolor: active ? "background.paper" : "transparent",
+                    bgcolor: "background.paper",
                     boxShadow: active ? 4 : 0,
                     transition: "all 200ms",
                     flex: 1,
