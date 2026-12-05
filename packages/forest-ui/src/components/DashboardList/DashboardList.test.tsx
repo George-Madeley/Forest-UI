@@ -124,6 +124,14 @@ describe("DashboardList", () => {
     ).toThrow(/Dashboard/);
   });
 
+  it("renders headers in the theme's secondary text colour", () => {
+    renderList(navigation);
+
+    expect(screen.getByText("Main")).toHaveStyle({
+      color: createTheme().palette.text.secondary,
+    });
+  });
+
   it("renders headers, dividers and pages", () => {
     renderList(navigation);
 

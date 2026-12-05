@@ -169,6 +169,9 @@ Renders one level of a navigation tree, including headers, dividers, and page it
 `DashboardList` instances for items with `children`. It resolves active/selected state via `useActivePage`, evaluates
 `hidden` and `disabled` predicates, and manages expansion state for nested groups.
 
+Headers (`{ kind: "header" }`) are drawn in the theme's secondary text colour, so they stand apart from the pages
+below them. Restyle them through the `header` slot of the `ForestDashboardList` theme overrides.
+
 #### `DashboardItem`
 
 Renders a single navigation page item row, including its icon, label, badge, action, and expand/collapse chevron. It

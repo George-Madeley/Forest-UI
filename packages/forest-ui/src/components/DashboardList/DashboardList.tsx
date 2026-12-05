@@ -178,12 +178,13 @@ const DashboardListRoot = styled("ul", {
 }));
 
 /**
- * Header/subheader text slot for section labels within the dashboard list.
+ * Header/subheader text slot for section labels within the dashboard list, in the
+ * theme's secondary text colour to set it apart from the pages.
  */
 const DashboardListHeader = styled("p", {
   name: dashboardListName,
   slot: "header",
-})<{ ownerState: DashboardListOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: DashboardListOwnerState }>(({ ownerState, theme }) => ({
   fontSize: 12,
   fontWeight: 700,
   height: "auto",
@@ -196,7 +197,7 @@ const DashboardListHeader = styled("p", {
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
   zIndex: 2,
-  color: "text.primary",
+  color: (theme.vars ?? theme).palette.text.secondary,
   margin: 0,
   textAlign: ownerState.drawerState === "mini" ? "center" : "left",
 }));
