@@ -94,6 +94,35 @@ describe("GeoMapControl", () => {
     expect(onWheel).not.toHaveBeenCalled();
   });
 
+  it("keeps a double tap inside it from reaching the map", async () => {
+    /** Click listener of the button. */
+    const onClick = vi.fn();
+    /** The rendered map. */
+    const { geoMap } = renderMap(
+      <GeoMapControl>
+        <button onClick={onClick} type="button">
+          Locate
+        </button>
+      </GeoMapControl>
+    );
+    /** The button. */
+    const button = await screen.findByRole("button", { name: "Locate" });
+    /** The map. */
+    const map = geoMap().map;
+    if (!map) throw new Error("No map");
+    /** Map double-click listener. */
+    const onMapDblclick = vi.fn();
+    map.on("dblclick", onMapDblclick);
+
+    // Two quick taps: clicks with detail 1, as on touch screens without
+    // native dblclick, which Leaflet's double-tap emulation watches for.
+    fireEvent.click(button, { detail: 1 });
+    fireEvent.click(button, { detail: 1 });
+
+    expect(onMapDblclick).not.toHaveBeenCalled();
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
   it("moves when its position changes", async () => {
     /** The rendered control. */
     const { rerenderMap } = await renderControl();
