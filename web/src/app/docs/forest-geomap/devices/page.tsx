@@ -78,7 +78,9 @@ export default async function Page() {
               <Typography>
                 <Code>popup</Code> opens on click, <Code>tooltip</Code> shows on
                 hover (or always, with <Code>tooltipPermanent</Code>), and{" "}
-                <Code>onClick</Code> reports clicks.
+                <Code>onClick</Code> reports clicks. The marker is a button
+                named by <Code>title</Code>, or by the tooltip when it is text,
+                or by the <Code>id</Code>.
               </Typography>
             </BulletListItem>
             <BulletListItem>

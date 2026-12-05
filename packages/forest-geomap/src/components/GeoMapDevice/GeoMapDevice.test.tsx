@@ -240,6 +240,16 @@ describe("GeoMapDevice", () => {
     expect(onClick).toHaveBeenCalledExactlyOnceWith("van");
   });
 
+  it.each([
+    ["the tooltip when it is text", { tooltip: "Van 7" }, "Van 7"],
+    ["its id otherwise", {}, "van"],
+  ])("names a marker without a title after %s", async (_name, props, name) => {
+    /** The rendered device. */
+    const { marker } = await renderDevice(props);
+
+    expect(marker().getElement()).toHaveAccessibleName(name);
+  });
+
   it("opens its popup when clicked, and shows a permanent tooltip", async () => {
     /** The rendered device. */
     const { marker } = await renderDevice({

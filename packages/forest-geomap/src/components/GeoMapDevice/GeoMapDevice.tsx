@@ -95,6 +95,7 @@ export interface GeoMapDeviceProps {
   tooltipPermanent?: boolean;
   /**
    * Accessible title of the marker.
+   * @default the `tooltip` when it is text, otherwise the `id`
    */
   title?: string;
   /**
@@ -269,6 +270,8 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
     onClick,
     autoFocus,
   } = themedProps;
+  /** Accessible name of the marker, so it is never an unnamed button. */
+  const name = title ?? (typeof tooltip === "string" ? tooltip : id);
   /** Shared map state. */
   const { map, focus, setFocus, registerFeature } = useGeoMap();
   /** Active MUI theme. */
@@ -461,11 +464,11 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
         />
       )}
       <Marker
-        alt={title}
+        alt={name}
         eventHandlers={eventHandlers}
         icon={leafletIcon}
         position={markerPosition}
-        title={title}
+        title={name}
         zIndexOffset={focused ? 1000 : 0}
       >
         {popup !== undefined && <Popup>{popup}</Popup>}
