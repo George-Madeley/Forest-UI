@@ -3,6 +3,7 @@ import {
   existsSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -116,12 +117,27 @@ export async function runPrebuildGenerators(): Promise<void> {
   if (upToDate) {
     console.log("✅ Generated API docs are up to date");
   } else {
-    for (const dir of ["api", "deps"])
-      rmSync(join(genDir, dir), { recursive: true, force: true });
-    for (const library of libraries) {
-      await generateDependencies(appRoot, library.srcDir, library.id);
-      await generateApi(appRoot, createLibraryContext(appRoot, library));
+    // Set the last output aside rather than deleting it, so a failed run can
+    // put it back.
+    const dirs = ["api", "deps"].map((dir) => join(genDir, dir));
+    for (const dir of dirs) {
+      rmSync(`${dir}.previous`, { recursive: true, force: true });
+      if (existsSync(dir)) renameSync(dir, `${dir}.previous`);
     }
+    try {
+      for (const library of libraries) {
+        await generateDependencies(appRoot, library.srcDir, library.id);
+        await generateApi(appRoot, createLibraryContext(appRoot, library));
+      }
+    } catch (error) {
+      for (const dir of dirs) {
+        rmSync(dir, { recursive: true, force: true });
+        if (existsSync(`${dir}.previous`)) renameSync(`${dir}.previous`, dir);
+      }
+      throw error;
+    }
+    for (const dir of dirs)
+      rmSync(`${dir}.previous`, { recursive: true, force: true });
     writeFileSync(hashFile, hash);
   }
 }

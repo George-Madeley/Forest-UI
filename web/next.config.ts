@@ -1,5 +1,5 @@
 import createMDX from "@next/mdx";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import type { NextConfig } from "next";
 import { resolve } from "path";
 import remarkGfm from "remark-gfm";
@@ -28,8 +28,17 @@ export default async function config(): Promise<NextConfig> {
   try {
     await runPrebuildGenerators();
   } catch (error) {
-    console.error("Pre-build generation failed:", error);
-    process.exit(1);
+    // In dev, a broken generator shouldn't stop the docs: the last output is
+    // still in place. Builds must not ship stale docs.
+    if (!isProd && existsSync(resolve(process.cwd(), "src/gen/api"))) {
+      console.warn(
+        "⚠️ Pre-build generation failed; serving the last generated docs:",
+        error
+      );
+    } else {
+      console.error("Pre-build generation failed:", error);
+      process.exit(1);
+    }
   }
 
   /**
