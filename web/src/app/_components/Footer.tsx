@@ -1,209 +1,238 @@
-"use client";
-
-import { Branding } from "@forest/ui/components/DashboardLayout";
-import { NavigationPageItem } from "@forest/ui/types/navigation";
 import { getItemTitle } from "@forest/ui/utils/navigation";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import LanguageIcon from "@mui/icons-material/Language";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import Grid, { GridProps } from "@mui/material/Grid";
+import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
-import MenuItem from "@mui/material/MenuItem";
-import MenuList from "@mui/material/MenuList";
+import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { motion } from "motion/react";
-import { Fragment, ReactNode } from "react";
+import type { Route } from "next";
+import { ReactNode } from "react";
 
+import ClaudePluginIcon from "~/components/icons/ClaudePluginIcon";
+import GeoMapIcon from "~/components/icons/GeoMapIcon";
+import UiIcon from "~/components/icons/UiIcon";
 import NextLink from "~/components/NextLink";
+import {
+  FOREST_UI_REPO_ISSUES_LINK,
+  GITHUB_LINK,
+  PORTFOLIO_LINK,
+} from "~/constants/link";
 
-interface Menu {
-  gridProps?: GridProps;
+import { geoMapGuideItems } from "../docs/forest-geomap/item";
+import { componentsNavItem } from "../docs/forest-ui/components/item";
+import { hooksNavItem } from "../docs/forest-ui/hooks/item";
+import { modulesNavItem } from "../docs/forest-ui/modules/item";
+import { stylesNavItem } from "../docs/forest-ui/styles/item";
+import { utilsNavItem } from "../docs/forest-ui/utils/item";
+
+interface FooterLink {
   title: string;
-  links: NavigationPageItem[];
+  /**
+   * A docs route, or an external URL opened in a new tab.
+   */
+  href: Route | `https://${string}`;
 }
 
-interface FooterProps {
-  branding: Branding;
-  actions?: ReactNode[];
-  links?: NavigationPageItem[];
-  menus?: Menu[];
+interface FooterColumn {
+  title: string;
+  icon: ReactNode;
+  links: FooterLink[];
 }
 
-export default function Footer({
-  actions,
-  branding,
-  links,
-  menus,
-}: FooterProps) {
+const columns: FooterColumn[] = [
+  {
+    title: "Forest UI",
+    icon: <UiIcon />,
+    links: [
+      { title: "Contents", href: "/docs/forest-ui" },
+      ...[
+        componentsNavItem,
+        hooksNavItem,
+        modulesNavItem,
+        stylesNavItem,
+        utilsNavItem,
+      ].map((item) => ({ title: getItemTitle(item), href: item.href })),
+    ],
+  },
+  {
+    title: "Forest GeoMap",
+    icon: <GeoMapIcon />,
+    links: geoMapGuideItems.map((item) => ({
+      title: getItemTitle(item),
+      href: item.href,
+    })),
+  },
+  {
+    title: "Resources",
+    icon: <ClaudePluginIcon />,
+    links: [
+      {
+        title: "Claude plugin",
+        href: "/docs/forest-ui/getting-started/ClaudePlugin",
+      },
+      { title: "Source code", href: GITHUB_LINK },
+      { title: "Issues", href: FOREST_UI_REPO_ISSUES_LINK },
+    ],
+  },
+];
+
+const version = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0";
+
+/**
+ * The home page's footer: the brand, then links into each library's docs.
+ */
+export default function Footer() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      transition={{
-        duration: 0.5,
-        delay: 0.4,
+    <Paper
+      component="footer"
+      sx={{
+        mb: { xs: 2, sm: 3 },
+        p: { xs: 3, sm: 4 },
+        borderRadius: { xs: 4, sm: 6 },
+        backgroundImage: "none",
       }}
-      viewport={{ once: true }}
-      whileInView={{ opacity: 1, y: 0 }}
+      variant="outlined"
     >
-      <Card
-        sx={{
-          backgroundImage: "none",
-          borderRadius: { xs: 6, sm: 8 },
-          mb: { xs: 2, sm: 3 },
-        }}
-      >
-        <CardContent>
-          <Stack
-            rel="noopener noreferrer"
-            role="contentinfo"
-            sx={{ gap: { xs: 3, sm: 4, md: 5 } }}
-          >
-            <Grid
-              container
-              spacing={{ xs: 4, sm: 2, md: 3 }}
+      <Grid container spacing={{ xs: 4, md: 6 }}>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Stack sx={{ gap: 2, alignItems: "flex-start" }}>
+            <Link
+              component={NextLink}
+              href="/"
               sx={{
-                justifyContent: "space-between",
-                py: { xs: 2, sm: 1.5 },
-                px: { xs: 2, sm: 3 },
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                color: "primary.main",
               }}
+              underline="none"
             >
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <UiIcon fontSize="large" />
+              <Typography
+                component="span"
+                sx={{ fontWeight: 700 }}
+                variant="h6"
+              >
+                Forest UI
+              </Typography>
+            </Link>
+            <Typography color="text.secondary" variant="body2">
+              React components and maps for web apps, with a Claude Code plugin
+              that knows them.
+            </Typography>
+            <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
+              <Chip label={`v${version}`} size="small" variant="outlined" />
+              <IconButton
+                aria-label="GitHub"
+                href={GITHUB_LINK}
+                rel="noopener noreferrer"
+                size="small"
+                target="_blank"
+              >
+                <GitHubIcon />
+              </IconButton>
+              <IconButton
+                aria-label="Portfolio"
+                href={PORTFOLIO_LINK}
+                rel="noopener noreferrer"
+                size="small"
+                target="_blank"
+              >
+                <LanguageIcon />
+              </IconButton>
+            </Stack>
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Grid container spacing={{ xs: 3, sm: 2 }}>
+            {columns.map((column) => (
+              <Grid
+                aria-labelledby={`footer-${column.title}`}
+                component="nav"
+                key={column.title}
+                size={{ xs: 6, sm: 3 }}
+              >
                 <Stack
-                  direction={{ sm: "row", md: "column" }}
-                  sx={{ gap: 1, height: 1, justifyContent: "space-between" }}
+                  direction="row"
+                  sx={{
+                    alignItems: "flex-start",
+                    gap: 1,
+                    mb: 1.5,
+                    color: "primary.main",
+                    "& svg": { fontSize: 20 },
+                  }}
                 >
-                  <Stack
-                    sx={{
-                      alignItems: "flex-start",
-                      gap: { xs: 1.5, sm: 3 },
-                    }}
+                  {column.icon}
+                  <Typography
+                    component="h2"
+                    id={`footer-${column.title}`}
+                    sx={{ fontWeight: 600, color: "text.primary" }}
+                    variant="subtitle2"
                   >
-                    <NextLink
-                      href="/"
-                      style={{
-                        color: "inherit",
-                        textDecoration: "none",
-                        fontWeight: 700,
-                      }}
-                    >
-                      <Stack
-                        direction="row"
-                        sx={{
-                          gap: 1,
-                          textDecoration: "none",
-                          color: "primary.main",
-                          justifyContent: "center",
-                          alignItems: "center",
-                        }}
-                      >
-                        {branding.logo}
-                        <Typography variant="h5">{branding.title}</Typography>
-                      </Stack>
-                    </NextLink>
-                    <Typography
-                      sx={{ maxWidth: { sm: 280 }, mb: { xs: -1, sm: -2.5 } }}
-                      variant="h6"
-                    >
-                      v{process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"}
-                    </Typography>
-                    <Typography sx={{ maxWidth: { sm: 280 } }} variant="body2">
-                      Explore the what {branding.title} offers.
-                    </Typography>
-                  </Stack>
-                  <Stack sx={{ gap: { xs: 2, sm: 2.5, md: 3 } }}>
-                    {links &&
-                      links.map((item, index) => (
-                        <Stack
-                          direction="row"
-                          key={index}
-                          sx={{ gap: 1, alignItems: "center" }}
+                    {column.title}
+                  </Typography>
+                </Stack>
+                <Stack
+                  component="ul"
+                  sx={{ gap: 1, m: 0, p: 0, listStyle: "none" }}
+                >
+                  {column.links.map((link) => {
+                    const external = link.href.startsWith("https://");
+                    return (
+                      <li key={link.title}>
+                        <Link
+                          color="text.secondary"
+                          variant="body2"
+                          {...(external
+                            ? {
+                                href: link.href,
+                                rel: "noopener noreferrer",
+                                target: "_blank",
+                              }
+                            : { component: NextLink, href: link.href })}
+                          sx={{ "&:hover": { color: "primary.main" } }}
+                          underline="hover"
                         >
-                          {item.icon}
-                          <Link
-                            aria-label="Useful Links"
-                            color="text.secondary"
-                            href={item.href}
-                            rel="noopener noreferrer"
-                            target="_blank"
-                            variant="body2"
-                          >
-                            {getItemTitle(item)}
-                          </Link>
-                        </Stack>
-                      ))}
-                  </Stack>
+                          {link.title}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </Stack>
               </Grid>
-              {menus && (
-                <Divider
-                  flexItem
-                  orientation="vertical"
-                  sx={{ display: { xs: "none", sm: "flex" } }}
-                />
-              )}
-              {menus &&
-                menus.map((menu, index) => (
-                  <Fragment key={index}>
-                    {index !== 0 && (
-                      <Divider
-                        flexItem
-                        orientation="vertical"
-                        sx={{
-                          display: { xs: "none", sm: "flex" },
-                        }}
-                      />
-                    )}
-                    <Grid size="auto">
-                      <Stack sx={{ gap: 1, alignItems: "flex-start" }}>
-                        <Typography variant="h6">{menu.title}</Typography>
-                        <MenuList>
-                          {menu?.links &&
-                            menu?.links.map((link, i) => (
-                              <Link
-                                color="inherit"
-                                href={link.href}
-                                key={i}
-                                underline="none"
-                              >
-                                <MenuItem
-                                  aria-label={getItemTitle(link)}
-                                  disableRipple
-                                  sx={{
-                                    typography: "caption2",
-                                    fontWeight: 400,
-                                    borderRadius: (theme) =>
-                                      theme.vars?.shape.borderRadius,
-                                  }}
-                                  tabIndex={0}
-                                >
-                                  {getItemTitle(link)}
-                                </MenuItem>
-                              </Link>
-                            ))}
-                        </MenuList>
-                      </Stack>
-                    </Grid>
-                  </Fragment>
-                ))}
-            </Grid>
-            <Card sx={{ borderRadius: { xs: 6, sm: 8 } }}>
-              <Stack
-                direction="row"
-                sx={{
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: 1.5,
-                  py: { xs: 2, sm: 1.5 },
-                  px: { xs: 2, sm: 3 },
-                }}
-              >
-                {actions}
-              </Stack>
-            </Card>
-          </Stack>
-        </CardContent>
-      </Card>
-    </motion.div>
+            ))}
+          </Grid>
+        </Grid>
+      </Grid>
+      <Divider sx={{ my: { xs: 3, sm: 4 } }} />
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        sx={{
+          gap: 1,
+          justifyContent: "space-between",
+          color: "text.secondary",
+        }}
+      >
+        <Typography variant="caption">
+          Built with Forest UI and Next.js.
+        </Typography>
+        <Box sx={{ typography: "caption" }}>
+          Found a problem?{" "}
+          <Link
+            href={FOREST_UI_REPO_ISSUES_LINK}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Open an issue
+          </Link>
+          .
+        </Box>
+      </Stack>
+    </Paper>
   );
 }

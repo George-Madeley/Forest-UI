@@ -23,12 +23,6 @@ import Hero from "./_components/Hero";
 import HeroTag from "./_components/HeroTag";
 import Navbar from "./_components/NavBar";
 import UiShowcase from "./_components/UiShowcase";
-import { geoMapGuideItems } from "./docs/forest-geomap/item";
-import { componentsNavItem } from "./docs/forest-ui/components/item";
-import { hooksNavItem } from "./docs/forest-ui/hooks/item";
-import { modulesNavItem } from "./docs/forest-ui/modules/item";
-import { stylesNavItem } from "./docs/forest-ui/styles/item";
-import { utilsNavItem } from "./docs/forest-ui/utils/item";
 
 const getBackgroundDots = (fill?: string, dotSize = 2, spacing = 30) => {
   return {
@@ -139,60 +133,7 @@ export default function Page() {
           <UiShowcase />
           <GeoMapShowcase />
           <ClaudePluginShowcase />
-          <Footer
-            actions={[
-              <IconButton
-                href={PORTFOLIO_LINK}
-                key="portfolio-action"
-                sx={{
-                  color: "text.secondary",
-                }}
-              >
-                <LanguageIcon />
-              </IconButton>,
-              <IconButton
-                href={GITHUB_LINK}
-                key="github-action"
-                sx={{
-                  color: "text.secondary",
-                }}
-              >
-                <GitHubIcon />
-              </IconButton>,
-            ]}
-            branding={branding}
-            menus={[
-              {
-                title: "Forest-UI",
-                links: [
-                  componentsNavItem,
-                  hooksNavItem,
-                  modulesNavItem,
-                  stylesNavItem,
-                  utilsNavItem,
-                ],
-              },
-              {
-                title: "Forest GeoMap",
-                links: geoMapGuideItems,
-              },
-              {
-                title: "Support",
-                links: [
-                  {
-                    title: "Source Code",
-                    href: GITHUB_LINK,
-                    external: true,
-                  },
-                  {
-                    title: "Issues",
-                    href: FOREST_UI_REPO_ISSUES_LINK,
-                    external: true,
-                  },
-                ],
-              },
-            ]}
-          />
+          <Footer />
         </Stack>
       </Container>
     </Stack>
