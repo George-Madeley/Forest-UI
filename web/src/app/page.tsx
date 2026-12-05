@@ -1,13 +1,7 @@
 import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import ColorLensIcon from "@mui/icons-material/ColorLens";
-import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
-import DownloadIcon from "@mui/icons-material/Download";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import HomeIcon from "@mui/icons-material/Home";
 import LanguageIcon from "@mui/icons-material/Language";
-import StorageIcon from "@mui/icons-material/Storage";
-import TypeSpecimenIcon from "@mui/icons-material/TypeSpecimen";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import IconButton from "@mui/material/IconButton";
@@ -23,12 +17,12 @@ import {
 import branding from "~/styles/branding";
 
 import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
-import Feature from "./_components/Feature";
 import Footer from "./_components/Footer";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
 import HeroTag from "./_components/HeroTag";
 import Navbar from "./_components/NavBar";
+import UiShowcase from "./_components/UiShowcase";
 import { geoMapGuideItems } from "./docs/forest-geomap/item";
 import { componentsNavItem } from "./docs/forest-ui/components/item";
 import { hooksNavItem } from "./docs/forest-ui/hooks/item";
@@ -142,56 +136,7 @@ export default function Page() {
               },
             ]}
           />
-          <Feature
-            actionBtn={
-              <Button
-                component={NextLink}
-                endIcon={<ArrowForwardIcon />}
-                href={"/docs/forest-ui" satisfies Route}
-                variant="contained"
-              >
-                Explore all Features
-              </Button>
-            }
-            caption="Develop quicker, simplify code, and design with cohesion."
-            features={[
-              {
-                icon: <TypeSpecimenIcon />,
-                title: "Type-safe",
-                caption:
-                  "Each component and function designed with TypeScript safety.",
-              },
-              {
-                icon: <ColorLensIcon />,
-                title: "Compatible with MUI",
-                caption:
-                  "Designed to integrate into the Material UI ecosystem.",
-              },
-              {
-                icon: <StorageIcon />,
-                title: "Server-Side Rendering",
-                caption:
-                  "Each component is designed to operate in SSR components such as Next.JS and React Router.",
-              },
-              {
-                icon: <HomeIcon />,
-                title: "In house built",
-                caption:
-                  "Designed in house with easy contribution rules for possible expansions and amendments.",
-              },
-              {
-                icon: <DownloadIcon />,
-                title: "Easy Installation",
-                caption: "Easy installation with Git Submodule or NPM (TBD)",
-              },
-              {
-                icon: <DocumentScannerIcon />,
-                title: "High-level Documentation",
-                caption: "Thoroughly documented with interactive examples.",
-              },
-            ]}
-            heading="Components designed for our products"
-          />
+          <UiShowcase />
           <GeoMapShowcase />
           <ClaudePluginShowcase />
           <Footer

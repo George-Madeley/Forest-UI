@@ -1,6 +1,7 @@
 "use client";
 
 import { useColorScheme } from "@mui/material/styles";
+import { useSyncExternalStore } from "react";
 import {
   PrismLight as SyntaxHighlighter,
   SyntaxHighlighterProps,
@@ -22,8 +23,24 @@ SyntaxHighlighter.registerLanguage("tsx", tsx);
 SyntaxHighlighter.registerLanguage("typescript", typescript);
 SyntaxHighlighter.registerLanguage("ts", typescript);
 
+/**
+ * Nothing to subscribe to: only whether the component has hydrated matters.
+ *
+ * @returns A no-op unsubscribe.
+ */
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
 export default function CodeBlock(props: SyntaxHighlighterProps) {
   const { colorScheme } = useColorScheme();
+  // The scheme isn't known on the server, so render light until hydrated to
+  // keep the server and client markup the same.
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false
+  );
 
   return (
     <SyntaxHighlighter
@@ -34,7 +51,7 @@ export default function CodeBlock(props: SyntaxHighlighterProps) {
         overflowX: "auto",
       }}
       {...props}
-      style={colorScheme === "dark" ? vscDarkPlus : vs}
+      style={hydrated && colorScheme === "dark" ? vscDarkPlus : vs}
     />
   );
 }
