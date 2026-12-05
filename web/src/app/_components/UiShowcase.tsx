@@ -230,22 +230,33 @@ export default function UiShowcase() {
               borderLeft: { md: 1 },
               borderTop: { xs: 1, md: 0 },
               borderColor: { xs: "divider", md: "divider" },
-              maxHeight: { xs: 320, md: 360 },
-              overflow: "auto",
+              position: "relative",
+              minHeight: { xs: 0, md: 360 },
             }}
           >
-            <CodeBlock
-              customStyle={{
-                margin: 0,
-                minHeight: "100%",
-                padding: "16px 20px",
-                borderRadius: 0,
-                fontSize: 13,
+            <Box
+              sx={{
+                position: { md: "absolute" },
+                inset: 0,
+                maxHeight: { xs: 320, md: "none" },
+                overflow: "auto",
+                // Grid stretches the code block, and its pre, to the height.
+                display: "grid",
+                "& > *": { display: "grid" },
               }}
-              language="tsx"
             >
-              {toShownCode(selected.code)}
-            </CodeBlock>
+              <CodeBlock
+                customStyle={{
+                  margin: 0,
+                  padding: "16px 20px",
+                  borderRadius: 0,
+                  fontSize: 13,
+                }}
+                language="tsx"
+              >
+                {toShownCode(selected.code)}
+              </CodeBlock>
+            </Box>
           </Grid>
         </Grid>
         <Stack
