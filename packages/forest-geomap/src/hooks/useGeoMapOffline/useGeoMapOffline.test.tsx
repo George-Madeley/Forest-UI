@@ -473,6 +473,42 @@ describe("useGeoMapOffline", () => {
       expect(result.current.downloading).toBe(false);
     });
 
+    it("keeps a replaced download's progress out of the new one's", async () => {
+      /** Releases the held requests. */
+      const release = holdTiles();
+      /** The rendered hook. */
+      const { result } = renderOffline();
+      /** The first download, of 2 tiles. */
+      let first: ReturnType<typeof result.current.download> | undefined;
+      act(() => {
+        first = result.current.download({
+          minZoom: 2,
+          maxZoom: 2,
+          bounds: london,
+        });
+      });
+      /** The second download, of 4 tiles. */
+      let second: ReturnType<typeof result.current.download> | undefined;
+      act(() => {
+        second = result.current.download({
+          minZoom: 3,
+          maxZoom: 4,
+          bounds: london,
+        });
+      });
+      await act(async () => {
+        await first;
+      });
+
+      expect([null, 4]).toContain(result.current.progress?.total ?? null);
+
+      release();
+      await act(async () => {
+        await second;
+      });
+      expect(result.current.progress?.total).toBe(4);
+    });
+
     it("cancels the running download on unmount", async () => {
       holdTiles();
       /** The rendered hook. */

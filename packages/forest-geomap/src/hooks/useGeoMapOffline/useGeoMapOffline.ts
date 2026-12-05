@@ -193,7 +193,14 @@ export default function useGeoMapOffline(
           maxZoom: options.maxZoom,
           concurrency: options.concurrency,
           signal: abort.signal,
-          onProgress: setProgress,
+          /**
+           * Reports progress, unless another download has replaced this one.
+           *
+           * @param next - The download's progress.
+           */
+          onProgress: (next) => {
+            if (controller.current === abort) setProgress(next);
+          },
         });
       } finally {
         if (controller.current === abort) {
