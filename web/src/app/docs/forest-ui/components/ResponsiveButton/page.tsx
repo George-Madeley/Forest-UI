@@ -75,8 +75,9 @@ export default async function Page() {
           </CodePreview>
           <Typography>
             <Code>ResponsiveButton</Code> also exposes a{" "}
-            <Code>tooltipProps</Code> prop which allows the developer to pass
-            props to the <Code>Tooltip</Code> component.
+            <Code>slotProps.tooltip</Code> prop which allows the developer to
+            pass props to the <Code>Tooltip</Code> component. The icon-only
+            button is named after <Code>title</Code> for screen readers.
           </Typography>
         </Stack>
       </Stack>

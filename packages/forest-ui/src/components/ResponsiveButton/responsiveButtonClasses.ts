@@ -16,7 +16,7 @@ export interface ResponsiveButtonClasses {
    */
   root: string;
   /**
-   * The `Tooltip` wrapping the collapsed icon-only button.
+   * The popup of the `Tooltip` wrapping the collapsed icon-only button.
    */
   tooltip: string;
   /**

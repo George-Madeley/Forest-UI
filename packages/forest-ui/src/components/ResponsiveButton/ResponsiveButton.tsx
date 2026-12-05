@@ -108,8 +108,15 @@ export const ResponsiveButton = forwardRef<
   });
 
   /** ResponsiveButton-only props; `buttonProps` is forwarded to the `Button`. */
-  const { icon, breakpoint, children, title, slotProps, ...buttonProps } =
-    props;
+  const {
+    icon,
+    breakpoint,
+    children,
+    title,
+    slotProps,
+    className,
+    ...buttonProps
+  } = props;
 
   /** Active theme, used to build the breakpoint media query. */
   const theme = useTheme();
@@ -123,7 +130,9 @@ export const ResponsiveButton = forwardRef<
     return (
       <ResponsiveButtonRoot
         {...buttonProps}
-        className={responsiveButtonClasses.root}
+        className={[responsiveButtonClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={ownerState}
         ref={ref}
         startIcon={icon}
@@ -134,20 +143,46 @@ export const ResponsiveButton = forwardRef<
     );
   }
 
+  /** The consumer's slot props of the tooltip's own slots. */
+  const tooltipSlots = slotProps?.tooltip?.slotProps;
+  /** The consumer's props for the tooltip popup, when given as an object. */
+  const popupProps =
+    typeof tooltipSlots?.tooltip === "object"
+      ? tooltipSlots.tooltip
+      : undefined;
+
   return (
     <ResponsiveButtonTooltip
       {...slotProps?.tooltip}
-      className={responsiveButtonClasses.tooltip}
       ownerState={ownerState}
+      slotProps={{
+        ...tooltipSlots,
+        tooltip:
+          typeof tooltipSlots?.tooltip === "function"
+            ? tooltipSlots.tooltip
+            : {
+                ...popupProps,
+                className: [
+                  responsiveButtonClasses.tooltip,
+                  popupProps?.className,
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+      }}
       title={title}
     >
       <span>
         <ResponsiveButtonRoot
           {...buttonProps}
+          aria-label={buttonProps["aria-label"] ?? title}
           className={[
             responsiveButtonClasses.root,
             responsiveButtonClasses.icon,
-          ].join(" ")}
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
           ownerState={ownerState}
           ref={ref}
         >

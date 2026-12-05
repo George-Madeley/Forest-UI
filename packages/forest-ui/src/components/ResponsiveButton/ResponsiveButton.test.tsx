@@ -75,6 +75,38 @@ describe("ResponsiveButton", () => {
       );
     });
 
+    it("names the icon button after the title", () => {
+      setViewportWidth(500);
+      renderWithProviders(
+        <ResponsiveButton breakpoint="md" icon={icon} title="Add device" />
+      );
+
+      expect(
+        screen.getByRole("button", { name: "Add device" })
+      ).toBeInTheDocument();
+    });
+
+    it("puts the tooltip class on the tooltip, not the wrapper", async () => {
+      setViewportWidth(500);
+      renderWithProviders(
+        <ResponsiveButton
+          breakpoint="md"
+          icon={icon}
+          slotProps={{ tooltip: { open: true } }}
+          title="Add device"
+        />
+      );
+
+      expect(
+        (await screen.findByRole("tooltip")).querySelector(
+          `.${responsiveButtonClasses.tooltip}`
+        )
+      ).not.toBeNull();
+      expect(screen.getByRole("button").parentElement).not.toHaveClass(
+        responsiveButtonClasses.tooltip
+      );
+    });
+
     it("passes slot props to the tooltip", async () => {
       setViewportWidth(500);
       renderWithProviders(
@@ -173,5 +205,25 @@ describe("ResponsiveButton", () => {
     );
 
     expect(screen.getByRole("button")).toHaveClass("MuiButton-outlined");
+  });
+
+  it.each([
+    ["above", 1000],
+    ["below", 500],
+  ])("keeps the consumer's className %s the breakpoint", (_, width) => {
+    setViewportWidth(width);
+    renderWithProviders(
+      <ResponsiveButton
+        breakpoint="md"
+        className="mine"
+        icon={icon}
+        title="Add device"
+      />
+    );
+
+    expect(screen.getByRole("button")).toHaveClass(
+      responsiveButtonClasses.root,
+      "mine"
+    );
   });
 });
