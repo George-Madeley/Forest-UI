@@ -174,6 +174,15 @@ describe("GeoMapCoordinates", () => {
     );
   });
 
+  it("passes the formatter longitudes in range exactly as they are", async () => {
+    /** Formats a position as its raw numbers. */
+    const formatter = vi.fn((lat: number, lng: number) => `${lat}|${lng}`);
+    /** The rendered readout, centred on [51.5, -0.12]. */
+    const { text } = await renderReadout({ formatter, showZoom: false });
+
+    expect(text()).toBe(`51.5|${-0.12}`);
+  });
+
   it("sits in the bottom-left corner by default", async () => {
     /** The rendered readout. */
     const { root } = await renderReadout();

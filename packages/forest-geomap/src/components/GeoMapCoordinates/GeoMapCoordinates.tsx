@@ -53,7 +53,9 @@ export interface GeoMapCoordinatesProps {
    */
   zoomLabel?: string;
   /**
-   * Formats the position instead of `format`, e.g. as MGRS.
+   * Formats the position instead of `format`, e.g. as MGRS. Longitudes
+   * outside -180 to 180 are wrapped into it first; others are passed as they
+   * are.
    */
   formatter?: (lat: number, lng: number) => ReactNode;
   /**
@@ -162,8 +164,12 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
   const decimalPlaces = themedProps.decimalPlaces ?? 4;
   /** Coordinate format. */
   const coordinateFormat = themedProps.format ?? "decimal";
-  /** Wraps a longitude into -180 to 180. */
-  const lng = view ? ((((view.lng + 180) % 360) + 360) % 360) - 180 : 0;
+  /** The longitude, wrapped into -180 to 180 only if it is outside it. */
+  const lng = !view
+    ? 0
+    : view.lng < -180 || view.lng > 180
+      ? ((((view.lng + 180) % 360) + 360) % 360) - 180
+      : view.lng;
 
   return (
     <GeoMapControl position={themedProps.position ?? "bottomleft"}>
