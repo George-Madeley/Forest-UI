@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -188,4 +189,40 @@ describe("CoordinateField", () => {
       "DDM" | undefined
     >();
   });
+});
+
+describe("CoordinateField accessibility", () => {
+  it.each(["decimal", "DDM", "DMS"] as const)(
+    "has no violations in the %s format",
+    async (format) => {
+      renderWithProviders(
+        format === "DMS" ? (
+          <CoordinateField
+            direction="lng"
+            format="DMS"
+            label="Longitude"
+            onChange={() => {}}
+            value={{ degrees: 3, minutes: 4, seconds: 5, cardinal: "W" }}
+          />
+        ) : format === "DDM" ? (
+          <CoordinateField
+            direction="lng"
+            format="DDM"
+            label="Longitude"
+            onChange={() => {}}
+            value={{ degrees: 3, minutes: 4.5, cardinal: "W" }}
+          />
+        ) : (
+          <CoordinateField
+            direction="lng"
+            label="Longitude"
+            onChange={() => {}}
+            value={{ degrees: 3.5, cardinal: "W" }}
+          />
+        )
+      );
+
+      await expectNoA11yViolations();
+    }
+  );
 });

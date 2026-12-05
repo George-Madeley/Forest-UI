@@ -1,6 +1,7 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -248,5 +249,21 @@ describe("ButtonDropdown", () => {
     expect(await screen.findAllByRole("menuitem")).toHaveLength(2);
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
+  });
+});
+
+describe("ButtonDropdown accessibility", () => {
+  it("has no violations when closed", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the menu open", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await userEvent.click(toggle());
+
+    await expectNoA11yViolations();
   });
 });

@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -145,6 +146,14 @@ describe("DashboardList", () => {
       dashboardListClasses.root,
       dashboardListClasses.sizeMedium
     );
+  });
+
+  it("renders every child of the list as a list item", () => {
+    renderList(navigation);
+
+    expect(
+      [...(rootList()?.children ?? [])].map((child) => child.tagName)
+    ).toEqual(["LI", "LI", "LI", "LI"]);
   });
 
   it("leaves out hidden pages and dynamic routes", () => {
@@ -386,5 +395,28 @@ describe("DashboardList", () => {
     });
 
     expect(rootList()).toHaveClass(dashboardListClasses.sizeSmall);
+  });
+
+  describe("accessibility", () => {
+    it("has no violations with the active page's parent expanded", async () => {
+      renderList(navigation, { pathname: "/devices/list" });
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations in the mini drawer", async () => {
+      renderList(navigation, { pathname: "/", drawerState: "mini" });
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with a mini drawer flyout open", async () => {
+      renderList(navigation, { pathname: "/", drawerState: "mini" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Devices" }));
+      expect(screen.getByText("List")).toBeInTheDocument();
+
+      await expectNoA11yViolations();
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -76,5 +77,21 @@ describe("ThemeSwitcher", () => {
     );
 
     expect(html).toContain('aria-label="Switch mode"');
+  });
+});
+
+describe("ThemeSwitcher accessibility", () => {
+  it("has no violations", async () => {
+    renderSwitcher();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the tooltip shown", async () => {
+    renderSwitcher({ themeMode: "dark" });
+    await userEvent.hover(screen.getByRole("button"));
+    await screen.findByRole("tooltip", {}, { timeout: 2000 });
+
+    await expectNoA11yViolations();
   });
 });

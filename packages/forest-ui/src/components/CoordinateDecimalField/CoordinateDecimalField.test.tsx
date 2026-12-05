@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -189,5 +190,49 @@ describe("CoordinateDecimalField", () => {
     expect(input.closest(`.${coordinateDecimalFieldClasses.root}`)).toHaveClass(
       "mine"
     );
+  });
+});
+
+describe("CoordinateDecimalField accessibility", () => {
+  it("has no violations", async () => {
+    renderWithProviders(
+      <CoordinateDecimalField
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 12.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when disabled", async () => {
+    renderWithProviders(
+      <CoordinateDecimalField
+        direction="lat"
+        disabled
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 12.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with an error and helper text", async () => {
+    renderWithProviders(
+      <CoordinateDecimalField
+        direction="lat"
+        error
+        helperText="Out of range"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 12.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
   });
 });

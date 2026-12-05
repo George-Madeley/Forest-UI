@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -169,5 +170,11 @@ describe("PromptDialog", () => {
 
     expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
     finish();
+  });
+
+  it("has no accessibility violations", async () => {
+    renderPrompt({ msg: "Name the device", title: "Rename" });
+
+    await expectNoA11yViolations();
   });
 });

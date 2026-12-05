@@ -107,7 +107,8 @@ density of each navigation row.
 
 ### Accessibility
 
-The drawer's navigation is a landmark named "Main navigation", and the children render inside a `<main>` landmark. The first element in the tab order is a "Skip to content" link, hidden
+The drawer's navigation is a landmark named "Main navigation", and on mobile, where the drawer opens over the page, the
+drawer is a modal dialog with the same name. The children render inside a `<main>` landmark. The first element in the tab order is a "Skip to content" link, hidden
 until it has keyboard focus, that moves focus past the app bar and navigation to the main content. Set `skipLinkText` to
 translate it.
 

@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -254,6 +255,16 @@ describe("DashboardLayout", () => {
     ).toHaveClass(dashboardLayoutClasses.navigationNav);
   });
 
+  it("names the mobile drawer's dialog", async () => {
+    renderLayout(400);
+
+    await userEvent.click(menuButton());
+
+    expect(
+      screen.getByRole("dialog", { name: "Main navigation" })
+    ).toBeInTheDocument();
+  });
+
   it("renders the content as the main landmark", () => {
     renderLayout(1200);
 
@@ -311,5 +322,32 @@ describe("DashboardLayout", () => {
     );
 
     await waitFor(() => expect(state()).toBe("desktop:mini"));
+  });
+
+  describe("accessibility", () => {
+    it("has no violations with the desktop drawer expanded", async () => {
+      renderLayout(1200, {
+        branding: { title: "Fleet", logo: <svg aria-hidden /> },
+      });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations as the mini rail", async () => {
+      renderLayout(1200, { defaultSidebarCollapsed: true });
+      await waitFor(() => expect(state()).toBe("desktop:mini"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with the mobile drawer open", async () => {
+      renderLayout(400);
+
+      await userEvent.click(menuButton());
+      expect(state()).toBe("mobile:expanded");
+
+      await expectNoA11yViolations();
+    });
   });
 });

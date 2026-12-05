@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import IconStatus from "./IconStatus";
 import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
@@ -252,5 +253,18 @@ describe("IconStatus", () => {
     expect(screen.getByTestId("status")).toBe(root());
     expect(root()).toHaveClass(iconStatusClasses.root, "mine");
     expect(root()).toHaveStyle({ opacity: "0.5" });
+  });
+
+  it("has no accessibility violations", async () => {
+    renderWithProviders(
+      <IconStatus
+        caption={["Last seen 5 minutes ago", "Battery 80%"]}
+        color="success"
+        heading="Online"
+        icon={icon}
+      />
+    );
+
+    await expectNoA11yViolations();
   });
 });

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -349,5 +350,46 @@ describe("CoordinateDdmField", () => {
 
     expect(degrees()).toHaveAttribute("id", "spot-degrees");
     expect(minutes()).toHaveAttribute("id", "spot-minutes");
+  });
+});
+
+describe("CoordinateDdmField accessibility", () => {
+  it("has no violations", async () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when disabled", async () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        disabled
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with an error and helper text", async () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        error
+        helperText="Out of range"
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
   });
 });

@@ -851,6 +851,12 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
               onClose={() => setDrawerExpanded(false)}
               open={drawerExpanded}
               ownerState={ownerState}
+              // On mobile the drawer is a modal dialog, which needs a name.
+              slotProps={
+                viewport === "mobile"
+                  ? { paper: { "aria-label": "Main navigation" } }
+                  : undefined
+              }
               sx={{
                 width: drawerExpanded
                   ? drawerExpandedWidth

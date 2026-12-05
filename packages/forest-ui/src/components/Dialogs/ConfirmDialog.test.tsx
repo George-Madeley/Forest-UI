@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -104,5 +105,11 @@ describe("ConfirmDialog", () => {
 
     expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
     finish();
+  });
+
+  it("has no accessibility violations", async () => {
+    renderConfirm({ msg: "Delete the device?", title: "Delete" });
+
+    await expectNoA11yViolations();
   });
 });

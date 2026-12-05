@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef, PropsWithChildren } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -158,5 +159,29 @@ describe("ToggleForm", () => {
     expect(root.querySelector(`.${toggleFormClasses.collapse}`)).toHaveClass(
       "my-collapse"
     );
+  });
+});
+
+describe("ToggleForm accessibility", () => {
+  it.each([
+    ["open", true],
+    ["closed", false],
+  ])("has no violations while %s", async (_, open) => {
+    renderWithProviders(
+      <ToggleForm
+        header={
+          <label>
+            <input defaultChecked={open} type="checkbox" /> Use a proxy
+          </label>
+        }
+        open={open}
+      >
+        <label>
+          Proxy URL <input type="url" />
+        </label>
+      </ToggleForm>
+    );
+
+    await expectNoA11yViolations();
   });
 });

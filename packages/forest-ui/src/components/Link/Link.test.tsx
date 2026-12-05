@@ -1,6 +1,7 @@
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   createTestRouter,
   fireEvent,
@@ -170,5 +171,11 @@ describe("Link", () => {
     fireEvent.click(link());
 
     expect(calls).toEqual(["onClick", "navigate"]);
+  });
+
+  it("has no accessibility violations", async () => {
+    renderRouted();
+
+    await expectNoA11yViolations();
   });
 });

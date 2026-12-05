@@ -3,6 +3,7 @@ import { createTheme } from "@mui/material/styles";
 import { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -253,5 +254,32 @@ describe("Account", () => {
     });
 
     expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+  });
+});
+
+describe("Account accessibility", () => {
+  it("has no violations when signed out", async () => {
+    renderAccount(<Account />);
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when signed in", async () => {
+    renderAccount(<Account />, { session });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the popover open", async () => {
+    renderAccount(
+      <Account>
+        <MenuItem>Settings</MenuItem>
+      </Account>,
+      { session }
+    );
+
+    await userEvent.click(avatarButton());
+
+    await expectNoA11yViolations();
   });
 });

@@ -100,7 +100,9 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
   behaviour that spans several units, such as a provider with its hooks and components.
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
   `setup.ts` loads jest-dom and stubs `matchMedia` and `ResizeObserver`; `render.tsx` has
-  `renderWithProviders` (MUI theme and a stub router) and `createTestRouter`.
+  `renderWithProviders` (MUI theme and a stub router) and `createTestRouter`. `axe.ts` (in both libraries) has
+  `expectNoA11yViolations`, which runs axe (`vitest-axe`) over the whole body, portals included, without the rules
+  jsdom can't evaluate (`color-contrast`) or an isolated render can't meet (landmarks, page heading).
 - GeoMap's `setup.ts` also loads `fake-indexeddb` for the offline tile store, and stubs `createSVGRect` so Leaflet draws
   shapes with SVG (jsdom can't draw on a canvas). Its `render.tsx` has `renderWithProviders` (theme only) and
   `renderMap`, which renders inside a `GeoMap` and returns `geoMap()` to read the map state. Mock `fetch` and

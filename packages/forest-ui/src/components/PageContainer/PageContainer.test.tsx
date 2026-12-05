@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -244,5 +245,28 @@ describe("PageContainer", () => {
     });
 
     expect(screen.queryByRole("heading")).toBeNull();
+  });
+});
+
+describe("PageContainer accessibility", () => {
+  it("has no violations with a title and breadcrumbs", async () => {
+    renderAt("/devices/42");
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with collapsed breadcrumbs", async () => {
+    renderAt("/", { breadcrumbs: crumbs, breadcrumbLimit: 2 });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with expanded breadcrumbs", async () => {
+    renderAt("/", { breadcrumbs: crumbs, breadcrumbLimit: 2 });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show all breadcrumbs" })
+    );
+
+    await expectNoA11yViolations();
   });
 });

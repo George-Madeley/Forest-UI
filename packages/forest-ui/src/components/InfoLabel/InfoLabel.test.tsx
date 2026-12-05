@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -252,5 +253,36 @@ describe("InfoLabel", () => {
     });
 
     expect(document.querySelector(`.${infoLabelClasses.stack}`)).toBeNull();
+  });
+
+  describe("accessibility", () => {
+    it("has no violations when closed", async () => {
+      renderWithProviders(
+        <InfoLabel info="Help text" label="Name">
+          <input aria-label="Name" />
+        </InfoLabel>
+      );
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with the alert open", async () => {
+      renderWithProviders(<InfoLabel info="Help text" label="Name" />);
+
+      await userEvent.click(showButton());
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with the tooltip open", async () => {
+      renderWithProviders(
+        <InfoLabel info="Tip text" label="Name" variant="tooltip" />
+      );
+
+      await userEvent.click(showButton());
+      await screen.findByRole("tooltip");
+
+      await expectNoA11yViolations();
+    });
   });
 });

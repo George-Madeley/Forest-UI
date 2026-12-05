@@ -181,7 +181,7 @@ const DashboardListRoot = styled("ul", {
  * Header/subheader text slot for section labels within the dashboard list, in the
  * theme's secondary text colour to set it apart from the pages.
  */
-const DashboardListHeader = styled("p", {
+const DashboardListHeader = styled("li", {
   name: dashboardListName,
   slot: "header",
 })<{ ownerState: DashboardListOwnerState }>(({ ownerState, theme }) => ({
@@ -461,18 +461,20 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
 
           if (navigationItem.kind === "divider") {
             return (
-              <DashboardListDivider
-                className={dashboardListClasses.divider}
-                key={`divider-${ownerState.depth}-${navigationItemIndex}`}
-                sx={{
-                  ...(dashboard.hasTransitions
-                    ? getDrawerSxTransitionMixin(
-                        dashboard.hasExpanded,
-                        "margin"
-                      )
-                    : {}),
-                }}
-              />
+              // Lists may only hold `li`s, and `<li role="separator">` no longer counts as one.
+              <li key={`divider-${ownerState.depth}-${navigationItemIndex}`}>
+                <DashboardListDivider
+                  className={dashboardListClasses.divider}
+                  sx={{
+                    ...(dashboard.hasTransitions
+                      ? getDrawerSxTransitionMixin(
+                          dashboard.hasExpanded,
+                          "margin"
+                        )
+                      : {}),
+                  }}
+                />
+              </li>
             );
           }
 

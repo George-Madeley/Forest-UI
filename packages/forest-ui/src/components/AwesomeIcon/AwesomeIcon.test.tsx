@@ -3,6 +3,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import AwesomeIcon from "./AwesomeIcon";
 import awesomeIconClasses, { awesomeIconName } from "./awesomeIconClasses";
@@ -107,5 +108,19 @@ describe("AwesomeIcon", () => {
     });
 
     expect(muiIcon()).toHaveClass("MuiSvgIcon-fontSizeSmall");
+  });
+});
+
+describe("AwesomeIcon accessibility", () => {
+  it("has no violations when decorative", async () => {
+    renderWithProviders(<AwesomeIcon icon={square} />);
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when labelled", async () => {
+    renderWithProviders(<AwesomeIcon icon={square} titleAccess="Square" />);
+
+    await expectNoA11yViolations();
   });
 });

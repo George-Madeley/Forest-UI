@@ -3,6 +3,7 @@ import { OptionsObject, SnackbarProvider, useSnackbar } from "notistack";
 import { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderHook,
@@ -149,5 +150,15 @@ describe("NotiAlert", () => {
     expect(
       (await screen.findByRole("alert")).closest(`.${notiAlertClasses.root}`)
     ).toHaveStyle({ marginTop: "7px" });
+  });
+
+  it("has no accessibility violations", async () => {
+    /** Queues a notification. */
+    const enqueue = renderSnackbar();
+
+    enqueue("Device saved", { variant: "success" });
+    await screen.findByRole("alert");
+
+    await expectNoA11yViolations();
   });
 });

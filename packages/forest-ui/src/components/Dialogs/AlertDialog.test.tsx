@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -80,5 +81,11 @@ describe("AlertDialog", () => {
 
     expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
     finish();
+  });
+
+  it("has no accessibility violations", async () => {
+    renderAlert({ msg: "Saved", title: "Done" });
+
+    await expectNoA11yViolations();
   });
 });

@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   fireEvent,
@@ -198,5 +199,18 @@ describe("ScrollToTop", () => {
     });
 
     expect(screen.getByRole("button")).toBeInTheDocument();
+  });
+});
+
+describe("ScrollToTop accessibility", () => {
+  afterEach(() => {
+    setScrollY(0);
+  });
+
+  it("has no violations when shown", async () => {
+    setScrollY(500);
+    renderWithProviders(<ScrollToTop />);
+
+    await expectNoA11yViolations();
   });
 });

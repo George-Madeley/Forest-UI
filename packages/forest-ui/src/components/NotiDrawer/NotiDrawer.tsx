@@ -132,14 +132,24 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
   const { committedNoti, toggleDrawerOpen, removeNoti } = useNoti();
   /** Prefix of the ids that link each Close button to its message. */
   const idPrefix = useId();
-  /** Drawer props; `className` and `onClose` are merged with the defaults. */
+  /** Id of the title, which names the drawer's dialog. */
+  const titleId = `${idPrefix}title`;
+  /**
+   * Drawer props; `className`, `onClose` and `slotProps.paper` are merged with
+   * the defaults.
+   */
   const {
     // eslint-disable-next-line react/prop-types
     className,
     // eslint-disable-next-line react/prop-types
     onClose,
+    // eslint-disable-next-line react/prop-types
+    slotProps,
     ...drawerProps
   } = props;
+  /** The consumer's `paper` slot props, as an object or a function. */
+  // eslint-disable-next-line react/prop-types
+  const paperSlotProps = slotProps?.paper;
 
   /**
    * Formats a notification's message payload for display in the drawer.
@@ -174,6 +184,16 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
       {...drawerProps}
       className={[notiDrawerClasses.root, className].filter(Boolean).join(" ")}
       onClose={onClose ?? (() => toggleDrawerOpen(false))}
+      slotProps={{
+        ...slotProps,
+        paper:
+          typeof paperSlotProps === "function"
+            ? (ownerState) => ({
+                "aria-labelledby": titleId,
+                ...paperSlotProps(ownerState),
+              })
+            : { "aria-labelledby": titleId, ...paperSlotProps },
+      }}
     >
       <NotiDrawerContainer className={notiDrawerClasses.container} spacing={1}>
         <NotiDrawerHeader className={notiDrawerClasses.header} direction="row">
@@ -187,6 +207,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
           </IconButton>
           <Typography
             className={notiDrawerClasses.title}
+            id={titleId}
             sx={{ width: "100%", textAlign: "center" }}
             variant="h6"
           >

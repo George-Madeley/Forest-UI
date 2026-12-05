@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   createTestRouter,
   fireEvent,
@@ -254,6 +255,14 @@ describe("DashboardItem", () => {
       expect(onClick).toHaveBeenCalledWith("item", parent);
     });
 
+    it("nests an expanded parent's children in a list item of their own", () => {
+      renderItem(parent, { props: { expanded: true } });
+
+      expect(
+        screen.getByText("Nested: 1").closest(".MuiCollapse-root")
+      ).toHaveProperty("tagName", "LI");
+    });
+
     it("hides a collapsed parent's children", () => {
       renderItem(parent);
 
@@ -372,5 +381,39 @@ describe("DashboardItem", () => {
     );
 
     expect(root()).toHaveClass(dashboardItemClasses.sizeSmall);
+  });
+});
+
+describe("DashboardItem accessibility", () => {
+  it("has no violations as a page in the expanded drawer", async () => {
+    renderItem(
+      { href: "/devices", title: "Device settings" },
+      { props: { selected: true } }
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations as an expanded parent", async () => {
+    renderItem(parent, { props: { expanded: true } });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations in the mini drawer", async () => {
+    renderItem(
+      { href: "/devices", title: "Device settings" },
+      { drawerState: "mini" }
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a mini drawer flyout open", async () => {
+    renderItem(parent, { drawerState: "mini" });
+
+    await userEvent.click(screen.getByRole("button"));
+
+    await expectNoA11yViolations();
   });
 });

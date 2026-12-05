@@ -1,5 +1,6 @@
 "use client";
 
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -7,7 +8,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
-import { ReactNode, SyntheticEvent, useId, useState } from "react";
+import { FormEvent, ReactNode, useId, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -66,6 +67,24 @@ export default function PromptDialog({
   const name = "input";
   /** Id prefix of the message and text field. */
   const id = useId();
+
+  /**
+   * Resolves the dialog with the submitted text value.
+   *
+   * @param event - Submit event of the form.
+   */
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      setLoading(true);
+      /** Submitted text, or an empty string when missing. */
+      const value = String(new FormData(event.currentTarget).get(name) ?? "");
+      await onClose(value);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <Dialog
       container={container}
@@ -73,66 +92,45 @@ export default function PromptDialog({
       maxWidth="xs"
       onClose={() => onClose(null)}
       open={open}
-      slotProps={{
-        paper: {
-          component: "form",
-          /**
-           * Resolves the dialog with the submitted text value.
-           *
-           * @param event - Form submit event from the paper element.
-           */
-          // `SyntheticEvent` rather than `SubmitEvent`, which only exists in
-          // @types/react 19.2 and later.
-          onSubmit: async (event: SyntheticEvent<HTMLDivElement>) => {
-            event.preventDefault();
-            try {
-              setLoading(true);
-              /** The paper, typed as a div but rendered as the form. */
-              const form = event.currentTarget;
-              if (!(form instanceof HTMLFormElement)) return;
-              /** Data of the submitted form. */
-              const formData = new FormData(form);
-              /** Submitted text, or an empty string when missing. */
-              const value = String(formData.get(name) ?? "");
-              await onClose(value);
-            } finally {
-              setLoading(false);
-            }
-          },
-        },
-      }}
     >
-      <DialogTitle>{payload.title ?? "Prompt"}</DialogTitle>
-      <DialogContent>
-        <DialogContentText id={`${id}-message`}>
-          {payload.msg}
-        </DialogContentText>
-        <TextField
-          autoFocus
-          fullWidth
-          id={`${id}-input`}
-          margin="dense"
-          name={name}
-          onChange={(event) => setInput(event.target.value)}
-          required
-          slotProps={{ htmlInput: { "aria-labelledby": `${id}-message` } }}
-          type="text"
-          value={input}
-          variant="standard"
-        />
-      </DialogContent>
-      <DialogActions>
-        <Button
-          disabled={!open}
-          loading={cancelBtnLoading}
-          onClick={handleCancelBtn}
-        >
-          {payload.cancelText ?? "Cancel"}
-        </Button>
-        <Button disabled={!open} loading={loading} type="submit">
-          {payload.okText ?? "Ok"}
-        </Button>
-      </DialogActions>
+      {/* Inside the paper: the paper has role="dialog", which a form can't take. */}
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ display: "contents" }}
+      >
+        <DialogTitle>{payload.title ?? "Prompt"}</DialogTitle>
+        <DialogContent>
+          <DialogContentText id={`${id}-message`}>
+            {payload.msg}
+          </DialogContentText>
+          <TextField
+            autoFocus
+            fullWidth
+            id={`${id}-input`}
+            margin="dense"
+            name={name}
+            onChange={(event) => setInput(event.target.value)}
+            required
+            slotProps={{ htmlInput: { "aria-labelledby": `${id}-message` } }}
+            type="text"
+            value={input}
+            variant="standard"
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button
+            disabled={!open}
+            loading={cancelBtnLoading}
+            onClick={handleCancelBtn}
+          >
+            {payload.cancelText ?? "Cancel"}
+          </Button>
+          <Button disabled={!open} loading={loading} type="submit">
+            {payload.okText ?? "Ok"}
+          </Button>
+        </DialogActions>
+      </Box>
     </Dialog>
   );
 }

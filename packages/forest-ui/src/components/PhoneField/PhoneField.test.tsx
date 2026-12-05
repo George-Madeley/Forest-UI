@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -225,5 +226,26 @@ describe("PhoneField", () => {
     expect(
       screen.getByRole("combobox", { name: "Country" })
     ).toBeInTheDocument();
+  });
+});
+
+describe("PhoneField accessibility", () => {
+  it("has no violations with a number", async () => {
+    renderControlled("+447911123456");
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the country list open", async () => {
+    renderControlled("");
+    await userEvent.click(screen.getByRole("combobox"));
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when disabled", async () => {
+    renderControlled("", { disabled: true });
+
+    await expectNoA11yViolations();
   });
 });

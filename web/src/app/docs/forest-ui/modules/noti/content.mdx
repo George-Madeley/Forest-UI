@@ -37,7 +37,8 @@ therefore, it is recommend to place the `NotiProvider` at the root of your app.
 
 On top of holding the Noti state, the `NotiProvider` also provides an in-built Noti drawer to house all of the committed
 Notis. The `useNoti` hook provides to means to toggle the open state of this drawer. Escape, a click on the backdrop
-and the close button all close it, and timestamps are shown in the user's locale.
+and the close button all close it, and timestamps are shown in the user's locale. Screen readers announce the drawer by
+its "Notifications" title.
 
 <DrawerExample />
 

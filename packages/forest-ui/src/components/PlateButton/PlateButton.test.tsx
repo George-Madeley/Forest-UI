@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -125,6 +126,24 @@ describe("PlateButton", () => {
     expect(button()).toBeDisabled();
   });
 
+  it("names the progress indicator after the button while loading", () => {
+    renderWithProviders(
+      <>
+        <PlateButton loading seed={0.3}>
+          Devices
+        </PlateButton>
+        <PlateButton id="sites" loading seed={0.3}>
+          Sites
+        </PlateButton>
+      </>
+    );
+
+    /** The two progress indicators. */
+    const [devices, sites] = screen.getAllByRole("progressbar");
+    expect(devices).toHaveAccessibleName("Devices");
+    expect(sites).toHaveAccessibleName("Sites");
+  });
+
   it("forwards the ref to the button", () => {
     /** Ref for the button. */
     const ref = createRef<HTMLButtonElement>();
@@ -179,5 +198,27 @@ describe("PlateButton", () => {
     );
 
     expect(button()).toHaveClass(plateButtonClasses.root, "mine");
+  });
+});
+
+describe("PlateButton accessibility", () => {
+  it("has no violations with an icon", async () => {
+    renderWithProviders(
+      <PlateButton icon={<svg />} seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations while loading", async () => {
+    renderWithProviders(
+      <PlateButton loading seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    await expectNoA11yViolations();
   });
 });

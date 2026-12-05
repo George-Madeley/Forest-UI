@@ -4,7 +4,7 @@ import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
-import { forwardRef, useState } from "react";
+import { forwardRef, useId, useState } from "react";
 
 import getMesh from "../../styles/getMesh";
 import plateButtonClasses, { plateButtonName } from "./plateButtonClasses";
@@ -138,7 +138,8 @@ const PlateButtonRoot = styled(Button, {
 
 /**
  * Renders a `Button` with a randomizable, colour-derived mesh background and
- * an optional large, faded watermark icon.
+ * an optional large, faded watermark icon. While `loading`, a large progress
+ * indicator named after the button replaces its content.
  */
 export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
   function PlateButton(inProps, ref) {
@@ -148,6 +149,8 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
     /** Seed used without a `seed` prop, picked once per mount. */
     // eslint-disable-next-line react/hook-use-state -- the seed never changes
     const [randomSeed] = useState(Math.random);
+    /** Fallback id, so the loading indicator can be named after the button. */
+    const fallbackId = useId();
 
     /** PlateButton-only props with defaults; `buttonProps` is forwarded to the `Button`. */
     const {
@@ -157,6 +160,8 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
       className,
       ...buttonProps
     } = props;
+    /** The button's id while loading, which names the loading indicator. */
+    const loadingId = buttonProps.id ?? fallbackId;
 
     /** Styling state passed to the styled slots. */
     const ownerState: PlateButtonOwnerState = {
@@ -171,7 +176,14 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
         className={[plateButtonClasses.root, className]
           .filter(Boolean)
           .join(" ")}
-        loadingIndicator={<CircularProgress color="inherit" size={50} />}
+        id={buttonProps.loading ? loadingId : buttonProps.id}
+        loadingIndicator={
+          <CircularProgress
+            aria-labelledby={loadingId}
+            color="inherit"
+            size={50}
+          />
+        }
         ownerState={ownerState}
         ref={ref}
         startIcon={icon}

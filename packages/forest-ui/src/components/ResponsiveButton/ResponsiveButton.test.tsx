@@ -2,6 +2,7 @@ import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
@@ -225,5 +226,27 @@ describe("ResponsiveButton", () => {
       responsiveButtonClasses.root,
       "mine"
     );
+  });
+});
+
+describe("ResponsiveButton accessibility", () => {
+  it("has no violations at or above the breakpoint", async () => {
+    setViewportWidth(1000);
+    renderWithProviders(
+      <ResponsiveButton breakpoint="md" icon={icon} title="Add device" />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations below the breakpoint, with the tooltip shown", async () => {
+    setViewportWidth(500);
+    renderWithProviders(
+      <ResponsiveButton breakpoint="md" icon={icon} title="Add device" />
+    );
+    await userEvent.hover(screen.getByRole("button"));
+    await screen.findByRole("tooltip");
+
+    await expectNoA11yViolations();
   });
 });

@@ -1,8 +1,10 @@
 import { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
+  render,
   renderHook,
   screen,
   userEvent,
@@ -260,5 +262,47 @@ describe("NotiDrawer", () => {
     expect(
       within(items()[0]).getByRole("button", { name: "Close" })
     ).toHaveAccessibleDescription("First");
+  });
+});
+
+describe("NotiDrawer dialog name", () => {
+  it("names the dialog after its title", () => {
+    renderDrawer();
+
+    expect(
+      screen.getByRole("dialog", { name: "Notifications" })
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["an object", { "data-testid": "paper" }],
+    ["a function", () => ({ "data-testid": "paper" })],
+  ])("keeps paper slot props given as %s", (_, paper) => {
+    render(
+      <NotiProvider disableNotiDrawer>
+        <NotiDrawer open slotProps={{ paper }} />
+      </NotiProvider>
+    );
+
+    expect(screen.getByTestId("paper")).toHaveAccessibleName("Notifications");
+  });
+});
+
+describe("NotiDrawer accessibility", () => {
+  it("has no violations when empty", async () => {
+    renderDrawer();
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with notifications", async () => {
+    /** The notification functions. */
+    const result = renderDrawer();
+    act(() => {
+      result.current.addNoti("Saved", { commit: true, variant: "success" });
+      result.current.addNoti("Failed", { commit: true, variant: "error" });
+    });
+
+    await expectNoA11yViolations();
   });
 });

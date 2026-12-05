@@ -3,6 +3,7 @@ import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import zxcvbn from "zxcvbn";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   fireEvent,
   renderWithProviders,
@@ -257,5 +258,36 @@ describe("PasswordField", () => {
     });
 
     expect(input()).toHaveAttribute("type", "text");
+  });
+});
+
+describe("PasswordField accessibility", () => {
+  it("has no violations with the password hidden", async () => {
+    renderWithProviders(
+      <PasswordField helperText="At least 8 characters" label="Password" />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with the password shown and its strength", async () => {
+    renderWithProviders(
+      <PasswordField
+        defaultValue="correct horse"
+        initialVisibility
+        label="Password"
+        showStrength
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with an error", async () => {
+    renderWithProviders(
+      <PasswordField error helperText="Too short" label="Password" />
+    );
+
+    await expectNoA11yViolations();
   });
 });

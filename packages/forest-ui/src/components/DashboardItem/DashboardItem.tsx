@@ -619,7 +619,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
         </DashboardItemRoot>
 
         {item.children && dashboard.drawerState !== "mini" && !isPopover ? (
-          <Collapse in={expanded} timeout="auto" unmountOnExit>
+          <Collapse component="li" in={expanded} timeout="auto" unmountOnExit>
             {renderNestedNavigation(item.children)}
           </Collapse>
         ) : null}

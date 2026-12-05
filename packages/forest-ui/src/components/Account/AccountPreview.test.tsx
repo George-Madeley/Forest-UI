@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import accountClasses from "./accountClasses";
 import AccountPreview from "./AccountPreview";
@@ -90,5 +91,32 @@ describe("AccountPreview", () => {
 
     expect(screen.getByText("A")).toHaveClass(accountClasses.avatar, "mine");
     expect(screen.getByText("A")).toHaveStyle({ width: "20px" });
+  });
+});
+
+describe("AccountPreview accessibility", () => {
+  it("has no violations when condensed", async () => {
+    renderWithProviders(
+      <AccountPreview
+        user={{ name: "Ada Lovelace", email: "ada@example.com" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations when expanded, with an image", async () => {
+    renderWithProviders(
+      <AccountPreview
+        user={{
+          name: "Ada Lovelace",
+          email: "ada@example.com",
+          image: "/ada.png",
+        }}
+        variant="expanded"
+      />
+    );
+
+    await expectNoA11yViolations();
   });
 });
