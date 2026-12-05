@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import {
   createMemoryRouter,
   Link,
@@ -247,6 +247,70 @@ describe("useBlocker with BlockerProvider", () => {
       const unsubscribe = useBlocker("a", always, resetAlways);
       return (
         <button onClick={unsubscribe} type="button">
+          Stop blocking
+        </button>
+      );
+    }
+    renderRouter(<Unsubscribing />);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Stop blocking" })
+    );
+    await navigate();
+
+    expect(pathname()).toBe("/other");
+  });
+
+  it("resets the router and reports the error when onBlock rejects", async () => {
+    /** Console errors, where the rejection is reported. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    /** Handler that fails once, then lets navigation through. */
+    const onBlock = vi
+      .fn<BlockerItem["onBlock"]>()
+      .mockRejectedValueOnce(new Error("save failed"))
+      .mockResolvedValue("proceed");
+    renderRouter(<Block condition={always} onBlock={onBlock} tag="a" />);
+
+    await navigate();
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        expect.anything(),
+        new Error("save failed")
+      )
+    );
+    expect(pathname()).toBe("/");
+
+    await navigate();
+
+    await waitFor(() => expect(pathname()).toBe("/other"));
+    error.mockRestore();
+  });
+
+  it("stays unsubscribed when re-rendered with inline handlers", async () => {
+    /**
+     * Registers a blocker with new handler functions on every render, with a
+     * button that unsubscribes it and re-renders.
+     *
+     * @returns The button.
+     */
+    function Unsubscribing() {
+      /** Number of clicks, which re-render the component. */
+      const [clicks, setClicks] = useState(0);
+      /** Removes the blocker. */
+      const unsubscribe = useBlocker(
+        "a",
+        () => true,
+        async () => "reset"
+      );
+      return (
+        <button
+          onClick={() => {
+            unsubscribe();
+            setClicks((count) => count + 1);
+          }}
+          type="button"
+          value={clicks}
+        >
           Stop blocking
         </button>
       );

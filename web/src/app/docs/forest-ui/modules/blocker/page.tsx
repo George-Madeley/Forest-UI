@@ -99,10 +99,17 @@ export default async function Page() {
                 event. If should return <Code>&quot;proceed&quot;</Code> if the
                 blocker should allow the navigation to proceed, or{" "}
                 <Code>&quot;reset&quot;</Code> if the block should reset but
-                prevent navigation.
+                prevent navigation. If it throws or rejects, the navigation is
+                reset and the error is logged to the console.
               </Typography>
             </BulletListItem>
           </List>
+          <Typography>
+            The latest <Code>condition</Code> and <Code>handler</Code> are
+            always used, so they can be inline functions. Calling the returned{" "}
+            <Code>unsubscribe</Code> removes the blocker until the component
+            remounts or the <Code>tag</Code> changes.
+          </Typography>
           <Alert severity="warning">
             <AlertTitle>Can only be using in CSR apps</AlertTitle>
             This module can only be used in client-side render application as

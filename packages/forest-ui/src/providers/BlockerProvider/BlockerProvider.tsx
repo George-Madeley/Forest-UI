@@ -88,6 +88,10 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
         const res = await onBlock(blocker.location);
         if (res === "proceed") blocker.proceed();
         else blocker.reset();
+      } catch (error) {
+        // Leaving the router blocked would stop all further navigation.
+        blocker.reset();
+        console.error("BlockerProvider: onBlock failed", error);
       } finally {
         handlingRef.current = false;
         blockerHandlerRef.current = null;
