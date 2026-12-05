@@ -16,7 +16,7 @@ export interface NavigationPageItemVisibility {
  * Defines how a page item should be considered active for the current pathname.
  *
  * - `"exact"`: active when pathname equals `href`.
- * - `"prefix"`: active when pathname starts with `href`.
+ * - `"prefix"`: active when pathname equals `href` or is nested below it.
  * - `RegExp`: active when regex matches pathname.
  * - `function`: fully custom matcher.
  */

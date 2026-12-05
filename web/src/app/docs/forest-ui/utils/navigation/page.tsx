@@ -259,7 +259,9 @@ export default async function Page() {
             <BulletListItem>
               <Typography>
                 <Code>&quot;prefix&quot;</Code> — active when the pathname
-                starts with the item&apos;s <Code>href</Code>.
+                equals the item&apos;s <Code>href</Code> or is nested below it,
+                so <Code>/devices</Code> is active for <Code>/devices/42</Code>{" "}
+                but not for <Code>/devices-old</Code>.
               </Typography>
             </BulletListItem>
             <BulletListItem>

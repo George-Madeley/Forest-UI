@@ -74,8 +74,9 @@ function matchSegments(
 /**
  * Checks whether a pathname matches a route.
  *
- * Static routes are compared by string equality (or `startsWith` when
- * `prefix` is set). Dynamic routes are compared segment by segment.
+ * Static routes are compared by string equality. With `prefix`, they also
+ * match pathnames nested below them, so `/devices` matches `/devices/42` but
+ * not `/devices-old`. Dynamic routes are compared segment by segment.
  *
  * @param href - Route, optionally containing dynamic segments.
  * @param pathname - Pathname to match.
@@ -84,7 +85,8 @@ function matchSegments(
  */
 export function matchesRoute(href: string, pathname: string, prefix = false) {
   if (!isDynamicRoute(href)) {
-    return prefix ? pathname.startsWith(href) : pathname === href;
+    if (pathname === href || !prefix) return pathname === href;
+    return pathname.startsWith(href.endsWith("/") ? href : `${href}/`);
   }
   return matchSegments(href, pathname, prefix) !== null;
 }

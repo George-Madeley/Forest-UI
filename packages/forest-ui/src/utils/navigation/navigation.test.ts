@@ -51,6 +51,13 @@ describe("matchesRoute", () => {
     expect(matchesRoute("/devices", "/devices/42", true)).toBe(true);
   });
 
+  it("respects segment boundaries when matching static prefixes", () => {
+    expect(matchesRoute("/devices", "/devices", true)).toBe(true);
+    expect(matchesRoute("/devices", "/devices-old", true)).toBe(false);
+    expect(matchesRoute("/devices/", "/devices/42", true)).toBe(true);
+    expect(matchesRoute("/", "/devices", true)).toBe(true);
+  });
+
   it("matches dynamic routes segment by segment", () => {
     expect(matchesRoute("/devices/:id", "/devices/42")).toBe(true);
     expect(matchesRoute("/devices/:id", "/devices/42/logs")).toBe(false);
