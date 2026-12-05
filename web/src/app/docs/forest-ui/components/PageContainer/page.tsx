@@ -138,7 +138,10 @@ export default async function Page() {
             Use <Code>breadcrumbLimit</Code> to show only the most recent
             breadcrumb items. When the limit is exceeded, earlier items are
             collapsed behind an overflow button that users can toggle to reveal
-            the full path.
+            the full path. A breadcrumb hidden by{" "}
+            <Code>hideLastBreadcrumb</Code> doesn&apos;t count towards the
+            limit. The last breadcrumb is marked as the current page for screen
+            readers.
           </Typography>
 
           <CodePreview code={breadcrumbsExample} language="tsx">

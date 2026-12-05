@@ -109,7 +109,8 @@ export interface PageContainerProps<TRoute extends string = string>
    *
    * @remarks
    * If the total number exceeds this value, leading breadcrumb items are hidden
-   * and can be toggled via the overflow button.
+   * and can be toggled via the overflow button. A breadcrumb hidden by
+   * `hideLastBreadcrumb` doesn't count.
    */
   breadcrumbLimit?: number;
 }
@@ -259,19 +260,21 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
     const resolvedTitle = props.title ?? activePage?.title ?? "";
 
     /**
+     * Breadcrumbs that can be shown, without the last one when it is hidden.
+     */
+    const visibleBreadcrumbs = props.hideLastBreadcrumb
+      ? resolvedBreadcrumbs.slice(0, -1)
+      : resolvedBreadcrumbs;
+
+    /**
      * Slice start index when breadcrumb collapsing is enabled.
      */
     const startIndex =
-      resolvedBreadcrumbs.length -
+      visibleBreadcrumbs.length -
       Math.min(
-        resolvedBreadcrumbs.length,
+        visibleBreadcrumbs.length,
         props.breadcrumbLimit ?? Number.MAX_VALUE
       );
-
-    /**
-     * Slice end index used to hide the final breadcrumb when requested.
-     */
-    const endIndex = props.hideLastBreadcrumb ? -1 : undefined;
 
     /**
      * Shared owner state used by styled component slots.
@@ -292,11 +295,21 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
         ref={ref}
         sx={props.sx}
       >
-        <PageContainerContent className={pageContainerClasses.content}>
+        <PageContainerContent
+          {...props.slotProps?.content}
+          className={[
+            pageContainerClasses.content,
+            props.slotProps?.content?.className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
           {!props.hideBreadcrumbs && (
             <Breadcrumbs>
               {startIndex > 0 && (
                 <Button
+                  aria-expanded={showBreadcrumbs}
+                  aria-label="Show all breadcrumbs"
                   color="inherit"
                   onClick={() => setShowBreadcrumbs((prev) => !prev)}
                   sx={{ minWidth: "unset", p: "unset", px: 0.5 }}
@@ -306,10 +319,15 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
                 </Button>
               )}
 
-              {resolvedBreadcrumbs
-                .slice(showBreadcrumbs ? 0 : startIndex, endIndex)
-                .map((item, index) => (
+              {visibleBreadcrumbs
+                .slice(showBreadcrumbs ? 0 : startIndex)
+                .map((item, index, shown) => (
                   <Link
+                    aria-current={
+                      !props.hideLastBreadcrumb && index === shown.length - 1
+                        ? "page"
+                        : undefined
+                    }
                     color="inherit"
                     component={ForestLink}
                     href={resolveRoute(item.href, pathname)}
@@ -343,22 +361,24 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
               </Typography>
             ) : null}
 
-            {props.slots?.toolbar ?? (
-              <PageContainerToolbar
-                className={pageContainerClasses.toolbar}
-                ownerState={ownerState}
-              />
-            )}
+            <PageContainerToolbar
+              className={pageContainerClasses.toolbar}
+              ownerState={ownerState}
+            >
+              {props.slots?.toolbar}
+            </PageContainerToolbar>
           </PageContainerHeader>
         </PageContainerContent>
 
         <PageContainerBody
+          {...props.slotProps?.body}
           className={[
             pageContainerClasses.body,
-            props.slotProps?.body?.className ?? "",
-          ].join(" ")}
+            props.slotProps?.body?.className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
           ownerState={ownerState}
-          {...props.slotProps?.body}
         >
           {props.children}
         </PageContainerBody>

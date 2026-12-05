@@ -128,10 +128,15 @@ describe("PageContainer", () => {
     renderAt("/", { breadcrumbs: crumbs, breadcrumbLimit: 2 });
     expect(breadcrumbTexts()).toEqual(["C", "D"]);
 
-    await userEvent.click(screen.getByRole("button", { name: "..." }));
-    expect(breadcrumbTexts()).toEqual(["A", "B", "C", "D"]);
+    /** The button that expands the collapsed breadcrumbs. */
+    const expand = screen.getByRole("button", { name: "Show all breadcrumbs" });
+    expect(expand).toHaveAttribute("aria-expanded", "false");
 
-    await userEvent.click(screen.getByRole("button", { name: "..." }));
+    await userEvent.click(expand);
+    expect(breadcrumbTexts()).toEqual(["A", "B", "C", "D"]);
+    expect(expand).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(expand);
     expect(breadcrumbTexts()).toEqual(["C", "D"]);
   });
 
@@ -141,12 +146,50 @@ describe("PageContainer", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("renders the toolbar slot in the header", () => {
+  it("renders the toolbar slot inside the header's toolbar", () => {
     renderAt("/", { slots: { toolbar: <button type="button">Add</button> } });
+    /** The element wrapping the toolbar content. */
+    const toolbar = screen.getByRole("button", { name: "Add" }).parentElement;
 
-    expect(
-      screen.getByRole("button", { name: "Add" }).parentElement
-    ).toHaveClass(pageContainerClasses.header);
+    expect(toolbar).toHaveClass(pageContainerClasses.toolbar);
+    expect(toolbar?.parentElement).toHaveClass(pageContainerClasses.header);
+  });
+
+  it("passes slotProps.content to the content wrapper", () => {
+    renderAt("/", { slotProps: { content: { id: "page-content" } } });
+
+    expect(document.getElementById("page-content")).toHaveClass(
+      pageContainerClasses.content
+    );
+  });
+
+  it("keeps the body class next to slotProps.body.className", () => {
+    renderAt("/", { slotProps: { body: { className: "mine" } } });
+
+    expect(screen.getByText("Body").parentElement).toHaveClass(
+      pageContainerClasses.body,
+      "mine"
+    );
+  });
+
+  it("marks the last breadcrumb as the current page", () => {
+    renderAt("/", { breadcrumbs: crumbs });
+    /** The breadcrumb links. */
+    const links = screen.getAllByRole("link");
+
+    expect(links.at(-1)).toHaveAttribute("aria-current", "page");
+    expect(links[0]).not.toHaveAttribute("aria-current");
+  });
+
+  it("counts only visible breadcrumbs against the limit", () => {
+    renderAt("/", {
+      breadcrumbs: crumbs,
+      breadcrumbLimit: 3,
+      hideLastBreadcrumb: true,
+    });
+
+    expect(breadcrumbTexts()).toEqual(["A", "B", "C"]);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("passes props to the body", () => {
