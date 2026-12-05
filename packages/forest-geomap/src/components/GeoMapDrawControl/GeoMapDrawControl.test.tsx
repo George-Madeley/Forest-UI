@@ -66,6 +66,15 @@ describe("GeoMapDrawControl", () => {
     ).toEqual(["Draw circle", "Draw polygon"]);
   });
 
+  it("moves focus to the map when a tool is chosen, ready for its keys", async () => {
+    /** The rendered control. */
+    const { geoMap } = await renderDraw({ showDeleteVertex: false });
+
+    click(button("Draw polygon"));
+
+    expect(geoMap().map?.getContainer()).toHaveFocus();
+  });
+
   it("chooses a tool, switches tools, and stops drawing", async () => {
     /** The rendered control. */
     const { geoMap } = await renderDraw();

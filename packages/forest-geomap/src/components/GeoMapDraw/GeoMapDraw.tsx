@@ -80,7 +80,9 @@ const toTuple = (position: LatLng): GeoMapPosition => [
  *   finish.
  * - Polyline: click each point; click the last point or press Enter to finish.
  *
- * Right-click or Backspace removes the last point. Escape cancels.
+ * Right-click or Backspace removes the last point. Escape cancels. While the
+ * map has focus, Space adds a point at the map's centre, so shapes can be
+ * drawn from the keyboard by panning with the arrow keys.
  */
 export default function GeoMapDraw(inProps: GeoMapDrawProps) {
   /** Props merged with theme default props. */
@@ -163,11 +165,9 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
 
     /**
      * Adds a point, or finishes the shape.
-     * @param event - The map click.
+     * @param position - Where the point goes.
      */
-    const onClick = (event: LeafletMouseEvent) => {
-      /** Clicked position. */
-      const position = event.latlng;
+    const addPoint = (position: LatLng) => {
       if (drawMode === "circle" || drawMode === "rectangle") {
         if (points.length === 0) {
           setPoints([position]);
@@ -219,6 +219,12 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
       setPoints(next);
     };
 
+    /**
+     * Adds a point where the map was clicked.
+     * @param event - The map click.
+     */
+    const onClick = (event: LeafletMouseEvent) => addPoint(event.latlng);
+
     /** Removes the last point. */
     const undo = () => setPoints((prev) => prev.slice(0, -1));
     /**
@@ -235,6 +241,11 @@ export default function GeoMapDraw(inProps: GeoMapDrawProps) {
         undo();
       } else if (key === "Enter") {
         finishPath(points);
+      } else if (key === " ") {
+        // Keyboard users pan with the arrow keys and add the point at the
+        // centre.
+        event.originalEvent.preventDefault();
+        addPoint(map.getCenter());
       }
     };
 

@@ -140,7 +140,7 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
     name: geoMapDrawControlName,
   });
   /** Shared map state. */
-  const { drawMode, setDrawMode, selectedVertex, deleteSelectedVertex } =
+  const { map, drawMode, setDrawMode, selectedVertex, deleteSelectedVertex } =
     useGeoMap();
   /** Button labels. */
   const labels = { ...defaultLabels, ...themedProps.labels };
@@ -178,7 +178,11 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
         <ToggleButtonGroup
           disabled={disabled}
           exclusive
-          onChange={(_, mode: GeoMapDrawMode | null) => setDrawMode(mode)}
+          onChange={(_, mode: GeoMapDrawMode | null) => {
+            setDrawMode(mode);
+            // The drawing keys work while the map has focus.
+            if (mode) map?.getContainer().focus();
+          }}
           orientation={orientation}
           size="small"
           value={drawMode}

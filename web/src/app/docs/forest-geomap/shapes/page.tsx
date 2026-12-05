@@ -131,6 +131,14 @@ export default async function Page() {
                 the shape, and a second Escape stops drawing.
               </Typography>
             </BulletListItem>
+            <BulletListItem>
+              <Typography>
+                From the keyboard: choosing a tool in{" "}
+                <Code>GeoMapDrawControl</Code> moves focus to the map. Pan with
+                the arrow keys and press Space to add a point at the centre of
+                the map.
+              </Typography>
+            </BulletListItem>
           </List>
           <Typography>
             <Code>GeoMapFitBoundsControl</Code> (or{" "}

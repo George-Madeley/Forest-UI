@@ -231,6 +231,37 @@ describe("GeoMapDraw", () => {
       );
     });
 
+    it("adds a vertex at the map's centre with Space", async () => {
+      /** The rendered drawing layer. */
+      const { press, map, onCreate } = await renderDraw("polygon");
+      for (const center of [
+        [51.5, -0.2],
+        [51.6, -0.1],
+        [51.5, 0],
+      ] satisfies [number, number][]) {
+        act(() => {
+          map().setView(center, 10, { animate: false });
+        });
+        press(" ");
+      }
+
+      press("Enter");
+
+      expect(onCreate).toHaveBeenCalledOnce();
+      /** The drawn polygon's vertices, rounded. */
+      const positions = onCreate.mock.lastCall![0].positions.map(
+        ([lat, lng]: [number, number]) => [
+          Math.round(lat * 10) / 10,
+          Math.round(lng * 10) / 10,
+        ]
+      );
+      expect(positions).toEqual([
+        [51.5, -0.2],
+        [51.6, -0.1],
+        [51.5, 0],
+      ]);
+    });
+
     it("can't be finished with fewer than minVertices vertices", async () => {
       /** The rendered drawing layer. */
       const { click, press, onCreate, vertices } = await renderDraw("polygon", {
