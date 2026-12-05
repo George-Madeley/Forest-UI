@@ -41,8 +41,9 @@ export default async function Page() {
             </BulletListItem>
             <BulletListItem>
               <Typography>
-                <Code>retires</Code> is the max number of attempts to retry the
-                given <Code>fn</Code> until giving up.
+                <Code>retries</Code> is the max number of attempts to retry the
+                given <Code>fn</Code> until giving up. <Code>fn</Code> is always
+                called at least once, even when it is less than 1.
               </Typography>
             </BulletListItem>
             <BulletListItem>

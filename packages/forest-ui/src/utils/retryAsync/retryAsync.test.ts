@@ -55,6 +55,20 @@ describe("retryAsync", () => {
     expect(fn).toHaveBeenCalledTimes(3);
   });
 
+  it.each([0, -1, NaN])(
+    "makes one attempt when retries is %s",
+    async (retries) => {
+      /** Function that always fails. */
+      const failing = failingTimes(Infinity);
+      /** Function that succeeds at once. */
+      const succeeding = failingTimes(0);
+
+      await expect(retryAsync(failing, retries)).rejects.toThrow("failure 1");
+      expect(failing).toHaveBeenCalledTimes(1);
+      await expect(retryAsync(succeeding, retries)).resolves.toBe("ok");
+    }
+  );
+
   it("resolves falsy results other than undefined", async () => {
     await expect(retryAsync(async () => 0)).resolves.toBe(0);
     await expect(retryAsync(async () => null)).resolves.toBeNull();
