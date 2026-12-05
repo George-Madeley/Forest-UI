@@ -69,6 +69,8 @@ export default async function Page() {
           <Typography>
             The menu is as wide as the button, or as wide as its longest label,
             whichever is larger. It opens from the right edge of the button.
+            Escape closes it and returns focus to the toggle, which reports
+            whether the menu is open with <Code>aria-expanded</Code>.
           </Typography>
         </Stack>
         <Stack spacing={2}>

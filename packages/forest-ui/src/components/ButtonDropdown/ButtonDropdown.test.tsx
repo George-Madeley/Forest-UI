@@ -205,4 +205,48 @@ describe("ButtonDropdown", () => {
 
     expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
   });
+
+  it("closes the menu on Escape and returns focus to the toggle", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await userEvent.click(toggle());
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(toggle()).toHaveFocus();
+  });
+
+  it("exposes the menu state on the toggle", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(toggle());
+
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
+    expect(toggle()).toHaveAttribute(
+      "aria-controls",
+      (await screen.findByRole("menu")).id
+    );
+  });
+
+  it("renders options that share a label", async () => {
+    /** Console errors, such as React's duplicate key warning. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWithProviders(
+      <ButtonDropdown
+        options={[
+          { label: "Copy", icon: <span>C</span>, onSelect: vi.fn() },
+          { label: "Copy", icon: <span>C</span>, onSelect: vi.fn() },
+        ]}
+      />
+    );
+
+    await userEvent.click(toggle());
+
+    expect(await screen.findAllByRole("menuitem")).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 });

@@ -19,7 +19,7 @@ import {
 } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { ReactNode, useState } from "react";
+import { ReactNode, useId, useRef, useState } from "react";
 
 import buttonDropdownClasses, {
   buttonDropdownName,
@@ -234,6 +234,10 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   /** The root group, which the menu is anchored to and sized by. */
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  /** Id of the menu, referenced by the toggle. */
+  const menuId = useId();
+  /** The toggle, which gets focus back when Escape closes the menu. */
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   /** The option the main button runs, falling back to the first. */
   const current = options[selected] ?? options[0];
@@ -292,11 +296,14 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
           mainButton
         )}
         <ButtonDropdownToggle
+          aria-controls={menuOpen ? menuId : undefined}
+          aria-expanded={menuOpen}
           aria-haspopup="menu"
           aria-label="More options"
           className={buttonDropdownClasses.toggle}
           disabled={disabled}
           onClick={() => setMenuOpen((open) => !open)}
+          ref={toggleRef}
         >
           <ArrowDropDownIcon />
         </ButtonDropdownToggle>
@@ -313,12 +320,22 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
           <Grow {...TransitionProps}>
             <Paper>
               <ClickAwayListener onClickAway={() => setMenuOpen(false)}>
-                <MenuList autoFocusItem>
+                <MenuList
+                  autoFocusItem
+                  id={menuId}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape") return;
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    toggleRef.current?.focus();
+                  }}
+                >
                   {options.map((option, index) => (
                     <ButtonDropdownMenuItem
                       className={buttonDropdownClasses.menuItem}
                       disabled={option.disabled}
-                      key={option.label}
+                      // Labels may repeat; options have no other identity.
+                      key={index}
                       onClick={() => choose(index)}
                       selected={index === selected}
                     >
