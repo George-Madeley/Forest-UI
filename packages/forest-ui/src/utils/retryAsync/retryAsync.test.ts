@@ -60,6 +60,14 @@ describe("retryAsync", () => {
     await expect(retryAsync(async () => null)).resolves.toBeNull();
   });
 
+  it("resolves with undefined when fn resolves to undefined", async () => {
+    /** Function that succeeds without a result. */
+    const fn = vi.fn(async () => undefined);
+
+    await expect(retryAsync(fn)).resolves.toBeUndefined();
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
   it("waits delayMs between failed attempts", async () => {
     vi.useFakeTimers();
     /** Function that fails once, then succeeds. */

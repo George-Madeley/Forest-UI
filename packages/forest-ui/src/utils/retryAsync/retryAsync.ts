@@ -15,12 +15,9 @@ export default async function retryAsync<T>(
 ): Promise<T> {
   /** Number of failed attempts so far. */
   let attempt = 0;
-  /** Result of the first successful attempt; `undefined` until one succeeds. */
-  let res: T | undefined = undefined;
   while (attempt < retries) {
     try {
-      res = await fn();
-      break;
+      return await fn();
     } catch (error) {
       attempt++;
       if (attempt === retries) throw error;
@@ -29,10 +26,5 @@ export default async function retryAsync<T>(
       }
     }
   }
-  if (res !== undefined) {
-    return res;
-  } else {
-    // This line should never be reached, but TypeScript requires a return or throw
-    throw new Error("retryAsync: Unexpected execution path");
-  }
+  throw new Error("retryAsync: Unexpected execution path");
 }
