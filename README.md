@@ -18,19 +18,14 @@ To build from source, clone the repo and run the following:
 
 ## Publishing a release by hand
 
-CI only publishes the packages to npmjs.org when the workflow's `publish` input is ticked. To publish a release that was made without it, check out its tag (e.g. `v2.1.0`) and publish from there:
+CI only publishes the packages to npmjs.org when the workflow's `publish` input is ticked. To publish a release that was made without it, run this with an npm token in `NPM_TOKEN`:
 
 ```bash
-git worktree add ../pub <tag> && cd ../pub
-yarn install --immutable
-yarn workspaces foreach -Ap --topological-dev --exclude web run build
-cp CHANGELOG.md packages/forest-ui-claude/
-NPM_TOKEN=<npm token> \
-  yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag latest
-cd - && git worktree remove ../pub
+git fetch --tags
+NPM_TOKEN=<npm token> yarn publish:tag v2.1.0
 ```
 
-For a `develop` prerelease, use `--tag develop` instead of `--tag latest`.
+It builds the tag in a temporary git worktree and publishes every non-private workspace from there. A prerelease tag such as `v2.1.0-develop.1` goes out under its channel (`develop`); any other under `latest`. Pass `--dist-tag <name>` to choose one, or `--dry-run` to pack the packages without publishing.
 
 ## Documentation
 

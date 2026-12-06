@@ -125,14 +125,14 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 - Commit scopes: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Use the `breaking` type for changes that break consumers of a published package; semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor).
 - semantic-release handles versioning and the changelog. Don't bump versions by hand. Before its release commit and
-  tag, it publishes `@forest/ui`, `@forest/geomap` and `@forest/ui-claude` (every non-private workspace) to the npm registry
-  (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`), with the token
-  from the `NPM_TOKEN` secret; `develop` releases go out under the `develop` tag. It only
-  publishes when `PUBLISH` is `true` (the CI workflow's `publish` input, off by default); unset or anything else
-  releases without publishing. Keep any new workspace that mustn't be published `private`. The config is `release.config.ts`; its local plugin
-  `scripts/semantic-release-github.ts` then creates the GitHub release from `GITHUB_TOKEN` (`contents: write`), and
-  skips it with a warning when the token isn't set. Node runs it by stripping types: Node built-ins and erasable
-  syntax only.
+  tag, it publishes `@forest/ui`, `@forest/geomap` and `@forest/ui-claude` (every non-private workspace) to the npm
+  registry (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`),
+  with the token from the `NPM_TOKEN` secret; `develop` releases go out under the `develop` tag.
+  It only publishes when `PUBLISH` is `true` (the CI workflow's `publish` input, off by default); unset or anything else
+  releases without publishing. Keep any new workspace that mustn't be published `private`. The config is
+  `release.config.ts`; its local plugin `scripts/semantic-release-github.ts` then creates the GitHub release from
+  `GITHUB_TOKEN` (`contents: write`), and skips it with a warning when the token isn't set. Node runs it by stripping
+  types: Node built-ins and erasable syntax only.
 
 ## Response style
 
