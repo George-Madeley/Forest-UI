@@ -1,3 +1,5 @@
+import type { Options } from "semantic-release";
+
 export default {
   branches: ["release", { name: "develop", prerelease: true }],
   plugins: [
@@ -48,10 +50,6 @@ export default {
         verifyReleaseCmd: "echo ${nextRelease.version} > .release-version",
         prepareCmd:
           "ts-node ./scripts/sync-versions ${nextRelease.version} && ts-node ./scripts/sync-issue-templates ${nextRelease.version} && yarn install --no-immutable",
-        // Runs after the release commit and tag. The plugin package ships the
-        // changelog, which only now has this release's notes.
-        publishCmd:
-          "cp CHANGELOG.md packages/forest-ui-claude/CHANGELOG.md && yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag ${nextRelease.channel || 'latest'}",
       },
     ],
     [
@@ -62,10 +60,14 @@ export default {
     ],
     "@semantic-release/changelog",
     [
-      // Fixes to lint issues from the generated changelog
+      // Fixes to lint issues from the generated changelog, then publishes. It
+      // publishes in prepare, before the git plugin commits, so a failed
+      // publish leaves no release commit or tag. The plugin package ships the
+      // changelog, which only now has this release's notes.
       "@semantic-release/exec",
       {
-        prepareCmd: "yarn lint:fix",
+        prepareCmd:
+          "yarn lint:fix && cp CHANGELOG.md packages/forest-ui-claude/CHANGELOG.md && yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag ${nextRelease.channel || 'latest'}",
       },
     ],
     [
@@ -85,5 +87,6 @@ export default {
           "chore(release): ${nextRelease.version}\n\n${nextRelease.notes}",
       },
     ],
+    "./scripts/semantic-release-github.ts",
   ],
-};
+} satisfies Options;
