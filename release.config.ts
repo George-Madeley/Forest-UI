@@ -1,5 +1,8 @@
 import type { Options } from "semantic-release";
 
+/** Publishes the packages only when PUBLISH is "true"; unset or anything else skips it. */
+const publish = process.env.PUBLISH === "true";
+
 export default {
   branches: ["release", { name: "develop", prerelease: true }],
   plugins: [
@@ -66,8 +69,15 @@ export default {
       // changelog, which only now has this release's notes.
       "@semantic-release/exec",
       {
-        prepareCmd:
-          "yarn lint:fix && cp CHANGELOG.md packages/forest-ui-claude/CHANGELOG.md && yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag ${nextRelease.channel || 'latest'}",
+        prepareCmd: [
+          "yarn lint:fix",
+          ...(publish
+            ? [
+                "cp CHANGELOG.md packages/forest-ui-claude/CHANGELOG.md",
+                "yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag ${nextRelease.channel || 'latest'}",
+              ]
+            : ["echo 'PUBLISH is not true: not publishing the packages'"]),
+        ].join(" && "),
       },
     ],
     [

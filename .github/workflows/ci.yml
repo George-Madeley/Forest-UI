@@ -5,6 +5,11 @@ on:
     branches: [release, develop]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages to npmjs.org when releasing
+        type: boolean
+        default: false
 
 permissions:
   contents: write # to push the release commit and tag, and create the GitHub release
@@ -79,10 +84,11 @@ jobs:
           name: docker-image
           path: forest_ui-*-docker.tar.gz
 
-      # An npm automation token, to publish to npmjs.org.
+      # The npm token is only passed when publishing, with an npm automation token in NPM_TOKEN.
       - name: Release
         if: github.event_name != 'pull_request'
         run: yarn release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PUBLISH: ${{ inputs.publish && 'true' || 'false' }}
+          NPM_TOKEN: ${{ inputs.publish && secrets.NPM_TOKEN || '' }}

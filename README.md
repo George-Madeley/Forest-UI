@@ -16,6 +16,22 @@ To build from source, clone the repo and run the following:
   yarn build
 ```
 
+## Publishing a release by hand
+
+CI only publishes the packages to npmjs.org when the workflow's `publish` input is ticked. To publish a release that was made without it, check out its tag (e.g. `v2.1.0`) and publish from there:
+
+```bash
+git worktree add ../pub <tag> && cd ../pub
+yarn install --immutable
+yarn workspaces foreach -Ap --topological-dev --exclude web run build
+cp CHANGELOG.md packages/forest-ui-claude/
+NPM_TOKEN=<npm token> \
+  yarn workspaces foreach -A --no-private --topological npm publish --tolerate-republish --tag latest
+cd - && git worktree remove ../pub
+```
+
+For a `develop` prerelease, use `--tag develop` instead of `--tag latest`.
+
 ## Documentation
 
 The repo comes with a custom made documentation website which can be found here: [Documentation](https://github.com/George-Madeley/Forest-UI)
