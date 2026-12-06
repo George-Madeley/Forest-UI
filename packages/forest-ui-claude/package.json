@@ -19,7 +19,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.build.json && tsx scripts/generatePluginDocs.ts && cp ../../CHANGELOG.md CHANGELOG.md",
     "clean": "rm -rf dist CHANGELOG.md skills/*/references",

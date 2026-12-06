@@ -3,8 +3,8 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@forest/geomap": "workspace:^2.0.0",
-    "@forest/ui": "workspace:^2.0.0",
+    "@forest/geomap": "workspace:^2.1.0",
+    "@forest/ui": "workspace:^2.1.0",
     "@fortawesome/fontawesome-svg-core": "^7.2.0",
     "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@fortawesome/react-fontawesome": "^3.2.0",
@@ -85,5 +85,5 @@
     "typecheck": "tsc -p ./tsconfig.json --noEmit"
   },
   "type": "module",
-  "version": "2.0.0"
+  "version": "2.1.0"
 }
