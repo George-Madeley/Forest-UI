@@ -1,5 +1,10 @@
 {
   "extends": "../../tsconfig.node.json",
-  "include": ["scripts", "vite.config.ts", "vitest.config.ts"],
+  "include": [
+    "scripts",
+    "tests/accessibility.test.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ],
   "exclude": ["src"]
 }
