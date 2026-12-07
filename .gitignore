@@ -42,3 +42,6 @@ next-env.d.ts
 # Upcoming version written by `yarn release --dry-run`
 .release-version
 .playwright-mcp/
+
+# review
+.review/
