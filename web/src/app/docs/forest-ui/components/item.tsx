@@ -7,6 +7,8 @@ import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { buttonDropdownNavItem } from "./ButtonDropdown/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { dashboardLayoutNavItem } from "./DashboardLayout/item";
+import { fileButtonNavItem } from "./FileButton/item";
+import { fileDropZoneNavItem } from "./FileDropZone/item";
 import { iconsNavItem } from "./Icons/item";
 import { iconStatusNavItem } from "./IconStatus/item";
 import ComponentsIllustration from "./illustration";
@@ -31,6 +33,8 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     awesomeIconNavItem,
     coordinateFieldNavItem,
     dashboardLayoutNavItem,
+    fileButtonNavItem,
+    fileDropZoneNavItem,
     iconsNavItem,
     iconStatusNavItem,
     infoLabelNavItem,

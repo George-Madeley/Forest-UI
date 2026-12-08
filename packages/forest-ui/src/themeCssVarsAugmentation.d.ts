@@ -7,6 +7,8 @@ import type {} from "./components/CoordinateField/coordinateFieldOverrides";
 import type {} from "./components/DashboardItem/dashboardItemOverrides";
 import type {} from "./components/DashboardLayout/dashboardLayoutOverrides";
 import type {} from "./components/DashboardList/dashboardListOverrides";
+import type {} from "./components/FileButton/fileButtonOverrides";
+import type {} from "./components/FileDropZone/fileDropZoneOverrides";
 import type {} from "./components/IconStatus/iconStatusOverrides";
 import type {} from "./components/InfoLabel/infoLabelOverrides";
 import type {} from "./components/NotiAlert/notiAlertOverrides";

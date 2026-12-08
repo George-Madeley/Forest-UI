@@ -1,0 +1,44 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FileButton-usage?example";
+
+# FileButton
+
+<MuiEnhancedChip
+  componentName="FileButton"
+  overridePath="/components/FileButton/fileButtonOverrides"
+/>
+
+`FileButton` is a MUI `Button` that opens the browser's file picker and calls `onFiles` with the picked files. Its
+`<input type="file">` is hidden, so the button keeps its look and keyboard use.
+
+## API
+
+### Usage
+
+Read the files you get with the browser's `File` methods, such as `file.text()`. This example imports a JSON config.
+
+<UsageExample />
+
+| Prop       | Type                      | Default | Description                                                                                              |
+| ---------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `onFiles`  | `(files: File[]) => void` |         | Called with the picked files; not called when the picker is cancelled                                    |
+| `accept`   | `string`                  |         | The file types the picker offers: extensions (`.json`), MIME types or wildcards (`image/*`), with commas |
+| `multiple` | `boolean`                 | `false` | Whether more than one file can be picked                                                                 |
+
+It takes every other `Button` prop, such as `variant`, `startIcon` and `disabled`, and passes its `ref` to the button.
+An `onClick` that calls `event.preventDefault()` stops the picker from opening.
+
+The picker is reset after each pick, so picking the same file again calls `onFiles` again: re-importing an edited file
+works.
+
+`accept` only filters what the picker offers, and the user can still choose other files. To reject files that don't
+match, use a [FileDropZone](/docs/forest-ui/components/FileDropZone), whose tile includes a `FileButton`.
+
+### Theming
+
+Under `ForestFileButton`, the theme's `defaultProps` set its default props, and its `styleOverrides` style `root` (the
+button) and `input` (the hidden input) of `fileButtonClasses`.
+
+<SeeMore href="/docs/forest-ui/components/FileButton" />
