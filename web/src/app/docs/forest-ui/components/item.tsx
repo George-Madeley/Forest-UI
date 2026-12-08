@@ -3,6 +3,7 @@ import type { Route } from "next";
 import { NavigationItemExt } from "~/types/global";
 
 import { accountNavItem } from "./Account/item";
+import { authGuardNavItem } from "./AuthGuard/item";
 import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { buttonDropdownNavItem } from "./ButtonDropdown/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
@@ -30,6 +31,7 @@ export const componentsNavItem: NavigationItemExt<Route> = {
   illustration: ComponentsIllustration,
   children: [
     accountNavItem,
+    authGuardNavItem,
     buttonDropdownNavItem,
     awesomeIconNavItem,
     coordinateFieldNavItem,

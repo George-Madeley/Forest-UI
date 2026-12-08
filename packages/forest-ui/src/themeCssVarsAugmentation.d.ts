@@ -1,5 +1,6 @@
 import type {} from "./components/Account/accountOverrides";
 import type {} from "./components/AlertDialog/alertDialogOverrides";
+import type {} from "./components/AuthGuard/authGuardOverrides";
 import type {} from "./components/AwesomeIcon/awesomeIconOverrides";
 import type {} from "./components/ConfirmDialog/confirmDialogOverrides";
 import type {} from "./components/CoordinateDdmField/coordinateDdmFieldOverrides";

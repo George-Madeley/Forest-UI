@@ -2,6 +2,8 @@ export { default as Account } from "./Account";
 export * from "./Account";
 export { default as AlertDialog } from "./AlertDialog";
 export * from "./AlertDialog";
+export { default as AuthGuard } from "./AuthGuard";
+export * from "./AuthGuard";
 export { default as ButtonDropdown } from "./ButtonDropdown";
 export * from "./ButtonDropdown";
 export { default as ConfirmDialog } from "./ConfirmDialog";

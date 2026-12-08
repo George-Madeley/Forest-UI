@@ -1,0 +1,73 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import DemoExample from "./_examples/AuthGuard-demo?example";
+import loginExample from "./_examples/AuthGuard-login?raw";
+import nextExample from "./_examples/AuthGuard-next?raw";
+import reactRouterExample from "./_examples/AuthGuard-reactRouter?raw";
+import tanStackExample from "./_examples/AuthGuard-tanStack?raw";
+
+# AuthGuard
+
+<MuiEnhancedChip
+  componentName="AuthGuard"
+  overridePath="/components/AuthGuard/authGuardOverrides"
+/>
+
+`AuthGuard` shows its children only to a signed-in user. Until your app knows whether the user is signed in, it shows a
+fallback; once it knows they aren't, it sends them to the sign-in page, remembering the page they were on so they can be
+sent back after signing in.
+
+## API
+
+### Usage
+
+Give it `isAuthenticated` from your app's own sign-in state: `true` or `false`, or `undefined` while it is still checking
+(e.g. validating a stored token). It works with any router through `RouterProvider` or an
+[AppProvider](/docs/forest-ui/modules/app), and replaces the current page in the history, so Back doesn't return to it.
+
+<DemoExample />
+
+| Prop              | Type                   | Default               | Description                                                                        |
+| ----------------- | ---------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `isAuthenticated` | `boolean \| undefined` |                       | Whether the user is signed in; `undefined` while that is being checked             |
+| `redirectTo`      | `string`               | `"/login"`            | The sign-in page                                                                   |
+| `returnParam`     | `string \| null`       | `"redirect"`          | The query parameter of `redirectTo` holding the current page; `null` leaves it out |
+| `fallback`        | `ReactNode`            | A full-height spinner | Shown while checking and while redirecting; `null` shows nothing                   |
+| `children`        | `ReactNode`            |                       | The protected content                                                              |
+
+For a user on `/devices?page=2`, the default redirect is `/login?redirect=%2Fdevices%3Fpage%3D2`.
+
+### Returning after sign-in
+
+On the sign-in page, `getAuthReturnPath(searchParams)` reads the page back, falling back to `/`. It only returns paths
+on the same site, so a crafted link such as `/login?redirect=https://evil.example` can't send the user elsewhere once
+they sign in. Pass `{ returnParam, fallback }` to match a custom `returnParam` or to change the fallback.
+
+<CodeBlock language="tsx">{loginExample}</CodeBlock>
+
+### React Router
+
+Guard a layout route, so every page under it is protected.
+
+<CodeBlock language="tsx">{reactRouterExample}</CodeBlock>
+
+### Next.js
+
+Guard the layout of a route group. Rendered on the server, the fallback shows until the client knows the sign-in state.
+
+<CodeBlock language="tsx">{nextExample}</CodeBlock>
+
+### TanStack Router
+
+Guard a pathless layout route.
+
+<CodeBlock language="tsx">{tanStackExample}</CodeBlock>
+
+### Theming
+
+Under `ForestAuthGuard`, the theme's `defaultProps` set its default props, such as `redirectTo`, and its `styleOverrides`
+style the default fallback's `fallback` (the full-height container) and `progress` (the spinner) of `authGuardClasses`.
+
+<SeeMore href="/docs/forest-ui/components/AuthGuard" />
