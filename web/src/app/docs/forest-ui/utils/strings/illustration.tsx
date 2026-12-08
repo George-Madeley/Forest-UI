@@ -54,8 +54,12 @@ function Field({ x, title }: { x: number; title: boolean }) {
   );
 }
 
+/** Left edges of the byte pairs in the grouped serial number. */
+const pairs = [106, 136, 166, 196];
+
 /**
- * A field of lower-case words and the same words in title case.
+ * A field of lower-case words and the same words in title case, above a serial
+ * number grouped in pairs, as `formatSerial` and `formatMacAddress` do.
  */
 export default function StringsIllustration() {
   return (
@@ -70,6 +74,32 @@ export default function StringsIllustration() {
         strokeWidth="3"
       />
       <Field title x={180} />
+      <rect
+        fill={ink.paper}
+        height="26"
+        rx="13"
+        stroke={ink.line}
+        strokeWidth="2"
+        width="132"
+        x="94"
+        y="136"
+      />
+      {pairs.map((x, index) => (
+        <g key={x}>
+          <rect fill={ink.strong} height="10" rx="2" width="8" x={x} y="144" />
+          <rect
+            fill={ink.strong}
+            height="10"
+            rx="2"
+            width="8"
+            x={x + 10}
+            y="144"
+          />
+          {index < pairs.length - 1 && (
+            <circle cx={x + 24} cy="149" fill={ink.primary} r="2.5" />
+          )}
+        </g>
+      ))}
     </Illustration>
   );
 }

@@ -8,7 +8,8 @@ import StringsIllustration from "./illustration";
 export const stringsNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/utils/strings",
   title: "Strings",
-  description: "Helpers for formatting strings.",
+  description:
+    "Helpers for formatting strings, serial numbers and MAC addresses.",
   icon: <TextFieldsIcon />,
   illustration: StringsIllustration,
 };
