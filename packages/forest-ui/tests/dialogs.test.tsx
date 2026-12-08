@@ -2,7 +2,7 @@ import { PropsWithChildren, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DialogProps, DialogsProvider, useDialogs } from "../src";
-import { renderHook, screen, userEvent, waitFor } from "./utils/render";
+import { act, renderHook, screen, userEvent, waitFor } from "./utils/render";
 
 /** The dialog functions from the most recent render. */
 let dialogs: ReturnType<typeof useDialogs>;
@@ -162,5 +162,142 @@ describe("useDialogs with DialogsProvider", () => {
     expect(await screen.findByRole("alertdialog")).toHaveTextContent(
       "Branded: Hello"
     );
+  });
+
+  it("progress runs the task, follows its reports and resolves its result", async () => {
+    renderDialogs();
+    /** Lets the test step the task. */
+    let step!: () => void;
+    /** The pending task. */
+    const result = dialogs.progress(
+      async (report) => {
+        await new Promise<void>((resolve) => (step = resolve));
+        report(40);
+        await new Promise<void>((resolve) => (step = resolve));
+        return "uploaded";
+      },
+      { title: "Uploading" }
+    );
+
+    /** The indicator. */
+    const progress = await screen.findByRole("progressbar", {
+      name: "Uploading",
+    });
+    expect(progress).not.toHaveAttribute("aria-valuenow");
+
+    act(() => step());
+    await waitFor(() =>
+      expect(screen.getByRole("progressbar")).toHaveAttribute(
+        "aria-valuenow",
+        "40"
+      )
+    );
+
+    act(() => step());
+    await expect(result).resolves.toBe("uploaded");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("progress starts determinate at 0 with the variant", async () => {
+    renderDialogs();
+    void dialogs.progress(() => new Promise(() => {}), {
+      variant: "determinate",
+    });
+
+    expect(await screen.findByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "0"
+    );
+  });
+
+  it("progress cancel aborts the signal and resolves null at once", async () => {
+    renderDialogs();
+    /** The task's signal. */
+    let signal!: AbortSignal;
+    /** The pending task, which never ends by itself. */
+    const result = dialogs.progress(
+      (_, taskSignal) => {
+        signal = taskSignal;
+        return new Promise(() => {});
+      },
+      { cancellable: true }
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel" })
+    );
+
+    await expect(result).resolves.toBeNull();
+    expect(signal.aborted).toBe(true);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("progress ignores the task's outcome after a cancel", async () => {
+    renderDialogs();
+    /** Ends the task. */
+    let fail!: (error: Error) => void;
+    /** The pending task. */
+    const result = dialogs.progress(
+      () => new Promise((_, reject) => (fail = reject)),
+      { cancellable: true }
+    );
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel" })
+    );
+    fail(new Error("late"));
+
+    await expect(result).resolves.toBeNull();
+  });
+
+  it("progress rejects with the task's error and closes", async () => {
+    renderDialogs();
+    /** The pending task. */
+    const result = dialogs.progress(async () => {
+      throw new Error("upload failed");
+    });
+
+    await expect(result).rejects.toThrow("upload failed");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("progress uses the Progress slot", async () => {
+    renderDialogs({
+      slots: {
+        /**
+         * A custom progress dialog.
+         *
+         * @param props - Its props.
+         * @param props.value - The progress.
+         * @returns The dialog.
+         */
+        Progress: ({ value }: { value?: number }) => (
+          <p>custom {value ?? "spinning"}</p>
+        ),
+      },
+    });
+    void dialogs.progress(() => new Promise(() => {}));
+
+    expect(await screen.findByText("custom spinning")).toBeInTheDocument();
+  });
+
+  it("edit resolves the edited text, or null on cancel", async () => {
+    renderDialogs();
+    /** The pending edit. */
+    const saved = dialogs.edit("a = 1", { title: "Config", okText: "Save" });
+
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Config" }),
+      "0"
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect(saved).resolves.toBe("a = 10");
+
+    /** The cancelled edit. */
+    const cancelled = dialogs.edit("a = 1");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Cancel" })
+    );
+    await expect(cancelled).resolves.toBeNull();
   });
 });

@@ -1,0 +1,38 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/editor-usage?example";
+
+# Editor Dialog
+
+`dialogs.edit(value, options)` from [`useDialogs`](/docs/forest-ui/modules/dialogs) opens a tall dialog with a monospace
+editor, for longer text such as configuration files or certificates. It resolves to the edited text when the user
+confirms, or `null` when they cancel or press Escape. Clicking outside does nothing, so edits aren't lost.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Validation
+
+`validate(text)` returns a message to show under the editor, or `null` when the text is valid. The message appears once
+the user edits the text or presses OK, and OK stays disabled until it is fixed.
+
+### Options
+
+| Option        | Type                                        | Default                       | Description                                                |
+| ------------- | ------------------------------------------- | ----------------------------- | ---------------------------------------------------------- |
+| `title`       | `ReactNode`                                 | `"Edit"`                      | The dialog's title, which also labels the editor           |
+| `msg`         | `ReactNode`                                 |                               | Text above the editor, which describes it                  |
+| `placeholder` | `string`                                    |                               | Shown while the editor is empty                            |
+| `validate`    | `(text: string) => string \| null`          |                               | Gives an error message that blocks OK, or `null`           |
+| `okText`      | `ReactNode`                                 | `"Ok"`                        | The text of the OK button                                  |
+| `cancelText`  | `ReactNode`                                 | `"Cancel"`                    | The text of the Cancel button                              |
+| `fullScreen`  | `boolean`                                   | `true` on extra-small screens | Whether the dialog fills the screen                        |
+| `onClose`     | `(result: string \| null) => Promise<void>` |                               | Runs before the dialog's promise resolves, as for `prompt` |
+
+Replace the dialog with the `Editor` slot of `DialogsProvider`; `EditorDialog` is exported from
+`@forest/ui/components/Dialogs` to build on.
+
+<SeeMore href="/docs/forest-ui/modules/dialogs/editor" />

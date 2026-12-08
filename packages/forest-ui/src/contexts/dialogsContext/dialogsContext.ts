@@ -11,6 +11,14 @@ import {
   ConfirmOptions,
 } from "../../components/Dialogs/ConfirmDialog";
 import {
+  EditorDialogProps,
+  EditorOptions,
+} from "../../components/Dialogs/EditorDialog";
+import {
+  ProgressDialogProps,
+  ProgressOptions,
+} from "../../components/Dialogs/ProgressDialog";
+import {
   PromptDialogProps,
   PromptOptions,
 } from "../../components/Dialogs/PromptDialog";
@@ -58,6 +66,42 @@ export type OpenConfirmDialog = (
 export type OpenPromptDialog = (
   msg: React.ReactNode,
   options?: PromptOptions
+) => Promise<string | null>;
+
+/**
+ * Reports a task's progress from 0 to 100 to its dialog; without a value, the
+ * indicator spins again.
+ *
+ * @param value - The progress.
+ */
+export type ReportProgress = (value?: number) => void;
+
+/**
+ * Open a progress dialog and run `task` in it. Returns a promise that resolves
+ * to the task's result, or `null` if the user cancels, and rejects with the
+ * task's error. The dialog closes in each case.
+ *
+ * @param task - The work to do; it reports progress, and should stop when
+ * `signal` aborts.
+ * @param options Additional options for the dialog.
+ * @returns The task's result, or `null` if cancelled.
+ */
+export type OpenProgressDialog = <T>(
+  task: (report: ReportProgress, signal: AbortSignal) => Promise<T>,
+  options?: ProgressOptions
+) => Promise<T | null>;
+
+/**
+ * Open an editor dialog for longer text. Returns a promise that resolves to the
+ * edited text if the user confirms, null if the user cancels.
+ *
+ * @param value The text to start from.
+ * @param options Additional options for the dialog.
+ * @returns The edited text, or `null` if cancelled.
+ */
+export type OpenEditorDialog = (
+  value: string,
+  options?: EditorOptions
 ) => Promise<string | null>;
 
 /**
@@ -112,6 +156,14 @@ export interface DialogSlots {
    * The prompt dialog component used for the prompt variant
    */
   Prompt?: ComponentType<PromptDialogProps>;
+  /**
+   * The controlled progress dialog used for the progress variant
+   */
+  Progress?: ComponentType<ProgressDialogProps>;
+  /**
+   * The editor dialog component used for the edit variant
+   */
+  Editor?: ComponentType<EditorDialogProps>;
 }
 
 /**

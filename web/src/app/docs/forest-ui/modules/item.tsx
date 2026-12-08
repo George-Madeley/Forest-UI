@@ -4,7 +4,9 @@ import { NavigationItemExt } from "~/types/global";
 
 import { appNavItem } from "./app/item";
 import { blockerNavItem } from "./blocker/item";
+import { editorDialogNavItem } from "./dialogs/editor/item";
 import { dialogsNavItem } from "./dialogs/item";
+import { progressDialogNavItem } from "./dialogs/progress/item";
 import { downloadNavItem } from "./download/item";
 import { grpcNavItem } from "./grpc/item";
 import ModulesIllustration from "./illustration";
@@ -24,6 +26,8 @@ export const modulesNavItem: NavigationItemExt<Route> = {
     labelsNavItem,
     appNavItem,
     dialogsNavItem,
+    progressDialogNavItem,
+    editorDialogNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1
   ),

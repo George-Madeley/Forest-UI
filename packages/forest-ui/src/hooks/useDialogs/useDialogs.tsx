@@ -4,12 +4,16 @@ import { useContext, useMemo } from "react";
 
 import AlertDialog from "../../components/Dialogs/AlertDialog";
 import ConfirmDialog from "../../components/Dialogs/ConfirmDialog";
+import EditorDialog from "../../components/Dialogs/EditorDialog";
+import { ProgressTaskDialog } from "../../components/Dialogs/ProgressDialog";
 import PromptDialog from "../../components/Dialogs/PromptDialog";
 import dialogsContext, {
   CloseDialog,
   OpenAlertDialog,
   OpenConfirmDialog,
   OpenDialog,
+  OpenEditorDialog,
+  OpenProgressDialog,
   OpenPromptDialog,
 } from "../../contexts/dialogsContext";
 
@@ -29,6 +33,14 @@ export interface DialogHook {
    * Method to open a Prompt dialog
    */
   prompt: OpenPromptDialog;
+  /**
+   * Method to run a task in a Progress dialog
+   */
+  progress: OpenProgressDialog;
+  /**
+   * Method to open an Editor dialog
+   */
+  edit: OpenEditorDialog;
   /**
    * Method to open a custom dialog
    */
@@ -63,6 +75,7 @@ export default function useDialogs(): DialogHook {
     Alert = AlertDialog,
     Confirm = ConfirmDialog,
     Prompt = PromptDialog,
+    Editor = EditorDialog,
   } = Components;
 
   /**
@@ -92,14 +105,97 @@ export default function useDialogs(): DialogHook {
       open(Prompt, { ...options, msg }, { onClose })
   );
 
+  /**
+   * Opens the editor dialog slot with `value`; `onClose` is passed as an open
+   * option rather than a dialog prop.
+   */
+  const edit = useEventCallback<OpenEditorDialog>(
+    (value, { onClose, ...options } = {}) =>
+      open(Editor, { ...options, value }, { onClose })
+  );
+
+  /**
+   * Opens a progress dialog and runs the task, feeding its reports to the
+   * dialog. The task starts here rather than in the dialog, so it runs once.
+   */
+  const progress = useEventCallback(
+    <T,>(
+      task: Parameters<OpenProgressDialog>[0],
+      options: Parameters<OpenProgressDialog>[1] = {}
+    ) => {
+      /** The options the hook handles, and those for the dialog. */
+      const { variant, cancellable, ...dialogOptions } = options;
+      /** Aborted when the user cancels. */
+      const controller = new AbortController();
+      /** The latest report. */
+      let value = variant === "determinate" ? 0 : undefined;
+      /** The dialog's listeners. */
+      const listeners = new Set<() => void>();
+
+      return new Promise<T | null>((resolve, reject) => {
+        /** The open dialog. */
+        const dialog: Promise<null> = open(ProgressTaskDialog, {
+          ...dialogOptions,
+          store: {
+            /**
+             * Gives the latest report.
+             *
+             * @returns The progress.
+             */
+            get: () => value,
+            /**
+             * Calls `listener` on each report.
+             *
+             * @param listener - The dialog's listener.
+             * @returns Stops listening.
+             */
+            subscribe: (listener) => {
+              listeners.add(listener);
+              return () => listeners.delete(listener);
+            },
+          },
+          cancel: cancellable
+            ? () => {
+                controller.abort();
+                resolve(null);
+                void close(dialog, null);
+              }
+            : undefined,
+        });
+
+        Promise.resolve()
+          .then(() =>
+            task((next) => {
+              value = next;
+              listeners.forEach((listener) => listener());
+            }, controller.signal)
+          )
+          .then(
+            (result) => {
+              if (controller.signal.aborted) return;
+              resolve(result as T);
+              void close(dialog, null);
+            },
+            (error: unknown) => {
+              if (controller.signal.aborted) return;
+              reject(error);
+              void close(dialog, null);
+            }
+          );
+      });
+    }
+  ) as OpenProgressDialog;
+
   return useMemo(
     () => ({
       alert,
       confirm,
       prompt,
+      progress,
+      edit,
       open,
       close,
     }),
-    [alert, close, confirm, open, prompt]
+    [alert, close, confirm, edit, open, progress, prompt]
   );
 }
