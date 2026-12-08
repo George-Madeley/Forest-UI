@@ -4,6 +4,7 @@ import { NavigationItemExt } from "~/types/global";
 
 import { collectionsNavItem } from "./collections/item";
 import { colorsNavItem } from "./colors/item";
+import { createSelectorContextNavItem } from "./createSelectorContext/item";
 import UtilsIllustration from "./illustration";
 import { isHtmlNavItem } from "./isHtml/item";
 import { navigationNavItem } from "./navigation/item";
@@ -24,6 +25,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
   children: [
     collectionsNavItem,
     colorsNavItem,
+    createSelectorContextNavItem,
     isHtmlNavItem,
     retryAsyncNavItem,
     retryStreamNavItem,

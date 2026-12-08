@@ -1,0 +1,64 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/createSelectorContext-usage?example";
+
+# Create Selector Context
+
+`createSelectorContext()` creates a context whose consumers select a slice of its value and re-render only when that
+slice changes. React's `useContext` re-renders every consumer on any change to the value, which is slow when a large
+value, such as a device's status or settings, changes often and many components each read a little of it.
+
+It needs no extra dependency: consumers subscribe to a store with `useSyncExternalStore`.
+
+## API
+
+### Usage
+
+Call `createSelectorContext<T>(name)` once, at module level, and rename the `Provider` and `useSelector` it returns. The
+name is used in the context's display name and in the error `useSelector` throws outside the provider, so name them to
+match: `"Status"` for `StatusProvider` and `useStatus`.
+
+```tsx
+import { createSelectorContext } from "@forest/ui";
+
+interface Status {
+  battery: number;
+  signal: number;
+}
+
+export const { Provider: StatusProvider, useSelector: useStatus } =
+  createSelectorContext<Status>("Status");
+```
+
+Give the provider the value, and read it with the hook in any component inside:
+
+- `useStatus()` returns the whole value, and re-renders on any change.
+- `useStatus(selector)` returns the slice the selector picks, and re-renders only when `Object.is` says the slice
+  changed.
+
+In the example, each button changes one field of the status. Only the card that selects that field re-renders.
+
+<UsageExample />
+
+### Selecting a new object
+
+A selector that builds a new object or array, such as `(status) => ({ battery: status.battery })`, returns a different
+value every time, so the component would re-render on every change. Pass an equality check as the second argument; when
+it says the new slice equals the last one, the hook keeps the last one and the component doesn't re-render.
+
+```tsx
+const { battery, signal } = useStatus(
+  (status) => ({ battery: status.battery, signal: status.signal }),
+  (a, b) => a.battery === b.battery && a.signal === b.signal
+);
+```
+
+### Notes
+
+- Consumers that re-render with the provider read the new value in the same render, and consumers that don't (e.g.
+  memoised ones) are notified before the browser paints, so they never show different values.
+- Only the components that read a slice benefit: wrap them in `memo`, or keep them out of the provider's own render, so
+  the provider re-rendering doesn't re-render them anyway.
+- The selector may be an inline function.
+
+<SeeMore href="/docs/forest-ui/utils/createSelectorContext" />
