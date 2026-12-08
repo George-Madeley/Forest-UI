@@ -1,0 +1,41 @@
+import SeeMore from "~/components/SeeMore";
+
+# Files
+
+Helpers for working with files the user picks or drops.
+
+## API
+
+### readFile
+
+`readFile(file, as, options?)` reads a `File` or `Blob` with a `FileReader` and returns a promise of its contents. The
+second argument chooses what to read it as, and so the type it resolves to:
+
+| `as`            | Resolves to   | Use it for                         |
+| --------------- | ------------- | ---------------------------------- |
+| `"text"`        | `string`      | Config files, JSON, certificates.  |
+| `"arrayBuffer"` | `ArrayBuffer` | Firmware and other binary uploads. |
+| `"dataUrl"`     | `string`      | Previewing an image in an `<img>`. |
+
+```tsx
+import { readFile } from "@forest/ui";
+
+async function importConfig(event: ChangeEvent<HTMLInputElement>) {
+  const file = event.target.files?.[0];
+  event.target.value = ""; // so picking the same file again fires a change
+  if (!file) return;
+  const config = JSON.parse(await readFile(file, "text"));
+  reset(config);
+}
+```
+
+The promise rejects with the reader's error if the file can't be read, e.g. because it was deleted after being picked.
+
+#### Options
+
+| Option     | Description                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `encoding` | Text encoding for `"text"`, such as `"iso-8859-1"`. Defaults to UTF-8.                                                                                    |
+| `signal`   | An `AbortSignal` that stops the read; the promise then rejects with the signal's reason. Use it to stop reading a large file when the component unmounts. |
+
+<SeeMore href="/docs/forest-ui/utils/files" />
