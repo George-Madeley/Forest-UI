@@ -4,7 +4,7 @@ import Illustration, { ink } from "~/components/Illustration";
  * An app window whose button opens a dialog over it, the dialog's result
  * flowing back to the button.
  */
-export default function DialogsProviderIllustration() {
+export default function DialogsGuideIllustration() {
   return (
     <Illustration>
       <rect

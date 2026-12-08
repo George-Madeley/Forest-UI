@@ -1,5 +1,5 @@
 "use client";
-import { ConfirmDialogProps } from "@forest/ui/components/Dialogs";
+import { ConfirmDialogProps } from "@forest/ui/components/ConfirmDialog";
 import DialogsProvider from "@forest/ui/providers/DialogsProvider";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

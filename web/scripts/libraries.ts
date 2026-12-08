@@ -57,28 +57,18 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "hooks/useDashboard",
         ],
         "/docs/forest-ui/components/Icons": ["icons", "types/icon"],
-        "/docs/forest-ui/dialogs/DialogsProvider": [
+        "/docs/forest-ui/dialogs/Dialogs": [
           "providers/DialogsProvider",
           "contexts/dialogsContext",
           "hooks/useDialogs",
-          "components/Dialogs",
           "types/dialogs",
+          "components/Dialogs",
         ],
-        "/docs/forest-ui/dialogs/AlertDialog": [
-          "components/Dialogs/AlertDialog",
-        ],
-        "/docs/forest-ui/dialogs/ConfirmDialog": [
-          "components/Dialogs/ConfirmDialog",
-        ],
-        "/docs/forest-ui/dialogs/EditorDialog": [
-          "components/Dialogs/EditorDialog",
-        ],
-        "/docs/forest-ui/dialogs/ProgressDialog": [
-          "components/Dialogs/ProgressDialog",
-        ],
-        "/docs/forest-ui/dialogs/PromptDialog": [
-          "components/Dialogs/PromptDialog",
-        ],
+        "/docs/forest-ui/dialogs/AlertDialog": ["components/AlertDialog"],
+        "/docs/forest-ui/dialogs/ConfirmDialog": ["components/ConfirmDialog"],
+        "/docs/forest-ui/dialogs/EditorDialog": ["components/EditorDialog"],
+        "/docs/forest-ui/dialogs/ProgressDialog": ["components/ProgressDialog"],
+        "/docs/forest-ui/dialogs/PromptDialog": ["components/PromptDialog"],
         "/docs/forest-ui/hooks/useLocalStorage": [
           "hooks/useStorage",
           "types/serializable",

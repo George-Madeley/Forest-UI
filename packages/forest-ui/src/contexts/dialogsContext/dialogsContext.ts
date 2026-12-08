@@ -2,26 +2,23 @@
 
 import { ComponentType, createContext } from "react";
 
-import {
-  AlertDialogProps,
-  AlertOptions,
-} from "../../components/Dialogs/AlertDialog";
+import { AlertDialogProps, AlertOptions } from "../../components/AlertDialog";
 import {
   ConfirmDialogProps,
   ConfirmOptions,
-} from "../../components/Dialogs/ConfirmDialog";
+} from "../../components/ConfirmDialog";
 import {
   EditorDialogProps,
   EditorOptions,
-} from "../../components/Dialogs/EditorDialog";
+} from "../../components/EditorDialog";
 import {
   ProgressDialogProps,
   ProgressOptions,
-} from "../../components/Dialogs/ProgressDialog";
+} from "../../components/ProgressDialog";
 import {
   PromptDialogProps,
   PromptOptions,
-} from "../../components/Dialogs/PromptDialog";
+} from "../../components/PromptDialog";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
 
 /**

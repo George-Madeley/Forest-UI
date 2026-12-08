@@ -22,6 +22,7 @@ function FeedbackDialog({
   open,
   payload,
   onClose,
+  container,
 }: DialogProps<FeedbackPayload, string | null>) {
   const [feedback, setFeedback] = useState("");
 
@@ -31,6 +32,7 @@ function FeedbackDialog({
 
   return (
     <Dialog
+      container={container}
       fullWidth
       maxWidth="sm"
       onClose={() => handleClose(null)}

@@ -10,8 +10,8 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import { FormEvent, ReactNode, useId, useState } from "react";
 
-import useLoading from "../../../hooks/useLoading";
-import { DialogProps, OpenDialogOptions } from "../../../types/dialogs";
+import useLoading from "../../hooks/useLoading";
+import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
 import promptDialogClasses, {
   PromptDialogClassKey,
   promptDialogName,

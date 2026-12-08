@@ -12,8 +12,8 @@ import TextField from "@mui/material/TextField";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { FormEvent, ReactNode, useId, useState } from "react";
 
-import useLoading from "../../../hooks/useLoading";
-import { DialogProps, OpenDialogOptions } from "../../../types/dialogs";
+import useLoading from "../../hooks/useLoading";
+import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
 import editorDialogClasses, {
   EditorDialogClassKey,
   editorDialogName,

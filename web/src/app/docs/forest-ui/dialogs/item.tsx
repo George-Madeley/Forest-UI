@@ -4,7 +4,7 @@ import { NavigationItemExt } from "~/types/global";
 
 import { alertDialogNavItem } from "./AlertDialog/item";
 import { confirmDialogNavItem } from "./ConfirmDialog/item";
-import { dialogsProviderNavItem } from "./DialogsProvider/item";
+import { dialogsGuideNavItem } from "./Dialogs/item";
 import { editorDialogNavItem } from "./EditorDialog/item";
 import DialogsIllustration from "./illustration";
 import { progressDialogNavItem } from "./ProgressDialog/item";
@@ -17,7 +17,7 @@ export const dialogsNavItem: NavigationItemExt<Route> = {
     "An async dialog system: open alert, confirm, prompt, progress, editor and custom dialogs from anywhere.",
   illustration: DialogsIllustration,
   children: [
-    dialogsProviderNavItem,
+    dialogsGuideNavItem,
     alertDialogNavItem,
     confirmDialogNavItem,
     promptDialogNavItem,

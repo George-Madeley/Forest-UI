@@ -7,10 +7,10 @@ import UsageExample from "./_examples/prompt-usage?example";
 
 <MuiEnhancedChip
   componentName="PromptDialog"
-  overridePath="/components/Dialogs/PromptDialog/promptDialogOverrides"
+  overridePath="/components/PromptDialog/promptDialogOverrides"
 />
 
-`dialogs.prompt(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) asks the user for a line of
+`dialogs.prompt(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/Dialogs) asks the user for a line of
 text. The returned promise resolves to the entered string when they press OK or Enter, or `null` when they cancel. The
 field is required, and `msg` labels it for screen readers.
 
@@ -47,6 +47,6 @@ Under `ForestPromptDialog`, the theme's `defaultProps` set the default options a
 | `okButton`     | The OK button                                   |
 
 Replace the dialog with the `Prompt` slot of `DialogsProvider`; `PromptDialog` is exported from
-`@forest/ui/components/Dialogs` to build on.
+`@forest/ui/components/PromptDialog` to build on.
 
 <SeeMore href="/docs/forest-ui/dialogs/PromptDialog" />

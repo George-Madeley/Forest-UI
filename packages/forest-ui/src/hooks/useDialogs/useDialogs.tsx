@@ -2,11 +2,11 @@
 import { useEventCallback } from "@mui/material/utils";
 import { useContext, useMemo } from "react";
 
-import AlertDialog from "../../components/Dialogs/AlertDialog";
-import ConfirmDialog from "../../components/Dialogs/ConfirmDialog";
-import EditorDialog from "../../components/Dialogs/EditorDialog";
-import { ProgressTaskDialog } from "../../components/Dialogs/ProgressDialog";
-import PromptDialog from "../../components/Dialogs/PromptDialog";
+import AlertDialog from "../../components/AlertDialog";
+import ConfirmDialog from "../../components/ConfirmDialog";
+import EditorDialog from "../../components/EditorDialog";
+import { ProgressTaskDialog } from "../../components/ProgressDialog";
+import PromptDialog from "../../components/PromptDialog";
 import dialogsContext, {
   CloseDialog,
   OpenAlertDialog,

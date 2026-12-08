@@ -13,8 +13,8 @@ import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { ReactNode, useContext, useId, useSyncExternalStore } from "react";
 
-import dialogsContext from "../../../contexts/dialogsContext";
-import { DialogProps } from "../../../types/dialogs";
+import dialogsContext from "../../contexts/dialogsContext";
+import { DialogProps } from "../../types/dialogs";
 import progressDialogClasses, {
   ProgressDialogClassKey,
   progressDialogName,

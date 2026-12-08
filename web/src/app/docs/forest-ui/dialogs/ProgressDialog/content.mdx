@@ -10,10 +10,10 @@ import UploadExample from "./_examples/progress-upload?example";
 
 <MuiEnhancedChip
   componentName="ProgressDialog"
-  overridePath="/components/Dialogs/ProgressDialog/progressDialogOverrides"
+  overridePath="/components/ProgressDialog/progressDialogOverrides"
 />
 
-`dialogs.progress(task, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) runs a task in a dialog that shows
+`dialogs.progress(task, options)` from [`useDialogs`](/docs/forest-ui/dialogs/Dialogs) runs a task in a dialog that shows
 its progress, and closes it when the task ends. It can't be dismissed by clicking outside, so the user can't lose track
 of work that is still running.
 
@@ -54,7 +54,7 @@ again. Start with `variant: "determinate"` to show 0% straight away.
 
 ### Controlled
 
-`ProgressDialog` is also exported from `@forest/ui/components/Dialogs`, to show progress you track yourself. It takes
+`ProgressDialog` is also exported from `@forest/ui/components/ProgressDialog`, to show progress you track yourself. It takes
 `open`, `value`, `variant`, `onCancel` (which adds the Cancel button), `className` and `sx` along with the options above.
 
 <CodeBlock language="tsx">{controlledExample}</CodeBlock>

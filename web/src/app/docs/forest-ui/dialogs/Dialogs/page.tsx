@@ -1,8 +1,8 @@
 import { docsPage, pageMetadata } from "~/utils/docsLibrary";
 
 import Content from "./content.mdx";
-import { dialogsProviderNavItem } from "./item";
+import { dialogsGuideNavItem } from "./item";
 
-export const metadata = pageMetadata(dialogsProviderNavItem);
+export const metadata = pageMetadata(dialogsGuideNavItem);
 
 export default docsPage(Content);

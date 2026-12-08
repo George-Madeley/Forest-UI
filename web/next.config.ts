@@ -78,7 +78,7 @@ export default async function config(): Promise<NextConfig> {
     redirects: async () => [
       {
         source: "/docs/forest-ui/modules/dialogs",
-        destination: "/docs/forest-ui/dialogs/DialogsProvider",
+        destination: "/docs/forest-ui/dialogs/Dialogs",
         permanent: true,
       },
       {

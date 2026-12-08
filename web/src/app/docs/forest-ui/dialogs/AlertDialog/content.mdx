@@ -7,10 +7,10 @@ import UsageExample from "./_examples/alert-usage?example";
 
 <MuiEnhancedChip
   componentName="AlertDialog"
-  overridePath="/components/Dialogs/AlertDialog/alertDialogOverrides"
+  overridePath="/components/AlertDialog/alertDialogOverrides"
 />
 
-`dialogs.alert(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) shows a message with a single
+`dialogs.alert(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/Dialogs) shows a message with a single
 OK button. The returned promise resolves once the user closes the dialog, by OK, Escape or clicking outside.
 
 ## API
@@ -41,6 +41,6 @@ these parts of `alertDialogClasses`:
 | `okButton` | The OK button               |
 
 Replace the dialog with the `Alert` slot of `DialogsProvider`; `AlertDialog` is exported from
-`@forest/ui/components/Dialogs` to build on.
+`@forest/ui/components/AlertDialog` to build on.
 
 <SeeMore href="/docs/forest-ui/dialogs/AlertDialog" />

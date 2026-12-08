@@ -1,13 +1,13 @@
 import { createTheme } from "@mui/material/styles";
 import { describe, expect, it, vi } from "vitest";
 
-import { expectNoA11yViolations } from "../../../../tests/utils/axe";
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
   renderWithProviders,
   screen,
   userEvent,
-} from "../../../../tests/utils/render";
+} from "../../../tests/utils/render";
 import ProgressDialog, {
   ProgressStore,
   ProgressTaskDialog,

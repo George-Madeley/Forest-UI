@@ -7,10 +7,10 @@ import UsageExample from "./_examples/confirm-usage?example";
 
 <MuiEnhancedChip
   componentName="ConfirmDialog"
-  overridePath="/components/Dialogs/ConfirmDialog/confirmDialogOverrides"
+  overridePath="/components/ConfirmDialog/confirmDialogOverrides"
 />
 
-`dialogs.confirm(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) asks the user to confirm or
+`dialogs.confirm(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/Dialogs) asks the user to confirm or
 cancel an action. The returned promise resolves to `true` when they press OK, or `false` when they press Cancel, press
 Escape or click outside. Cancel has the focus when it opens, so pressing Enter doesn't confirm by accident.
 
@@ -47,6 +47,6 @@ Under `ForestConfirmDialog`, the theme's `defaultProps` set the default options 
 | `okButton`     | The OK button                |
 
 Replace the dialog with the `Confirm` slot of `DialogsProvider`; `ConfirmDialog` is exported from
-`@forest/ui/components/Dialogs` to build on.
+`@forest/ui/components/ConfirmDialog` to build on.
 
 <SeeMore href="/docs/forest-ui/dialogs/ConfirmDialog" />

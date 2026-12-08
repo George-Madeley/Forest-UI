@@ -1,0 +1,110 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import SeeMore from "~/components/SeeMore";
+
+import CloseExample from "./_examples/dialogs-close?example";
+import CustomDialogExample from "./_examples/dialogs-custom?example";
+import overrideExample from "./_examples/dialogs-override?raw";
+import themeExample from "./_examples/dialogs-theme?raw";
+import UsageExample from "./_examples/dialogs-usage?example";
+
+# Dialogs
+
+`DialogsProvider` and `useDialogs` provide an imperative API for opening and closing dialogs from anywhere in the
+component tree, without needing to manage dialog open state manually. Every dialog returns a promise of its result, so
+you can `await` the user's answer where you asked the question.
+
+## API
+
+### Setup
+
+Wrap the part of your application that needs access to dialogs with `DialogsProvider`. This is typically done once, near
+the root of the application, inside the MUI `ThemeProvider` so the dialogs follow your theme.
+
+`DialogsProvider` maintains a stack of the open dialogs and renders them. Each dialog:
+
+- gets a stable key, so its internal state is preserved across re-renders;
+- has a `Promise` that resolves with its result once it closes;
+- stays mounted for `unmountAfter` milliseconds after it closes, so its exit animation can finish.
+
+| Prop           | Type                       | Default         | Description                                                                                                                                                                                                    |
+| -------------- | -------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unmountAfter` | `number`                   | `1000`          | Time, in milliseconds, to keep a closed dialog mounted before removing it from the stack. Allows exit animations to complete.                                                                                  |
+| `container`    | `PortalProps["container"]` | `document.body` | The element (or function returning one) that dialogs are appended to. Determines which React context providers the rendered dialogs have access to. Can be set from a ref, and supports server-side rendering. |
+| `slots`        | `DialogSlots`              | `{}`            | Replacements for the premade `Alert`, `Confirm`, `Prompt`, `Progress`, and `Editor` dialogs. See [Replacing premade dialogs](#replacing-premade-dialogs).                                                      |
+
+### Using dialogs
+
+Call `useDialogs()` in a component rendered beneath `DialogsProvider` to get the dialog API. Calling it outside of a
+provider throws an error.
+
+<UsageExample />
+
+| Return value | Type                                                                   | Description                                                                                           |
+| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `alert`      | `(msg: ReactNode, options?: AlertOptions) => Promise<void>`            | Opens an [AlertDialog](/docs/forest-ui/dialogs/AlertDialog).                                          |
+| `confirm`    | `(msg: ReactNode, options?: ConfirmOptions) => Promise<boolean>`       | Opens a [ConfirmDialog](/docs/forest-ui/dialogs/ConfirmDialog).                                       |
+| `prompt`     | `(msg: ReactNode, options?: PromptOptions) => Promise<string \| null>` | Opens a [PromptDialog](/docs/forest-ui/dialogs/PromptDialog).                                         |
+| `progress`   | `(task, options?: ProgressOptions) => Promise<T \| null>`              | Runs `task(report, signal)` in a [ProgressDialog](/docs/forest-ui/dialogs/ProgressDialog).            |
+| `edit`       | `(value: string, options?: EditorOptions) => Promise<string \| null>`  | Opens an [EditorDialog](/docs/forest-ui/dialogs/EditorDialog).                                        |
+| `open`       | `(Component, payload?, options?) => Promise<R>`                        | Opens any dialog component. See [Opening and closing dialogs](#opening-and-closing-dialogs).          |
+| `close`      | `(dialog: Promise<R>, result: R) => Promise<R>`                        | Closes an open dialog with a result. See [Opening and closing dialogs](#opening-and-closing-dialogs). |
+
+### Opening and closing dialogs
+
+`open(Component, payload, options)` renders `Component` with `open`, `payload` and an `onClose` callback, and returns a
+promise that resolves with the result the dialog passes to `onClose`. The premade dialogs are all opened this way.
+
+`options.onClose(result)` runs before the promise resolves and the dialog closes, so it can wait for an async request,
+such as saving the answer; the dialog's buttons show as loading meanwhile.
+
+`close(dialog, result)` closes a dialog from outside it, given the promise `open` (or a premade dialog's method)
+returned. It resolves that promise with `result`, after `options.onClose` has run.
+
+<CloseExample />
+
+### Custom dialogs
+
+A custom dialog is a component that takes `DialogProps<P, R>`: `open`, `payload` (of type `P`), `onClose` and
+`container`. It calls `onClose(result)` (with a result of type `R`) when it should close. Pass it to `open` along with
+its payload.
+
+<CustomDialogExample />
+
+Pass `container` to the MUI `Dialog`, so the dialog renders where `DialogsProvider` puts it.
+
+### Premade dialogs
+
+| Dialog                                                   | Opened with      | Resolves to                                   |
+| -------------------------------------------------------- | ---------------- | --------------------------------------------- |
+| [AlertDialog](/docs/forest-ui/dialogs/AlertDialog)       | `alert(msg)`     | Nothing, once the user closes it              |
+| [ConfirmDialog](/docs/forest-ui/dialogs/ConfirmDialog)   | `confirm(msg)`   | `true` when confirmed, `false` when cancelled |
+| [PromptDialog](/docs/forest-ui/dialogs/PromptDialog)     | `prompt(msg)`    | The entered text, or `null` when cancelled    |
+| [ProgressDialog](/docs/forest-ui/dialogs/ProgressDialog) | `progress(task)` | The task's result, or `null` when cancelled   |
+| [EditorDialog](/docs/forest-ui/dialogs/EditorDialog)     | `edit(value)`    | The edited text, or `null` when cancelled     |
+
+`@forest/ui/components/Dialogs`, which exports `AlertDialog`, `ConfirmDialog` and `PromptDialog`, is deprecated: import
+each dialog from its own path, such as `@forest/ui/components/AlertDialog`, or from `@forest/ui/components`.
+
+#### Theming
+
+Every premade dialog supports the MUI theme under its own name: `ForestAlertDialog`, `ForestConfirmDialog`,
+`ForestPromptDialog`, `ForestProgressDialog` and `ForestEditorDialog`.
+
+- `defaultProps` sets the default options, such as the titles and button text, so you can word them once for the whole
+  app. Options passed when opening a dialog still win.
+- `styleOverrides` styles the dialog's parts, named in each dialog's classes (e.g. `alertDialogClasses`), which are
+  also on the rendered elements for CSS.
+
+<CodeBlock language="tsx">{themeExample}</CodeBlock>
+
+Import `@forest/ui/themeCssVarsAugmentation` (or a dialog's own overrides file) as a type to get these entries typed in
+`createTheme`.
+
+#### Replacing premade dialogs
+
+To replace a premade dialog entirely, pass your own component in the `slots` prop of `DialogsProvider`. `alert`,
+`confirm`, `prompt`, `progress` and `edit` then open it instead. It must take the same props as the dialog it replaces.
+
+<CodeBlock language="tsx">{overrideExample}</CodeBlock>
+
+<SeeMore href="/docs/forest-ui/dialogs/Dialogs" />

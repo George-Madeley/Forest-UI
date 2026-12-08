@@ -1,12 +1,12 @@
 import { createTheme } from "@mui/material/styles";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { expectNoA11yViolations } from "../../../../tests/utils/axe";
+import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   renderWithProviders,
   screen,
   userEvent,
-} from "../../../../tests/utils/render";
+} from "../../../tests/utils/render";
 import EditorDialog, { EditorDialogPayload } from "./EditorDialog";
 import editorDialogClasses, { editorDialogName } from "./editorDialogClasses";
 

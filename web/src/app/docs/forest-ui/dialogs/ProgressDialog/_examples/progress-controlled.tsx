@@ -1,6 +1,6 @@
 "use client";
 
-import { ProgressDialog } from "@forest/ui/components/Dialogs";
+import ProgressDialog from "@forest/ui/components/ProgressDialog";
 
 export function SyncDialog({
   syncing,

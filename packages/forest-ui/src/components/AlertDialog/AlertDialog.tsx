@@ -8,8 +8,8 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { ReactNode } from "react";
 
-import useLoading from "../../../hooks/useLoading";
-import { DialogProps, OpenDialogOptions } from "../../../types/dialogs";
+import useLoading from "../../hooks/useLoading";
+import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
 import alertDialogClasses, {
   AlertDialogClassKey,
   alertDialogName,
