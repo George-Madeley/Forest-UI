@@ -29,8 +29,8 @@ import PasswordExample from "~/app/docs/forest-ui/components/PasswordField/_exam
 import passwordCode from "~/app/docs/forest-ui/components/PasswordField/_examples/PasswordField-strength?raw";
 import PhoneExample from "~/app/docs/forest-ui/components/PhoneField/_examples/PhoneField-usage";
 import phoneCode from "~/app/docs/forest-ui/components/PhoneField/_examples/PhoneField-usage?raw";
-import DialogsExample from "~/app/docs/forest-ui/modules/dialogs/_examples/dialogs-confirm";
-import dialogsCode from "~/app/docs/forest-ui/modules/dialogs/_examples/dialogs-confirm?raw";
+import DialogsExample from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage";
+import dialogsCode from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage?raw";
 import NotiExample from "~/app/docs/forest-ui/modules/noti/_examples/Noti-add";
 import notiCode from "~/app/docs/forest-ui/modules/noti/_examples/Noti-add?raw";
 import CodeBlock from "~/components/code/CodeBlock";
@@ -85,7 +85,7 @@ const demos: Demo[] = [
     icon: <CommentIcon />,
     title: "Dialogs",
     description: "Alerts, confirmations and prompts you can await.",
-    href: "/docs/forest-ui/modules/dialogs",
+    href: "/docs/forest-ui/dialogs",
     Example: DialogsExample,
     code: dialogsCode,
   },

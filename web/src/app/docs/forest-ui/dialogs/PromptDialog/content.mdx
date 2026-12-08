@@ -1,0 +1,52 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/prompt-usage?example";
+
+# PromptDialog
+
+<MuiEnhancedChip
+  componentName="PromptDialog"
+  overridePath="/components/Dialogs/PromptDialog/promptDialogOverrides"
+/>
+
+`dialogs.prompt(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) asks the user for a line of
+text. The returned promise resolves to the entered string when they press OK or Enter, or `null` when they cancel. The
+field is required, and `msg` labels it for screen readers.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Options
+
+| Option       | Type                                        | Default    | Description                                             |
+| ------------ | ------------------------------------------- | ---------- | ------------------------------------------------------- |
+| `title`      | `ReactNode`                                 | `"Prompt"` | The dialog's title                                      |
+| `okText`     | `ReactNode`                                 | `"Ok"`     | The text of the OK button                               |
+| `cancelText` | `ReactNode`                                 | `"Cancel"` | The text of the Cancel button                           |
+| `onClose`    | `(result: string \| null) => Promise<void>` |            | Runs before the dialog's promise resolves and it closes |
+
+### Theming
+
+Under `ForestPromptDialog`, the theme's `defaultProps` set the default options above (except `onClose`), and its
+`styleOverrides` style these parts of `promptDialogClasses`:
+
+| Class          | Part                                            |
+| -------------- | ----------------------------------------------- |
+| `root`         | The root of the dialog                          |
+| `form`         | The form around the title, content and actions  |
+| `title`        | The title                                       |
+| `content`      | The container of the message and the text field |
+| `message`      | The message, which labels the text field        |
+| `field`        | The text field                                  |
+| `actions`      | The container of the buttons                    |
+| `cancelButton` | The Cancel button                               |
+| `okButton`     | The OK button                                   |
+
+Replace the dialog with the `Prompt` slot of `DialogsProvider`; `PromptDialog` is exported from
+`@forest/ui/components/Dialogs` to build on.
+
+<SeeMore href="/docs/forest-ui/dialogs/PromptDialog" />

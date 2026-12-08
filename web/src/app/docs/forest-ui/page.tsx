@@ -3,6 +3,7 @@ import Stack from "@mui/material/Stack";
 import ContentsSection from "~/components/ContentsSection";
 
 import { componentsNavItem } from "./components/item";
+import { dialogsNavItem } from "./dialogs/item";
 import { hooksNavItem } from "./hooks/item";
 import { modulesNavItem } from "./modules/item";
 import { stylesNavItem } from "./styles/item";
@@ -13,6 +14,7 @@ export default function Page() {
     <Stack spacing={6}>
       {[
         componentsNavItem,
+        dialogsNavItem,
         hooksNavItem,
         modulesNavItem,
         stylesNavItem,

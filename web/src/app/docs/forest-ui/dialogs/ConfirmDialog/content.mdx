@@ -1,0 +1,52 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/confirm-usage?example";
+
+# ConfirmDialog
+
+<MuiEnhancedChip
+  componentName="ConfirmDialog"
+  overridePath="/components/Dialogs/ConfirmDialog/confirmDialogOverrides"
+/>
+
+`dialogs.confirm(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) asks the user to confirm or
+cancel an action. The returned promise resolves to `true` when they press OK, or `false` when they press Cancel, press
+Escape or click outside. Cancel has the focus when it opens, so pressing Enter doesn't confirm by accident.
+
+## API
+
+### Usage
+
+`severity` colours the OK button, e.g. `"error"` for an action that destroys data.
+
+<UsageExample />
+
+### Options
+
+| Option       | Type                                          | Default     | Description                                             |
+| ------------ | --------------------------------------------- | ----------- | ------------------------------------------------------- |
+| `title`      | `ReactNode`                                   | `"Confirm"` | The dialog's title                                      |
+| `okText`     | `ReactNode`                                   | `"Ok"`      | The text of the OK button                               |
+| `cancelText` | `ReactNode`                                   | `"Cancel"`  | The text of the Cancel button                           |
+| `severity`   | `"error" \| "info" \| "success" \| "warning"` |             | The colour of the OK button                             |
+| `onClose`    | `(result: boolean) => Promise<void>`          |             | Runs before the dialog's promise resolves and it closes |
+
+### Theming
+
+Under `ForestConfirmDialog`, the theme's `defaultProps` set the default options above (except `onClose`), and its
+`styleOverrides` style these parts of `confirmDialogClasses`:
+
+| Class          | Part                         |
+| -------------- | ---------------------------- |
+| `root`         | The root of the dialog       |
+| `title`        | The title                    |
+| `content`      | The message                  |
+| `actions`      | The container of the buttons |
+| `cancelButton` | The Cancel button            |
+| `okButton`     | The OK button                |
+
+Replace the dialog with the `Confirm` slot of `DialogsProvider`; `ConfirmDialog` is exported from
+`@forest/ui/components/Dialogs` to build on.
+
+<SeeMore href="/docs/forest-ui/dialogs/ConfirmDialog" />

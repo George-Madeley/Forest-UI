@@ -75,6 +75,23 @@ export default async function config(): Promise<NextConfig> {
       // allows it.
       localPatterns: [{ pathname: "/images/**", search: "" }],
     },
+    redirects: async () => [
+      {
+        source: "/docs/forest-ui/modules/dialogs",
+        destination: "/docs/forest-ui/dialogs/DialogsProvider",
+        permanent: true,
+      },
+      {
+        source: "/docs/forest-ui/modules/dialogs/progress",
+        destination: "/docs/forest-ui/dialogs/ProgressDialog",
+        permanent: true,
+      },
+      {
+        source: "/docs/forest-ui/modules/dialogs/editor",
+        destination: "/docs/forest-ui/dialogs/EditorDialog",
+        permanent: true,
+      },
+    ],
     webpack: (webpackConfig) => {
       for (const [index, rule] of webpackConfig.module.rules.entries()) {
         // In dev, React Refresh appends its runtime to code in the browser

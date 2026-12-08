@@ -57,6 +57,28 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "hooks/useDashboard",
         ],
         "/docs/forest-ui/components/Icons": ["icons", "types/icon"],
+        "/docs/forest-ui/dialogs/DialogsProvider": [
+          "providers/DialogsProvider",
+          "contexts/dialogsContext",
+          "hooks/useDialogs",
+          "components/Dialogs",
+          "types/dialogs",
+        ],
+        "/docs/forest-ui/dialogs/AlertDialog": [
+          "components/Dialogs/AlertDialog",
+        ],
+        "/docs/forest-ui/dialogs/ConfirmDialog": [
+          "components/Dialogs/ConfirmDialog",
+        ],
+        "/docs/forest-ui/dialogs/EditorDialog": [
+          "components/Dialogs/EditorDialog",
+        ],
+        "/docs/forest-ui/dialogs/ProgressDialog": [
+          "components/Dialogs/ProgressDialog",
+        ],
+        "/docs/forest-ui/dialogs/PromptDialog": [
+          "components/Dialogs/PromptDialog",
+        ],
         "/docs/forest-ui/hooks/useLocalStorage": [
           "hooks/useStorage",
           "types/serializable",
@@ -77,13 +99,6 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "providers/BlockerProvider",
           "contexts/blockerContext",
           "hooks/useBlocker",
-        ],
-        "/docs/forest-ui/modules/dialogs": [
-          "providers/DialogsProvider",
-          "contexts/dialogsContext",
-          "hooks/useDialogs",
-          "components/Dialogs",
-          "types/dialogs",
         ],
         "/docs/forest-ui/modules/download": [
           "providers/DownloadProvider",

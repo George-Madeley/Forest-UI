@@ -1,0 +1,46 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/alert-usage?example";
+
+# AlertDialog
+
+<MuiEnhancedChip
+  componentName="AlertDialog"
+  overridePath="/components/Dialogs/AlertDialog/alertDialogOverrides"
+/>
+
+`dialogs.alert(msg, options)` from [`useDialogs`](/docs/forest-ui/dialogs/DialogsProvider) shows a message with a single
+OK button. The returned promise resolves once the user closes the dialog, by OK, Escape or clicking outside.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Options
+
+| Option    | Type                  | Default   | Description                                             |
+| --------- | --------------------- | --------- | ------------------------------------------------------- |
+| `title`   | `ReactNode`           | `"Alert"` | The dialog's title                                      |
+| `okText`  | `ReactNode`           | `"Ok"`    | The text of the OK button                               |
+| `onClose` | `() => Promise<void>` |           | Runs before the dialog's promise resolves and it closes |
+
+### Theming
+
+Under `ForestAlertDialog`, the theme's `defaultProps` set the default `title` and `okText`, and its `styleOverrides` style
+these parts of `alertDialogClasses`:
+
+| Class      | Part                        |
+| ---------- | --------------------------- |
+| `root`     | The root of the dialog      |
+| `title`    | The title                   |
+| `content`  | The message                 |
+| `actions`  | The container of the button |
+| `okButton` | The OK button               |
+
+Replace the dialog with the `Alert` slot of `DialogsProvider`; `AlertDialog` is exported from
+`@forest/ui/components/Dialogs` to build on.
+
+<SeeMore href="/docs/forest-ui/dialogs/AlertDialog" />

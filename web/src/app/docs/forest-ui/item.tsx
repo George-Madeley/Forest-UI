@@ -1,6 +1,7 @@
 import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
 
 import { componentsNavItem } from "./components/item";
+import { dialogsNavItem } from "./dialogs/item";
 import { claudePluginNavItem } from "./getting-started/ClaudePlugin/item";
 import { installationNavItem } from "./getting-started/Installation/item";
 import { overviewNavItem } from "./getting-started/Overview/item";
@@ -25,6 +26,7 @@ export const uiDocs = createDocsLibrary(
     { title: "Contents", href: "/docs/forest-ui" },
     ...[
       componentsNavItem,
+      dialogsNavItem,
       hooksNavItem,
       modulesNavItem,
       stylesNavItem,
