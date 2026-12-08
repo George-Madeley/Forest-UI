@@ -81,6 +81,8 @@ export default defineConfig({
               "src/**/*.test.tsx",
               "src/**/*.stories.tsx",
               "src/**/*.d.ts",
+              // Built through their `?worker&inline` import, not as entries.
+              "src/**/*.worker.ts",
             ],
           })
           .map((file) => {

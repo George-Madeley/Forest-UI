@@ -1,0 +1,86 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/deriveKey-usage?example";
+
+# Derive Key
+
+`deriveKey()` derives a key from a password with PBKDF2 (RFC 8018), e.g. to seed an encryption key pair from a password
+the user types. It runs in a web worker, so the page stays responsive through the hundreds of thousands of iterations
+PBKDF2 needs to slow down guessing.
+
+It uses Web Crypto when the page is a secure context (HTTPS or localhost). Browsers don't provide Web Crypto on pages
+served over plain HTTP, such as a device's web interface on the LAN, so there it uses a TypeScript implementation
+instead. Both give the same bytes, and the same as crypto-js's `PBKDF2` with the same hash, so it can replace a
+crypto-js worker without changing any derived key.
+
+## API
+
+### Usage
+
+```tsx
+import { deriveKey } from "@forest/ui";
+
+const seed = await deriveKey({
+  password,
+  salt: deviceSerial,
+  iterations: 210000,
+  keyLength: 32,
+});
+```
+
+Try it below. The TypeScript implementation is slower than Web Crypto: in Chromium, 210,000 iterations of SHA-512 took
+about 0.4 seconds with it and 0.1 seconds with Web Crypto.
+
+<UsageExample />
+
+### Options
+
+| Option       | Type                     | Default     | Description                                                     |
+| ------------ | ------------------------ | ----------- | --------------------------------------------------------------- |
+| `password`   | `string \| Uint8Array`   |             | The password. A string is encoded as UTF-8.                     |
+| `salt`       | `string \| Uint8Array`   |             | The salt. A string is encoded as UTF-8.                         |
+| `iterations` | `number`                 |             | How many times to apply the HMAC; a whole number of at least 1. |
+| `keyLength`  | `number`                 |             | Bytes of key to derive; a whole number of at least 1.           |
+| `hash`       | `"SHA-256" \| "SHA-512"` | `"SHA-512"` | The hash function of the HMAC.                                  |
+| `signal`     | `AbortSignal`            |             | Stops the derivation and terminates the worker.                 |
+
+It returns a promise of the key as a `Uint8Array`. The promise rejects with a `RangeError` if `iterations` or
+`keyLength` isn't a whole number of at least 1, and with the signal's reason when aborted.
+
+### Moving from crypto-js
+
+crypto-js's `keySize` counts 32-bit words, not bytes, so multiply it by 4 for `keyLength`, and pass the hasher's name as
+`hash`:
+
+```tsx
+// Before, in a worker
+crypto.PBKDF2(password, salt, {
+  keySize: 8,
+  iterations: 100000,
+  hasher: crypto.algo.SHA512,
+});
+
+// After
+await deriveKey({
+  password,
+  salt,
+  keyLength: 32,
+  iterations: 100000,
+  hash: "SHA-512",
+});
+```
+
+### Security
+
+- Use a salt unique to each user or device, such as a random value stored with the key or a device serial number, so
+  the same password doesn't give the same key twice.
+- Use as many iterations as the slowest device can bear. OWASP recommends at least 210,000 for SHA-512 and 600,000 for
+  SHA-256. Changing the count changes every derived key, so it can't be raised later without migrating them.
+- The worker loads from a `blob:` URL, or a `data:` URL if that fails. A Content Security Policy must allow one of them
+  in `worker-src` (or `script-src`).
+
+### Without workers
+
+Where `Worker` isn't defined, such as on the server, `deriveKey` derives the key on the calling thread instead.
+
+<SeeMore href="/docs/forest-ui/utils/deriveKey" />

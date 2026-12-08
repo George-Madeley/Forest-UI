@@ -1,5 +1,6 @@
 export * from "./collections";
 export * from "./coordinates";
+export * from "./deriveKey";
 export { default as isHtml } from "./isHtml";
 export * from "./isHtml";
 export * from "./navigation";
