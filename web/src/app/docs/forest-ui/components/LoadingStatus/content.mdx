@@ -1,0 +1,36 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import suspenseExample from "./_examples/LoadingStatus-suspense?raw";
+import UsageExample from "./_examples/LoadingStatus-usage?example";
+
+# LoadingStatus
+
+<MuiEnhancedChip
+  componentName="LoadingStatus"
+  overridePath="/components/LoadingStatus/loadingStatusOverrides"
+/>
+
+`LoadingStatus` is a loading card in the same design as [`ErrorStatus`](/docs/forest-ui/components/ErrorStatus), with a
+progress ring in the header in place of the code. It sizes to its container, and `fullPage` makes it fill the viewport.
+
+## API
+
+### Usage
+
+Without a `value`, the ring spins. Pass a `value` from 0 to 100 and it fills, with the percentage inside. `title`
+("Loading" by default) labels the ring for screen readers, and `message` adds a line under it.
+
+<UsageExample />
+
+### As a fallback
+
+Use it as the fallback of `Suspense`, or of a router's pending state, while the app or a route loads; with `fullPage`
+while the whole app starts.
+
+<CodeBlock language="tsx">{suspenseExample}</CodeBlock>
+
+It is built on `ErrorStatus`, so the theme's `ErrorStatus` overrides style it too.
+
+<SeeMore href="/docs/forest-ui/components/LoadingStatus" />

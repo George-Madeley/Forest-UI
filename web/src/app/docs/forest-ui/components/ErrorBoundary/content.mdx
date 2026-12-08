@@ -1,0 +1,30 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import SeeMore from "~/components/SeeMore";
+
+import rootExample from "./_examples/ErrorBoundary-root?raw";
+import UsageExample from "./_examples/ErrorBoundary-usage?example";
+
+# ErrorBoundary
+
+`ErrorBoundary` catches errors thrown while rendering its children and shows an
+[`ErrorStatus`](/docs/forest-ui/components/ErrorStatus) instead, with a **Try again** button that mounts the children afresh.
+Use it in apps without a router error boundary, or around a part of the page that may fail on its own.
+
+## API
+
+### Usage
+
+Wrap the app, or the part to guard. `onError` receives each error and its component stack, e.g. to report it. Set
+`fullPage` when it wraps the whole app, so the error fills the viewport.
+
+<CodeBlock language="tsx">{rootExample}</CodeBlock>
+
+### Fallback
+
+`fallback` replaces the error page: a node, or a function of the `error` and a `reset` that mounts the children again.
+
+<UsageExample />
+
+Like every React error boundary, it catches errors thrown while rendering, not those in event handlers or promises.
+
+<SeeMore href="/docs/forest-ui/components/ErrorBoundary" />
