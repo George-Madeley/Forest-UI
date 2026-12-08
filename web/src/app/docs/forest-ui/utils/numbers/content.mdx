@@ -1,6 +1,6 @@
 # Numbers
 
-Helpers for rounding, restricting and formatting numbers.
+Helpers for rounding, restricting and formatting numbers, including sizes in bytes and bitrates.
 
 ## API
 
@@ -15,6 +15,34 @@ import { clamp } from "@forest/ui";
 clamp(15, 0, 10); // 10
 clamp(-5, 0, 10); // 0
 clamp(5, 0, 10); // 5
+```
+
+### formatBitrate
+
+`formatBitrate()` formats a bitrate in bits per second in the largest unit it reaches: `bps`, `kbps`, `Mbps`, `Gbps` or
+`Tbps`, each 1000 times the last. `decimals` sets the maximum decimal places (default `1`); trailing zeros are dropped.
+
+```tsx
+import { formatBitrate } from "@forest/ui";
+
+formatBitrate(64000); // "64 kbps"
+formatBitrate(2500000); // "2.5 Mbps"
+formatBitrate(2345678, { decimals: 2 }); // "2.35 Mbps"
+```
+
+### formatBytes
+
+`formatBytes()` formats a number of bytes in the largest unit it reaches. By default it uses SI units, each 1000 times
+the last (`B`, `kB`, `MB`, `GB`, `TB`, `PB`), as storage vendors and network speeds do. Pass `binary` for powers of 1024
+and IEC units (`KiB`, `MiB`, ...), as operating systems report memory. `decimals` sets the maximum decimal places
+(default `1`); trailing zeros are dropped, and negative sizes keep their sign.
+
+```tsx
+import { formatBytes } from "@forest/ui";
+
+formatBytes(1500000); // "1.5 MB"
+formatBytes(1572864, { binary: true }); // "1.5 MiB"
+formatBytes(1234567, { decimals: 2 }); // "1.23 MB"
 ```
 
 ### toFixedDown

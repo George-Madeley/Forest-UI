@@ -8,7 +8,8 @@ import NumbersIllustration from "./illustration";
 export const numbersNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/utils/numbers",
   title: "Numbers",
-  description: "Helpers for rounding, restricting and formatting numbers.",
+  description:
+    "Helpers for rounding, restricting and formatting numbers, sizes and bitrates.",
   icon: <CalculateIcon />,
   illustration: NumbersIllustration,
 };

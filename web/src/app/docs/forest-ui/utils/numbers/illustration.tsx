@@ -2,7 +2,8 @@ import Illustration, { ink } from "~/components/Illustration";
 
 /**
  * A number line with a highlighted range: values outside it are clamped to
- * its ends, and a value inside it is kept.
+ * its ends, and a value inside it is kept. Below, a value formatted with its
+ * unit, as `formatBytes` and `formatBitrate` do.
  */
 export default function NumbersIllustration() {
   return (
@@ -50,6 +51,18 @@ export default function NumbersIllustration() {
         stroke={ink.primary}
         strokeWidth="3"
       />
+      <rect
+        fill={ink.paper}
+        height="26"
+        rx="13"
+        stroke={ink.line}
+        strokeWidth="2"
+        width="92"
+        x="114"
+        y="140"
+      />
+      <rect fill={ink.strong} height="8" rx="2" width="34" x="130" y="149" />
+      <rect fill={ink.primary} height="10" rx="2" width="20" x="172" y="148" />
     </Illustration>
   );
 }
