@@ -8,6 +8,7 @@ import UtilsIllustration from "./illustration";
 import { isHtmlNavItem } from "./isHtml/item";
 import { navigationNavItem } from "./navigation/item";
 import { numbersNavItem } from "./numbers/item";
+import { resultNavItem } from "./result/item";
 import { retryAsyncNavItem } from "./retryAsync/item";
 import { retryStreamNavItem } from "./retryStream/item";
 import { stringsNavItem } from "./strings/item";
@@ -26,6 +27,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     retryStreamNavItem,
     navigationNavItem,
     numbersNavItem,
+    resultNavItem,
     stringsNavItem,
     zodNavItem,
   ].toSorted((a, b) =>

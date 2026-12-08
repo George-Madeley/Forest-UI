@@ -1,0 +1,72 @@
+import SeeMore from "~/components/SeeMore";
+
+# Result
+
+`Result<T, E>` is the outcome of an operation that can fail: either `{ ok: true, value }` or `{ ok: false, error }`.
+Unlike a thrown error, the failure is part of the type, so callers must handle it, and it is a plain object, so it
+survives serialisation, e.g. as the data a route loader returns.
+
+## API
+
+### ok and err
+
+`ok(value)` and `err(error)` build the two outcomes. Check `ok` to narrow a result to one of them.
+
+```tsx
+import { err, ok, Result } from "@forest/ui";
+
+function parsePort(text: string): Result<number, string> {
+  const port = Number(text);
+  return Number.isInteger(port) && port > 0 && port < 65536
+    ? ok(port)
+    : err(`"${text}" is not a port number`);
+}
+
+const result = parsePort("8080");
+if (result.ok) {
+  connect(result.value); // number
+} else {
+  showError(result.error); // string
+}
+```
+
+### isOk and isErr
+
+`isOk()` and `isErr()` are type guards that do the same narrowing as checking `ok`, for use as callbacks.
+
+```tsx
+import { isOk } from "@forest/ui";
+
+const ports = inputs.map(parsePort).filter(isOk); // Ok<number>[]
+```
+
+### attempt
+
+`attempt(fn)` runs a function, sync or async, and returns a promise of its outcome: `ok` with what it returned, or `err`
+with what it threw. It never rejects. The error is `unknown`, as with `catch`.
+
+In a route loader, it lets the page render an error state from the data instead of an error boundary:
+
+```tsx
+import { attempt } from "@forest/ui";
+
+export async function clientLoader() {
+  return attempt(() => client.listAccounts({}));
+}
+
+export default function Page({ loaderData }: Route.ComponentProps) {
+  if (!loaderData.ok)
+    return <Alert severity="error">Couldn't load accounts.</Alert>;
+  return <AccountList accounts={loaderData.value.accounts} />;
+}
+```
+
+### Ok, Err and Result
+
+| Type           | Shape                     | Description                                |
+| -------------- | ------------------------- | ------------------------------------------ |
+| `Ok<T>`        | `{ ok: true; value: T }`  | A successful outcome.                      |
+| `Err<E>`       | `{ ok: false; error: E }` | A failed outcome.                          |
+| `Result<T, E>` | `Ok<T> \| Err<E>`         | Either outcome. `E` defaults to `unknown`. |
+
+<SeeMore href="/docs/forest-ui/utils/result" />
