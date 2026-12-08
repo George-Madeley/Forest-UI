@@ -1,7 +1,9 @@
 import CodeBlock from "~/components/code/CodeBlock";
 import SeeMore from "~/components/SeeMore";
 
+import clientExample from "./_examples/grpc-client?raw";
 import createGrpcExample from "./_examples/grpc-createGrpc?raw";
+import middlewareExample from "./_examples/grpc-middleware?raw";
 import providerExample from "./_examples/grpc-provider?raw";
 import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
 
@@ -79,6 +81,26 @@ the provider offers additional props to modify how the data is transmitted. The 
   Other supported transports include WebsocketTransport (works only with grpcwebproxy) and NodeHttpTransport (works only
   in NodeJS).
 - `defaultCallOptions` Default call options per method, or `'*'` for all methods.
+- `middleware` Client middleware that every call passes through. See [Middleware](#middleware).
+
+### Middleware
+
+Middleware from `nice-grpc` wraps every call the client makes, unary or streaming, to change the request, the response
+or the errors. Pass a list to the provider's `middleware` prop; the first in the list is the outermost, so it sees the
+call first and its errors last. Define the list once, outside the component or in a `useMemo`, as a new list rebuilds the
+client.
+
+<CodeBlock language="tsx">{middlewareExample}</CodeBlock>
+
+The library provides middleware for connection failures and for redirecting on authentication errors: see
+[gRPC Errors](/docs/forest-ui/modules/grpc/errors).
+
+### Outside React
+
+`createGrpcClient(definition, options)` creates a client with the same options as the provider (`url`, `transport`,
+`defaultCallOptions` and `middleware`), for calls made outside components, such as in a route loader.
+
+<CodeBlock language="ts">{clientExample}</CodeBlock>
 
 ### Hooks
 
@@ -152,6 +174,11 @@ Because `useGrpcMethod` does not use `@tanstack/query`, you do not get any inbui
 if you are using the `queryClient` to manage your mutation s and queries, using `useGrpcMethod` will mitigate that
 management. i.e., if your `queryClient` to intercept all query/mutation errors, the errors from `useGrpcMethod` would
 _not_ be intercepted.
+
+#### `useGrpcStream`
+
+`useGrpcStream` keeps a server-streaming call open while the component is mounted, with the latest message, the state of
+the stream and retries on connection errors. See [gRPC Streams](/docs/forest-ui/modules/grpc/streams).
 
 #### `useGrpcClient`
 

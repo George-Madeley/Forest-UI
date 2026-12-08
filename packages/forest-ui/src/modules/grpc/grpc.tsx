@@ -10,15 +10,12 @@ import {
 import { Metadata } from "nice-grpc-common";
 import {
   AnyMethodDefinition,
+  CallOptions,
   Client,
   CompatServiceDefinition,
-  createChannel,
-  createClient,
-  DefaultCallOptions,
   NormalizedServiceDefinition,
   ServiceDefinition,
 } from "nice-grpc-web";
-import { Frame, TransportParams } from "nice-grpc-web/lib/client/Transport";
 import {
   fromGrpcWebServiceDefinition,
   isGrpcWebServiceDefinition,
@@ -37,11 +34,24 @@ import {
   PropsWithChildren,
   useCallback,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
+  useState,
 } from "react";
 
 import { ExplicitOmit } from "../../types/utility";
 import { mergeDefined } from "../../utils/collections";
+import { createGrpcClient, GrpcClientOptions } from "./client";
+import { isConnectionError } from "./errors";
+import {
+  GrpcStreamRetryOptions,
+  GrpcStreamStatus,
+  messageKey,
+  runStream,
+  useStableValue,
+} from "./stream";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
@@ -77,6 +87,22 @@ type UnaryServiceMethods<
 }[keyof Service];
 
 /**
+ * Returns a union of keys of all the RPC methods in the service which are
+ * server-streaming requests.
+ */
+type StreamingServiceMethods<
+  Service extends NormalizedServiceDefinition<CompatServiceDefinition>,
+> = {
+  [Method in keyof Service]: Service[Method] extends AnyMethodDefinition
+    ? Service[Method]["responseStream"] extends true
+      ? Service[Method]["requestStream"] extends false
+        ? Method
+        : never
+      : never
+    : never;
+}[keyof Service];
+
+/**
  * Wraps the `Response` type in a `Promise<T>` or a `AsyncIterable<T>` depending
  * on the response type of the specified method form specified service.
  */
@@ -97,28 +123,11 @@ export type MethodReturnType<
 export interface GrpcProviderOptions<
   Service extends CompatServiceDefinition,
   GrpcMetadata extends Record<string, string | undefined>,
-> {
-  /**
-   * The URL of the endpoint to make the gRPC request to
-   */
-  url: string;
+> extends GrpcClientOptions<Service> {
   /**
    * Metadata to pass to the request
    */
   metadata?: GrpcMetadata;
-  /**
-   * The transport to use for the channel. If not specified, the default
-   * transport based on fetch will be used. Other supported transports include
-   * WebsocketTransport (works only with grpcwebproxy) and NodeHttpTransport
-   * (works only in NodeJS).
-   * @param params - Transportation data
-   * @returns Returned data
-   */
-  transport?: (params: TransportParams) => AsyncIterable<Frame>;
-  /**
-   * Default call options per method, or `'*'` for all methods.
-   */
-  defaultCallOptions?: DefaultCallOptions<NormalizedServiceDefinition<Service>>;
 }
 
 /**
@@ -151,7 +160,7 @@ export interface UseGrpcOptions<
     >,
     ExplicitOmit<
       GrpcProviderOptions<Service, GrpcMetadata>,
-      "defaultCallOptions" | "transport"
+      "defaultCallOptions" | "transport" | "middleware"
     > {}
 
 /**
@@ -170,7 +179,7 @@ export interface UseGrpcQueryOptions<
     >,
     ExplicitOmit<
       GrpcProviderOptions<Service, GrpcMetadata>,
-      "defaultCallOptions" | "transport"
+      "defaultCallOptions" | "transport" | "middleware"
     > {
   /**
    * Is called when either the gRPC or REST request succeeds. Used to
@@ -185,6 +194,65 @@ export interface UseGrpcQueryOptions<
    * @param error - The error thrown by the fetch-request process.
    */
   onError: (error: unknown) => void;
+}
+
+/**
+ * Options for the `useGrpcStream()` hook.
+ */
+export interface UseGrpcStreamOptions<
+  GrpcMetadata extends Record<string, string | undefined>,
+  Response = unknown,
+> extends GrpcStreamRetryOptions {
+  /**
+   * Whether the stream is open. Disabling it closes the stream.
+   * @default true
+   */
+  enabled?: boolean;
+  /**
+   * Metadata for the call, merged over the provider's. A change of value
+   * reopens the stream.
+   */
+  metadata?: GrpcMetadata;
+  /**
+   * Called with every message, apart from those skipped by `dedupeMs`.
+   * @param message - The message.
+   */
+  onMessage?: (message: Response) => void;
+  /**
+   * Skips a message whose `dedupeKey` matches one received less than this many
+   * milliseconds earlier. `0` keeps every message.
+   * @default 0
+   */
+  dedupeMs?: number;
+  /**
+   * Gives the key that `dedupeMs` compares; by default the message's JSON.
+   * @param message - The message.
+   * @returns The key.
+   */
+  dedupeKey?: (message: Response) => string;
+}
+
+/**
+ * The state of a stream opened by `useGrpcStream()`.
+ */
+export interface UseGrpcStreamResult<Response> {
+  /**
+   * The last message received since the stream was opened, kept while it
+   * retries.
+   */
+  latest: Response | undefined;
+  /**
+   * The state of the stream.
+   */
+  status: GrpcStreamStatus;
+  /**
+   * The error behind a `retrying` or `error` status.
+   */
+  error: unknown;
+  /**
+   * Opens the stream again, including after an error or once it has closed.
+   */
+  restart: () => void;
 }
 
 /**
@@ -240,16 +308,17 @@ export default function createGrpc<
     props: PropsWithChildren<GrpcProviderOptions<Service, UseGrpcMetadata>>
   ) {
     /** Provider options, destructured so the client and value can be memoised. */
-    const { url, metadata, transport, defaultCallOptions } = props;
+    const { url, metadata, transport, defaultCallOptions, middleware } = props;
     /** Client bound to a channel for `url`; rebuilt only when its options change. */
     const grpcClient: Client<Service> = useMemo(
       () =>
-        createClient(
-          service,
-          createChannel(url ?? "", transport),
-          defaultCallOptions
-        ),
-      [url, transport, defaultCallOptions]
+        createGrpcClient(service, {
+          url: url ?? "",
+          transport,
+          defaultCallOptions,
+          middleware,
+        }),
+      [url, transport, defaultCallOptions, middleware]
     );
 
     /** Context value, stable while the client and metadata are unchanged. */
@@ -260,8 +329,9 @@ export default function createGrpc<
         metadata,
         transport,
         defaultCallOptions,
+        middleware,
       }),
-      [grpcClient, url, metadata, transport, defaultCallOptions]
+      [grpcClient, url, metadata, transport, defaultCallOptions, middleware]
     );
 
     return (
@@ -301,7 +371,7 @@ export default function createGrpc<
     options?: Partial<
       ExplicitOmit<
         GrpcProviderOptions<Service, UseGrpcMetadata>,
-        "defaultCallOptions" | "transport"
+        "defaultCallOptions" | "transport" | "middleware"
       >
     >
   ) {
@@ -508,11 +578,158 @@ export default function createGrpc<
     });
   }
 
+  /**
+   * Opens a server-streaming call while the component is mounted, keeping the
+   * latest message in state. The call is aborted on unmount, when disabled,
+   * and when the request or metadata change by value, then opened again for
+   * the new ones. Connection errors are retried (see `shouldRetry`).
+   *
+   * @param methodName - The name of the server-streaming RPC.
+   * @param request - The request message; a new object with the same values
+   * does not reopen the stream.
+   * @param options - When to open, retry and skip messages.
+   * @returns The latest message, the status, the error and `restart`.
+   */
+  function useGrpcStream<
+    Method extends StreamingServiceMethods<Service>,
+    Request extends MethodRequestOut<Service[Method]>,
+    Response extends MethodResponseOut<Service[Method]>,
+  >(
+    methodName: Method,
+    request: Request,
+    options: UseGrpcStreamOptions<UseGrpcMetadata, Response> = {}
+  ): UseGrpcStreamResult<Response> {
+    /** The nearest provider value; `undefined` outside a `GrpcProvider`. */
+    const context = useContext(grpcContext);
+    if (context === undefined) {
+      throw new Error(
+        "`useGrpcStream()` can only be used in child components of the `<GrpcProvider>` component"
+      );
+    }
+
+    /** The options that reopen the stream when they change. */
+    const { enabled = true, maxRetries, dedupeMs = 0 } = options;
+    /** The client created by the provider. */
+    const client = context.client;
+    /** The request and merged metadata, replaced only when their values change. */
+    const call = useStableValue({
+      request,
+      metadata: { ...context.metadata, ...options.metadata },
+    });
+    /** The latest options, read by the running stream without reopening it. */
+    const optionsRef = useRef(options);
+    useLayoutEffect(() => {
+      optionsRef.current = options;
+    });
+
+    /** Bumped by `restart` to reopen the stream. */
+    const [run, setRun] = useState(0);
+    /** The stream's latest message, status and error. */
+    const [state, setState] = useState<
+      ExplicitOmit<UseGrpcStreamResult<Response>, "restart">
+    >({ latest: undefined, status: "connecting", error: undefined });
+
+    useEffect(() => {
+      if (!enabled) return;
+      /** Aborts the call and any pending retry. */
+      const controller = new AbortController();
+      /** When each recent message key was received, for `dedupeMs`. */
+      const received = new Map<string, number>();
+      /** The client's bound call for the RPC. */
+      const method = client[methodName as keyof Client<Service>] as (
+        request: Request,
+        options: CallOptions
+      ) => AsyncIterable<Response>;
+
+      void runStream({
+        /**
+         * Makes the call.
+         *
+         * @param signal - Aborts it.
+         * @returns The stream of messages.
+         */
+        open: (signal) =>
+          method(call.request, {
+            metadata: new Metadata(call.metadata as Record<string, string>),
+            signal,
+          }),
+        signal: controller.signal,
+        maxRetries,
+        /**
+         * Reads the current `retryDelay`.
+         *
+         * @param attempt - The retry's number.
+         * @param error - The error retried.
+         * @returns The delay in milliseconds.
+         */
+        retryDelay: (attempt, error) => {
+          /** The delay, or the function giving it. */
+          const { retryDelay = 1000 } = optionsRef.current;
+          return typeof retryDelay === "function"
+            ? retryDelay(attempt, error)
+            : retryDelay;
+        },
+        /**
+         * Reads the current `shouldRetry`.
+         *
+         * @param error - The error.
+         * @returns Whether to retry.
+         */
+        shouldRetry: (error) =>
+          optionsRef.current.shouldRetry?.(error) ?? isConnectionError(error),
+        /**
+         * Stores the status; the first attempt clears the previous run's state.
+         *
+         * @param status - The new status.
+         * @param error - The error behind it.
+         * @param attempt - The retry's number.
+         */
+        onStatus: (status, error, attempt) =>
+          setState((current) =>
+            status === "connecting" && attempt === 0
+              ? { latest: undefined, status, error }
+              : { ...current, status, error }
+          ),
+        /**
+         * Passes the message on unless it repeats a recent one.
+         *
+         * @param message - The message.
+         */
+        onMessage: (message) => {
+          if (dedupeMs > 0) {
+            /** When the message was received. */
+            const now = Date.now();
+            /** The key compared to recent messages. */
+            const key = (optionsRef.current.dedupeKey ?? messageKey)(message);
+            for (const [recent, time] of received) {
+              if (now - time >= dedupeMs) received.delete(recent);
+            }
+            if (received.has(key)) return;
+            received.set(key, now);
+          }
+          optionsRef.current.onMessage?.(message);
+          setState((current) => ({ ...current, latest: message }));
+        },
+      });
+      return () => controller.abort();
+    }, [client, methodName, call, enabled, run, maxRetries, dedupeMs]);
+
+    /** Reopens the stream. */
+    const restart = useCallback(() => setRun((count) => count + 1), []);
+
+    return {
+      ...state,
+      status: enabled ? state.status : "closed",
+      restart,
+    };
+  }
+
   return {
     GrpcProvider,
     useGrpcClient,
     useGrpc,
     useGrpcQuery,
     useGrpcMethod,
+    useGrpcStream,
   } as const;
 }

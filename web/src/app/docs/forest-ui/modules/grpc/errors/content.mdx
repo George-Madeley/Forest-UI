@@ -1,0 +1,53 @@
+import CodeBlock from "~/components/code/CodeBlock";
+
+import connectionExample from "./_examples/errors-connection?raw";
+import messageExample from "./_examples/errors-message?raw";
+import redirectExample from "./_examples/errors-redirect?raw";
+
+# gRPC Errors
+
+Helpers for the errors thrown by [gRPC](/docs/forest-ui/modules/grpc) calls: telling a server that is down from one that
+refused the request, turning a status into a message for the user, and sending the user to the page that resolves an
+authentication error. They are exported from `@forest/ui/modules/grpc` and need `nice-grpc-common`, which `nice-grpc-web`
+already installs.
+
+## Connection failures
+
+When the request never reaches the server (it is down, or the network is), `nice-grpc-web` throws a `ClientError` with
+the `UNKNOWN` status and details such as `Transport error: TypeError: Failed to fetch`, which differ between browsers.
+`isConnectionError(error)` is true for those and for `UNAVAILABLE`, so a single check covers both.
+
+<CodeBlock language="ts">{connectionExample}</CodeBlock>
+
+`createConnectionErrorMiddleware(details?)` goes a step further: it rethrows those `UNKNOWN` errors as `UNAVAILABLE`,
+with `details` as the message, so the rest of the app only checks for `UNAVAILABLE`. Pass it in the `middleware` of
+`GrpcProvider` or `createGrpcClient`.
+
+## Messages for the user
+
+`getGrpcErrorMessage(error, messages?)` gives a message for the error's status from `defaultGrpcErrorMessages`.
+Connection failures get the `UNAVAILABLE` message, and errors that are not a `ClientError` the `UNKNOWN` one. Override
+any status with a string, or with a function of the error's details for messages that quote the server.
+
+<CodeBlock language="ts">{messageExample}</CodeBlock>
+
+## Redirecting on authentication errors
+
+`createRedirectMiddleware(resolve, navigate?)` sends the browser to another page when a call, unary or streaming, fails
+with a status that needs it. `resolve` gets the status and details and returns the page, or `null` to stay. The error
+is still thrown, so the caller can also handle it.
+
+<CodeBlock language="ts">{redirectExample}</CodeBlock>
+
+- It does nothing when `location.pathname` is already the page.
+- When several calls fail at once, it navigates only once until the page changes.
+- `navigate` defaults to `location.assign`, which reloads the app. Pass your router's navigation, such as the one
+  from `useRouter`, to stay in the single-page app.
+
+| Export                            | Description                                                     |
+| --------------------------------- | --------------------------------------------------------------- |
+| `isConnectionError`               | Whether an error means the server could not be reached          |
+| `getGrpcErrorMessage`             | A message for the user, by status                               |
+| `defaultGrpcErrorMessages`        | The default message of each status                              |
+| `createConnectionErrorMiddleware` | Middleware that rethrows connection failures as `UNAVAILABLE`   |
+| `createRedirectMiddleware`        | Middleware that navigates to the page resolving a failed status |
