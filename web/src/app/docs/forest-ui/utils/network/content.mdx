@@ -1,0 +1,47 @@
+import SeeMore from "~/components/SeeMore";
+
+# Network
+
+Checks whether a host is this machine or on the local network, e.g. to tell a device's web interface opened on the LAN
+from one reached through a remote proxy, and show or hide features that only work locally.
+
+Both functions take a hostname, as in `URL.hostname`, and default to the page's (`window.location.hostname`). IPv6
+addresses may be given with or without brackets, and case doesn't matter. On the server, with no hostname given, both
+return `false`. They only look at the hostname; they don't resolve names through DNS.
+
+## API
+
+### isLocalhost
+
+`isLocalhost()` is `true` for a loopback host: `localhost` or a name under it (`app.localhost`), an address in
+`127.0.0.0/8`, or `::1`.
+
+```tsx
+import { isLocalhost } from "@forest/ui";
+
+isLocalhost(); // true when the page was opened on localhost
+isLocalhost("127.0.0.1"); // true
+isLocalhost("192.168.1.20"); // false
+```
+
+### isPrivateNetwork
+
+`isPrivateNetwork()` is `true` for any host on the local network:
+
+| Range                          | Examples                                 |
+| ------------------------------ | ---------------------------------------- |
+| Loopback (see `isLocalhost`)   | `localhost`, `127.0.0.1`, `::1`          |
+| Private IPv4 (RFC 1918)        | `10.0.0.1`, `172.16.0.1`, `192.168.1.20` |
+| Link-local                     | `169.254.10.1`, `fe80::1`                |
+| Unique local IPv6 (`fc00::/7`) | `fd12:3456::1`                           |
+| mDNS names                     | `camera.local`                           |
+
+```tsx
+import { isPrivateNetwork } from "@forest/ui";
+
+const showLocalTools = isPrivateNetwork(); // false through a public proxy
+isPrivateNetwork("camera.local"); // true
+isPrivateNetwork("8.8.8.8"); // false
+```
+
+<SeeMore href="/docs/forest-ui/utils/network" />

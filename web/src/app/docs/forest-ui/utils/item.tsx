@@ -7,6 +7,7 @@ import { colorsNavItem } from "./colors/item";
 import UtilsIllustration from "./illustration";
 import { isHtmlNavItem } from "./isHtml/item";
 import { navigationNavItem } from "./navigation/item";
+import { networkNavItem } from "./network/item";
 import { numbersNavItem } from "./numbers/item";
 import { randomNavItem } from "./random/item";
 import { resultNavItem } from "./result/item";
@@ -27,6 +28,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     retryAsyncNavItem,
     retryStreamNavItem,
     navigationNavItem,
+    networkNavItem,
     numbersNavItem,
     randomNavItem,
     resultNavItem,
