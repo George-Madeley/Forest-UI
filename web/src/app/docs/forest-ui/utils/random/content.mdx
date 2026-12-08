@@ -1,0 +1,23 @@
+import SeeMore from "~/components/SeeMore";
+
+# Random
+
+Random identifiers that also work on pages served over plain HTTP, such as a device's web interface.
+
+## API
+
+### randomUuid
+
+`randomUuid()` returns a random version 4 UUID in lower case, e.g. `"3b241101-e2bb-4255-8caf-4136c566a962"`.
+
+Browsers only provide `crypto.randomUUID` in a secure context (HTTPS or localhost), so it is `undefined` on a page
+served over plain HTTP from a LAN address. `randomUuid` builds the UUID from `crypto.getRandomValues` instead, which
+browsers provide everywhere and which is just as unpredictable, so it is safe for IDs that must not be guessed.
+
+```tsx
+import { randomUuid } from "@forest/ui";
+
+const requestId = randomUuid(); // "3b241101-e2bb-4255-8caf-4136c566a962"
+```
+
+<SeeMore href="/docs/forest-ui/utils/random" />

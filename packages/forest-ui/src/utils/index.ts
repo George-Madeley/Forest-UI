@@ -5,6 +5,7 @@ export { default as isHtml } from "./isHtml";
 export * from "./isHtml";
 export * from "./navigation";
 export * from "./numbers";
+export * from "./random";
 export * from "./result";
 export { default as retryAsync } from "./retryAsync";
 export * from "./retryAsync";
