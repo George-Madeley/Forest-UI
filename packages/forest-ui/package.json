@@ -31,6 +31,7 @@
     "vite-plugin-static-copy": "^3.2.0",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0",
+    "zod": "^4.6.5",
     "zxcvbn": "^4.4.2"
   },
   "engines": {
@@ -152,6 +153,7 @@
     "react-dom": "^19.1.0",
     "react-international-phone": "^4.6.0",
     "react-router": "^8",
+    "zod": "^4.0.0",
     "zxcvbn": "^4.4.2"
   },
   "peerDependenciesMeta": {
@@ -183,6 +185,9 @@
       "optional": true
     },
     "react-router": {
+      "optional": true
+    },
+    "zod": {
       "optional": true
     },
     "zxcvbn": {

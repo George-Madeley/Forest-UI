@@ -1,0 +1,128 @@
+import SeeMore from "~/components/SeeMore";
+
+import FormExample from "./_examples/zod-form?example";
+
+# Zod
+
+[Zod](https://zod.dev) schemas for form fields that device apps keep validating the same way: 32-bit integers from
+protobuf messages, JSON text, rows with unique keys, hosts, paths and colours. They work with any form library; the
+examples use react-hook-form with `zodResolver` from `@hookform/resolvers`.
+
+<Alert severity="info" title="Optional peer dependency">
+  These helpers need Zod 4. It is an optional peer dependency of `@forest/ui`,
+  so they are not exported from `@forest/ui` or `@forest/ui/utils`: install
+  `zod` and import them from `@forest/ui/utils/zod`.
+</Alert>
+
+```bash
+yarn add zod
+```
+
+```tsx
+import { toUint32, uniqueBy } from "@forest/ui/utils/zod";
+```
+
+## Usage
+
+Each field below is validated as you type, and Save shows the parsed values: the port as a number.
+
+<FormExample />
+
+## API
+
+### toUint32 and toInt32
+
+`toUint32()` and `toInt32()` validate a field holding a protobuf `uint32` or `int32`. A text field gives a string, so
+they coerce it to a number, then check it is a whole number in range: 0 to 4294967295, or -2147483648 to 2147483647.
+Pass `message` to replace the error.
+
+Their input and output types are both `number`, so a form's values stay typed as numbers even though a text field gives
+a string at runtime. An empty string coerces to 0; use `optionalWholeNumber` for a field that may be left blank.
+
+```tsx
+const schema = z.object({
+  rtspPort: toUint32({ message: "Enter a port number" }),
+  offset: toInt32(),
+});
+```
+
+### optionalWholeNumber
+
+`optionalWholeNumber(max, messages?)` validates a field that may be left blank: `""` or `null` gives `undefined`, so the
+field stays unset, e.g. for the server to use its default. Otherwise it must be a whole number from 0 to `max`.
+`messages` replaces the `number`, `whole`, `negative` and `tooLarge` errors.
+
+```tsx
+const schema = z.object({
+  maxFailedAttempts: optionalWholeNumber(0xffffffff),
+  lockoutDurationS: optionalWholeNumber(Number.MAX_SAFE_INTEGER, {
+    tooLarge: "That's too long",
+  }),
+});
+```
+
+### jsonString
+
+`jsonString()` validates a text field that must hold valid JSON. The output stays a string; parse it when submitting. A
+blank field is valid unless `allowEmpty` is `false`, and `message` replaces the error.
+
+### uniqueBy
+
+`uniqueBy(key, options?)` builds a refinement for an array, such as the rows of a form, that flags items sharing a key.
+Pass it to the array's `superRefine`. Keys are trimmed before comparing, and blank keys are ignored, so a new empty row
+isn't a duplicate.
+
+Every duplicate gets an issue, so each offending row shows the error. When `key` is a property name, the issue is on
+that field (`rows.2.key`); when it is a function, for keys built from several fields, it is on the row (`rows.2`).
+
+```tsx
+const plugins = z
+  .array(z.object({ key: z.string(), address: z.string() }))
+  .superRefine(uniqueBy("key", { message: "Another plugin has this name" }));
+
+const hosts = z
+  .array(z.object({ host: z.string(), port: z.number() }))
+  .superRefine(uniqueBy((item) => `${item.host}:${item.port}`));
+```
+
+### uint8ArraySchema
+
+`uint8ArraySchema` checks that a value is a `Uint8Array`, such as a protobuf `bytes` field, and types it as one.
+
+### patterns
+
+`patterns` holds regular expressions for common fields. Each matches the whole value; add `.or(z.literal(""))` to also
+accept a blank field.
+
+| Pattern        | Matches                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| `hostPort`     | A host and port: `localhost:8080`, `10.0.0.5:50051`.                                       |
+| `absolutePath` | An absolute POSIX, Windows drive or UNC path: `/var/lib/app`, `C:\data`, `\\server\share`. |
+| `hexColor`     | A six-digit hex colour: `#1e88e5`.                                                         |
+
+```tsx
+const schema = z.object({
+  address: z
+    .string()
+    .regex(patterns.hostPort, "Must be host:port")
+    .or(z.literal("")),
+});
+```
+
+### zodMessage
+
+`zodMessage<T>()` builds object schemas that must cover every key of a type, such as a ts-proto message, optional keys
+included. A shape that leaves a key out fails to compile, and the error names the missing keys, so the schema can't
+fall behind the type when the message gains a field.
+
+```tsx
+import { DeviceConfig } from "~/gen/proto/device";
+
+const deviceConfigSchema = zodMessage<DeviceConfig>()({
+  name: z.string().min(1),
+  rtspPort: toUint32(),
+  // Leaving out a field of DeviceConfig is a compile error.
+});
+```
+
+<SeeMore href="/docs/forest-ui/utils/zod" />

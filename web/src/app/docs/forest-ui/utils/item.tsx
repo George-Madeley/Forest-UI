@@ -10,6 +10,7 @@ import { numbersNavItem } from "./numbers/item";
 import { retryAsyncNavItem } from "./retryAsync/item";
 import { retryStreamNavItem } from "./retryStream/item";
 import { stringsNavItem } from "./strings/item";
+import { zodNavItem } from "./zod/item";
 
 export const utilsNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/utils",
@@ -24,6 +25,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     navigationNavItem,
     numbersNavItem,
     stringsNavItem,
+    zodNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1
   ),
