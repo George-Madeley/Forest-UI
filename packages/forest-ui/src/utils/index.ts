@@ -1,4 +1,5 @@
 export * from "./collections";
+export * from "./colors";
 export * from "./coordinates";
 export { default as isHtml } from "./isHtml";
 export * from "./isHtml";
