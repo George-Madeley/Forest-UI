@@ -54,6 +54,15 @@ describe("LoadingReport", () => {
     expect(screen.getByText("Fetching the map tiles")).toBeInTheDocument();
   });
 
+  it("passes severity to the card", () => {
+    /** The rendered card. */
+    const { container } = renderWithProviders(
+      <LoadingReport severity="info" />
+    );
+
+    expect(container.firstChild).toHaveClass(reportCardClasses.colorInfo);
+  });
+
   it("applies the root utility class and className", () => {
     /** The rendered page. */
     const { container } = renderWithProviders(

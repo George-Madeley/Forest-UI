@@ -1,10 +1,20 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, darken } from "@mui/material/styles";
 import { describe, expect, it } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderWithProviders, screen } from "../../../tests/utils/render";
 import ReportCard from "./ReportCard";
 import reportCardClasses, { reportCardName } from "./reportCardClasses";
+
+/**
+ * Gives the CSS that emotion has inserted.
+ *
+ * @returns The text of every style element.
+ */
+const styleText = () =>
+  [...document.querySelectorAll("style")]
+    .map((style) => style.textContent)
+    .join("\n");
 
 describe("ReportCard", () => {
   it("shows the icon, headline, title, message, actions and children", () => {
@@ -44,6 +54,47 @@ describe("ReportCard", () => {
         document.querySelector(`.${reportCardClasses[slot]}`)
       ).not.toBeInTheDocument();
     }
+  });
+
+  it.each(["success", "info", "warning", "error"] as const)(
+    "colours the header with the %s palette colour",
+    (severity) => {
+      /** The theme the card renders with. */
+      const theme = createTheme();
+      /** The rendered card. */
+      const { container } = renderWithProviders(
+        <ReportCard severity={severity} title="Done" />,
+        { theme }
+      );
+
+      expect(container.firstChild).toHaveClass(
+        reportCardClasses[
+          `color${severity[0].toUpperCase()}${severity.slice(1)}` as
+            | "colorSuccess"
+            | "colorInfo"
+            | "colorWarning"
+            | "colorError"
+        ]
+      );
+      expect(
+        document.querySelector(`.${reportCardClasses.header}`)
+      ).toHaveStyle({ color: theme.palette[severity].contrastText });
+      expect(styleText()).toContain(darken(theme.palette[severity].main, 0.15));
+    }
+  );
+
+  it("uses the primary colour without a severity", () => {
+    /** The theme the card renders with. */
+    const theme = createTheme({ palette: { primary: { main: "#123456" } } });
+    /** The rendered card. */
+    const { container } = renderWithProviders(<ReportCard title="Done" />, {
+      theme,
+    });
+
+    expect((container.firstChild as HTMLElement).className).not.toMatch(
+      /ForestReportCard-color/
+    );
+    expect(styleText()).toContain(darken("#123456", 0.15));
   });
 
   it("is a card with the root class, className and sx", () => {

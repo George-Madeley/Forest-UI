@@ -15,6 +15,10 @@ declare module "@mui/material/styles" {
      */
     ForestReportCard:
       | "root"
+      | "colorSuccess"
+      | "colorInfo"
+      | "colorWarning"
+      | "colorError"
       | "fullPage"
       | "card"
       | "header"

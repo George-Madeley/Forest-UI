@@ -18,7 +18,7 @@ import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import { ReactNode, useSyncExternalStore } from "react";
 
 import Link from "../Link";
-import ReportCard from "../ReportCard";
+import ReportCard, { ReportCardSeverity } from "../ReportCard";
 import errorReportClasses, { errorReportName } from "./errorReportClasses";
 
 /**
@@ -113,6 +113,11 @@ export interface ErrorReportProps {
    * @default false
    */
   fullPage?: boolean;
+  /**
+   * Colours the header with the theme's palette colour of this severity.
+   * Without one, the header uses the primary colour.
+   */
+  severity?: ReportCardSeverity;
   /**
    * The icon in the header's avatar.
    * @default the code's icon
@@ -276,6 +281,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
     reset,
     fullPage = false,
     icon,
+    severity,
     title,
     message,
     homeHref = "/",
@@ -344,6 +350,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
       icon={icon ?? defaults?.icon}
       message={message ?? defaults?.message}
       seed={seed}
+      severity={severity}
       sx={sx}
       title={title ?? defaults?.title}
     >

@@ -16,6 +16,22 @@ export interface ReportCardClasses {
    */
   root: string;
   /**
+   * The root element with `severity="success"`.
+   */
+  colorSuccess: string;
+  /**
+   * The root element with `severity="info"`.
+   */
+  colorInfo: string;
+  /**
+   * The root element with `severity="warning"`.
+   */
+  colorWarning: string;
+  /**
+   * The root element with `severity="error"`.
+   */
+  colorError: string;
+  /**
    * The wrapper that fills the viewport, with `fullPage`.
    */
   fullPage: string;
@@ -74,6 +90,10 @@ const reportCardClasses: ReportCardClasses = generateUtilityClasses(
   reportCardName,
   [
     "root",
+    "colorSuccess",
+    "colorInfo",
+    "colorWarning",
+    "colorError",
     "fullPage",
     "card",
     "header",

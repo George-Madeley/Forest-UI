@@ -1,6 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
+import SeverityExample from "./_examples/ReportCard-severity?example";
 import UsageExample from "./_examples/ReportCard-usage?example";
 
 # ReportCard
@@ -26,6 +27,14 @@ finished task or an empty list.
 - `seed` picks the header's mesh, so a card can keep the same one.
 
 <UsageExample />
+
+### Severity
+
+`severity` colours the header with the theme's palette colour of `success`, `info`, `warning` or `error`, as in MUI's
+`Alert`. Without one, the header has the theme's primary colour. The root then has the matching `reportCardClasses`
+class, such as `colorError`, for styling each severity.
+
+<SeverityExample />
 
 ### Full page
 

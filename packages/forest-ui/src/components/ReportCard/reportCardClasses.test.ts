@@ -14,6 +14,10 @@ describe("reportCardClasses", () => {
   it("has a class for every slot and state", () => {
     expect(reportCardClasses).toEqual({
       root: "ForestReportCard-root",
+      colorSuccess: "ForestReportCard-colorSuccess",
+      colorInfo: "ForestReportCard-colorInfo",
+      colorWarning: "ForestReportCard-colorWarning",
+      colorError: "ForestReportCard-colorError",
       fullPage: "ForestReportCard-fullPage",
       card: "ForestReportCard-card",
       header: "ForestReportCard-header",

@@ -4,7 +4,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import { ReactNode } from "react";
 
-import ReportCard from "../ReportCard";
+import ReportCard, { ReportCardSeverity } from "../ReportCard";
 import loadingReportClasses, {
   loadingReportName,
 } from "./loadingReportClasses";
@@ -22,6 +22,11 @@ export interface LoadingReportProps {
    * The text under the heading.
    */
   message?: ReactNode;
+  /**
+   * Colours the header with the theme's palette colour of this severity.
+   * Without one, the header uses the primary colour.
+   */
+  severity?: ReportCardSeverity;
   /**
    * The progress from 0 to 100, shown as a filling ring with the percentage.
    * Without one, the ring spins.
@@ -89,6 +94,7 @@ export default function LoadingReport(inProps: LoadingReportProps) {
     title = "Loading",
     message,
     value,
+    severity,
     fullPage = false,
     seed = 0,
     className,
@@ -132,6 +138,7 @@ export default function LoadingReport(inProps: LoadingReportProps) {
       }
       message={message}
       seed={seed}
+      severity={severity}
       sx={sx}
       title={title}
     />

@@ -203,6 +203,15 @@ describe("ErrorReport", () => {
     });
   });
 
+  it("passes severity to the card", () => {
+    /** The rendered card. */
+    const { container } = renderWithProviders(
+      <ErrorReport code={404} severity="error" />
+    );
+
+    expect(container.firstChild).toHaveClass(reportCardClasses.colorError);
+  });
+
   it("reads default props from the theme", () => {
     /** Theme that gives every status page a home. */
     const theme = createTheme({

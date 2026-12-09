@@ -16,7 +16,15 @@ import {
 import { ReactNode } from "react";
 
 import getMesh from "../../styles/getMesh";
-import reportCardClasses, { reportCardName } from "./reportCardClasses";
+import reportCardClasses, {
+  ReportCardClassKey,
+  reportCardName,
+} from "./reportCardClasses";
+
+/**
+ * The severities a `ReportCard` can show, as in MUI's `Alert`.
+ */
+export type ReportCardSeverity = "success" | "info" | "warning" | "error";
 
 /**
  * Props for the `ReportCard` component.
@@ -26,6 +34,11 @@ export interface ReportCardProps {
    * The icon in the header's avatar.
    */
   icon?: ReactNode;
+  /**
+   * Colours the header with the theme's palette colour of this severity.
+   * Without one, the header uses the primary colour.
+   */
+  severity?: ReportCardSeverity;
   /**
    * Large text under the avatar, such as a status code. Without one, the
    * header shows only the avatar.
@@ -67,6 +80,16 @@ export interface ReportCardProps {
    */
   sx?: SxProps<Theme>;
 }
+
+/**
+ * The class key of each severity.
+ */
+const severityClassKeys = {
+  success: "colorSuccess",
+  info: "colorInfo",
+  warning: "colorWarning",
+  error: "colorError",
+} as const satisfies Record<ReportCardSeverity, ReportCardClassKey>;
 
 /**
  * The root element with `fullPage`, filling the viewport and centring the card.
@@ -122,12 +145,14 @@ const ReportCardCard = styled(Card, {
 const ReportCardHeader = styled(Stack, {
   name: reportCardName,
   slot: "header",
-})(({ theme }) => ({
-  alignItems: "center",
-  gap: theme.spacing(1),
-  paddingBlock: theme.spacing(5),
-  color: theme.palette.primary.contrastText,
-}));
+})<{ ownerState: { severity?: ReportCardSeverity } }>(
+  ({ theme, ownerState }) => ({
+    alignItems: "center",
+    gap: theme.spacing(1),
+    paddingBlock: theme.spacing(5),
+    color: theme.palette[ownerState.severity ?? "primary"].contrastText,
+  })
+);
 
 /**
  * The frosted avatar holding the icon.
@@ -214,7 +239,8 @@ const ReportCardActions = styled("div", {
 /**
  * A card that reports a state, such as an error or loading: a mesh header with
  * an icon and an optional headline, then a heading, a message, buttons and any
- * content. It sizes to its container, or fills the viewport with `fullPage`.
+ * content. The header has the theme's primary colour, or that of `severity`. It
+ * sizes to its container, or fills the viewport with `fullPage`.
  * `ErrorReport` and `LoadingReport` are built on it.
  *
  * @param inProps - The component props.
@@ -224,6 +250,7 @@ export default function ReportCard(inProps: ReportCardProps) {
   /** Props merged with theme default props for `reportCardName`. */
   const {
     icon,
+    severity,
     headline,
     title,
     message,
@@ -238,7 +265,11 @@ export default function ReportCard(inProps: ReportCardProps) {
     name: reportCardName,
   });
   /** The classes of the outermost element. */
-  const rootClassName = [reportCardClasses.root, className]
+  const rootClassName = [
+    reportCardClasses.root,
+    severity && reportCardClasses[severityClassKeys[severity]],
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -256,17 +287,16 @@ export default function ReportCard(inProps: ReportCardProps) {
     >
       <ReportCardHeader
         className={reportCardClasses.header}
-        sx={(theme) =>
-          getMesh(
+        ownerState={{ severity }}
+        sx={(theme) => {
+          /** The header's colour. */
+          const { main } = theme.palette[severity ?? "primary"];
+          return getMesh(
             theme,
-            [
-              darken(theme.palette.primary.main, 0.15),
-              theme.palette.primary.main,
-              lighten(theme.palette.primary.main, 0.15),
-            ],
+            [darken(main, 0.15), main, lighten(main, 0.15)],
             seed
-          )
-        }
+          );
+        }}
       >
         <ReportCardAvatar className={reportCardClasses.avatar}>
           {icon}
