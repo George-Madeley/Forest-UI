@@ -2,11 +2,17 @@ import CodeBlock from "~/components/code/CodeBlock";
 import SeeMore from "~/components/SeeMore";
 
 import clientExample from "./_examples/grpc-client?raw";
+import connectionExample from "./_examples/errors-connection?raw";
+import messageExample from "./_examples/errors-message?raw";
+import redirectExample from "./_examples/errors-redirect?raw";
 import createGrpcExample from "./_examples/grpc-createGrpc?raw";
 import expansionExample from "./_examples/grpc-expansion?raw";
 import metadataExample from "./_examples/grpc-metadata?raw";
 import middlewareExample from "./_examples/grpc-middleware?raw";
 import providerExample from "./_examples/grpc-provider?raw";
+import alertsExample from "./_examples/streams-alerts?raw";
+import retryExample from "./_examples/streams-retry?raw";
+import usageExample from "./_examples/streams-usage?raw";
 import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
 
 # gRPC
@@ -114,7 +120,7 @@ client.
 <CodeBlock language="tsx">{middlewareExample}</CodeBlock>
 
 The library provides middleware for connection failures and for redirecting on authentication errors: see
-[gRPC Errors](/docs/forest-ui/modules/grpc/errors).
+[Errors](#errors).
 
 ### Outside React
 
@@ -196,7 +202,7 @@ _not_ be intercepted.
 #### `useGrpcStream`
 
 From the `grpcStreams` expansion. `useGrpcStream` keeps a server-streaming call open while the component is mounted, with the latest message, the state of
-the stream and retries on connection errors. See [gRPC Streams](/docs/forest-ui/modules/grpc/streams).
+the stream and retries on connection errors. See [Streams](#streams).
 
 #### `useGrpcClient`
 
@@ -216,5 +222,108 @@ each service:
 Because each call to `createGrpc` creates its own context, provider, and hooks, you can therefore use this system to
 create multiple interfaces with other gRPC services with no crossover. Though, it is wise to rename the returned hooks
 and provides so a developer will not get confused over which provider/hook is connected to what gRPC service.
+
+## Errors
+
+Helpers for the errors thrown by gRPC calls: telling a server that is down from one that
+refused the request, turning a status into a message for the user, and sending the user to the page that resolves an
+authentication error. They are exported from `@forest/ui/modules/grpc` and need `nice-grpc-common`, which `nice-grpc-web`
+already installs.
+
+### Connection failures
+
+When the request never reaches the server (it is down, or the network is), `nice-grpc-web` throws a `ClientError` with
+the `UNKNOWN` status and details such as `Transport error: TypeError: Failed to fetch`, which differ between browsers.
+`isConnectionError(error)` is true for those and for `UNAVAILABLE`, so a single check covers both.
+
+<CodeBlock language="ts">{connectionExample}</CodeBlock>
+
+`createConnectionErrorMiddleware(details?)` goes a step further: it rethrows those `UNKNOWN` errors as `UNAVAILABLE`,
+with `details` as the message, so the rest of the app only checks for `UNAVAILABLE`. Pass it in the `middleware` of
+`GrpcProvider` or `createGrpcClient`.
+
+### Messages for the user
+
+`getGrpcErrorMessage(error, messages?)` gives a message for the error's status from `defaultGrpcErrorMessages`.
+Connection failures get the `UNAVAILABLE` message, and errors that are not a `ClientError` the `UNKNOWN` one. Override
+any status with a string, or with a function of the error's details for messages that quote the server.
+
+<CodeBlock language="ts">{messageExample}</CodeBlock>
+
+### Redirecting on authentication errors
+
+`createRedirectMiddleware(resolve, navigate?)` sends the browser to another page when a call, unary or streaming, fails
+with a status that needs it. `resolve` gets the status and details and returns the page, or `null` to stay. The error
+is still thrown, so the caller can also handle it.
+
+<CodeBlock language="ts">{redirectExample}</CodeBlock>
+
+- It does nothing when `location.pathname` is already the page.
+- When several calls fail at once, it navigates only once until the page changes.
+- `navigate` defaults to `location.assign`, which reloads the app. Pass your router's navigation, such as the one
+  from `useRouter`, to stay in the single-page app.
+
+| Export                            | Description                                                     |
+| --------------------------------- | --------------------------------------------------------------- |
+| `isConnectionError`               | Whether an error means the server could not be reached          |
+| `getGrpcErrorMessage`             | A message for the user, by status                               |
+| `defaultGrpcErrorMessages`        | The default message of each status                              |
+| `createConnectionErrorMiddleware` | Middleware that rethrows connection failures as `UNAVAILABLE`   |
+| `createRedirectMiddleware`        | Middleware that navigates to the page resolving a failed status |
+
+## Streams
+
+`useGrpcStream` keeps a server-streaming call open while a component is mounted, and gives the latest message, the
+state of the stream and a way to restart it. It is added to `createGrpc` by the `grpcStreams`
+expansion, `createGrpc(Definition, [grpcStreams])`, and only accepts the service's server-streaming methods.
+
+### Usage
+
+Pass the method and its request. The call is aborted when the component unmounts, and reopened when the request or
+metadata change. They are compared by value, so a new object with the same values each render does not reopen it.
+
+<CodeBlock language="tsx">{usageExample}</CodeBlock>
+
+| Returned  | Description                                                                       |
+| --------- | --------------------------------------------------------------------------------- |
+| `latest`  | The last message received since the stream was opened; kept while it retries      |
+| `status`  | `connecting`, `open`, `retrying`, `closed` or `error`                             |
+| `error`   | The error behind a `retrying` or `error` status                                   |
+| `restart` | Opens the stream again, including after an error or once the server has closed it |
+
+The status is `connecting` until the first message arrives, then `open`. It is `closed` when the server ends the stream
+or `enabled` is `false`.
+
+### Handling every message
+
+`latest` only holds the last message. To act on each one, such as showing alerts, pass `onMessage`. A server that
+repeats itself can be quietened with `dedupeMs`: a message whose `dedupeKey` (the message's JSON by default) matches one
+received within that many milliseconds is skipped.
+
+<CodeBlock language="tsx">{alertsExample}</CodeBlock>
+
+### Retries
+
+When the call fails with a connection error (see [Errors](#errors)), the stream is
+`retrying` and opened again after `retryDelay`. Other errors end it with the `error` status. The count of retries
+restarts each time a message arrives.
+
+<CodeBlock language="ts">{retryExample}</CodeBlock>
+
+### Options
+
+| Option        | Type                                   | Default             | Description                                          |
+| ------------- | -------------------------------------- | ------------------- | ---------------------------------------------------- |
+| `enabled`     | `boolean`                              | `true`              | Whether the stream is open                           |
+| `metadata`    | `GrpcMetadata`                         |                     | Merged over the provider's metadata                  |
+| `onMessage`   | `(message) => void`                    |                     | Called with every message not skipped by `dedupeMs`  |
+| `dedupeMs`    | `number`                               | `0`                 | Skips repeats received within this many milliseconds |
+| `dedupeKey`   | `(message) => string`                  | The message's JSON  | What `dedupeMs` compares                             |
+| `retryDelay`  | `number \| (attempt, error) => number` | `1000`              | Milliseconds before each retry                       |
+| `maxRetries`  | `number`                               | `Infinity`          | Retries allowed in a row                             |
+| `shouldRetry` | `(error) => boolean`                   | `isConnectionError` | Whether an error is retried                          |
+
+`onMessage`, `dedupeKey`, `retryDelay` and `shouldRetry` can be new functions each render without reopening the
+stream.
 
 <SeeMore href="/docs/forest-ui/modules/grpc" />

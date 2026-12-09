@@ -6,9 +6,7 @@ import { appNavItem } from "./app/item";
 import { blockerNavItem } from "./blocker/item";
 import { dialogsNavItem } from "./dialogs/item";
 import { downloadNavItem } from "./download/item";
-import { grpcErrorsNavItem } from "./grpc/errors/item";
 import { grpcNavItem } from "./grpc/item";
-import { grpcStreamsNavItem } from "./grpc/streams/item";
 import ModulesIllustration from "./illustration";
 import { labelsNavItem } from "./labels/item";
 import { notiNavItem } from "./noti/item";
@@ -22,8 +20,6 @@ export const modulesNavItem: NavigationItemExt<Route> = {
     blockerNavItem,
     downloadNavItem,
     grpcNavItem,
-    grpcErrorsNavItem,
-    grpcStreamsNavItem,
     notiNavItem,
     labelsNavItem,
     appNavItem,
