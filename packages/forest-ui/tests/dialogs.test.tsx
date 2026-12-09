@@ -300,4 +300,37 @@ describe("useDialogs with DialogsProvider", () => {
     );
     await expect(cancelled).resolves.toBeNull();
   });
+
+  it("edit uses the Editor slot", async () => {
+    renderDialogs({
+      slots: {
+        /**
+         * A custom editor dialog that saves an upper-cased value.
+         *
+         * @param props - Its props.
+         * @param props.payload - The dialog's options and value.
+         * @param props.onClose - Closes the dialog with a result.
+         * @returns The dialog.
+         */
+        Editor: ({
+          payload,
+          onClose,
+        }: DialogProps<{ value: string }, string | null>) => (
+          <button
+            onClick={() => void onClose(payload.value.toUpperCase())}
+            type="button"
+          >
+            custom {payload.value}
+          </button>
+        ),
+      },
+    });
+    /** The pending edit. */
+    const saved = dialogs.edit("a = 1");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "custom a = 1" })
+    );
+    await expect(saved).resolves.toBe("A = 1");
+  });
 });
