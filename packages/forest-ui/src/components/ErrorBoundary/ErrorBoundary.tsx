@@ -105,6 +105,7 @@ export default class ErrorBoundary extends Component<
     /** Whether the children threw, the error, and their mount key. */
     const { failed, error, key } = this.state;
 
+    // The key remounts the children even when the fallback's root has their type.
     if (!failed) return <Fragment key={key}>{children}</Fragment>;
     if (typeof fallback === "function") {
       return fallback({ error, reset: this.reset });

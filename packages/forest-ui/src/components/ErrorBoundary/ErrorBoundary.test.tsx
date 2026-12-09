@@ -141,6 +141,44 @@ describe("ErrorBoundary", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(screen.getByRole("button", { name: "Count 0" })).toBeInTheDocument();
   });
+
+  it("reset remounts the children when the fallback has the same type", async () => {
+    /** Throws on demand. */
+    const state = { fail: true };
+    /**
+     * A counter that throws while `state.fail` is set, unless it is the
+     * fallback, which it shows with a Reset button.
+     *
+     * @param props - Its props.
+     * @param props.reset - The boundary's reset, when it is the fallback.
+     * @returns The counter.
+     */
+    function Guarded({ reset }: { reset?: () => void }) {
+      if (!reset && state.fail) throw new Error("boom");
+      return (
+        <>
+          <Counter />
+          {reset && (
+            <button onClick={reset} type="button">
+              Reset
+            </button>
+          )}
+        </>
+      );
+    }
+    renderWithProviders(
+      <ErrorBoundary fallback={({ reset }) => <Guarded reset={reset} />}>
+        <Guarded />
+      </ErrorBoundary>
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Count 0" }));
+    expect(screen.getByRole("button", { name: "Count 1" })).toBeInTheDocument();
+
+    state.fail = false;
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Count 0" })).toBeInTheDocument();
+  });
 });
 
 describe("ErrorBoundary accessibility", () => {
