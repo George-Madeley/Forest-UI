@@ -70,13 +70,13 @@ export interface UseGrpcQueryOptions<
       "defaultCallOptions" | "transport" | "middleware"
     > {
   /**
-   * Is called when either the gRPC or REST request succeeds. Used to
+   * Is called when the gRPC request succeeds. Used to
    * perform some additional computation with the response message.
-   * @param response - The response message from the gRPC/REST request.
+   * @param response - The response message from the gRPC request.
    */
   onSuccess: (response: Response) => void;
   /**
-   * Is called when either the gRPC or REST request fails with an error. Used to
+   * Is called when the gRPC request fails with an error. Used to
    * perform some additional computation with the caught error. The caught error
    * is still thrown _after_ this function is executed.
    * @param error - The error thrown by the fetch-request process.
@@ -101,8 +101,7 @@ function createQueryHooks<
    * @param methodName - The name of the RPC to create the mutation for
    * @param options - Options to pass to the mutation
    * @returns An instance of the `useMutation` hook designed to call the
-   * specified RPC method via the gRPC Web Proxy or via a pre-defined HTTP REST
-   * endpoint
+   * specified RPC method via the gRPC Web Proxy
    */
   function useGrpcMutation<
     Method extends UnaryServiceMethods<Service>,
@@ -177,8 +176,7 @@ function createQueryHooks<
    * @param methodName - The name of the RPC to create the query for
    * @param options - Options to pass to the query
    * @returns An instance of the `useQuery` hook designed to call the
-   * specified RPC method via the gRPC Web Proxy or via a pre-defined HTTP REST
-   * endpoint
+   * specified RPC method via the gRPC Web Proxy
    */
   function useGrpcQuery<
     Method extends Extract<
