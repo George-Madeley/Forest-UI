@@ -1,0 +1,52 @@
+import SeeMore from "~/components/SeeMore";
+
+# Retry Stream
+
+`retryStream()` reads an async iterable, such as a server stream or a generator that polls, until it ends or is
+aborted. When it fails, it is opened again after a delay. It is what keeps
+[`useGrpcStream`](/docs/forest-ui/modules/grpc/streams) open.
+
+## API
+
+### Usage
+
+```ts
+import { retryStream } from "@forest/ui";
+
+const controller = new AbortController();
+
+void retryStream({
+  open: (signal) => client.watchAlerts({}, { signal }),
+  signal: controller.signal,
+  onItem: (alert) => console.log(alert.message),
+  onStatus: (status, error, attempt) => console.log(status, attempt, error),
+  retryDelay: (attempt) => Math.min(1000 * 2 ** (attempt - 1), 30_000),
+});
+
+// Later: stops the stream and any pending retry
+controller.abort();
+```
+
+The returned promise resolves once the stream has stopped. It never rejects: errors are reported through `onStatus`.
+
+| Option        | Type                                   | Default           | Description                                             |
+| ------------- | -------------------------------------- | ----------------- | ------------------------------------------------------- |
+| `open`        | `(signal) => AsyncIterable`            |                   | Opens the stream; called again for each retry           |
+| `signal`      | `AbortSignal`                          |                   | Stops the stream, and the retries, when aborted         |
+| `onItem`      | `(item) => void`                       |                   | Called with every item                                  |
+| `onStatus`    | `(status, error, attempt) => void`     |                   | Called with each change of status                       |
+| `retryDelay`  | `number \| (attempt, error) => number` | `1000`            | Milliseconds before each retry; `attempt` counts from 1 |
+| `maxRetries`  | `number`                               | `Infinity`        | Retries allowed in a row                                |
+| `shouldRetry` | `(error) => boolean`                   | Retries any error | Whether an error is retried; others end with `error`    |
+
+The status is `connecting` while the stream is opened, `open` once an item arrives, `retrying` while it waits to open
+it again, `closed` when the stream ends and `error` when it fails and is not retried. An abort ends it with no further
+status.
+
+### Compared with `retryAsync`
+
+[`retryAsync`](/docs/forest-ui/utils/retryAsync) retries a promise a fixed number of times. `retryStream` reads many items
+from one call, so the count of retries restarts each time an item arrives: a stream that fails once an hour is retried
+for as long as it runs.
+
+<SeeMore href="/docs/forest-ui/utils/retryStream" />

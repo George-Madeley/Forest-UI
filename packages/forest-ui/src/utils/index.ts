@@ -6,4 +6,6 @@ export * from "./navigation";
 export * from "./numbers";
 export { default as retryAsync } from "./retryAsync";
 export * from "./retryAsync";
+export { default as retryStream } from "./retryStream";
+export * from "./retryStream";
 export * from "./strings";

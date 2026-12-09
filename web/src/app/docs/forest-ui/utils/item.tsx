@@ -8,6 +8,7 @@ import { isHtmlNavItem } from "./isHtml/item";
 import { navigationNavItem } from "./navigation/item";
 import { numbersNavItem } from "./numbers/item";
 import { retryAsyncNavItem } from "./retryAsync/item";
+import { retryStreamNavItem } from "./retryStream/item";
 import { stringsNavItem } from "./strings/item";
 
 export const utilsNavItem: NavigationItemExt<Route> = {
@@ -19,6 +20,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     collectionsNavItem,
     isHtmlNavItem,
     retryAsyncNavItem,
+    retryStreamNavItem,
     navigationNavItem,
     numbersNavItem,
     stringsNavItem,
