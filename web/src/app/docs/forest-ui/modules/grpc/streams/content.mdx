@@ -7,8 +7,8 @@ import usageExample from "./_examples/streams-usage?raw";
 # gRPC Streams
 
 `useGrpcStream` keeps a server-streaming call open while a component is mounted, and gives the latest message, the
-state of the stream and a way to restart it. It is returned by [`createGrpc`](/docs/forest-ui/modules/grpc) with the other
-hooks, and only accepts the service's server-streaming methods.
+state of the stream and a way to restart it. It is added to [`createGrpc`](/docs/forest-ui/modules/grpc) by the `grpcStreams`
+expansion, `createGrpc(Definition, [grpcStreams])`, and only accepts the service's server-streaming methods.
 
 ## Usage
 

@@ -1,10 +1,13 @@
 "use client";
-import createGrpc, { GrpcStreamStatus } from "@forest/ui/modules/grpc";
+import createGrpc, {
+  grpcStreams,
+  GrpcStreamStatus,
+} from "@forest/ui/modules/grpc";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 
 // @ts-expect-error unknown variable
-const { useGrpcStream } = createGrpc(WebServiceDefinition);
+const { useGrpcStream } = createGrpc(WebServiceDefinition, [grpcStreams]);
 
 const statusColor: Record<
   GrpcStreamStatus,

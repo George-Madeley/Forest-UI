@@ -1,8 +1,17 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import createGrpc from "@forest/ui/modules/grpc";
+import createGrpc, { grpcStreams } from "@forest/ui/modules/grpc";
+import { grpcQueries } from "@forest/ui/modules/grpc/query";
 
-const { GrpcProvider, useGrpc, useGrpcClient, useGrpcQuery } =
+const {
+  GrpcProvider,
+  useGrpcClient,
+  useGrpcMethod,
+  // From grpcQueries
+  useGrpcMutation,
+  useGrpcQuery,
+  // From grpcStreams
+  useGrpcStream,
   // @ts-expect-error unknown variable
-  createGrpc(WebRpcDefinition);
+} = createGrpc(WebRpcDefinition, [grpcQueries, grpcStreams]);

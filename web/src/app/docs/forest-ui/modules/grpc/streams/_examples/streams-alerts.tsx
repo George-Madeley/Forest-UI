@@ -1,6 +1,6 @@
 "use client";
 import useNoti from "@forest/ui/hooks/useNoti";
-import createGrpc from "@forest/ui/modules/grpc";
+import createGrpc, { grpcStreams } from "@forest/ui/modules/grpc";
 
 interface Alert {
   severity: number;
@@ -8,7 +8,7 @@ interface Alert {
 }
 
 // @ts-expect-error unknown variable
-const { useGrpcStream } = createGrpc(C2IServiceDefinition);
+const { useGrpcStream } = createGrpc(C2IServiceDefinition, [grpcStreams]);
 
 export function useAlertMonitor(device: { id: string; connected: boolean }) {
   const { addNoti } = useNoti();

@@ -3,6 +3,8 @@ import SeeMore from "~/components/SeeMore";
 
 import clientExample from "./_examples/grpc-client?raw";
 import createGrpcExample from "./_examples/grpc-createGrpc?raw";
+import expansionExample from "./_examples/grpc-expansion?raw";
+import metadataExample from "./_examples/grpc-metadata?raw";
 import middlewareExample from "./_examples/grpc-middleware?raw";
 import providerExample from "./_examples/grpc-provider?raw";
 import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
@@ -55,7 +57,23 @@ To get access to these providers and hooks, you must first create them by runnin
 your RPC service definition. In the example code below, we pass in `WebRpcDefinition`. Your's will be named
 `<MyServiceName>Definition` where `<MyServiceName>` is the name of the RPC service in your proto files.
 
+`createGrpc` always returns `GrpcProvider`, `useGrpcClient` and `useGrpcMethod`. The other hooks come from expansions,
+passed as the second argument, so an app only needs the packages of the hooks it uses:
+
+- `grpcQueries`, from `@forest/ui/modules/grpc/query`, adds `useGrpcMutation` and `useGrpcQuery`. It needs
+  `@tanstack/react-query` and a `QueryClientProvider`.
+- `grpcStreams`, from `@forest/ui/modules/grpc`, adds `useGrpcStream`.
+
 <CodeBlock language="tsx">{createGrpcExample}</CodeBlock>
+
+<Alert severity="warning" title="Migrating from 1.x">
+  In 1.x, `createGrpc(Definition)` returned `useGrpc` and `useGrpcQuery`, so
+  every app needed `@tanstack/react-query`. In 2.x they come from the
+  `grpcQueries` expansion: import it from `@forest/ui/modules/grpc/query` and
+  pass `createGrpc(Definition, [grpcQueries])`. `useGrpc` is renamed
+  `useGrpcMutation`, after the `useMutation` hook it wraps, and its options type
+  `UseGrpcOptions` is renamed `UseGrpcMutationOptions`.
+</Alert>
 
 Now, you need to _provide_ your `GrpcProvider` to your whole app. You will need to provide a `proxyUrl` to the provider
 which is the URL of your gRPC Web Proxy.
@@ -73,15 +91,18 @@ the provider offers additional props to modify how the data is transmitted. The 
 
 - `useRest` If set to true, the protobuf messages are serialized and sent to your URL via REST. This is useful if you
   want to use Protobuf with a RESTful backend instead of using gRPC.
-- `metadata` This is the default metadata to attach to your gRPC/REST request. The `useGrpc` and `useGrpcQuery` hooks
+- `metadata` This is the default metadata to attach to your gRPC/REST request. The `useGrpcMutation` and `useGrpcQuery` hooks
   provide the ability to overwrite the provided default metadata. The `createGrpc` method accepts a generic type for the
   metadata. This ensures that you can specify the metadata type/interface and wherever you use it, it will be type-safe;
-  any metadata misspellings will be caught by the compiler.
+  any metadata misspellings will be caught by the compiler. TypeScript infers all of `createGrpc`'s type arguments or
+  none, so when you give the metadata type, give the service's type and the expansions' names too (see below).
 - `transport` The transport to use for the channel. If not specified, the default transport based on fetch will be used.
   Other supported transports include WebsocketTransport (works only with grpcwebproxy) and NodeHttpTransport (works only
   in NodeJS).
 - `defaultCallOptions` Default call options per method, or `'*'` for all methods.
 - `middleware` Client middleware that every call passes through. See [Middleware](#middleware).
+
+<CodeBlock language="ts">{metadataExample}</CodeBlock>
 
 ### Middleware
 
@@ -104,11 +125,13 @@ The library provides middleware for connection failures and for redirecting on a
 
 ### Hooks
 
-`createGrpc` returns multiple hooks to allow you to make quick and responsive gRPC calls.
+`createGrpc` and its expansions return multiple hooks to allow you to make quick and responsive gRPC calls.
 
-#### `useGrpc`
+#### `useGrpcMutation`
 
-`useGrpc` is the most usage hook you can use to make gRPC calls. All you need to do is pass in a string of the name of
+From the `grpcQueries` expansion.
+
+`useGrpcMutation` is the most usage hook you can use to make gRPC calls. All you need to do is pass in a string of the name of
 the RPC method you want to call. You will immediately notice that the string is type-safe meaning that if you miss-spell
 your RPC method name, the compiler will throw an error. The hook will now return an instance of `UseMutationResult` from
 the TanStack Query library. This is an object that contains a range of fetch request state (i.e., `isLoading`,
@@ -123,7 +146,7 @@ the TanStack Query library. This is an object that contains a range of fetch req
 You can now uses these methods to make your gRPC calls and then use the attributes to creating responsive components
 such as loading spinners or error alerts.
 
-The `useGrpc` takes in a second optional options object. This extends the `useMutation` argument and the `GrpcProvider`
+The `useGrpcMutation` takes in a second optional options object. This extends the `useMutation` argument and the `GrpcProvider`
 props allowing you to overwrite the default values provided and fully use the `useMutation` API.
 
 <Alert severity="warning" title="Omitted Options">
@@ -135,13 +158,15 @@ props allowing you to overwrite the default values provided and fully use the `u
 
 #### `useGrpcQuery`
 
-`useGrpcQuery` is very similar to the `useGrpc` hook but instead of he request eing wrapped around TanStack Queries
+From the `grpcQueries` expansion.
+
+`useGrpcQuery` is very similar to the `useGrpcMutation` hook but instead of he request eing wrapped around TanStack Queries
 `useMutation` hook, it is instead wrapped around TanStack Queries `useQuery` hook. This means that you can call your
 specified gRPC method when the component mounts. However, the `useQuery` does not allow you to pass in request
 arguments, therefore, `useGrpcQuery` limits what RPC methods you can call. **You may only call RPC methods that use
 `Empty` as their request message type.**
 
-Just like with `useGrpc`, `useGrpcQuery` provides a second optional options object that extends the `useQuery` args and
+Just like with `useGrpcMutation`, `useGrpcQuery` provides a second optional options object that extends the `useQuery` args and
 the `GrpcProvider` props.
 
 <Alert severity="info" title="useQuery API">
@@ -163,13 +188,6 @@ If you do not like all of the shenanigans of `@tanstack/query` that the previous
 without the tanstack query wrappers. Simply specify the method you wish to call, then pass in the request argument and
 metadata to the returned function to make the gRPC call.
 
-<Alert severity="warning" title="@tanstack/query API still required">
-  Despite `useGrpcMethod` not wrapping its returned function in either a
-  `useMutation` or `useQuery`, using this gRPC module still requires you to
-  install `@tanstack/query`.
-  [tanstack.com](https://tanstack.com/query/latest/docs/framework/react/reference/useMutation)
-</Alert>
-
 Because `useGrpcMethod` does not use `@tanstack/query`, you do not get any inbuilt loading or error state. In addition,
 if you are using the `queryClient` to manage your mutation s and queries, using `useGrpcMethod` will mitigate that
 management. i.e., if your `queryClient` to intercept all query/mutation errors, the errors from `useGrpcMethod` would
@@ -177,13 +195,21 @@ _not_ be intercepted.
 
 #### `useGrpcStream`
 
-`useGrpcStream` keeps a server-streaming call open while the component is mounted, with the latest message, the state of
+From the `grpcStreams` expansion. `useGrpcStream` keeps a server-streaming call open while the component is mounted, with the latest message, the state of
 the stream and retries on connection errors. See [gRPC Streams](/docs/forest-ui/modules/grpc/streams).
 
 #### `useGrpcClient`
 
 This hook just simply gives you direct access to the gRPC client created by the provider. Great if you want more direct
 control over the client instance.
+
+### Writing an expansion
+
+An expansion is an object with a `name` and an `expand` function, which builds hooks from the service and the provider's
+context (`useGrpcContext`). Add the hooks' type to `GrpcExpansions` under the same name, so `createGrpc` types them for
+each service:
+
+<CodeBlock language="ts">{expansionExample}</CodeBlock>
 
 ### Multiple RPC Services
 

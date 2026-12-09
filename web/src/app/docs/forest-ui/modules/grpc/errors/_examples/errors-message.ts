@@ -1,14 +1,15 @@
 import useNoti from "@forest/ui/hooks/useNoti";
 import createGrpc, { getGrpcErrorMessage } from "@forest/ui/modules/grpc";
+import { grpcQueries } from "@forest/ui/modules/grpc/query";
 import { Status } from "nice-grpc-common";
 
 // @ts-expect-error unknown variable
-const { useGrpc } = createGrpc(CameraServiceDefinition);
+const { useGrpcMutation } = createGrpc(CameraServiceDefinition, [grpcQueries]);
 
 export function useSaveCamera() {
   const { addNoti } = useNoti();
 
-  return useGrpc("saveCamera", {
+  return useGrpcMutation("saveCamera", {
     onError: (error: unknown) =>
       addNoti(
         getGrpcErrorMessage(error, {
