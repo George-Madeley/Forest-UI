@@ -95,9 +95,7 @@ the provider offers additional props to modify how the data is transmitted. The 
 `transport` or `defaultCallOptions` change, so keep object props such as `transport`, `defaultCallOptions` and
 `metadata` referentially stable (for example with `useMemo`).
 
-- `useRest` If set to true, the protobuf messages are serialized and sent to your URL via REST. This is useful if you
-  want to use Protobuf with a RESTful backend instead of using gRPC.
-- `metadata` This is the default metadata to attach to your gRPC/REST request. The `useGrpcMutation` and `useGrpcQuery` hooks
+- `metadata` This is the default metadata to attach to your gRPC request. The `useGrpcMutation` and `useGrpcQuery` hooks
   provide the ability to overwrite the provided default metadata. The `createGrpc` method accepts a generic type for the
   metadata. This ensures that you can specify the metadata type/interface and wherever you use it, it will be type-safe;
   any metadata misspellings will be caught by the compiler. TypeScript infers all of `createGrpc`'s type arguments or
@@ -182,7 +180,7 @@ the `GrpcProvider` props.
 </Alert>
 
 The `useGrpcQuery` also provides two additional props unique to this hook; `onSuccess` and `onError`. These are called
-automatically on either a successful or failed gRPC/REST fetch request, respectively. `onSuccess` receives the retrieved
+automatically on either a successful or failed gRPC request, respectively. `onSuccess` receives the retrieved
 response message as an argument whilst `onError` receives the caught error. It should be noted that neither callbacks
 interfere with the pre-existing process. The hook still uses the response message as its data state and the caught error
 is re-thrown once the `onError` callback has run.
