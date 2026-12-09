@@ -1,8 +1,16 @@
-import { redirect, RedirectType } from "next/navigation";
+import type { Route } from "next";
+
+import ContentsSection from "~/components/ContentsSection";
+import { NavigationItemExt } from "~/types/global";
+
+import { geoMapGuideItems } from "./item";
+
+const guidesSection: NavigationItemExt<Route> = {
+  href: "/docs/forest-geomap",
+  title: "Guides",
+  children: geoMapGuideItems,
+};
 
 export default function Page() {
-  redirect(
-    "/docs/forest-geomap/getting-started/Overview",
-    RedirectType.replace
-  );
+  return <ContentsSection section={guidesSection} />;
 }
