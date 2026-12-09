@@ -1,0 +1,26 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/Dots-usage?example";
+
+# Dots
+
+The `getDots` function is a style provider which styles your component to have a background of evenly spaced dots.
+
+## API
+
+### Usage
+
+The function takes in four arguments:
+
+- `theme` is the theme used to resolve theme-dependent colors,
+- `color` is the color of the dots: a CSS color, or a function that takes the theme and returns one. It defaults to the
+  theme's secondary text color at 10% opacity,
+- `size` is the radius of each dot in pixels, `2` by default,
+- `spacing` is the distance between neighbouring dots in pixels, `30` by default.
+
+It sets `backgroundImage`, `backgroundSize` and `backgroundRepeat`, so set a `backgroundColor` alongside it if the
+component needs one.
+
+<UsageExample />
+
+<SeeMore href="/docs/forest-ui/styles/dots" />

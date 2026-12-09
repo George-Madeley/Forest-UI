@@ -17,6 +17,7 @@ import {
 import branding from "~/styles/branding";
 
 import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
+import DottedBackground from "./_components/DottedBackground";
 import Footer from "./_components/Footer";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
@@ -24,26 +25,9 @@ import HeroTag from "./_components/HeroTag";
 import Navbar from "./_components/NavBar";
 import UiShowcase from "./_components/UiShowcase";
 
-const getBackgroundDots = (fill?: string, dotSize = 2, spacing = 30) => {
-  return {
-    backgroundImage: `radial-gradient(circle ${dotSize}px, ${fill} ${dotSize}px, transparent 0)`,
-    backgroundSize: `${spacing}px ${spacing}px`,
-    backgroundRepeat: "repeat",
-  };
-};
-
 export default function Page() {
   return (
-    <Stack
-      sx={{
-        ...getBackgroundDots(
-          `rgba(var(--mui-palette-text-secondaryChannel) / 0.1)`,
-          2,
-          35
-        ),
-        minHeight: "100vh",
-      }}
-    >
+    <DottedBackground>
       <Container>
         <Stack sx={{ gap: 20 }}>
           <Navbar
@@ -135,6 +119,6 @@ export default function Page() {
           <Footer />
         </Stack>
       </Container>
-    </Stack>
+    </DottedBackground>
   );
 }
