@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { act, renderHook, waitFor } from "../../../tests/utils/render";
 import { createGrpcClient } from "./client";
-import createGrpc from "./grpc";
+import createGrpc from "./factory";
 
 // The real module loads its WebSocket transport, which needs the absent `ws`.
 vi.mock("nice-grpc-web", () => {

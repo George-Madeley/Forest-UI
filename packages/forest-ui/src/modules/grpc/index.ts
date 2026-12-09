@@ -1,5 +1,5 @@
 export * from "./client";
 export * from "./errors";
-export { default } from "./grpc";
-export * from "./grpc";
+export { default } from "./factory";
+export * from "./factory";
 export type { GrpcStreamRetryOptions, GrpcStreamStatus } from "./stream";
