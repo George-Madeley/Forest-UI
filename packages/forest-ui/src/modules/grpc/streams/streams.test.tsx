@@ -314,3 +314,126 @@ describe("useGrpcStream", () => {
     ).toThrow(/GrpcProvider/);
   });
 });
+
+describe("useLazyGrpcStream", () => {
+  beforeEach(() => {
+    factory.create.mockReturnValue(client);
+    client.watch.mockImplementation((_, options) =>
+      openStream(options.signal, "a", "b")
+    );
+  });
+
+  it("is idle and makes no call until started", () => {
+    /** The rendered hook. */
+    const { result } = renderHook(() => grpc.useLazyGrpcStream("watch"), {
+      wrapper,
+    });
+
+    expect(result.current.status).toBe("idle");
+    expect(result.current.latest).toBeUndefined();
+    expect(client.watch).not.toHaveBeenCalled();
+  });
+
+  it("opens on start with the merged metadata, and calls onMessage", async () => {
+    /** Message callback. */
+    const onMessage = vi.fn();
+    /** The rendered hook. */
+    const { result } = renderHook(
+      () =>
+        grpc.useLazyGrpcStream("watch", {
+          onMessage,
+          metadata: { tenant: "hook" },
+        }),
+      { wrapper }
+    );
+
+    act(() => result.current.start({ name: "cam" }, { authorization: "call" }));
+
+    await waitFor(() =>
+      expect(result.current.latest).toEqual({ message: "b" })
+    );
+    expect(result.current.status).toBe("open");
+    expect(onMessage).toHaveBeenCalledTimes(2);
+    expect(client.watch.mock.lastCall?.[0]).toEqual({ name: "cam" });
+    /** The call's metadata. */
+    const metadata = client.watch.mock.lastCall?.[1].metadata;
+    expect(metadata?.get("tenant")).toBe("hook");
+    expect(metadata?.get("authorization")).toBe("call");
+  });
+
+  it("stop aborts the call and closes the stream", async () => {
+    /** The rendered hook. */
+    const { result } = renderHook(() => grpc.useLazyGrpcStream("watch"), {
+      wrapper,
+    });
+
+    act(() => result.current.start({ name: "cam" }));
+    await waitFor(() => expect(result.current.status).toBe("open"));
+    act(() => result.current.stop());
+
+    expect(result.current.status).toBe("closed");
+    expect(client.watch.mock.lastCall?.[1].signal?.aborted).toBe(true);
+  });
+
+  it("start aborts the open call and reopens, even for the same request", async () => {
+    /** The rendered hook. */
+    const { result } = renderHook(() => grpc.useLazyGrpcStream("watch"), {
+      wrapper,
+    });
+
+    act(() => result.current.start({ name: "cam" }));
+    await waitFor(() => expect(result.current.status).toBe("open"));
+    act(() => result.current.start({ name: "cam" }));
+
+    await waitFor(() => expect(client.watch).toHaveBeenCalledTimes(2));
+    expect(client.watch.mock.calls[0][1].signal?.aborted).toBe(true);
+  });
+
+  it("retries connection errors and reports other errors", async () => {
+    /** An error that is not a connection failure. */
+    const error = new ClientError("/test.Greeter/Watch", Status.INTERNAL, "x");
+    client.watch
+      .mockImplementationOnce(() => failedStream(unavailable))
+      .mockImplementationOnce(() => failedStream(error));
+    /** The rendered hook. */
+    const { result } = renderHook(
+      () => grpc.useLazyGrpcStream("watch", { retryDelay: 0 }),
+      { wrapper }
+    );
+
+    act(() => result.current.start({ name: "cam" }));
+
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current.error).toBe(error);
+    expect(client.watch).toHaveBeenCalledTimes(2);
+  });
+
+  it("aborts on unmount", async () => {
+    /** The rendered hook. */
+    const { result, unmount } = renderHook(
+      () => grpc.useLazyGrpcStream("watch"),
+      { wrapper }
+    );
+
+    act(() => result.current.start({ name: "cam" }));
+    await waitFor(() => expect(result.current.status).toBe("open"));
+    unmount();
+
+    expect(client.watch.mock.lastCall?.[1].signal?.aborted).toBe(true);
+  });
+
+  it("throws outside the provider", () => {
+    expect(() => renderHook(() => grpc.useLazyGrpcStream("watch"))).toThrow(
+      /`useLazyGrpcStream\(\)`.*GrpcProvider/
+    );
+  });
+
+  it("only accepts server-streaming methods", () => {
+    expect(() =>
+      renderHook(() =>
+        // @ts-expect-error -- sayHello is unary
+        grpc.useLazyGrpcStream("sayHello")
+      )
+    ).toThrow(/GrpcProvider/);
+  });
+});

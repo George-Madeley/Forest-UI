@@ -109,10 +109,61 @@ export interface UseGrpcStreamResult<Response> {
 }
 
 /**
+ * Options for the `useLazyGrpcStream()` hook: those of `useGrpcStream`, but
+ * `start` and `stop` open and close the stream instead of `enabled`.
+ */
+export type UseLazyGrpcStreamOptions<
+  GrpcMetadata extends Record<string, string | undefined>,
+  Response = unknown,
+> = ExplicitOmit<UseGrpcStreamOptions<GrpcMetadata, Response>, "enabled">;
+
+/**
+ * The state of a stream opened by `useLazyGrpcStream()`: `idle` until `start`
+ * is first called, then as `GrpcStreamStatus`.
+ */
+export type GrpcLazyStreamStatus = GrpcStreamStatus | "idle";
+
+/**
+ * The state of a stream opened by `useLazyGrpcStream()`, and the functions
+ * that open and close it.
+ */
+export interface UseLazyGrpcStreamResult<
+  Request,
+  GrpcMetadata extends Record<string, string | undefined>,
+  Response,
+> extends ExplicitOmit<UseGrpcStreamResult<Response>, "status" | "restart"> {
+  /**
+   * The state of the stream.
+   */
+  status: GrpcLazyStreamStatus;
+  /**
+   * Opens the stream for a request, closing the one already open. Calling it
+   * again with the same request reopens the stream.
+   * @param request - The request message.
+   * @param metadata - Metadata for this call, merged over the hook's.
+   */
+  start: (request: Request, metadata?: GrpcMetadata) => void;
+  /**
+   * Closes the stream; its status becomes `closed`.
+   */
+  stop: () => void;
+}
+
+/**
+ * A call for `useStream` to make.
+ */
+interface StreamCall<Request> {
+  /** The request message. */
+  request: Request;
+  /** The merged metadata. */
+  metadata: Record<string, string | undefined>;
+}
+
+/**
  * Builds the server-streaming hooks for a service.
  *
  * @param core - The service and the provider's context.
- * @returns `useGrpcStream`.
+ * @returns `useGrpcStream` and `useLazyGrpcStream`.
  */
 function createStreamHooks<
   Service extends ServiceDefinition,
@@ -121,53 +172,42 @@ function createStreamHooks<
   /** Reads the provider's value. */
   const { useGrpcContext } = core;
   /**
-   * Opens a server-streaming call while the component is mounted, keeping the
-   * latest message in state. The call is aborted on unmount, when disabled,
-   * and when the request or metadata change by value, then opened again for
-   * the new ones. Connection errors are retried (see `shouldRetry`).
+   * Reads a stream while `call` is set, keeping its latest message, status
+   * and error. A new `call` or `run` reopens it.
    *
    * @param methodName - The name of the server-streaming RPC.
-   * @param request - The request message; a new object with the same values
-   * does not reopen the stream.
-   * @param options - When to open, retry and skip messages.
-   * @returns The latest message, the status, the error and `restart`.
+   * @param call - The request and metadata; `undefined` closes the stream.
+   * @param run - Bumped to reopen the stream.
+   * @param options - When to retry and skip messages.
+   * @returns The latest message, the status and the error.
    */
-  function useGrpcStream<
+  function useStream<
     Method extends StreamingServiceMethods<Service>,
     Request extends MethodRequestOut<Service[Method]>,
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
-    request: Request,
-    options: UseGrpcStreamOptions<UseGrpcMetadata, Response> = {}
-  ): UseGrpcStreamResult<Response> {
-    /** The nearest provider value. */
-    const context = useGrpcContext("useGrpcStream");
-
-    /** The options that reopen the stream when they change. */
-    const { enabled = true, maxRetries, dedupeMs = 0 } = options;
+    call: StreamCall<Request> | undefined,
+    run: number,
+    options: UseLazyGrpcStreamOptions<UseGrpcMetadata, Response>
+  ): ExplicitOmit<UseGrpcStreamResult<Response>, "restart"> {
     /** The client created by the provider. */
-    const client = context.client;
-    /** The request and merged metadata, replaced only when their values change. */
-    const call = useStableValue({
-      request,
-      metadata: { ...context.metadata, ...options.metadata },
-    });
+    const { client } = useGrpcContext("useStream");
+    /** The options that reopen the stream when they change. */
+    const { maxRetries, dedupeMs = 0 } = options;
     /** The latest options, read by the running stream without reopening it. */
     const optionsRef = useRef(options);
     useLayoutEffect(() => {
       optionsRef.current = options;
     });
 
-    /** Bumped by `restart` to reopen the stream. */
-    const [run, setRun] = useState(0);
     /** The stream's latest message, status and error. */
     const [state, setState] = useState<
       ExplicitOmit<UseGrpcStreamResult<Response>, "restart">
     >({ latest: undefined, status: "connecting", error: undefined });
 
     useEffect(() => {
-      if (!enabled) return;
+      if (!call) return;
       /** Aborts the call and any pending retry. */
       const controller = new AbortController();
       /** When each recent message key was received, for `dedupeMs`. */
@@ -249,8 +289,51 @@ function createStreamHooks<
         },
       });
       return () => controller.abort();
-    }, [client, methodName, call, enabled, run, maxRetries, dedupeMs]);
+    }, [client, methodName, call, run, maxRetries, dedupeMs]);
 
+    return state;
+  }
+
+  /**
+   * Opens a server-streaming call while the component is mounted, keeping the
+   * latest message in state. The call is aborted on unmount, when disabled,
+   * and when the request or metadata change by value, then opened again for
+   * the new ones. Connection errors are retried (see `shouldRetry`). To open
+   * the stream on an event instead, use `useLazyGrpcStream`.
+   *
+   * @param methodName - The name of the server-streaming RPC.
+   * @param request - The request message; a new object with the same values
+   * does not reopen the stream.
+   * @param options - When to open, retry and skip messages.
+   * @returns The latest message, the status, the error and `restart`.
+   */
+  function useGrpcStream<
+    Method extends StreamingServiceMethods<Service>,
+    Request extends MethodRequestOut<Service[Method]>,
+    Response extends MethodResponseOut<Service[Method]>,
+  >(
+    methodName: Method,
+    request: Request,
+    options: UseGrpcStreamOptions<UseGrpcMetadata, Response> = {}
+  ): UseGrpcStreamResult<Response> {
+    /** The nearest provider value. */
+    const context = useGrpcContext("useGrpcStream");
+    /** Whether the stream is open. */
+    const { enabled = true, ...streamOptions } = options;
+    /** The request and merged metadata, replaced only when their values change. */
+    const call = useStableValue<StreamCall<Request>>({
+      request,
+      metadata: { ...context.metadata, ...options.metadata },
+    });
+    /** Bumped by `restart` to reopen the stream. */
+    const [run, setRun] = useState(0);
+    /** The stream's latest message, status and error. */
+    const state = useStream(
+      methodName,
+      enabled ? call : undefined,
+      run,
+      streamOptions
+    );
     /** Reopens the stream. */
     const restart = useCallback(() => setRun((count) => count + 1), []);
 
@@ -261,7 +344,62 @@ function createStreamHooks<
     };
   }
 
-  return { useGrpcStream } as const;
+  /**
+   * Gives functions to open and close a server-streaming call on an event,
+   * such as a button press, keeping the latest message in state like
+   * `useGrpcStream`. The call is aborted on unmount, on `stop`, and when
+   * `start` is called again. Connection errors are retried (see
+   * `shouldRetry`).
+   *
+   * @param methodName - The name of the server-streaming RPC.
+   * @param options - When to retry and skip messages, and the metadata.
+   * @returns The latest message, the status, the error, `start` and `stop`.
+   */
+  function useLazyGrpcStream<
+    Method extends StreamingServiceMethods<Service>,
+    Request extends MethodRequestOut<Service[Method]>,
+    Response extends MethodResponseOut<Service[Method]>,
+  >(
+    methodName: Method,
+    options: UseLazyGrpcStreamOptions<UseGrpcMetadata, Response> = {}
+  ): UseLazyGrpcStreamResult<Request, UseGrpcMetadata, Response> {
+    /** The nearest provider value. */
+    const context = useGrpcContext("useLazyGrpcStream");
+    /** The call `start` made; `undefined` before it and after `stop`. */
+    const [call, setCall] = useState<StreamCall<Request>>();
+    /** Whether `start` has been called. */
+    const [started, setStarted] = useState(false);
+    /** The stream's latest message, status and error. */
+    const state = useStream(methodName, call, 0, options);
+    /** The provider's and hook's metadata, read when `start` is called. */
+    const metadataRef = useRef({ ...context.metadata, ...options.metadata });
+    useLayoutEffect(() => {
+      metadataRef.current = { ...context.metadata, ...options.metadata };
+    });
+
+    /** Opens the stream for a request. */
+    const start = useCallback(
+      (request: Request, metadata?: UseGrpcMetadata) => {
+        setStarted(true);
+        setCall({ request, metadata: { ...metadataRef.current, ...metadata } });
+      },
+      []
+    );
+    /** Closes the stream. */
+    const stop = useCallback(() => setCall(undefined), []);
+
+    /** The status before `start` and after `stop`. */
+    const closedStatus = started ? "closed" : "idle";
+    return {
+      latest: state.latest,
+      error: call ? state.error : undefined,
+      status: call ? state.status : closedStatus,
+      start,
+      stop,
+    };
+  }
+
+  return { useGrpcStream, useLazyGrpcStream } as const;
 }
 
 /**
@@ -278,14 +416,15 @@ declare module "../factory" {
     Service extends ServiceDefinition,
     GrpcMetadata extends GrpcMetadataOf<GrpcMetadata>,
   > {
-    /** `useGrpcStream`, from `grpcStreams`. */
+    /** `useGrpcStream` and `useLazyGrpcStream`, from `grpcStreams`. */
     streams: GrpcStreamHooks<Service, GrpcMetadata>;
   }
 }
 
 /**
  * Adds the server-streaming hooks to `createGrpc`: `useGrpcStream` keeps a
- * stream open with its latest message, and retries connection errors.
+ * stream open while mounted, and `useLazyGrpcStream` opens one on an event.
+ * Both keep the latest message and retry connection errors.
  *
  * @example
  * const { GrpcProvider, useGrpcStream } = createGrpc(MyServiceDefinition, [grpcStreams]);

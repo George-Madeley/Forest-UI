@@ -105,6 +105,7 @@ describe("createGrpc", () => {
       "useGrpcMutation",
       "useGrpcQuery",
       "useGrpcStream",
+      "useLazyGrpcStream",
     ]);
   });
 });
