@@ -2,7 +2,7 @@
 
 import { Component, ErrorInfo, Fragment, ReactNode } from "react";
 
-import ErrorStatus, { getErrorStatus } from "../ErrorStatus";
+import ErrorReport, { getErrorStatus } from "../ErrorReport";
 
 /**
  * What a function `fallback` of `ErrorBoundary` receives.
@@ -25,7 +25,7 @@ export interface ErrorBoundaryProps {
   /**
    * What to render instead of the children after they throw: a node, or a
    * function of the error and a `reset`.
-   * @default an `ErrorStatus` with a "Try again" button
+   * @default an `ErrorReport` with a "Try again" button
    */
   fallback?: ReactNode | ((props: ErrorBoundaryFallbackProps) => ReactNode);
   /**
@@ -55,7 +55,7 @@ interface ErrorBoundaryState {
 }
 
 /**
- * Catches errors thrown while rendering its children and shows an `ErrorStatus`
+ * Catches errors thrown while rendering its children and shows an `ErrorReport`
  * (or `fallback`) instead, for apps without a router error boundary. "Try
  * again" mounts the children afresh.
  */
@@ -112,7 +112,7 @@ export default class ErrorBoundary extends Component<
     }
     return (
       fallback ?? (
-        <ErrorStatus
+        <ErrorReport
           code={getErrorStatus(error)}
           error={error}
           fullPage={fullPage}

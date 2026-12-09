@@ -1,0 +1,92 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import CodesExample from "./_examples/ErrorReport-codes?example";
+import CustomExample from "./_examples/ErrorReport-custom?example";
+import ErrorExample from "./_examples/ErrorReport-error?example";
+import nextExample from "./_examples/ErrorReport-next?raw";
+import notFoundExample from "./_examples/ErrorReport-notFound?raw";
+import reactRouterExample from "./_examples/ErrorReport-reactRouter?raw";
+
+# ErrorReport
+
+<MuiEnhancedChip
+  componentName="ErrorReport"
+  overridePath="/components/ErrorReport/errorReportOverrides"
+/>
+
+`ErrorReport` is a [`ReportCard`](/docs/forest-ui/components/ReportCard) for an error status such as 404 or 500, or for a
+caught error: a mesh header with an icon and the code, then a heading, a message, and buttons to go home, go back or try
+again. It sizes to its container, so it fits in a dashboard's content area, a panel or a dialog, and `fullPage` makes it
+fill the viewport. [`LoadingReport`](/docs/forest-ui/components/LoadingReport) uses the same card, so error and loading
+states look alike.
+
+## API
+
+### Usage
+
+Pass a `code`. 401, 403, 404, 500, 502 and 503 come with an icon, a title and a message; any other code uses those of 500.
+
+<CodesExample />
+
+### Full page
+
+With `fullPage`, the card is centred in a wrapper that fills the viewport, for routes of their own such as the
+not-found page. The wrapper then takes `className`, `sx` and the theme's `root` overrides.
+
+<CodeBlock language="tsx">{notFoundExample}</CodeBlock>
+
+### Buttons
+
+- **Home** links to `homeHref` (`/` by default) through `Link`, so it navigates with whichever router the
+  `AppProvider` has. Hide it with `showHome={false}`.
+- **Go back** calls `history.back()`. It only shows when there is a page to go back to, and after hydration, since the
+  server can't know. Hide it with `showBack={false}`.
+- **Try again** shows when `reset` is given, and calls it.
+- `actions` adds more buttons after them, and `children` adds content under them.
+
+### Custom content
+
+`icon`, `title` and `message` replace the code's defaults, and the code can be left out for a card with only an icon.
+`seed` picks the header's mesh (by default each code has its own).
+
+<CustomExample />
+
+`errorReportDefaults` holds the icon, title and message of each code, for building on them.
+
+### Theming
+
+The theme's `ForestErrorReport` entry styles the `root` (the card's root) and the `details` section. The card's other
+parts have `reportCardClasses`, and `ForestReportCard` styles them for every report card. See
+[`ReportCard`](/docs/forest-ui/components/ReportCard#theming).
+
+## Caught errors
+
+Pass a caught error as `error`, as the error boundaries of routers and frameworks give it. It is typed `unknown`, so it
+accepts what each of them gives.
+
+- A `Response`, or an object with a numeric `status` (such as a React Router error response), sets the code to that
+  status. Anything else sets it to 500. `getErrorStatus(error)` gives the same code.
+- `showDetails` shows the error's stack, or its status text, in a collapsed section. It defaults to true in development
+  and false in production builds (from `process.env.NODE_ENV`), so users don't see stack traces.
+
+<ErrorExample />
+
+### React Router
+
+Render it from the route's `ErrorBoundary` export or `errorElement`, with the error from `useRouteError()`. Thrown
+responses, such as `throw data(null, { status: 404 })` in a loader, show their status.
+
+<CodeBlock language="tsx">{reactRouterExample}</CodeBlock>
+
+### Next.js
+
+In an `error.tsx`, pass the `error` and `reset` props on.
+
+<CodeBlock language="tsx">{nextExample}</CodeBlock>
+
+With TanStack Router, render it as the route's `errorComponent`, passing its `error` and `reset`. Apps without a router
+error boundary can use [`ErrorBoundary`](/docs/forest-ui/components/ErrorBoundary).
+
+<SeeMore href="/docs/forest-ui/components/ErrorReport" />
