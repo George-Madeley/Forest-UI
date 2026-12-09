@@ -8,6 +8,7 @@ import { overviewNavItem } from "./getting-started/Overview/item";
 import { usageNavItem } from "./getting-started/Usage/item";
 import { hooksNavItem } from "./hooks/item";
 import { modulesNavItem } from "./modules/item";
+import { reportCardsNavItem } from "./report-cards/item";
 import { stylesNavItem } from "./styles/item";
 import { utilsNavItem } from "./utils/item";
 
@@ -26,6 +27,7 @@ export const uiDocs = createDocsLibrary(
     { title: "Contents", href: "/docs/forest-ui" },
     ...[
       componentsNavItem,
+      reportCardsNavItem,
       dialogsNavItem,
       hooksNavItem,
       modulesNavItem,

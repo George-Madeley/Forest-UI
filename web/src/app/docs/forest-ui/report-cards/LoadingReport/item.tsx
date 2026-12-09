@@ -6,7 +6,7 @@ import { NavigationItemExt } from "~/types/global";
 import LoadingReportIllustration from "./illustration";
 
 export const loadingReportNavItem: NavigationItemExt<Route> = {
-  href: "/docs/forest-ui/components/LoadingReport",
+  href: "/docs/forest-ui/report-cards/LoadingReport",
   title: "LoadingReport",
   description:
     "A loading card matching ErrorReport, with a spinning or filling ring; full-page or inside a container.",

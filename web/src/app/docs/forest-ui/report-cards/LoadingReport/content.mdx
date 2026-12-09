@@ -12,8 +12,8 @@ import UsageExample from "./_examples/LoadingReport-usage?example";
   overridePath="/components/LoadingReport/loadingReportOverrides"
 />
 
-`LoadingReport` is a [`ReportCard`](/docs/forest-ui/components/ReportCard) for loading, with a progress ring in the
-header's avatar, so it looks like [`ErrorReport`](/docs/forest-ui/components/ErrorReport). It sizes to its container, and `fullPage` makes it fill the viewport.
+`LoadingReport` is a [`ReportCard`](/docs/forest-ui/report-cards/ReportCard) for loading, with a progress ring in the
+header's avatar, so it looks like [`ErrorReport`](/docs/forest-ui/report-cards/ErrorReport). It sizes to its container, and `fullPage` makes it fill the viewport.
 
 ## API
 
@@ -24,7 +24,7 @@ Without a `value`, the ring spins. Pass a `value` from 0 to 100 and it fills, wi
 
 <UsageExample />
 
-`severity` colours the header, as on [`ReportCard`](/docs/forest-ui/components/ReportCard#severity). Without one, it has
+`severity` colours the header, as on [`ReportCard`](/docs/forest-ui/report-cards/ReportCard#severity). Without one, it has
 the theme's primary colour.
 
 ### As a fallback
@@ -37,4 +37,4 @@ while the whole app starts.
 It is built on `ReportCard`, so the theme's `ForestReportCard` overrides style it too. `ForestLoadingReport` styles its
 `root`, `progress` and `value`.
 
-<SeeMore href="/docs/forest-ui/components/LoadingReport" />
+<SeeMore href="/docs/forest-ui/report-cards/LoadingReport" />

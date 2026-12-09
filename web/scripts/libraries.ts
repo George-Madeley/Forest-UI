@@ -102,6 +102,11 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/NotiAlert",
           "components/NotiDrawer",
         ],
+        "/docs/forest-ui/report-cards/ErrorReport": ["components/ErrorReport"],
+        "/docs/forest-ui/report-cards/LoadingReport": [
+          "components/LoadingReport",
+        ],
+        "/docs/forest-ui/report-cards/ReportCard": ["components/ReportCard"],
         "/docs/forest-ui/styles/mesh": ["styles/getMesh"],
         "/docs/forest-ui/utils/navigation": ["types/navigation"],
       },

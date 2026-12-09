@@ -16,10 +16,10 @@ import reactRouterExample from "./_examples/ErrorReport-reactRouter?raw";
   overridePath="/components/ErrorReport/errorReportOverrides"
 />
 
-`ErrorReport` is a [`ReportCard`](/docs/forest-ui/components/ReportCard) for an error status such as 404 or 500, or for a
+`ErrorReport` is a [`ReportCard`](/docs/forest-ui/report-cards/ReportCard) for an error status such as 404 or 500, or for a
 caught error: a mesh header with an icon and the code, then a heading, a message, and buttons to go home, go back or try
 again. It sizes to its container, so it fits in a dashboard's content area, a panel or a dialog, and `fullPage` makes it
-fill the viewport. [`LoadingReport`](/docs/forest-ui/components/LoadingReport) uses the same card, so error and loading
+fill the viewport. [`LoadingReport`](/docs/forest-ui/report-cards/LoadingReport) uses the same card, so error and loading
 states look alike.
 
 ## API
@@ -54,7 +54,7 @@ not-found page. The wrapper then takes `className`, `sx` and the theme's `root` 
 <CustomExample />
 
 `severity` colours the header, e.g. `severity="error"` with the theme's error colour, as on
-[`ReportCard`](/docs/forest-ui/components/ReportCard#severity). Without one, it has the theme's primary colour.
+[`ReportCard`](/docs/forest-ui/report-cards/ReportCard#severity). Without one, it has the theme's primary colour.
 
 `errorReportDefaults` holds the icon, title and message of each code, for building on them.
 
@@ -62,7 +62,7 @@ not-found page. The wrapper then takes `className`, `sx` and the theme's `root` 
 
 The theme's `ForestErrorReport` entry styles the `root` (the card's root) and the `details` section. The card's other
 parts have `reportCardClasses`, and `ForestReportCard` styles them for every report card. See
-[`ReportCard`](/docs/forest-ui/components/ReportCard#theming).
+[`ReportCard`](/docs/forest-ui/report-cards/ReportCard#theming).
 
 ## Caught errors
 
@@ -92,4 +92,4 @@ In an `error.tsx`, pass the `error` and `reset` props on.
 With TanStack Router, render it as the route's `errorComponent`, passing its `error` and `reset`. Apps without a router
 error boundary can use [`ErrorBoundary`](/docs/forest-ui/components/ErrorBoundary).
 
-<SeeMore href="/docs/forest-ui/components/ErrorReport" />
+<SeeMore href="/docs/forest-ui/report-cards/ErrorReport" />

@@ -8,20 +8,17 @@ import { buttonDropdownNavItem } from "./ButtonDropdown/item";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { dashboardLayoutNavItem } from "./DashboardLayout/item";
 import { errorBoundaryNavItem } from "./ErrorBoundary/item";
-import { errorReportNavItem } from "./ErrorReport/item";
 import { fileButtonNavItem } from "./FileButton/item";
 import { fileDropZoneNavItem } from "./FileDropZone/item";
 import { iconsNavItem } from "./Icons/item";
 import { iconStatusNavItem } from "./IconStatus/item";
 import ComponentsIllustration from "./illustration";
 import { infoLabelNavItem } from "./InfoLabel/item";
-import { loadingReportNavItem } from "./LoadingReport/item";
 import { pageContainerNavItem } from "./PageContainer/item";
 import { passwordFieldNavItem } from "./PasswordField/item";
 import { phoneFieldNavItem } from "./PhoneField/item";
 import { plateButtonNavItem } from "./PlateButton/item";
 import { remoteIconNavItem } from "./RemoteIcon/item";
-import { reportCardNavItem } from "./ReportCard/item";
 import { responsiveButtonNavItem } from "./ResponsiveButton/item";
 import { scrollToTopNavItem } from "./ScrollToTop/item";
 import { toggleFormNavItem } from "./ToggleForm/item";
@@ -32,15 +29,12 @@ export const componentsNavItem: NavigationItemExt<Route> = {
   description: "A collection of Forest-UI components.",
   illustration: ComponentsIllustration,
   children: [
-    loadingReportNavItem,
-    errorBoundaryNavItem,
-    errorReportNavItem,
-    reportCardNavItem,
     accountNavItem,
     buttonDropdownNavItem,
     awesomeIconNavItem,
     coordinateFieldNavItem,
     dashboardLayoutNavItem,
+    errorBoundaryNavItem,
     fileButtonNavItem,
     fileDropZoneNavItem,
     iconsNavItem,
