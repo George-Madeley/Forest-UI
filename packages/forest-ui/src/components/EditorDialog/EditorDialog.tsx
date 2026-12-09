@@ -141,8 +141,8 @@ const EditorDialogEditor = styled(TextField, {
     padding: 0,
   },
   "& textarea": {
-    height: "100% !important",
-    overflowY: "auto !important",
+    height: "100%",
+    overflowY: "auto",
     padding: theme.spacing(2),
     boxSizing: "border-box",
     fontFamily: "monospace",
@@ -282,6 +282,8 @@ export default function EditorDialog(props: EditorDialogProps) {
             }}
             placeholder={placeholder}
             slotProps={{
+              // A plain textarea, as TextareaAutosize sets its height inline.
+              input: { inputComponent: "textarea" },
               htmlInput: {
                 "aria-labelledby": `${id}-title`,
                 "aria-describedby":
