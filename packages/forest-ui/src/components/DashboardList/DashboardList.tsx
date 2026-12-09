@@ -203,6 +203,14 @@ const DashboardListHeader = styled("li", {
 }));
 
 /**
+ * List item holding a divider, with no line height so the item is only as tall
+ * as the divider and its margin.
+ */
+const DashboardListDividerItem = styled("li")({
+  lineHeight: 0,
+});
+
+/**
  * Divider slot between list sections/items.
  */
 const DashboardListDivider = styled(Divider, {
@@ -462,7 +470,9 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
           if (navigationItem.kind === "divider") {
             return (
               // Lists may only hold `li`s, and `<li role="separator">` no longer counts as one.
-              <li key={`divider-${ownerState.depth}-${navigationItemIndex}`}>
+              <DashboardListDividerItem
+                key={`divider-${ownerState.depth}-${navigationItemIndex}`}
+              >
                 <DashboardListDivider
                   className={dashboardListClasses.divider}
                   sx={{
@@ -474,7 +484,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
                       : {}),
                   }}
                 />
-              </li>
+              </DashboardListDividerItem>
             );
           }
 

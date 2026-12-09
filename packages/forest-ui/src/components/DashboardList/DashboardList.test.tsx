@@ -133,6 +133,15 @@ describe("DashboardList", () => {
     });
   });
 
+  it("gives the divider's list item no line height", () => {
+    renderList(navigation);
+
+    expect(
+      rootList()?.querySelector(`.${dashboardListClasses.divider}`)
+        ?.parentElement
+    ).toHaveStyle({ lineHeight: "0px" });
+  });
+
   it("renders headers, dividers and pages", () => {
     renderList(navigation);
 
