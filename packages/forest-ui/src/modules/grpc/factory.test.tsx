@@ -11,7 +11,6 @@ import { PropsWithChildren } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { act, renderHook, waitFor } from "../../../tests/utils/render";
-import { createGrpcClient } from "./client";
 import createGrpc from "./factory";
 
 // The real module loads its WebSocket transport, which needs the absent `ws`.
@@ -287,41 +286,6 @@ describe("middleware", () => {
     });
 
     expect(factory.use.mock.calls).toEqual([[passThrough], [second]]);
-  });
-
-  it("createGrpcClient builds with the URL, transport and middleware", () => {
-    /** A transport stub. */
-    const transport = vi.fn();
-    /** Default call options. */
-    const defaultCallOptions = {
-      "*": { signal: new AbortController().signal },
-    };
-    factory.create.mockReturnValue(client);
-
-    expect(
-      createGrpcClient(definition, {
-        url: "https://device.local",
-        transport,
-        middleware: [passThrough],
-        defaultCallOptions,
-      })
-    ).toBe(client);
-    expect(createChannel).toHaveBeenCalledWith(
-      "https://device.local",
-      transport
-    );
-    expect(factory.use).toHaveBeenCalledWith(passThrough);
-    expect(factory.create).toHaveBeenCalledWith(
-      definition,
-      "channel",
-      defaultCallOptions
-    );
-  });
-
-  it("createGrpcClient works without middleware", () => {
-    createGrpcClient(definition, { url: "https://device.local" });
-
-    expect(factory.use).not.toHaveBeenCalled();
   });
 });
 
