@@ -13,14 +13,14 @@ import {
   lastMetadata,
   passThrough,
   TestMetadata,
-} from "../../../tests/utils/grpc";
-import { renderHook } from "../../../tests/utils/render";
+} from "../../../../tests/utils/grpc";
+import { renderHook } from "../../../../tests/utils/render";
+import { grpcQueries } from "../query";
+import { grpcStreams } from "../streams";
 import createGrpc from "./factory";
-import { grpcQueries } from "./query";
-import { grpcStreams } from "./streams";
 
 vi.mock("nice-grpc-web", async () =>
-  (await import("../../../tests/utils/grpc")).mockNiceGrpcWeb()
+  (await import("../../../../tests/utils/grpc")).mockNiceGrpcWeb()
 );
 
 /** The mocked client factory. */

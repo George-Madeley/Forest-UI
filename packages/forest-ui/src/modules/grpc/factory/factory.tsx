@@ -28,9 +28,9 @@ import {
   useMemo,
 } from "react";
 
-import { ExplicitOmit } from "../../types/utility";
-import { mergeDefined } from "../../utils/collections";
-import { createGrpcClient, GrpcClientOptions } from "./client";
+import { ExplicitOmit } from "../../../types/utility";
+import { mergeDefined } from "../../../utils/collections";
+import { createGrpcClient, GrpcClientOptions } from "../client";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
