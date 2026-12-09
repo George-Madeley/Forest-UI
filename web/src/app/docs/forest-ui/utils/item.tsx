@@ -3,7 +3,6 @@ import type { Route } from "next";
 import { NavigationItemExt } from "~/types/global";
 
 import { collectionsNavItem } from "./collections/item";
-import { colorsNavItem } from "./colors/item";
 import { createSelectorContextNavItem } from "./createSelectorContext/item";
 import { filesNavItem } from "./files/item";
 import UtilsIllustration from "./illustration";
@@ -25,7 +24,6 @@ export const utilsNavItem: NavigationItemExt<Route> = {
   illustration: UtilsIllustration,
   children: [
     collectionsNavItem,
-    colorsNavItem,
     createSelectorContextNavItem,
     filesNavItem,
     isHtmlNavItem,

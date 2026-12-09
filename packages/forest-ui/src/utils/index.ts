@@ -1,5 +1,4 @@
 export * from "./collections";
-export * from "./colors";
 export * from "./coordinates";
 export * from "./createSelectorContext";
 export * from "./files";
