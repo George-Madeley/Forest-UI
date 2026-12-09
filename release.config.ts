@@ -11,6 +11,7 @@ export default {
       {
         preset: "conventionalCommits",
         releaseRules: [
+          { type: "ignore", release: false },
           { type: "revert", release: "patch" },
           { type: "docs", release: "patch" },
           { type: "style", release: "patch" },
@@ -40,6 +41,7 @@ export default {
             { type: "test", section: "Tests", hidden: false },
             { type: "build", section: "Build", hidden: false },
             { type: "ci", section: "CI/CD", hidden: false },
+            { type: "ignore", hidden: true },
           ],
         },
       },

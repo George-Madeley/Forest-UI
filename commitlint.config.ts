@@ -14,6 +14,7 @@ const configuration: UserConfig = {
         "docs",
         "feat",
         "fix",
+        "ignore",
         "perf",
         "rebase",
         "refactor",
