@@ -221,7 +221,7 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
   } = themedProps;
   /** Id prefix of the title and message. */
   const id = useId();
-  /** `value` rounded and kept within 0–100, for a determinate indicator. */
+  /** `value` rounded and kept within 0 to 100, for a determinate indicator. */
   const percent =
     variant === "determinate"
       ? Math.round(Math.min(100, Math.max(0, value ?? 0)))

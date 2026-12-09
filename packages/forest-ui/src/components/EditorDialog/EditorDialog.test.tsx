@@ -38,7 +38,7 @@ const matchMediaStub = vi.mocked(window.matchMedia).getMockImplementation()!;
 /**
  * Pretends the screen is extra small or not.
  *
- * @param small - Whether `(max-width: …)` queries match.
+ * @param small - Whether `(max-width: ...)` queries match.
  */
 const setSmallScreen = (small: boolean) =>
   vi.mocked(window.matchMedia).mockImplementation((query) => ({
@@ -225,7 +225,7 @@ describe("EditorDialog theming", () => {
 });
 
 describe("EditorDialog accessibility", () => {
-  // jsdom has no layout, so every element is 0×0 and axe takes the title inside
+  // jsdom has no layout, so every element is 0x0 and axe takes the title inside
   // the dialog's scrolling paper for clipped, failing label-title-only.
   beforeEach(() => {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(

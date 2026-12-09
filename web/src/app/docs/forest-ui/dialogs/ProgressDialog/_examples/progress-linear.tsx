@@ -19,7 +19,7 @@ function CountExample() {
       },
       {
         title: "Exporting records",
-        msg: "Counting records…",
+        msg: "Counting records...",
         progress: "linear",
       }
     );
