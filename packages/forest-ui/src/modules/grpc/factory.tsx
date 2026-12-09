@@ -41,17 +41,15 @@ import {
   useState,
 } from "react";
 
+import useStableValue, { stableKey } from "../../hooks/useStableValue";
 import { ExplicitOmit } from "../../types/utility";
 import { mergeDefined } from "../../utils/collections";
+import retryStream, {
+  RetryStreamRetryOptions,
+  RetryStreamStatus,
+} from "../../utils/retryStream";
 import { createGrpcClient, GrpcClientOptions } from "./client";
 import { isConnectionError } from "./errors";
-import {
-  GrpcStreamRetryOptions,
-  GrpcStreamStatus,
-  messageKey,
-  runStream,
-  useStableValue,
-} from "./stream";
 
 /**
  * Checks if a given interface is empty (i.e., no attributes or methods)
@@ -101,6 +99,27 @@ type StreamingServiceMethods<
       : never
     : never;
 }[keyof Service];
+
+/**
+ * The state of a stream opened by `useGrpcStream`:
+ * - `connecting`: the call is made and no message has arrived yet
+ * - `open`: a message has arrived
+ * - `retrying`: the call failed and is made again after `retryDelay`
+ * - `closed`: the server ended the stream, or the hook is disabled
+ * - `error`: the call failed and is not retried
+ */
+export type GrpcStreamStatus = RetryStreamStatus;
+
+/**
+ * When a failed stream is opened again.
+ */
+export interface GrpcStreamRetryOptions extends RetryStreamRetryOptions {
+  /**
+   * Whether an error is retried.
+   * @default isConnectionError
+   */
+  shouldRetry?: (error: unknown) => boolean;
+}
 
 /**
  * Wraps the `Response` type in a `Promise<T>` or a `AsyncIterable<T>` depending
@@ -641,7 +660,7 @@ export default function createGrpc<
         options: CallOptions
       ) => AsyncIterable<Response>;
 
-      void runStream({
+      void retryStream({
         /**
          * Makes the call.
          *
@@ -695,12 +714,12 @@ export default function createGrpc<
          *
          * @param message - The message.
          */
-        onMessage: (message) => {
+        onItem: (message) => {
           if (dedupeMs > 0) {
             /** When the message was received. */
             const now = Date.now();
             /** The key compared to recent messages. */
-            const key = (optionsRef.current.dedupeKey ?? messageKey)(message);
+            const key = (optionsRef.current.dedupeKey ?? stableKey)(message);
             for (const [recent, time] of received) {
               if (now - time >= dedupeMs) received.delete(recent);
             }
