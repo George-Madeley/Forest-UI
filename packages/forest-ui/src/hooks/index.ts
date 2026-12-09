@@ -34,6 +34,8 @@ export { default as useSize } from "./useSize";
 export * from "./useSize";
 export { default as useSsr } from "./useSsr";
 export * from "./useSsr";
+export { default as useStableValue } from "./useStableValue";
+export * from "./useStableValue";
 export { default as useStateWithHistory } from "./useStateWithHistory";
 export * from "./useStateWithHistory";
 export { default as useStorage } from "./useStorage";

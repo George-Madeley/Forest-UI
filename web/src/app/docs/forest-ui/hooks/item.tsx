@@ -13,6 +13,7 @@ import { useOnMountNavItem } from "./useOnMount/item";
 import { usePreviousNavItem } from "./usePrevious/item";
 import { useSessionStorageNavItem } from "./useSessionStorage/item";
 import { useSizeNavItem } from "./useSize/item";
+import { useStableValueNavItem } from "./useStableValue/item";
 import { useStateWithHistoryNavItem } from "./useStateWithHistory/item";
 import { useTimeoutNavItem } from "./useTimeout/item";
 import { useToggleNavItem } from "./useToggle/item";
@@ -35,6 +36,7 @@ export const hooksNavItem: NavigationItemExt<Route> = {
     usePreviousNavItem,
     useSessionStorageNavItem,
     useSizeNavItem,
+    useStableValueNavItem,
     useStateWithHistoryNavItem,
     useTimeoutNavItem,
     useToggleNavItem,
