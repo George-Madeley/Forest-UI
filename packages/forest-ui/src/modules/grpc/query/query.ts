@@ -32,10 +32,10 @@ import {
 } from "../factory";
 
 /**
- * Options for the `useGrpc()` hook. Extends the `UseMutationOptions` allowing
+ * Options for the `useGrpcMutation()` hook. Extends the `UseMutationOptions` allowing
  * you to use the same options as the `useMutation` hook.
  */
-export interface UseGrpcOptions<
+export interface UseGrpcMutationOptions<
   Service extends CompatServiceDefinition,
   GrpcMetadata extends Record<string, string | undefined>,
   Request = void,
@@ -88,7 +88,7 @@ export interface UseGrpcQueryOptions<
  * Builds the TanStack Query hooks for a service.
  *
  * @param core - The service and the provider's context.
- * @returns `useGrpc` and `useGrpcQuery`.
+ * @returns `useGrpcMutation` and `useGrpcQuery`.
  */
 function createQueryHooks<
   Service extends ServiceDefinition,
@@ -104,14 +104,14 @@ function createQueryHooks<
    * specified RPC method via the gRPC Web Proxy or via a pre-defined HTTP REST
    * endpoint
    */
-  function useGrpc<
+  function useGrpcMutation<
     Method extends UnaryServiceMethods<Service>,
     Request extends MethodRequestOut<Service[Method]>,
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
     options?: Partial<
-      UseGrpcOptions<
+      UseGrpcMutationOptions<
         Service,
         UseGrpcMetadata,
         [Request] | [Request, UseGrpcMetadata],
@@ -120,7 +120,7 @@ function createQueryHooks<
     >
   ) {
     /** The nearest provider value. */
-    const context = useGrpcContext("useGrpc");
+    const context = useGrpcContext("useGrpcMutation");
     /** The client created by the provider. */
     const client = context.client;
     /**
@@ -240,7 +240,7 @@ function createQueryHooks<
     });
   }
 
-  return { useGrpc, useGrpcQuery } as const;
+  return { useGrpcMutation, useGrpcQuery } as const;
 }
 
 /**
@@ -257,19 +257,19 @@ declare module "../factory" {
     Service extends ServiceDefinition,
     GrpcMetadata extends GrpcMetadataOf<GrpcMetadata>,
   > {
-    /** `useGrpc` and `useGrpcQuery`, from `grpcQueries`. */
+    /** `useGrpcMutation` and `useGrpcQuery`, from `grpcQueries`. */
     queries: GrpcQueryHooks<Service, GrpcMetadata>;
   }
 }
 
 /**
- * Adds the TanStack Query hooks to `createGrpc`: `useGrpc`, which calls a
+ * Adds the TanStack Query hooks to `createGrpc`: `useGrpcMutation`, which calls a
  * unary method as a mutation, and `useGrpcQuery`, which calls a method with an
  * empty request as a query. Needs `@tanstack/react-query` and a
  * `QueryClientProvider`.
  *
  * @example
- * const { GrpcProvider, useGrpc } = createGrpc(MyServiceDefinition, [grpcQueries]);
+ * const { GrpcProvider, useGrpcMutation } = createGrpc(MyServiceDefinition, [grpcQueries]);
  */
 export const grpcQueries: GrpcExpansion<"queries"> = {
   name: "queries",

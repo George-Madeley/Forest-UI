@@ -105,7 +105,7 @@ export type GrpcMetadataOf<GrpcMetadata> = {
 
 /**
  * Options that can be applied globally via the `GrpcProvider` or individually
- * via the `useGrpc()` hook
+ * via the options of each hook
  */
 export interface GrpcProviderOptions<
   Service extends CompatServiceDefinition,

@@ -53,9 +53,9 @@ describe("grpcQueries", () => {
     factory.create.mockReturnValue(client);
   });
 
-  it("useGrpc runs the method as a mutation", async () => {
+  it("useGrpcMutation runs the method as a mutation", async () => {
     /** The rendered hook. */
-    const { result } = renderHook(() => grpc.useGrpc("sayHello"), {
+    const { result } = renderHook(() => grpc.useGrpcMutation("sayHello"), {
       wrapper,
     });
 
@@ -67,9 +67,9 @@ describe("grpcQueries", () => {
     expect(lastMetadata(client.sayHello).get("tenant")).toBe("default");
   });
 
-  it("useGrpc passes per-call metadata", async () => {
+  it("useGrpcMutation passes per-call metadata", async () => {
     /** The rendered hook. */
-    const { result } = renderHook(() => grpc.useGrpc("sayHello"), {
+    const { result } = renderHook(() => grpc.useGrpcMutation("sayHello"), {
       wrapper,
     });
 
@@ -97,8 +97,8 @@ describe("grpcQueries", () => {
   });
 
   it("throws outside the provider", () => {
-    expect(() => renderHook(() => grpc.useGrpc("sayHello"))).toThrow(
-      /`useGrpc\(\)`.*GrpcProvider/
+    expect(() => renderHook(() => grpc.useGrpcMutation("sayHello"))).toThrow(
+      /`useGrpcMutation\(\)`.*GrpcProvider/
     );
     expect(() => renderHook(() => grpc.useGrpcQuery("getStatus"))).toThrow(
       /`useGrpcQuery\(\)`.*GrpcProvider/

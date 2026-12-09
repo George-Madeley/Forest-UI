@@ -100,9 +100,9 @@ describe("createGrpc", () => {
     );
     expect(Object.keys(expanded).toSorted()).toEqual([
       "GrpcProvider",
-      "useGrpc",
       "useGrpcClient",
       "useGrpcMethod",
+      "useGrpcMutation",
       "useGrpcQuery",
       "useGrpcStream",
     ]);
