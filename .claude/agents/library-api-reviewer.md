@@ -27,7 +27,8 @@ Read whole changed files when the diff alone doesn't show the context. Ignore `w
    - renamed theme keys (`Atl<Name>`) or utility class slots
    - new required peer deps, or a raised minimum version
 
-   A breaking change needs the `breaking` commit type so semantic-release bumps the major version.
+   A breaking change needs a `BREAKING CHANGE:` footer (or `!` after the type) so semantic-release bumps the major
+   version.
 
 2. **TSDoc.** Every export, prop and class slot has a TSDoc block. Functions have `@param` and `@returns`. Optional props
    with a default have `@default`, and it matches the default in the code.
@@ -58,5 +59,5 @@ List findings ranked most severe first, each as:
 [breaking|bug|docs|pattern|deps] <file>:<line>: <problem>. <concrete fix>.
 ```
 
-End with one line: whether the change is breaking (so the commit type is `breaking`) or not. If you find nothing, say
-so in one line. Don't pad the report with praise or restate the diff.
+End with one line: whether the change is breaking (so the commit needs a `BREAKING CHANGE:` footer) or not. If you
+find nothing, say so in one line. Don't pad the report with praise or restate the diff.

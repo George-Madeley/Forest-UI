@@ -43,8 +43,8 @@ For each added or changed export (component, hook, function, type, prop, class k
 - **Docs page**: the page (or one of its `_examples/`) mentions new props, options, and behaviour, and drops removed
   ones. Read the page; don't guess from the file name.
 - **Nav**: a new page has an `item.tsx` and is imported into its category's `item.tsx`.
-- **Breaking changes**: removed or renamed exports or props, or changed defaults. Flag these, since the commit needs the
-  `breaking` type for semantic-release.
+- **Breaking changes**: removed or renamed exports or props, or changed defaults. Flag these, since the commit needs a
+  `BREAKING CHANGE:` footer for semantic-release.
 
 ## 4. Report
 

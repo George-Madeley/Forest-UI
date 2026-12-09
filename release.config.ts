@@ -11,7 +11,6 @@ export default {
       {
         preset: "conventionalCommits",
         releaseRules: [
-          { type: "breaking", release: "major" },
           { type: "revert", release: "patch" },
           { type: "docs", release: "patch" },
           { type: "style", release: "patch" },

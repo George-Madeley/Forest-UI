@@ -8,7 +8,6 @@ const configuration: UserConfig = {
       RuleConfigSeverity.Error,
       "always",
       [
-        "breaking",
         "build",
         "chore",
         "ci",
