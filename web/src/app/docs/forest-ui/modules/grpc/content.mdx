@@ -11,6 +11,7 @@ import metadataExample from "./_examples/grpc-metadata?raw";
 import middlewareExample from "./_examples/grpc-middleware?raw";
 import providerExample from "./_examples/grpc-provider?raw";
 import alertsExample from "./_examples/streams-alerts?raw";
+import lazyExample from "./_examples/streams-lazy?raw";
 import retryExample from "./_examples/streams-retry?raw";
 import usageExample from "./_examples/streams-usage?raw";
 import tsProtoExample from "./_examples/grpc-tsProto.sh?raw";
@@ -68,7 +69,7 @@ passed as the second argument, so an app only needs the packages of the hooks it
 
 - `grpcQueries`, from `@forest/ui/modules/grpc/query`, adds `useGrpcMutation` and `useGrpcQuery`. It needs
   `@tanstack/react-query` and a `QueryClientProvider`.
-- `grpcStreams`, from `@forest/ui/modules/grpc`, adds `useGrpcStream`.
+- `grpcStreams`, from `@forest/ui/modules/grpc`, adds `useGrpcStream` and `useLazyGrpcStream`.
 
 <CodeBlock language="tsx">{createGrpcExample}</CodeBlock>
 
@@ -202,6 +203,11 @@ _not_ be intercepted.
 From the `grpcStreams` expansion. `useGrpcStream` keeps a server-streaming call open while the component is mounted, with the latest message, the state of
 the stream and retries on connection errors. See [Streams](#streams).
 
+#### `useLazyGrpcStream`
+
+From the `grpcStreams` expansion. Like `useGrpcStream`, but the stream opens when you call `start`, such as on a button
+press, rather than on mount. See [Opening a stream on an event](#opening-a-stream-on-an-event).
+
 #### `useGrpcClient`
 
 This hook just simply gives you direct access to the gRPC client created by the provider. Great if you want more direct
@@ -292,6 +298,20 @@ metadata change. They are compared by value, so a new object with the same value
 The status is `connecting` until the first message arrives, then `open`. It is `closed` when the server ends the stream
 or `enabled` is `false`.
 
+### Opening a stream on an event
+
+`useGrpcStream` opens the stream on mount, like a query. To open it on an event instead, like a mutation, use
+`useLazyGrpcStream(method, options)`. It takes the same options apart from `enabled`, and returns `start` and `stop`
+in place of `restart`:
+
+- `start(request, metadata?)` opens the stream for the request, with the metadata merged over the hook's. Calling it
+  again closes the open stream and opens a new one, even for the same request.
+- `stop()` closes the stream.
+
+Its status is `idle` until `start` is first called, and `closed` after `stop`. The stream is also closed on unmount.
+
+<CodeBlock language="tsx">{lazyExample}</CodeBlock>
+
 ### Handling every message
 
 `latest` only holds the last message. To act on each one, such as showing alerts, pass `onMessage`. A server that
@@ -310,16 +330,16 @@ restarts each time a message arrives.
 
 ### Options
 
-| Option        | Type                                   | Default             | Description                                          |
-| ------------- | -------------------------------------- | ------------------- | ---------------------------------------------------- |
-| `enabled`     | `boolean`                              | `true`              | Whether the stream is open                           |
-| `metadata`    | `GrpcMetadata`                         |                     | Merged over the provider's metadata                  |
-| `onMessage`   | `(message) => void`                    |                     | Called with every message not skipped by `dedupeMs`  |
-| `dedupeMs`    | `number`                               | `0`                 | Skips repeats received within this many milliseconds |
-| `dedupeKey`   | `(message) => string`                  | The message's JSON  | What `dedupeMs` compares                             |
-| `retryDelay`  | `number \| (attempt, error) => number` | `1000`              | Milliseconds before each retry                       |
-| `maxRetries`  | `number`                               | `Infinity`          | Retries allowed in a row                             |
-| `shouldRetry` | `(error) => boolean`                   | `isConnectionError` | Whether an error is retried                          |
+| Option        | Type                                   | Default             | Description                                            |
+| ------------- | -------------------------------------- | ------------------- | ------------------------------------------------------ |
+| `enabled`     | `boolean`                              | `true`              | Whether the stream is open; not in `useLazyGrpcStream` |
+| `metadata`    | `GrpcMetadata`                         |                     | Merged over the provider's metadata                    |
+| `onMessage`   | `(message) => void`                    |                     | Called with every message not skipped by `dedupeMs`    |
+| `dedupeMs`    | `number`                               | `0`                 | Skips repeats received within this many milliseconds   |
+| `dedupeKey`   | `(message) => string`                  | The message's JSON  | What `dedupeMs` compares                               |
+| `retryDelay`  | `number \| (attempt, error) => number` | `1000`              | Milliseconds before each retry                         |
+| `maxRetries`  | `number`                               | `Infinity`          | Retries allowed in a row                               |
+| `shouldRetry` | `(error) => boolean`                   | `isConnectionError` | Whether an error is retried                            |
 
 `onMessage`, `dedupeKey`, `retryDelay` and `shouldRetry` can be new functions each render without reopening the
 stream.

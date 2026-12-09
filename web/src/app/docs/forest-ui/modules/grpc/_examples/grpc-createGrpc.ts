@@ -13,5 +13,6 @@ const {
   useGrpcQuery,
   // From grpcStreams
   useGrpcStream,
+  useLazyGrpcStream,
   // @ts-expect-error unknown variable
 } = createGrpc(WebRpcDefinition, [grpcQueries, grpcStreams]);
