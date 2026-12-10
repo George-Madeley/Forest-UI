@@ -194,6 +194,13 @@ describe("createSelectorContext", () => {
     const status = { battery: 80, signal: -60 };
     /** The hook's result inside the provider. */
     const { result } = renderHook(() => useSelectorContext(statusContext), {
+      /**
+       * Wraps the hook in the provider.
+       *
+       * @param props - The hook's host.
+       * @param props.children - The hook's host.
+       * @returns The host inside the provider.
+       */
       wrapper: ({ children }: { children: ReactNode }) => (
         <StatusProvider value={status}>{children}</StatusProvider>
       ),
