@@ -9,6 +9,7 @@ import {
   screen,
   userEvent,
 } from "../../../tests/utils/render";
+import responsiveButtonClasses from "../ResponsiveButton/responsiveButtonClasses";
 import FileButton from "./FileButton";
 import fileButtonClasses, { fileButtonName } from "./fileButtonClasses";
 
@@ -19,6 +20,27 @@ import fileButtonClasses, { fileButtonName } from "./fileButtonClasses";
  */
 const fileInput = () =>
   document.querySelector<HTMLInputElement>("input[type=file]")!;
+
+/**
+ * Makes min-width media queries match as for a viewport of the given width.
+ *
+ * @param width - The viewport width in pixels.
+ */
+const setViewportWidth = (width: number) => {
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+    matches: Number(/min-width:\s*([\d.]+)px/.exec(query)?.[1]) <= width,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+};
+
+/** An icon, findable by its test id. */
+const icon = <svg data-testid="icon" />;
 
 /** A JSON file. */
 const config = new File(['{"a":1}'], "config.json", {
@@ -164,6 +186,86 @@ describe("FileButton", () => {
   });
 });
 
+describe("FileButton with a breakpoint", () => {
+  it("renders the labelled button with the icon at or above the breakpoint", () => {
+    setViewportWidth(1000);
+    renderWithProviders(
+      <FileButton
+        breakpoint="sm"
+        icon={icon}
+        onFiles={vi.fn()}
+        title="Import"
+      />
+    );
+
+    /** The button. */
+    const button = screen.getByRole("button", { name: "Import" });
+    expect(button).toHaveClass(fileButtonClasses.root);
+    expect(button).not.toHaveClass(responsiveButtonClasses.icon);
+    expect(screen.getByTestId("icon").parentElement).toHaveClass(
+      "MuiButton-startIcon"
+    );
+  });
+
+  it("collapses to the icon below the breakpoint, labelled by its title", () => {
+    setViewportWidth(500);
+    renderWithProviders(
+      <FileButton
+        breakpoint="sm"
+        icon={icon}
+        onFiles={vi.fn()}
+        title="Import"
+      />
+    );
+
+    /** The button. */
+    const button = screen.getByRole("button", { name: "Import" });
+    expect(button).toHaveClass(
+      fileButtonClasses.root,
+      responsiveButtonClasses.icon
+    );
+    expect(button).not.toHaveTextContent("Import");
+  });
+
+  it("opens the picker and reports the files when collapsed", async () => {
+    setViewportWidth(500);
+    /** Called with the picked files. */
+    const onFiles = vi.fn();
+    renderWithProviders(
+      <FileButton
+        breakpoint="sm"
+        icon={icon}
+        onFiles={onFiles}
+        title="Import"
+      />
+    );
+    /** The input's `click`, which opens the picker. */
+    const click = vi.spyOn(fileInput(), "click");
+
+    await userEvent.click(screen.getByRole("button", { name: "Import" }));
+    await userEvent.upload(fileInput(), config);
+
+    expect(click).toHaveBeenCalledOnce();
+    expect(onFiles).toHaveBeenCalledWith([config]);
+  });
+
+  it("disables the collapsed button and the input", () => {
+    setViewportWidth(500);
+    renderWithProviders(
+      <FileButton
+        breakpoint="sm"
+        disabled
+        icon={icon}
+        onFiles={vi.fn()}
+        title="Import"
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "Import" })).toBeDisabled();
+    expect(fileInput()).toBeDisabled();
+  });
+});
+
 describe("FileButton accessibility", () => {
   it("has no violations", async () => {
     renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>);
@@ -180,4 +282,21 @@ describe("FileButton accessibility", () => {
 
     await expectNoA11yViolations();
   });
+
+  it.each([1000, 500])(
+    "has no violations with a breakpoint at a %ipx viewport",
+    async (width) => {
+      setViewportWidth(width);
+      renderWithProviders(
+        <FileButton
+          breakpoint="sm"
+          icon={icon}
+          onFiles={vi.fn()}
+          title="Import"
+        />
+      );
+
+      await expectNoA11yViolations();
+    }
+  );
 });
