@@ -1,8 +1,12 @@
-import { memo } from "react";
+import { memo, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { render, renderHook, screen } from "../../../tests/utils/render";
-import { createSelectorContext } from "./createSelectorContext";
+import {
+  createSelectorContext,
+  SelectorContext,
+  useSelectorContext,
+} from "./createSelectorContext";
 
 /** A device's status, as a large often-changing context value would be. */
 interface Status {
@@ -13,8 +17,30 @@ interface Status {
 }
 
 /** The context under test. */
-const { Provider: StatusProvider, useSelector: useStatus } =
-  createSelectorContext<Status>("Status");
+const statusContext = createSelectorContext<Status>();
+/** Provides the status. */
+const StatusProvider = statusContext.Provider;
+
+/**
+ * Reads the status, or a slice of it, inside the provider.
+ *
+ * @param selector - Picks the slice; omit for the whole status.
+ * @param isEqual - Decides whether a new slice equals the last one.
+ * @returns The status or the slice.
+ */
+function useStatus<S = Status>(
+  selector?: (status: Status) => S,
+  isEqual?: (a: S, b: S) => boolean
+): S {
+  /** The status or the slice, or `undefined` outside the provider. */
+  const value = useSelectorContext(
+    statusContext,
+    selector ?? ((status) => status as S),
+    isEqual
+  );
+  if (value === undefined) throw new Error("Outside StatusProvider");
+  return value;
+}
 
 /** Called on every render of each consumer. */
 const renders = { battery: vi.fn(), signal: vi.fn(), whole: vi.fn() };
@@ -163,9 +189,35 @@ describe("createSelectorContext", () => {
     expect(pairRenders).not.toHaveBeenCalled();
   });
 
-  it("throws outside the provider, naming the hook and provider", () => {
-    expect(() => renderHook(() => useStatus())).toThrow(
-      "`useStatus` can only be used in child components of `<StatusProvider>`"
+  it("returns the whole value without a selector", () => {
+    /** The provided status. */
+    const status = { battery: 80, signal: -60 };
+    /** The hook's result inside the provider. */
+    const { result } = renderHook(() => useSelectorContext(statusContext), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <StatusProvider value={status}>{children}</StatusProvider>
+      ),
+    });
+    expect(result.current).toBe(status);
+  });
+
+  it("returns undefined outside the provider, without calling the selector", () => {
+    /** A selector that must not run. */
+    const selector = vi.fn((status: Status) => status.battery);
+    /** The hook's results outside the provider. */
+    const { result } = renderHook(() => [
+      useSelectorContext(statusContext),
+      useSelectorContext(statusContext, selector),
+    ]);
+    expect(result.current).toEqual([undefined, undefined]);
+    expect(selector).not.toHaveBeenCalled();
+  });
+
+  it("throws for a context not made by createSelectorContext", () => {
+    /** A look-alike context. */
+    const fake: SelectorContext<Status> = { Provider: StatusProvider };
+    expect(() => renderHook(() => useSelectorContext(fake))).toThrow(
+      "`useSelectorContext` needs a context from `createSelectorContext`"
     );
   });
 });

@@ -1,5 +1,8 @@
 "use client";
-import { createSelectorContext } from "@forest/ui/utils/createSelectorContext";
+import {
+  createSelectorContext,
+  useSelectorContext,
+} from "@forest/ui/utils/createSelectorContext";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -12,8 +15,7 @@ interface Status {
   signal: number;
 }
 
-const { Provider: StatusProvider, useSelector: useStatus } =
-  createSelectorContext<Status>("Status");
+const statusContext = createSelectorContext<Status>();
 
 function RenderCount({ children }: PropsWithChildren) {
   const count = useRef(0);
@@ -35,7 +37,7 @@ function RenderCount({ children }: PropsWithChildren) {
 }
 
 const Battery = memo(function Battery() {
-  const battery = useStatus((status) => status.battery);
+  const battery = useSelectorContext(statusContext, (status) => status.battery);
   return (
     <Card variant="outlined">
       <CardContent>
@@ -48,7 +50,7 @@ const Battery = memo(function Battery() {
 });
 
 const Signal = memo(function Signal() {
-  const signal = useStatus((status) => status.signal);
+  const signal = useSelectorContext(statusContext, (status) => status.signal);
   return (
     <Card variant="outlined">
       <CardContent>
@@ -64,7 +66,7 @@ export default function App() {
   const [status, setStatus] = useState<Status>({ battery: 80, signal: -60 });
 
   return (
-    <StatusProvider value={status}>
+    <statusContext.Provider value={status}>
       <Stack spacing={2}>
         <Stack direction="row" spacing={1}>
           <Button
@@ -89,6 +91,6 @@ export default function App() {
           <Signal />
         </Stack>
       </Stack>
-    </StatusProvider>
+    </statusContext.Provider>
   );
 }

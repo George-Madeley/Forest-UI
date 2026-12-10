@@ -14,27 +14,42 @@ It needs no extra dependency: consumers subscribe to a store with `useSyncExtern
 
 ### Usage
 
-Call `createSelectorContext<T>(name)` once, at module level, and rename the `Provider` and `useSelector` it returns. The
-name is used in the context's display name and in the error `useSelector` throws outside the provider, so name them to
-match: `"Status"` for `StatusProvider` and `useStatus`.
+Call `createSelectorContext<T>()` once, at module level, and give its `Provider` the value. Read it with
+`useSelectorContext(context)`, as you would React's `useContext`:
 
 ```tsx
-import { createSelectorContext } from "@forest/ui";
+import {
+  createSelectorContext,
+  useSelectorContext,
+} from "@forest/ui/utils/createSelectorContext";
 
 interface Status {
   battery: number;
   signal: number;
 }
 
-export const { Provider: StatusProvider, useSelector: useStatus } =
-  createSelectorContext<Status>("Status");
+export const statusContext = createSelectorContext<Status>();
+export const StatusProvider = statusContext.Provider;
 ```
 
-Give the provider the value, and read it with the hook in any component inside:
+- `useSelectorContext(statusContext)` returns the whole value, and re-renders on any change.
+- `useSelectorContext(statusContext, selector)` returns the slice the selector picks, and re-renders only when
+  `Object.is` says the slice changed.
 
-- `useStatus()` returns the whole value, and re-renders on any change.
-- `useStatus(selector)` returns the slice the selector picks, and re-renders only when `Object.is` says the slice
-  changed.
+Like `useContext`, it returns `undefined` outside the provider, and doesn't call the selector. To require the provider,
+wrap it in your own hook that throws. A slice can itself be `undefined`, so check for the provider with a selector that
+returns `true`; it never re-renders the component:
+
+```tsx
+export function useStatus<S>(selector: (status: Status) => S) {
+  const inProvider = useSelectorContext(statusContext, () => true);
+  const value = useSelectorContext(statusContext, selector);
+  if (!inProvider) {
+    throw new Error("`useStatus` can only be used inside `<StatusProvider>`");
+  }
+  return value as S;
+}
+```
 
 In the example, each button changes one field of the status. Only the card that selects that field re-renders.
 
@@ -47,7 +62,8 @@ value every time, so the component would re-render on every change. Pass an equa
 it says the new slice equals the last one, the hook keeps the last one and the component doesn't re-render.
 
 ```tsx
-const { battery, signal } = useStatus(
+const { battery, signal } = useSelectorContext(
+  statusContext,
   (status) => ({ battery: status.battery, signal: status.signal }),
   (a, b) => a.battery === b.battery && a.signal === b.signal
 );
