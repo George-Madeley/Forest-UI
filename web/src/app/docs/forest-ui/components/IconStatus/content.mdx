@@ -1,6 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
+import CustomColorExample from "./_examples/IconStatus-customColor?example";
 import DisabledExample from "./_examples/IconStatus-disabled?example";
 import IconPositionExample from "./_examples/IconStatus-iconPosition?example";
 import IconSizeExample from "./_examples/IconStatus-iconSize?example";
@@ -26,7 +27,7 @@ The usage way to use `IconStatus` is to provide the four required props:
 
 <UsageExample />
 
-`IconStatus` takes in one of four colors:
+`IconStatus` takes in one of four palette colors:
 
 - `"success"` for active or successful operations.
 - `"warning"` for processes that are about to begin.
@@ -40,6 +41,13 @@ All of these colors are already apart of the MUI theme.
   to disable the whole `IconStatus` to inform the user that this
   process/operation is currently not supported, use the `disabled` prop.
 </Alert>
+
+#### Custom colour
+
+`color` also takes any CSS colour, for statuses the palette doesn't cover. A CSS colour adds no `color*` class, and the
+`disabled` prop still greys the icon.
+
+<CustomColorExample />
 
 #### Disabled
 

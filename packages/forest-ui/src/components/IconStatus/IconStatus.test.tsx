@@ -128,6 +128,25 @@ describe("IconStatus", () => {
     });
   });
 
+  it("colours the icon with a CSS colour and adds no color class", () => {
+    renderWithProviders(
+      <IconStatus color="rgb(1, 2, 3)" heading="Status" icon={icon} />
+    );
+
+    expect(screen.getByTestId("icon")).toHaveStyle({ color: "rgb(1, 2, 3)" });
+    expect(root()?.className).not.toMatch(/color[A-Z]/);
+  });
+
+  it("colours a CSS-coloured icon as disabled when disabled", () => {
+    renderWithProviders(
+      <IconStatus color="rgb(1, 2, 3)" disabled heading="Status" icon={icon} />
+    );
+
+    expect(screen.getByTestId("icon")).toHaveStyle({
+      color: createTheme().palette.action.disabled,
+    });
+  });
+
   it.each([
     [false, iconStatusClasses.medium],
     [true, iconStatusClasses.small],

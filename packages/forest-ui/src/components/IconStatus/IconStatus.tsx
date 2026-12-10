@@ -17,6 +17,14 @@ import { ExplicitExtract } from "../../types/utility";
 import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
 
 /**
+ * Palette colours `IconStatus` maps to a theme colour and a `color*` class.
+ */
+export type IconStatusPaletteColor = ExplicitExtract<
+  SvgIconOwnProps["color"],
+  "success" | "warning" | "error" | "disabled"
+>;
+
+/**
  * Icon Status Row Props. Other attributes, such as `className` and `data-*`,
  * are passed to the root element.
  */
@@ -30,12 +38,10 @@ export interface IconStatusProps extends Omit<
    */
   heading: ReactNode;
   /**
-   * Icon color
+   * Icon colour: a palette colour, or any CSS colour, such as `"#1976d2"` or
+   * `"oklch(70% 0.1 200)"`. A CSS colour adds no `color*` class.
    */
-  color: ExplicitExtract<
-    SvgIconOwnProps["color"],
-    "success" | "warning" | "error" | "disabled"
-  >;
+  color: IconStatusPaletteColor | (string & {});
   /**
    * Caption to render
    */
@@ -108,11 +114,35 @@ function getIconColor(theme: Theme, ownerState: IconStatusOwnerState) {
   if (ownerState.disabled) return theme.palette.action.disabled;
   switch (ownerState.color) {
     case "error":
+      return theme.palette.error.main;
     case "success":
+      return theme.palette.success.main;
     case "warning":
-      return theme.palette[ownerState.color].main;
-    default:
+      return theme.palette.warning.main;
+    case "disabled":
       return theme.palette.action.disabled;
+    default:
+      return ownerState.color;
+  }
+}
+
+/**
+ * Get the root class for a palette colour.
+ * @param color - The `color` prop.
+ * @returns The `color*` class, or `undefined` for a CSS colour.
+ */
+function getColorClass(color: IconStatusProps["color"]) {
+  switch (color) {
+    case "success":
+      return iconStatusClasses.colorSuccess;
+    case "warning":
+      return iconStatusClasses.colorWarning;
+    case "error":
+      return iconStatusClasses.colorError;
+    case "disabled":
+      return iconStatusClasses.colorDisabled;
+    default:
+      return undefined;
   }
 }
 
@@ -246,14 +276,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           iconStatusClasses.root,
           props.disabled ? iconStatusClasses.disabled : "",
           isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
-          (
-            {
-              success: iconStatusClasses.colorSuccess,
-              warning: iconStatusClasses.colorWarning,
-              error: iconStatusClasses.colorError,
-              disabled: iconStatusClasses.colorDisabled,
-            } as Record<IconStatusProps["color"], string>
-          )[props.color],
+          getColorClass(props.color),
           className,
         ]
           .filter(Boolean)
