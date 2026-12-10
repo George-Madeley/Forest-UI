@@ -17,9 +17,9 @@ export default function App() {
         fullWidth
         helperText="Type here, or drop a text file onto the field."
         label="Configuration"
-        rows={8}
         multiline
         onChange={(event) => setText(event.target.value)}
+        rows={8}
         slotProps={{ htmlInput: { sx: { fontFamily: "monospace" } } }}
         value={text}
       />
