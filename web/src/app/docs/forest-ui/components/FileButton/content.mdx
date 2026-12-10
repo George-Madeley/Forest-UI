@@ -1,7 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import BreakpointExample from "./_examples/FileButton-breakpoint?example";
+import OtherButtonsExample from "./_examples/FileButton-otherButtons?example";
 import UsageExample from "./_examples/FileButton-usage?example";
 
 # FileButton
@@ -11,8 +11,10 @@ import UsageExample from "./_examples/FileButton-usage?example";
   overridePath="/components/FileButton/fileButtonOverrides"
 />
 
-`FileButton` is a MUI `Button` that opens the browser's file picker and calls `onFiles` with the picked files. Its
-`<input type="file">` is hidden, so the button keeps its look and keyboard use.
+`FileButton` makes the button you give it open the browser's file picker, and calls `onFiles` with the picked files.
+The button can be a MUI `Button` or `IconButton`, a [ResponsiveButton](/docs/forest-ui/components/ResponsiveButton) or
+any other button that takes `onClick`. `FileButton` renders a hidden `<input type="file">` next to it, so the button
+keeps its look and keyboard use.
 
 ## API
 
@@ -27,9 +29,10 @@ Read the files you get with the browser's `File` methods, such as `file.text()`.
 | `onFiles`  | `(files: File[]) => void` |         | Called with the picked files; not called when the picker is cancelled                                    |
 | `accept`   | `string`                  |         | The file types the picker offers: extensions (`.json`), MIME types or wildcards (`image/*`), with commas |
 | `multiple` | `boolean`                 | `false` | Whether more than one file can be picked                                                                 |
+| `children` | `ReactElement`            |         | The button that opens the picker: a single element that takes `onClick`                                  |
 
-It takes every other `Button` prop, such as `variant`, `startIcon` and `disabled`, and passes its `ref` to the button.
-An `onClick` that calls `event.preventDefault()` stops the picker from opening.
+The button keeps its own props and `ref`. Its `onClick` runs first, and calling `event.preventDefault()` there stops the
+picker from opening. A `disabled` button disables the input too.
 
 The picker is reset after each pick, so picking the same file again calls `onFiles` again: re-importing an edited file
 works.
@@ -37,17 +40,17 @@ works.
 `accept` only filters what the picker offers, and the user can still choose other files. To reject files that don't
 match, use a [FileDropZone](/docs/forest-ui/components/FileDropZone), whose tile includes a `FileButton`.
 
-### Icon-only on small screens
+### Other buttons
 
-Give `breakpoint`, `icon` and `title` to collapse the button to its icon below the breakpoint, as a
-[ResponsiveButton](/docs/forest-ui/components/ResponsiveButton) does: `title` labels the button and shows in a tooltip.
-It then takes `ResponsiveButton`'s props instead of `startIcon` and `endIcon`. Narrow the window to see it collapse.
+Wrap an `IconButton` for a toolbar, giving it an `aria-label`, or a `ResponsiveButton` to collapse to its icon below a
+breakpoint like its neighbours. Narrow the window to see the second one collapse.
 
-<BreakpointExample />
+<OtherButtonsExample />
 
 ### Theming
 
-Under `ForestFileButton`, the theme's `defaultProps` set its default props, and its `styleOverrides` style `root` (the
-button) and `input` (the hidden input) of `fileButtonClasses`.
+Under `ForestFileButton`, the theme's `defaultProps` set its default props, and its `styleOverrides` style `input` (the
+hidden input). The button gets the `root` class of `fileButtonClasses` for your CSS; style it through its own
+component's props and theme entry.
 
 <SeeMore href="/docs/forest-ui/components/FileButton" />

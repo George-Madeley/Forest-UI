@@ -1,11 +1,12 @@
 "use client";
 
 import UploadFileIcon from "@mui/icons-material/UploadFile";
+import Button, { ButtonProps } from "@mui/material/Button";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { DragEvent, forwardRef, ReactNode, useRef, useState } from "react";
 
-import FileButton, { FileButtonProps } from "../FileButton";
+import FileButton from "../FileButton";
 import fileDropZoneClasses, {
   FileDropZoneClassKey,
   fileDropZoneName,
@@ -68,9 +69,9 @@ export type FileDropZoneReadProps =
  */
 export interface FileDropZoneSlotProps {
   /**
-   * Props of the tile's `FileButton`.
+   * Props of the tile's button, a MUI `Button` inside a `FileButton`.
    */
-  button?: Partial<FileButtonProps>;
+  button?: Partial<ButtonProps>;
 }
 
 /**
@@ -308,7 +309,7 @@ const FileDropZoneLabel = styled(Typography, {
 /**
  * The tile's button
  */
-const FileDropZoneButton = styled(FileButton, {
+const FileDropZoneButton = styled(Button, {
   name: fileDropZoneName,
   slot: "button" satisfies FileDropZoneClassKey,
 })({});
@@ -482,22 +483,25 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
             >
               {label}
             </FileDropZoneLabel>
-            <FileDropZoneButton
+            <FileButton
               accept={accept}
-              disabled={disabled}
               multiple={multiple}
-              variant="outlined"
-              {...slotProps?.button}
-              className={[
-                fileDropZoneClasses.button,
-                slotProps?.button?.className,
-              ]
-                .filter(Boolean)
-                .join(" ")}
               onFiles={handleFiles}
             >
-              {buttonText}
-            </FileDropZoneButton>
+              <FileDropZoneButton
+                disabled={disabled}
+                variant="outlined"
+                {...slotProps?.button}
+                className={[
+                  fileDropZoneClasses.button,
+                  slotProps?.button?.className,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {buttonText}
+              </FileDropZoneButton>
+            </FileButton>
           </>
         ) : (
           <>

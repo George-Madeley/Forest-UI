@@ -2,6 +2,7 @@
 import FileButton from "@forest/ui/components/FileButton";
 import UploadIcon from "@mui/icons-material/Upload";
 import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 
@@ -27,13 +28,10 @@ export default function App() {
 
   return (
     <Stack spacing={2} sx={{ alignItems: "center" }}>
-      <FileButton
-        accept=".json,application/json"
-        onFiles={handleFiles}
-        startIcon={<UploadIcon />}
-        variant="contained"
-      >
-        Import config
+      <FileButton accept=".json,application/json" onFiles={handleFiles}>
+        <Button startIcon={<UploadIcon />} variant="contained">
+          Import config
+        </Button>
       </FileButton>
       {message && <Alert severity={message.severity}>{message.text}</Alert>}
     </Stack>

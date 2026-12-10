@@ -1,3 +1,5 @@
+import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
 import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -9,6 +11,7 @@ import {
   screen,
   userEvent,
 } from "../../../tests/utils/render";
+import ResponsiveButton from "../ResponsiveButton/ResponsiveButton";
 import responsiveButtonClasses from "../ResponsiveButton/responsiveButtonClasses";
 import FileButton from "./FileButton";
 import fileButtonClasses, { fileButtonName } from "./fileButtonClasses";
@@ -48,8 +51,12 @@ const config = new File(['{"a":1}'], "config.json", {
 });
 
 describe("FileButton", () => {
-  it("opens the file picker when clicked", async () => {
-    renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>);
+  it("opens the file picker when its button is clicked", async () => {
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>
+    );
     /** The input's `click`, which opens the picker. */
     const click = vi.spyOn(fileInput(), "click");
 
@@ -59,7 +66,11 @@ describe("FileButton", () => {
   });
 
   it("opens the file picker from the keyboard", async () => {
-    renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>);
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>
+    );
     /** The input's `click`, which opens the picker. */
     const click = vi.spyOn(fileInput(), "click");
 
@@ -69,10 +80,14 @@ describe("FileButton", () => {
     expect(click).toHaveBeenCalledOnce();
   });
 
-  it("doesn't open the picker when onClick prevents it", async () => {
+  it("calls the button's onClick, and doesn't open the picker when it prevents it", async () => {
+    /** The button's click handler. */
+    const onClick = vi.fn((event: { preventDefault: () => void }) =>
+      event.preventDefault()
+    );
     renderWithProviders(
-      <FileButton onClick={(event) => event.preventDefault()} onFiles={vi.fn()}>
-        Import
+      <FileButton onFiles={vi.fn()}>
+        <Button onClick={onClick}>Import</Button>
       </FileButton>
     );
     /** The input's `click`, which opens the picker. */
@@ -80,6 +95,7 @@ describe("FileButton", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Import" }));
 
+    expect(onClick).toHaveBeenCalledOnce();
     expect(click).not.toHaveBeenCalled();
   });
 
@@ -88,7 +104,7 @@ describe("FileButton", () => {
     const onFiles = vi.fn();
     renderWithProviders(
       <FileButton multiple onFiles={onFiles}>
-        Import
+        <Button>Import</Button>
       </FileButton>
     );
     /** A second file. */
@@ -102,7 +118,11 @@ describe("FileButton", () => {
   it("doesn't report a cancelled pick", () => {
     /** Called with the picked files. */
     const onFiles = vi.fn();
-    renderWithProviders(<FileButton onFiles={onFiles}>Import</FileButton>);
+    renderWithProviders(
+      <FileButton onFiles={onFiles}>
+        <Button>Import</Button>
+      </FileButton>
+    );
 
     fireEvent.change(fileInput(), { target: { files: [] } });
 
@@ -112,7 +132,11 @@ describe("FileButton", () => {
   it("clears the input so the same file can be picked again", async () => {
     /** Called with the picked files. */
     const onFiles = vi.fn();
-    renderWithProviders(<FileButton onFiles={onFiles}>Import</FileButton>);
+    renderWithProviders(
+      <FileButton onFiles={onFiles}>
+        <Button>Import</Button>
+      </FileButton>
+    );
 
     await userEvent.upload(fileInput(), config);
     expect(fileInput().value).toBe("");
@@ -124,7 +148,7 @@ describe("FileButton", () => {
   it("passes accept and multiple to the input", () => {
     renderWithProviders(
       <FileButton accept=".json,application/json" multiple onFiles={vi.fn()}>
-        Import
+        <Button>Import</Button>
       </FileButton>
     );
 
@@ -134,22 +158,23 @@ describe("FileButton", () => {
   });
 
   it("is a single file picker by default", () => {
-    renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>);
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>
+    );
 
     expect(fileInput()).not.toHaveAttribute("multiple");
   });
 
-  it("passes Button props and its ref to the button", () => {
+  it("keeps the button's props and ref, and adds its classes", () => {
     /** The button's ref. */
     const ref = createRef<HTMLButtonElement>();
     renderWithProviders(
-      <FileButton
-        className="my-button"
-        onFiles={vi.fn()}
-        ref={ref}
-        variant="contained"
-      >
-        Import
+      <FileButton onFiles={vi.fn()}>
+        <Button className="my-button" ref={ref} variant="contained">
+          Import
+        </Button>
       </FileButton>
     );
 
@@ -164,10 +189,10 @@ describe("FileButton", () => {
     expect(fileInput()).toHaveClass(fileButtonClasses.input);
   });
 
-  it("disables the button and the input", () => {
+  it("disables the input with the button", () => {
     renderWithProviders(
-      <FileButton disabled onFiles={vi.fn()}>
-        Import
+      <FileButton onFiles={vi.fn()}>
+        <Button disabled>Import</Button>
       </FileButton>
     );
 
@@ -176,68 +201,31 @@ describe("FileButton", () => {
   });
 
   it("reads default props from the theme", () => {
-    renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>, {
-      theme: createTheme({
-        components: { [fileButtonName]: { defaultProps: { accept: ".csv" } } },
-      }),
-    });
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>,
+      {
+        theme: createTheme({
+          components: {
+            [fileButtonName]: { defaultProps: { accept: ".csv" } },
+          },
+        }),
+      }
+    );
 
     expect(fileInput()).toHaveAttribute("accept", ".csv");
   });
 });
 
-describe("FileButton with a breakpoint", () => {
-  it("renders the labelled button with the icon at or above the breakpoint", () => {
-    setViewportWidth(1000);
-    renderWithProviders(
-      <FileButton
-        breakpoint="sm"
-        icon={icon}
-        onFiles={vi.fn()}
-        title="Import"
-      />
-    );
-
-    /** The button. */
-    const button = screen.getByRole("button", { name: "Import" });
-    expect(button).toHaveClass(fileButtonClasses.root);
-    expect(button).not.toHaveClass(responsiveButtonClasses.icon);
-    expect(screen.getByTestId("icon").parentElement).toHaveClass(
-      "MuiButton-startIcon"
-    );
-  });
-
-  it("collapses to the icon below the breakpoint, labelled by its title", () => {
-    setViewportWidth(500);
-    renderWithProviders(
-      <FileButton
-        breakpoint="sm"
-        icon={icon}
-        onFiles={vi.fn()}
-        title="Import"
-      />
-    );
-
-    /** The button. */
-    const button = screen.getByRole("button", { name: "Import" });
-    expect(button).toHaveClass(
-      fileButtonClasses.root,
-      responsiveButtonClasses.icon
-    );
-    expect(button).not.toHaveTextContent("Import");
-  });
-
-  it("opens the picker and reports the files when collapsed", async () => {
-    setViewportWidth(500);
+describe("FileButton with other buttons", () => {
+  it("opens the picker from an IconButton", async () => {
     /** Called with the picked files. */
     const onFiles = vi.fn();
     renderWithProviders(
-      <FileButton
-        breakpoint="sm"
-        icon={icon}
-        onFiles={onFiles}
-        title="Import"
-      />
+      <FileButton onFiles={onFiles}>
+        <IconButton aria-label="Import">{icon}</IconButton>
+      </FileButton>
     );
     /** The input's `click`, which opens the picker. */
     const click = vi.spyOn(fileInput(), "click");
@@ -249,34 +237,54 @@ describe("FileButton with a breakpoint", () => {
     expect(onFiles).toHaveBeenCalledWith([config]);
   });
 
-  it("disables the collapsed button and the input", () => {
-    setViewportWidth(500);
-    renderWithProviders(
-      <FileButton
-        breakpoint="sm"
-        disabled
-        icon={icon}
-        onFiles={vi.fn()}
-        title="Import"
-      />
-    );
+  it.each([1000, 500])(
+    "opens the picker from a ResponsiveButton at a %ipx viewport",
+    async (width) => {
+      setViewportWidth(width);
+      renderWithProviders(
+        <FileButton onFiles={vi.fn()}>
+          <ResponsiveButton breakpoint="sm" icon={icon} title="Import" />
+        </FileButton>
+      );
+      /** The input's `click`, which opens the picker. */
+      const click = vi.spyOn(fileInput(), "click");
+      /** The button. */
+      const button = screen.getByRole("button", { name: "Import" });
 
-    expect(screen.getByRole("button", { name: "Import" })).toBeDisabled();
-    expect(fileInput()).toBeDisabled();
-  });
+      await userEvent.click(button);
+
+      expect(click).toHaveBeenCalledOnce();
+      expect(button).toHaveClass(fileButtonClasses.root);
+      if (width < 600) expect(button).toHaveClass(responsiveButtonClasses.icon);
+    }
+  );
 });
 
 describe("FileButton accessibility", () => {
   it("has no violations", async () => {
-    renderWithProviders(<FileButton onFiles={vi.fn()}>Import</FileButton>);
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>
+    );
 
     await expectNoA11yViolations();
   });
 
   it("has no violations when disabled", async () => {
     renderWithProviders(
-      <FileButton disabled onFiles={vi.fn()}>
-        Import
+      <FileButton onFiles={vi.fn()}>
+        <Button disabled>Import</Button>
+      </FileButton>
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations around an IconButton", async () => {
+    renderWithProviders(
+      <FileButton onFiles={vi.fn()}>
+        <IconButton aria-label="Import">{icon}</IconButton>
       </FileButton>
     );
 
@@ -284,16 +292,13 @@ describe("FileButton accessibility", () => {
   });
 
   it.each([1000, 500])(
-    "has no violations with a breakpoint at a %ipx viewport",
+    "has no violations around a ResponsiveButton at a %ipx viewport",
     async (width) => {
       setViewportWidth(width);
       renderWithProviders(
-        <FileButton
-          breakpoint="sm"
-          icon={icon}
-          onFiles={vi.fn()}
-          title="Import"
-        />
+        <FileButton onFiles={vi.fn()}>
+          <ResponsiveButton breakpoint="sm" icon={icon} title="Import" />
+        </FileButton>
       );
 
       await expectNoA11yViolations();

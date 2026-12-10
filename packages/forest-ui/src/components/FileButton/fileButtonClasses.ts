@@ -12,7 +12,7 @@ export const fileButtonName = "ForestFileButton" as const;
  */
 export interface FileButtonClasses {
   /**
-   * The button
+   * Added to the child button
    */
   root: string;
   /**

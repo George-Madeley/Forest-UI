@@ -8,7 +8,7 @@ import FileButtonIllustration from "./illustration";
 export const fileButtonNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/FileButton",
   title: "FileButton",
-  description: "A button that opens the file picker and hands you the files.",
+  description: "Makes any button open the file picker and hands you the files.",
   icon: <UploadIcon />,
   illustration: FileButtonIllustration,
 };
