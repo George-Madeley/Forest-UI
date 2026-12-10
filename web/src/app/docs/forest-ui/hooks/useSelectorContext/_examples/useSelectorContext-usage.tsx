@@ -1,8 +1,6 @@
 "use client";
-import {
-  createSelectorContext,
-  useSelectorContext,
-} from "@forest/ui/utils/createSelectorContext";
+import { createSelectorContext } from "@forest/ui/contexts/createSelectorContext";
+import useSelectorContext from "@forest/ui/hooks/useSelectorContext";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";

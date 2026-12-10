@@ -1,11 +1,11 @@
 import SeeMore from "~/components/SeeMore";
 
-import UsageExample from "./_examples/createSelectorContext-usage?example";
+import UsageExample from "./_examples/useSelectorContext-usage?example";
 
-# Create Selector Context
+# useSelectorContext
 
-`createSelectorContext()` creates a context whose consumers select a slice of its value and re-render only when that
-slice changes. React's `useContext` re-renders every consumer on any change to the value, which is slow when a large
+`useSelectorContext` reads a slice of a context made by `createSelectorContext()`, and re-renders the component only
+when that slice changes. React's `useContext` re-renders every consumer on any change to the value, which is slow when a large
 value, such as a device's status or settings, changes often and many components each read a little of it.
 
 It needs no extra dependency: consumers subscribe to a store with `useSyncExternalStore`.
@@ -18,10 +18,8 @@ Call `createSelectorContext<T>()` once, at module level, and give its `Provider`
 `useSelectorContext(context)`, as you would React's `useContext`:
 
 ```tsx
-import {
-  createSelectorContext,
-  useSelectorContext,
-} from "@forest/ui/utils/createSelectorContext";
+import { createSelectorContext } from "@forest/ui/contexts/createSelectorContext";
+import useSelectorContext from "@forest/ui/hooks/useSelectorContext";
 
 interface Status {
   battery: number;
@@ -76,5 +74,7 @@ const { battery, signal } = useSelectorContext(
 - Only the components that read a slice benefit: wrap them in `memo`, or keep them out of the provider's own render, so
   the provider re-rendering doesn't re-render them anyway.
 - The selector may be an inline function.
+- The context's `storeContext` holds the provider's store for this hook. Read the value with the hook, not with
+  `useContext(storeContext)`, which re-renders on nothing and returns the store, not the value.
 
-<SeeMore href="/docs/forest-ui/utils/createSelectorContext" />
+<SeeMore href="/docs/forest-ui/hooks/useSelectorContext" />

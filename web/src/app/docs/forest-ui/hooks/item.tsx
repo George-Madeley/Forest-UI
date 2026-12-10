@@ -11,6 +11,7 @@ import { useEventListenerNavItem } from "./useEventListener/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
 import { useOnMountNavItem } from "./useOnMount/item";
 import { usePreviousNavItem } from "./usePrevious/item";
+import { useSelectorContextNavItem } from "./useSelectorContext/item";
 import { useSessionStorageNavItem } from "./useSessionStorage/item";
 import { useSizeNavItem } from "./useSize/item";
 import { useStableValueNavItem } from "./useStableValue/item";
@@ -34,6 +35,7 @@ export const hooksNavItem: NavigationItemExt<Route> = {
     useLocalStorageNavItem,
     useOnMountNavItem,
     usePreviousNavItem,
+    useSelectorContextNavItem,
     useSessionStorageNavItem,
     useSizeNavItem,
     useStableValueNavItem,

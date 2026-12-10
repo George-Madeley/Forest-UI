@@ -7,7 +7,7 @@ const consumers = [42, 90, 138];
  * A store with three fields, each wired to a consumer; only the wire and
  * consumer of the changed field are lit.
  */
-export default function CreateSelectorContextIllustration() {
+export default function UseSelectorContextIllustration() {
   return (
     <Illustration>
       <rect

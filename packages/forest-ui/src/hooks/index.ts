@@ -26,6 +26,8 @@ export { default as usePrevious } from "./usePrevious";
 export * from "./usePrevious";
 export { default as useRouter } from "./useRouter";
 export * from "./useRouter";
+export { default as useSelectorContext } from "./useSelectorContext";
+export * from "./useSelectorContext";
 export { default as useSession } from "./useSession";
 export * from "./useSession";
 export { default as useSessionStorage } from "./useSessionStorage";

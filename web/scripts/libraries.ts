@@ -73,6 +73,9 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "hooks/useStorage",
           "types/serializable",
         ],
+        "/docs/forest-ui/hooks/useSelectorContext": [
+          "contexts/createSelectorContext",
+        ],
         "/docs/forest-ui/modules/app": [
           "providers/AppProvider",
           "providers/RouterProvider",

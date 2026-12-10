@@ -2,11 +2,8 @@ import { memo, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { render, renderHook, screen } from "../../../tests/utils/render";
-import {
-  createSelectorContext,
-  SelectorContext,
-  useSelectorContext,
-} from "./createSelectorContext";
+import { createSelectorContext } from "../../contexts/createSelectorContext";
+import useSelectorContext from "./useSelectorContext";
 
 /** A device's status, as a large often-changing context value would be. */
 interface Status {
@@ -101,7 +98,7 @@ const counts = () => ({
 const resetCounts = () =>
   Object.values(renders).forEach((fn) => fn.mockClear());
 
-describe("createSelectorContext", () => {
+describe("useSelectorContext", () => {
   it("gives consumers the whole value or the slice they select", () => {
     render(<App status={{ battery: 80, signal: -60 }} />);
     expect(screen.getByText("Battery 80")).toBeInTheDocument();
@@ -218,13 +215,5 @@ describe("createSelectorContext", () => {
     ]);
     expect(result.current).toEqual([undefined, undefined]);
     expect(selector).not.toHaveBeenCalled();
-  });
-
-  it("throws for a context not made by createSelectorContext", () => {
-    /** A look-alike context. */
-    const fake: SelectorContext<Status> = { Provider: StatusProvider };
-    expect(() => renderHook(() => useSelectorContext(fake))).toThrow(
-      "`useSelectorContext` needs a context from `createSelectorContext`"
-    );
   });
 });

@@ -1,5 +1,6 @@
 export { default as authenticationContext } from "./authenticationContext";
 export * from "./authenticationContext";
+export * from "./createSelectorContext";
 export { default as dashboardContext } from "./dashboardContext";
 export * from "./dashboardContext";
 export { default as dialogsContext } from "./dialogsContext";
