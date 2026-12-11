@@ -20,7 +20,7 @@ import { styled, SxProps, Theme } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
 import { Route } from "next";
 import { usePathname } from "next/navigation";
-import { ReactNode, useState } from "react";
+import { MouseEvent, ReactNode, useState } from "react";
 
 import DocsMenu from "~/components/layout/DocsMenu";
 import ProjectMenu from "~/components/layout/ProjectMenu";
@@ -57,6 +57,13 @@ const menuButtonSx = (active: boolean): SxProps<Theme> => ({
 
 /* --------------------------------- navbar --------------------------------- */
 
+type MenuName = "docs" | "project";
+
+interface OpenMenu {
+  name: MenuName;
+  anchor: HTMLElement;
+}
+
 interface NavBarProps {
   branding?: Branding;
   buttons: ReactNode[];
@@ -69,9 +76,22 @@ interface NavBarProps {
  */
 export default function Navbar(props: NavBarProps) {
   const [open, setOpen] = useState<boolean>(false);
-  const [docsAnchor, setDocsAnchor] = useState<HTMLElement | null>(null);
-  const [projectAnchor, setProjectAnchor] = useState<HTMLElement | null>(null);
+  const [menu, setMenu] = useState<OpenMenu | null>(null);
   const currentPath = usePathname();
+  const docsAnchor = menu?.name === "docs" ? menu.anchor : null;
+  const projectAnchor = menu?.name === "project" ? menu.anchor : null;
+  const closeMenu = () => setMenu(null);
+
+  const menuButtonHandlers = (name: MenuName) => ({
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      const anchor = event.currentTarget;
+      setMenu((prev) => (prev?.name === name ? null : { name, anchor }));
+    },
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      const anchor = event.currentTarget;
+      setMenu((prev) => (prev && prev.name !== name ? { name, anchor } : prev));
+    },
+  });
 
   return (
     <AppBar
@@ -114,6 +134,11 @@ export default function Navbar(props: NavBarProps) {
                 flexBasis: "auto",
                 borderRadius: 10,
                 display: { xs: "none", md: "block" },
+                // Above the open menu's backdrop, so hovering the other button can switch menus.
+                ...(menu && {
+                  position: "relative",
+                  zIndex: (theme) => theme.zIndex.modal + 1,
+                }),
               }}
             >
               <Button
@@ -121,7 +146,7 @@ export default function Navbar(props: NavBarProps) {
                 aria-expanded={Boolean(docsAnchor)}
                 aria-haspopup="menu"
                 endIcon={<ExpandMoreIcon />}
-                onClick={(event) => setDocsAnchor(event.currentTarget)}
+                {...menuButtonHandlers("docs")}
                 size="small"
                 sx={menuButtonSx(currentPath.startsWith("/docs"))}
               >
@@ -129,16 +154,20 @@ export default function Navbar(props: NavBarProps) {
               </Button>
               <DocsMenu
                 anchorEl={docsAnchor}
-                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                 id="docs-menu"
-                onClose={() => setDocsAnchor(null)}
+                onClose={closeMenu}
+                transformOrigin={{
+                  horizontal: "right",
+                  vertical: "top",
+                }}
               />
               <Button
                 aria-controls={projectAnchor ? "project-menu" : undefined}
                 aria-expanded={Boolean(projectAnchor)}
                 aria-haspopup="menu"
                 endIcon={<ExpandMoreIcon />}
-                onClick={(event) => setProjectAnchor(event.currentTarget)}
+                {...menuButtonHandlers("project")}
                 size="small"
                 sx={menuButtonSx(
                   projectLinks.some((link) => link.href === currentPath)
@@ -150,7 +179,7 @@ export default function Navbar(props: NavBarProps) {
                 anchorEl={projectAnchor}
                 anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
                 id="project-menu"
-                onClose={() => setProjectAnchor(null)}
+                onClose={closeMenu}
               />
             </Card>
             <Stack
