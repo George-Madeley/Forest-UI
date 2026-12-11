@@ -278,6 +278,8 @@
 - **forest-ui:** add geographicCenter coordinate utility ([b324dbf](https://github.com/George-Madeley/Forest-UI/commit/b324dbfa338a69374ca1120c2989748be205e849))
 - **forest-ui:** add session and authentication to AppProvider with useSession and useAuthentication ([0b6ece0](https://github.com/George-Madeley/Forest-UI/commit/0b6ece0ff3fc4c27f0e92a6faa389fd82aeb55c3))
 - **forest-ui:** add toSorted and EnumLabelCollection.from to label collections ([15eff1f](https://github.com/George-Madeley/Forest-UI/commit/15eff1f72105c56296b141e65bd9de98bc4da131))
+- **forest-ui:** declare sideEffects and export optional-peer modules only by deep import ([f47f353](https://github.com/George-Madeley/Forest-UI/commit/f47f3535b7ea64ded56b61d63bc13552dbfe913c))
+- **forest-ui:** render notification HTML only when opted in with `html` ([5aac8f0](https://github.com/George-Madeley/Forest-UI/commit/5aac8f013f90ffc8e0457dd5664fdb8ab4674b1e))
 - implement Number.clamp, toFixedDown and withUnits ([6f3cc04](https://github.com/George-Madeley/Forest-UI/commit/6f3cc04e0c7d060b970f6bd18f1ce433284f07ee))
 
 ### Fixes
@@ -370,11 +372,6 @@
 - exclude .git, .devcontainer and the playground from the Docker build context ([dd34f26](https://github.com/George-Madeley/Forest-UI/commit/dd34f26d5d550ee511d28052a49390a3b36871bb))
 - let the release prepare step update yarn.lock ([f83486b](https://github.com/George-Madeley/Forest-UI/commit/f83486baba98002492b21f053444786a2802d85c))
 - tag and smoke-test the Docker image with the upcoming version before releasing ([a736a6a](https://github.com/George-Madeley/Forest-UI/commit/a736a6a627e990fb7915c53ebb6c2d5cec3dd6a5))
-
-### breaking
-
-- **forest-ui:** declare sideEffects and export optional-peer modules only by deep import ([f47f353](https://github.com/George-Madeley/Forest-UI/commit/f47f3535b7ea64ded56b61d63bc13552dbfe913c))
-- **forest-ui:** render notification HTML only when opted in with `html` ([5aac8f0](https://github.com/George-Madeley/Forest-UI/commit/5aac8f013f90ffc8e0457dd5664fdb8ab4674b1e))
 
 ## [1.7.0](https://github.com/George-Madeley/Forest-UI/compare/v1.6.0...v1.7.0) (2026-09-27)
 

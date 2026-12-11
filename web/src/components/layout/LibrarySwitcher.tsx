@@ -73,7 +73,7 @@ export default function LibrarySwitcher(props: LibrarySwitcherProps) {
         clickable
         color="primary"
         component={NextLink}
-        href="/changelog"
+        href={`/changelog#v${version}`}
         label={`v${version}`}
         size="small"
         sx={{ display: { xs: "none", sm: "inline-flex" } }}

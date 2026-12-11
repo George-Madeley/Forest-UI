@@ -1,8 +1,10 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { readFileSync } from "fs";
 import type { Metadata } from "next";
+import { resolve } from "path";
 
-import MarkdownFile from "~/components/MarkdownFile";
+import ChangelogView from "./_components/ChangelogView";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -12,22 +14,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-static";
 
-/**
- * Moves each release heading's compare link onto a line under it, as the
- * table of contents links to the heading and links can't nest.
- *
- * @param markdown - The changelog.
- * @returns The changelog with plain release headings.
- */
-const unlinkHeadings = (markdown: string) =>
-  markdown.replace(
-    /^(#{1,6}) \[([^\]]+)\]\(([^)]+)\)(.*)$/gm,
-    "$1 $2$4\n\n[Changes since the previous release]($3)"
+export default function Page() {
+  // Next runs builds from `web`.
+  const changelog = readFileSync(
+    resolve(process.cwd(), "..", "CHANGELOG.md"),
+    "utf8"
   );
 
-export default function Page() {
   return (
-    <Stack spacing={4}>
+    <Stack spacing={2}>
       <Stack spacing={1}>
         <Typography component="h1" variant="h4">
           Changelog
@@ -38,11 +33,7 @@ export default function Page() {
           up to the version of this site.
         </Typography>
       </Stack>
-      <MarkdownFile
-        path="CHANGELOG.md"
-        tocDepth={1}
-        transform={unlinkHeadings}
-      />
+      <ChangelogView markdown={changelog} />
     </Stack>
   );
 }
