@@ -21,10 +21,13 @@ import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/links";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
+import CopyMarkdownButton from "./CopyMarkdownButton";
+
 interface FooterProps<TRoute extends string> {
   flatNavigation?: RouteNavigationMap<TRoute>;
   /**
-   * Whether the page's source is MDX, which gets an "Edit this page" link.
+   * Whether the page's source is MDX, which gets an "Edit this page" link and
+   * a "Copy page as Markdown" button.
    */
   editable?: boolean;
 }
@@ -58,16 +61,22 @@ export default function Footer<TRoute extends string>({
   return (
     <Stack spacing={1} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
       {editable && (
-        <Button
-          href={`${GITHUB_LINK}/_edit/release/web/src/app${pathname}/content.mdx`}
-          rel="noopener noreferrer"
-          size="small"
-          startIcon={<EditIcon />}
-          sx={{ alignSelf: "flex-start", textTransform: "none" }}
-          target="_blank"
+        <Stack
+          direction="row"
+          sx={{ gap: 1, flexWrap: "wrap", justifyContent: "space-between" }}
         >
-          Edit this page on GitHub
-        </Button>
+          <Button
+            href={`${GITHUB_LINK}/_edit/release/web/src/app${pathname}/content.mdx`}
+            rel="noopener noreferrer"
+            size="small"
+            startIcon={<EditIcon />}
+            sx={{ textTransform: "none" }}
+            target="_blank"
+          >
+            Edit this page on GitHub
+          </Button>
+          <CopyMarkdownButton route={pathname} />
+        </Stack>
       )}
       {(next || prev) && (
         <>

@@ -203,6 +203,17 @@ installation guide](/docs/forest-ui/getting-started/Installation#submodules) and
     ).toBe("See App and [MUI](https://mui.com).");
   });
 
+  it("keeps absolute link targets as they are, with their hash", () => {
+    const file = join(temp, "content.mdx");
+    writeFileSync(
+      file,
+      "See [the guide](/docs/forest-ui/getting-started/Installation#submodules).\n"
+    );
+    expect(mdxToMarkdown(file, { path: "", resolve: (route) => route })).toBe(
+      "See [the guide](/docs/forest-ui/getting-started/Installation#submodules)."
+    );
+  });
+
   it("leaves code blocks untouched", () => {
     expect(
       convert(

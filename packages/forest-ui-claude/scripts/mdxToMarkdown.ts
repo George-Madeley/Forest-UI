@@ -11,7 +11,8 @@ export interface MarkdownLinks {
   path: string;
   /**
    * Resolves a docs route (without hash) to a file relative to the
-   * `references` folder, or `null` if it has no markdown page.
+   * `references` folder, an absolute path or URL kept as it is, or `null` if
+   * it has no markdown page.
    */
   resolve: (route: string) => string | null;
 }
@@ -249,11 +250,12 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
         .join("")
         .replace(
           /\[([^\]]+)\]\((\/docs\/[^)#\s]*)(#[^)\s]*)?\)/g,
-          (_, text: string, route: string) => {
+          (_, text: string, route: string, hash = "") => {
             const target = links.resolve(route.replace(/\/$/, ""));
-            return target
-              ? `[${text}](${posix.relative(posix.dirname(links.path), target)})`
-              : text;
+            if (!target) return text;
+            return /^(\/|[a-z][a-z\d+.-]*:)/i.test(target)
+              ? `[${text}](${target}${hash})`
+              : `[${text}](${posix.relative(posix.dirname(links.path), target)})`;
           }
         )
     );
