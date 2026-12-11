@@ -3,6 +3,7 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
@@ -19,9 +20,12 @@ interface LibrarySwitcherProps {
   current: DocsLibraryId;
 }
 
+const version = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0";
+
 /**
- * The docs title: the current library's icon, linking home, and its name,
- * which opens a menu for switching to another library's docs.
+ * The docs title: the current library's icon, linking home, its name, which
+ * opens a menu for switching to another library's docs, and the version the
+ * docs describe, linking to the changelog.
  */
 export default function LibrarySwitcher(props: LibrarySwitcherProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -63,6 +67,17 @@ export default function LibrarySwitcher(props: LibrarySwitcherProps) {
         current={current.id}
         id="library-switcher"
         onClose={() => setAnchor(null)}
+      />
+      <Chip
+        aria-label={`Version ${version}, see the changelog`}
+        clickable
+        color="primary"
+        component={NextLink}
+        href="/changelog"
+        label={`v${version}`}
+        size="small"
+        sx={{ display: { xs: "none", sm: "inline-flex" } }}
+        variant="outlined"
       />
     </Stack>
   );
