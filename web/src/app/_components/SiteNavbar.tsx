@@ -7,6 +7,7 @@ import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/links";
 import branding from "~/styles/branding";
 
 import Navbar from "./NavBar";
+import SiteSearch from "./SiteSearch";
 
 /**
  * The navbar of the pages outside the docs: the home page, the contributing
@@ -17,6 +18,7 @@ export default function SiteNavbar() {
     <Navbar
       branding={branding}
       buttons={[
+        <SiteSearch key="search" />,
         <ThemeSwitcher key="theme-switcher" />,
         <IconButton
           aria-label="Portfolio"

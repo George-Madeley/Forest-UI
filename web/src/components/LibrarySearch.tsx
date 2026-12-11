@@ -20,6 +20,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { docsLinks } from "~/constants/links";
 import {
   DocsSearchOption,
   docsSearchTags,
@@ -29,9 +30,18 @@ import {
 
 interface LibrarySearchProps {
   /**
-   * URL of the library's search index, fetched when the box is first used.
+   * URLs of the search indexes to search, fetched when the box is first
+   * used. With more than one, each result names its library.
    */
-  indexUrl: string;
+  indexUrls: string[];
+  /**
+   * Focuses the box when it mounts.
+   */
+  autoFocus?: boolean;
+  /**
+   * Called after a result is chosen and its page opened.
+   */
+  onNavigate?: () => void;
   sx?: SxProps;
 }
 
@@ -107,6 +117,22 @@ function TagHighlightInput({
 }
 
 /**
+ * Prefixes a result's context with the library it belongs to, unless the
+ * context already is the library.
+ *
+ * @param option - The result.
+ * @returns The context to show under the result's title.
+ */
+function withLibrary(option: DocsSearchOption): string {
+  const library = docsLinks.find((link) =>
+    option.href.startsWith(`${link.href}/`)
+  )?.title;
+  if (!library || option.context.toLowerCase() === library.toLowerCase())
+    return option.context;
+  return `${library} · ${option.context}`;
+}
+
+/**
  * Nothing to subscribe to: the platform doesn't change.
  *
  * @returns A no-op unsubscribe.
@@ -149,13 +175,21 @@ export default function LibrarySearch(props: LibrarySearchProps) {
     if (options || loading.current) return;
     loading.current = true;
     try {
-      const response = await fetch(props.indexUrl);
-      if (response.ok) setOptions(await response.json());
+      const responses = await Promise.all(
+        props.indexUrls.map((url) => fetch(url))
+      );
+      if (responses.every((response) => response.ok)) {
+        const indexes: DocsSearchOption[][] = await Promise.all(
+          responses.map((response) => response.json())
+        );
+        setOptions(indexes.flat());
+      }
     } finally {
       // Allows a retry on the next focus if the request failed.
       loading.current = false;
     }
-  }, [options, props.indexUrl]);
+  }, [options, props.indexUrls]);
+  const multipleLibraries = props.indexUrls.length > 1;
 
   return (
     <Autocomplete
@@ -180,6 +214,7 @@ export default function LibrarySearch(props: LibrarySearchProps) {
         if (!option) return;
         setInputValue("");
         router.push(option.href);
+        props.onNavigate?.();
       }}
       onFocus={loadIndex}
       onInputChange={(_, value, reason) => {
@@ -190,6 +225,7 @@ export default function LibrarySearch(props: LibrarySearchProps) {
       renderInput={(params) => (
         <TextField
           {...params}
+          autoFocus={props.autoFocus}
           fullWidth
           inputRef={inputRef}
           placeholder="Search docs... (e.g. hook: debounce)"
@@ -239,7 +275,7 @@ export default function LibrarySearch(props: LibrarySearchProps) {
         <li key={key} {...optionProps}>
           <ListItemText
             primary={option.title}
-            secondary={option.context}
+            secondary={multipleLibraries ? withLibrary(option) : option.context}
             slotProps={{
               root: {
                 sx: {
