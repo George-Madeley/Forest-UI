@@ -6,6 +6,7 @@ import { createTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 
 const theme = createTheme({
+  cssVariables: { colorSchemeSelector: "data-forest-color-scheme" },
   colorSchemes: {
     light: {},
     dark: {},

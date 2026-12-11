@@ -1,5 +1,6 @@
 import { createTheme, Theme } from "@mui/material/styles";
 import { PropsWithChildren } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import useAppTheme from "../src/hooks/useAppTheme";
@@ -61,6 +62,24 @@ const renderAppTheme = (
   );
   return renderHook(() => useAppTheme(), { wrapper }).result;
 };
+
+/**
+ * Renders the provider as the server would, where the colour scheme script
+ * is emitted.
+ *
+ * @param theme - The theme.
+ * @returns The HTML.
+ */
+const renderThemeToString = (theme: Theme) =>
+  renderToString(
+    <AppThemeProvider
+      colorSchemeStorageKey="test-color-scheme"
+      modeStorageKey="test-mode"
+      theme={theme}
+    >
+      <p>Inside</p>
+    </AppThemeProvider>
+  );
 
 describe("useAppTheme with AppThemeProvider", () => {
   it.each([
@@ -126,6 +145,36 @@ describe("useAppTheme with AppThemeProvider", () => {
     "reports whether a theme with %s colour scheme(s) is dual",
     (_case, theme, expected) => {
       expect(renderAppTheme({ theme }).current.isDualTheme).toBe(expected);
+    }
+  );
+
+  it.each([
+    ["class", "classList.add"],
+    ["data-app-scheme", "setAttribute('data-app-scheme', colorScheme)"],
+  ])(
+    "sets the %s colour scheme selector in the server render, as the theme does",
+    (colorSchemeSelector, setter) => {
+      expect(
+        renderThemeToString(
+          createTheme({
+            cssVariables: { colorSchemeSelector },
+            colorSchemes: { light: true, dark: true },
+          })
+        )
+      ).toContain(setter);
+    }
+  );
+
+  it.each([
+    [
+      "media",
+      createTheme({ cssVariables: true, colorSchemes: { dark: true } }),
+    ],
+    ["no", createTheme()],
+  ])(
+    "renders no colour scheme script for a theme with %s selector",
+    (_case, theme) => {
+      expect(renderThemeToString(theme)).not.toContain("<script");
     }
   );
 

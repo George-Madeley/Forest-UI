@@ -22,7 +22,10 @@ component library. It should be rendered once, near the root of your application
 each one:
 
 - **Theming** — wraps the app in Material UI's `ThemeProvider` using CSS variables, enabling light/dark/system color
-  schemes out of the box via `InitColorSchemeScript` and `CssBaseline`.
+  schemes out of the box via `InitColorSchemeScript` and `CssBaseline`. The script applies the stored scheme with the
+  theme's `cssVariables.colorSchemeSelector` before the page is hydrated, so a server-rendered page shows the chosen
+  scheme from the first paint. Give the theme a `class` or `data-*` selector, such as `data-forest-color-scheme`, so users
+  can pick a mode; with the default `media` selector the page follows the system preference and needs no script.
 - **Color scheme persistence** — the resolved mode and color scheme are persisted to storage using the
   `colorSchemeStorageKey` and `modeStorageKey` props, and re-hydrated on load to avoid flashes of incorrect theme.
 - **Routing abstraction** — exposes a minimal `Router` context (`pathname`, `searchParams`, `navigate`, and an optional

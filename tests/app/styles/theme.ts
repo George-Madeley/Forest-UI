@@ -33,7 +33,7 @@ const darkTheme: ColorSystemOptions = {
 
 const theme = createTheme({
   cssVariables: {
-    colorSchemeSelector: "data-toolpad-color-scheme",
+    colorSchemeSelector: "data-forest-color-scheme",
   },
   colorSchemes: {
     dark: darkTheme,

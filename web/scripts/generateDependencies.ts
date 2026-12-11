@@ -109,7 +109,10 @@ function getDeepDependencies(
 
   try {
     const content = readFileSync(filePath, "utf8");
-    const dependencies = precinct(content, { type: "tsx" });
+    // Parsed as `.ts` unless JSX, where `<V>(value: V) =>` reads as a tag.
+    const dependencies = precinct(content, {
+      type: /\.[jt]sx$/.test(filePath) ? "tsx" : "ts",
+    });
 
     dependencies.forEach((dep: string) => {
       if (!dep.startsWith(".") && !dep.startsWith("/")) {

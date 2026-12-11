@@ -86,7 +86,11 @@ function CssVarsAppThemeProvider(props: CssVarsAppThemeProviderProps) {
  * Props for {@link AppThemeProvider}.
  */
 interface AppThemeProviderProps extends PropsWithChildren {
-  /** The MUI theme to apply. */
+  /**
+   * The MUI theme to apply. With CSS variables and a `class` or `data-*`
+   * `colorSchemeSelector`, the stored colour scheme is applied with that
+   * selector before hydration, so server-rendered pages don't flash.
+   */
   theme: ThemeProviderProps["theme"];
   /**
    * The window the app is rendered into. Its document is used for colour
@@ -114,6 +118,17 @@ interface AppThemeProviderProps extends PropsWithChildren {
 export default function AppThemeProvider(props: AppThemeProviderProps) {
   /** Target window, if not the global one, and the CSP nonce. */
   const { appWindow, nonce } = props;
+  /**
+   * How the theme's CSS variables switch colour scheme. The init script must
+   * set it the way `ThemeProvider` does, or a server-rendered page shows the
+   * default scheme until hydration. `media` needs no script.
+   */
+  const colorSchemeSelector =
+    typeof props.theme === "object" &&
+    "colorSchemeSelector" in props.theme &&
+    typeof props.theme.colorSchemeSelector === "string"
+      ? props.theme.colorSchemeSelector
+      : undefined;
 
   /**
    * Emotion cache that stamps the nonce on every injected `<style>` tag.
@@ -140,11 +155,14 @@ export default function AppThemeProvider(props: AppThemeProviderProps) {
         modeStorageKey={props.modeStorageKey}
         theme={props.theme}
       >
-        <InitColorSchemeScript
-          colorSchemeStorageKey={props.colorSchemeStorageKey}
-          modeStorageKey={props.modeStorageKey}
-          nonce={nonce}
-        />
+        {colorSchemeSelector && colorSchemeSelector !== "media" && (
+          <InitColorSchemeScript
+            attribute={colorSchemeSelector}
+            colorSchemeStorageKey={props.colorSchemeStorageKey}
+            modeStorageKey={props.modeStorageKey}
+            nonce={nonce}
+          />
+        )}
         <CssVarsAppThemeProvider appWindow={appWindow}>
           <CssBaseline enableColorScheme />
           {props.children}

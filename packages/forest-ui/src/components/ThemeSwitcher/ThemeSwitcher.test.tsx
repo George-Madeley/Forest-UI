@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -77,6 +78,43 @@ describe("ThemeSwitcher", () => {
     );
 
     expect(html).toContain('aria-label="Switch mode"');
+  });
+
+  it("renders both icons on the server, for the theme's CSS to pick one", () => {
+    /** The server-rendered markup. */
+    const html = renderToString(
+      <appThemeContext.Provider
+        value={{ themeMode: "dark", setThemeMode: vi.fn(), isDualTheme: true }}
+      >
+        <ThemeSwitcher />
+      </appThemeContext.Provider>
+    );
+
+    expect(html).toContain('data-testid="DarkModeIcon"');
+    expect(html).toContain('data-testid="LightModeIcon"');
+  });
+
+  it.each([
+    ["light", "DarkModeIcon", "LightModeIcon"],
+    ["dark", "LightModeIcon", "DarkModeIcon"],
+  ] as const)("in %s mode shows only the %s", (mode, shown, hidden) => {
+    localStorage.setItem("mui-mode", mode);
+    renderWithProviders(
+      <appThemeContext.Provider
+        value={{ themeMode: mode, setThemeMode: vi.fn(), isDualTheme: true }}
+      >
+        <ThemeSwitcher />
+      </appThemeContext.Provider>,
+      {
+        theme: createTheme({
+          cssVariables: { colorSchemeSelector: "class" },
+          colorSchemes: { light: true, dark: true },
+        }),
+      }
+    );
+
+    expect(screen.getByTestId(shown)).toBeVisible();
+    expect(screen.getByTestId(hidden)).not.toBeVisible();
   });
 });
 
