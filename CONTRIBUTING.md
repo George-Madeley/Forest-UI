@@ -1,91 +1,128 @@
 # Contributing
 
-## Installation
+This guide is for developers working on this repository: the `@forest/ui` and `@forest/geomap` libraries,
+the `forest-ui` Claude Code plugin and the docs site. It is also shown on the docs site.
 
-Once the project has been cloned, create a new branch off of release to isolate your changes. Then, you can install the project dependencies with `yarn`.
+## Getting started
 
-Note, this repo is using Yarn v4.12.0. If you're stuck on Yarn v1.22.22, please run the following:
+Clone the repository with its submodules, then install the dependencies with Yarn 4:
 
 ```sh
+git clone --recurse-submodules https://github.com/George-Madeley/Forest-UI.git
+cd forest-ui
 corepack enable
 yarn install
 ```
 
-Any changes you make to the packages in `./packages/*` must be documented both inline in the source file and on the documentation website found in `./web`.
+If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive`. If `yarn --version` shows
+1.22, `corepack enable` switches it to the version in `package.json`.
 
-## Website
+Create your branch off `release`, and open your pull request against `release`.
 
-To start development on the website, please run the following commands:
+## Repository layout
 
-### Development
+| Folder                      | What it holds                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `packages/forest-ui`        | `@forest/ui`, the React and MUI component library                               |
+| `packages/forest-geomap`    | `@forest/geomap`, the Leaflet map library built on `@forest/ui`                 |
+| `packages/forest-ui-claude` | `@forest/ui-claude`, the Claude Code plugin for apps that use the libraries     |
+| `web`                       | The Next.js docs site                                                           |
+| `tests`                     | A React Router playground that imports both libraries from source (not a suite) |
 
-```sh
-# Retrieve the Git Submodules
-git submodule init
-git submodule update --init --recursive
-
-# Generate code
-yarn workspace web gen:lib
-yarn workspace web gen:deps
-yarn workspace web gen:learn
-
-# To launch in development mode with HMR
-yarn workspace web dev
-
-# To build
-yarn workspace web build
-# To launch the build
-yarn workspace web start
-```
-
-### Build
-
-To build the website, please run the following commands:
+## Development
 
 ```sh
-# Retrieve the Git Submodules
-git submodule init
-git submodule update --init --recursive
-
-# Generate code
-yarn workspace web gen:lib
-yarn workspace web gen:deps
-yarn workspace web gen:learn
-
-# Build the website
-yarn workspace web build
-
-# To preview the build
-yarn workspace web start
+yarn workspace @forest/ui dev        # rebuild @forest/ui on change
+yarn workspace @forest/ui build      # typecheck and build @forest/ui
+yarn workspace @forest/geomap build  # the same for @forest/geomap
+yarn workspace web dev            # docs site on http://localhost:4000
+yarn workspace tests dev          # playground on http://localhost:5173
+yarn typecheck                    # typecheck every workspace
+yarn lint                         # ESLint and Prettier; yarn lint:fix to fix
+yarn test                         # every library's tests
 ```
 
-The website is built with Next.js so please ensure you have a good understanding of this before proceeding. However, if you CBA, please look at the pre-exiting pages to understand how items such as the contents page, bottom navigation, navigational sidebar, and dependency table work.
+The docs site generates its API reference and dependency tables (`web/src/gen/`) every time it starts or builds, so
+there is no separate generate step.
 
-### Deployment
+## Code rules
 
-To deploy the website:
+### TypeScript
 
-```sh
-# build the Docker image
-docker build -f Dockerfile.deploy -t forest/ui:latest .
+- Never cast through `unknown` (`x as unknown as T`), in source or in tests.
+- Try `satisfies T` first, then `as T`. If neither compiles, the approach is wrong: find another one rather than
+  forcing the type.
+- Don't add `any`, or a non-null assertion (`!`) on a value that can be missing. Check data from outside (fetch
+  responses, storage, URL parameters) before using it.
 
-# Launch the docker container
-docker compose up
-```
+### Files and folders
 
-## Commit Lint
+- One React component per file. A component's styled parts (`styled(...)`) can sit in its file; any other component,
+  however small, gets its own file. Tests and docs examples are exempt.
+- Every script lives in its own folder with an `index.ts`, next to its tests, and is exported from its category's
+  `index.ts` (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`).
+- A component follows the MUI pattern: `Component.tsx`, `index.ts`, `componentClasses.ts` and
+  `componentOverrides.d.ts`. It reads its theme props with `useThemeProps` under its `Atl<Name>` name, and lists the
+  same slots in its classes interface, its `generateUtilityClasses` array and `ComponentNameToClassKey`.
+- Contexts are created in `contexts/`, the hooks that read them live in `hooks/`, and their providers in `providers/`.
 
-This repository uses commit linters on the commit messages. If your commit messages do not comply with the commit standard used, the commit will be rejected.
+### Libraries
 
-**NOTE: VSCode's Source Control extension does not inform you of any commit message problems and will instead just display an error message. Use CLI to get more info about the linting error.**
+- Never change built-ins. Helpers are plain functions (`utils/strings`, `utils/numbers`, `utils/collections`).
+  `utils/overrides` is deprecated, and nothing in the libraries may import it.
+- Peer dependencies (MUI, Emotion, routers, Leaflet) stay external: never bundle them.
+- Import MUI by path (`@mui/material/Button`), not from the package root.
+- Components never import a router (`next/*`, `react-router`, `@tanstack/react-router`, `@remix-run/*`). Only the
+  `AppProvider` adapters may; components use `routerContext`.
+- Files that use hooks, state, context or browser APIs start with `"use client";`. Nothing reads `window`, `document`,
+  `localStorage` or `navigator` at module top level or during render.
+- Use native or MUI controls, give icon-only controls an accessible name, and take colours from the theme palette so
+  they work in dark mode.
+- Clean up every listener, timer, subscription and stream when the component unmounts: apps stay open for hours.
 
-To read more about how to structure commit messages, please read [Conventional Commitlint Summary](https://www.conventionalcommits.org/en/v1.0.0/#summary)
+### Comments
+
+Comment sparingly: a comment must say something the code can't.
+
+- Most code needs none; a good name usually beats one.
+- Write one only for a non-obvious _why_, a workaround for an external bug (name it), an invariant a caller must
+  uphold, or a genuinely subtle algorithm.
+- Never narrate what the code does, restate a name, or describe layout visible in the JSX.
+- No history ("changed to…", "previously…"): that belongs in the commit message.
+- Keep it to one or two lines.
+
+TSDoc is separate: every export, prop and default is documented (`@default` matching the code), and ESLint's JSDoc
+rules apply to tests too.
+
+### Generated files
+
+Never commit generated output. Add it to `.gitignore` and provide the command or script that generates it. This
+covers `web/src/gen/`, the libraries' `dist/` and the plugin's `references/`.
+
+## Documentation
+
+Document every change to `packages/*` in two places: in TSDoc, and on the docs site under
+`web/src/app/docs/<library>/`. Test-only changes need neither.
+
+- A docs page lives in `web/src/app/docs/<library>/<category>/<Name>/`, with `page.tsx`, `item.tsx`, `content.mdx`,
+  `_examples/` and an `illustration.tsx` drawn with `~/components/Illustration` and its `ink` palette. Register its
+  `item.tsx` in its category's `item.tsx`.
+- Write the prose in `content.mdx`; `page.tsx` only exports `metadata` and `docsPage(Content)`.
+- Put JSX on its own lines, never inside a paragraph: the plugin turns each page into a markdown guide, and every
+  component a page uses needs a mapping in `packages/forest-ui-claude/scripts/mdxToMarkdown.ts`.
+- Show an example with `import Example from "./_examples/Name?example"` and `<Example />` on its own line.
+- GeoMap examples import Leaflet, which reads `window`, so load them through a client-only `next/dynamic` module.
+- Map a source file that its page's folder doesn't match (e.g. a context documented on its hook's page) in
+  `extraSources` in `web/scripts/libraries.ts`.
 
 ## Testing
 
-`@forest/ui` and `@forest/geomap` are tested with [Vitest](https://vitest.dev) and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs every library's tests with coverage before the build. A failing test, or coverage below the thresholds in a library's `vitest.config.ts`, stops the pipeline.
+`@forest/ui` and `@forest/geomap` are tested with [Vitest](https://vitest.dev) and
+[React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs every library's
+tests with coverage before the build. A failing test, or coverage below the thresholds in a library's
+`vitest.config.ts`, stops the pipeline.
 
-```bash
+```sh
 yarn test                              # every library's tests
 yarn workspace @forest/ui test            # run once
 yarn workspace @forest/ui test:watch      # re-run on change
@@ -94,31 +131,95 @@ yarn workspace @forest/ui test:coverage   # coverage report in packages/forest-u
 
 The same scripts exist for `@forest/geomap`.
 
-- **Unit tests** sit next to the file they test, as `Name.test.ts(x)`. Each tested script has its own folder with an `index.ts`, the script and its tests, like components do.
-- **Integration tests** live in the library's `tests/` folder (e.g. `packages/forest-ui/tests/`) and import only from `../src`, as a consumer of the library would.
-- **Helpers** live in the library's `tests/utils/`. Use `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In `@forest/geomap`, `renderMap` renders inside a `GeoMap`.
+- **Unit tests** sit next to the file they test, as `Name.test.ts(x)`.
+- **Integration tests** live in the library's `tests/` folder (e.g. `packages/forest-ui/tests/`) and import only from
+  `../src`, as a consumer of the library would.
+- **Helpers** live in the library's `tests/utils/`, outside `src`, because every file in `src` is a build entry. Use
+  `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In
+  `@forest/geomap`, `renderMap` renders inside a `GeoMap`.
+- **Accessibility**: every component's test calls `expectNoA11yViolations` for each state that renders different
+  markup (open, disabled, error). Fix a violation in the component, not by excluding the rule.
+- Import `describe`, `it` and `expect` from `vitest`; there are no globals.
 
-Add or update tests with every behaviour change. The `new-component` Claude Code skill scaffolds a test for each new component.
+Add or update tests with every behaviour change. The `new-component` Claude Code skill scaffolds a component with its
+tests.
 
-## Code Linting and Formatting
+## Commits
 
-When you commit your files, a lint and format checker will run to ensure your contributions adhere to our linting and formatting standard. If your code does not meet the standard, your contributions will not be committed and you will have to fix these issues.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary), checked by commitlint
+(`commitlint.config.ts`) when you commit.
+
+- **Scopes**: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly
+  about. Leave the scope out for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved
+  for semantic-release.
+- **Types**: `feat` makes a minor release and `ignore` makes none and is left out of the changelog. Every other type
+  (`fix`, `docs`, `refactor`, `test`, ...) makes a patch release.
+- **Breaking changes**: mark a change that breaks consumers of a published package with a `BREAKING CHANGE:` footer,
+  or `!` after the type or scope (`feat(forest-ui)!:`). It makes a major release. Only mark what a released version had:
+  changing something that hasn't been released yet isn't breaking.
+- Write the body to say why, as well as what, and wrap it at 80 characters.
+
+**Note:** VS Code's Source Control panel only shows an error when commitlint rejects a message. Commit from the
+command line to see why.
+
+## Linting and formatting
+
+When you commit, Husky runs commitlint on the message and lint-staged (Prettier, then ESLint with `--fix`) on the
+staged files. A commit that fails either is rejected. Run `yarn lint` to check the whole repo.
+
+## Pull requests
+
+- Target `release`, and fill in the pull request template: overview, type of change, changes made, tests conducted,
+  and the migration for a breaking change.
+
+## Releases
+
+semantic-release versions the packages and writes `CHANGELOG.md` from the commits, so never bump a version or edit
+the changelog by hand. With the CI workflow's `publish` input set, it publishes `@forest/ui`, `@forest/geomap` and
+`@forest/ui-claude` to the npm registry. Keep a new workspace that mustn't be published `private`.
+
+The docs site is deployed from the release tag, which already holds that release's changelog, so the site's changelog
+page always matches the deployed version.
+
+## Website
+
+The docs site is a Next.js app in `web`, using the app router and MDX.
+
+```sh
+yarn workspace web dev     # development, with hot reload, on port 4000
+yarn workspace web build   # production build
+yarn workspace web start   # serve the build
+```
+
+Look at the existing pages to see how the contents pages, bottom navigation, sidebar and dependency tables work.
+
+To build and run the deployed image:
+
+```sh
+docker build -f Dockerfile.deploy -t forest/ui:latest .
+docker compose up
+```
+
+## Claude Code
+
+- `.claude/CLAUDE.md` holds the instructions Claude Code follows in this repo. Update it when you learn something it
+  should know.
+- `packages/forest-ui-claude` is the plugin shipped to apps that use the libraries. Its skills must only say what holds
+  in that version.
 
 ## Auditing
 
-To audit the repo, please run the following:
+To audit the dependencies:
 
 ```sh
 yarn npm audit --all --recursive
 ```
 
-More CLI arguments can be found in the [Yarn v4 Docs](https://yarnpkg.com/cli/npm/audit).
+More options are in the [Yarn docs](https://yarnpkg.com/cli/npm/audit). The audit doesn't fix anything, and
+[`yarn-audit-fix`](https://www.npmjs.com/package/yarn-audit-fix) doesn't work with Yarn 4
+([issue](https://github.com/antongolub/yarn-audit-fix/issues/360)), so fix vulnerabilities by hand.
 
-This only displays the audit; it does not fix. There is a pacakge called [`yarn-audit-fix`](https://www.npmjs.com/package/yarn-audit-fix) but according to experience at this [issue](https://github.com/antongolub/yarn-audit-fix/issues/360), this package does not work on Yarn v4. Therefore, all fixes must be done manually.
-
-### NPM
-
-You can also use the following command to perform the audit and fix with npm bust this has also caused errors:
+npm can also audit and fix, though it has caused errors:
 
 ```sh
 npm i --package-lock-only

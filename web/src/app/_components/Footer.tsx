@@ -21,7 +21,7 @@ import {
   FOREST_UI_REPO_ISSUES_LINK,
   GITHUB_LINK,
   PORTFOLIO_LINK,
-} from "~/constants/link";
+} from "~/constants/links";
 
 import { geoMapGuideItems } from "../docs/forest-geomap/item";
 import { componentsNavItem } from "../docs/forest-ui/components/item";
@@ -75,6 +75,8 @@ const columns: FooterColumn[] = [
         title: "Claude plugin",
         href: "/docs/forest-ui/getting-started/ClaudePlugin",
       },
+      { title: "Contributing", href: "/contributing" },
+      { title: "Changelog", href: "/changelog" },
       { title: "Source code", href: GITHUB_LINK },
       { title: "Issues", href: FOREST_UI_REPO_ISSUES_LINK },
     ],

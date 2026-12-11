@@ -7,7 +7,7 @@ import { getItemTitle } from "@forest/ui/utils/navigation";
 import type { Metadata } from "next";
 import { ComponentType, createElement } from "react";
 
-import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryId, docsLinks } from "~/constants/links";
 import { DocsRoute } from "~/types/api";
 import { NavigationItemExt } from "~/types/global";
 import {
@@ -214,7 +214,7 @@ export function pageMetadata(item: NavigationItemExt<string>): Metadata {
  */
 export function libraryMetadata(id: DocsLibraryId): Metadata {
   /** The library. */
-  const library = docsLibraries.find((library) => library.id === id)!;
+  const library = docsLinks.find((library) => library.id === id)!;
   return {
     title: { default: library.title, template: `%s | ${library.title}` },
     description: library.description,

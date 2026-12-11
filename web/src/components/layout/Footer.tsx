@@ -17,7 +17,7 @@ import Typography from "@mui/material/Typography";
 import { usePathname } from "next/navigation";
 
 import NextLink from "~/components/NextLink";
-import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/link";
+import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/links";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 

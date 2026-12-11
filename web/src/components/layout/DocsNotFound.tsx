@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import Error404 from "~/components/images/Error404";
 import NextLink from "~/components/NextLink";
-import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryId, docsLinks } from "~/constants/links";
 
 interface DocsNotFoundProps {
   /**
@@ -20,7 +20,7 @@ interface DocsNotFoundProps {
  * search stay to hand.
  */
 export default function DocsNotFound({ library }: DocsNotFoundProps) {
-  const { title, href } = docsLibraries.find(({ id }) => id === library)!;
+  const { title, href } = docsLinks.find(({ id }) => id === library)!;
 
   return (
     <Stack sx={{ alignItems: "center", gap: 3, py: 4, textAlign: "center" }}>

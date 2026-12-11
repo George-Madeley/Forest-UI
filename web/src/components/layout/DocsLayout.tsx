@@ -6,7 +6,7 @@ import { PropsWithChildren } from "react";
 import DocumentContainer from "~/components/layout/DocumentContainer";
 import LibrarySwitcher from "~/components/layout/LibrarySwitcher";
 import LibrarySearch from "~/components/LibrarySearch";
-import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryId, docsLinks } from "~/constants/links";
 import { DocsLibraryNavigation } from "~/utils/docsLibrary";
 import { getEditablePages } from "~/utils/editablePages";
 
@@ -26,7 +26,7 @@ interface DocsLayoutProps extends PropsWithChildren {
  * switcher to the other libraries' docs.
  */
 export default function DocsLayout(props: DocsLayoutProps) {
-  const library = docsLibraries.find((item) => item.id === props.library);
+  const library = docsLinks.find((item) => item.id === props.library);
 
   return (
     <DashboardLayout

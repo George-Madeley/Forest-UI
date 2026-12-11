@@ -4,7 +4,7 @@ import InstallDesktopIcon from "@mui/icons-material/InstallDesktop";
 import { Route } from "next";
 
 import ContentsGrid from "~/components/ContentsGrid";
-import { GITHUB_LINK } from "~/constants/link";
+import { GITHUB_LINK } from "~/constants/links";
 import { NavigationItemExt } from "~/types/global";
 
 const linkTiles: NavigationItemExt<Route>[] = [

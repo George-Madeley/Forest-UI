@@ -48,7 +48,7 @@ function textOf(node: ReactNode): string {
  * a docs page needs a mapping in `packages/forest-ui-claude/scripts/mdxToMarkdown.ts`, which turns
  * the page into the plugin's markdown guide.
  */
-const components: MDXComponents = {
+export const mdxComponents = {
   ...defaultMdxComponents,
   wrapper: ({ children }) => (
     <Stack
@@ -188,8 +188,8 @@ const components: MDXComponents = {
     const codeChild = props.children;
 
     if (isCodeElement(codeChild) && codeChild.props.className) {
-      // Extract language from className (e.g., "language-css" -> "css")
-      const match = codeChild.props.className.match(/language-(\w+)/);
+      // MDX writes "language-css" and markdown-to-jsx "lang-css".
+      const match = codeChild.props.className.match(/lang(?:uage)?-(\w+)/);
       const language = match ? match[1] : "text";
 
       // Get the actual code content
@@ -218,8 +218,13 @@ const components: MDXComponents = {
     }
     return <span {...props} />;
   },
-};
+} satisfies MDXComponents;
 
+/**
+ * Gives MDX pages {@link mdxComponents}.
+ *
+ * @returns The components.
+ */
 export function useMDXComponents(): MDXComponents {
-  return components;
+  return mdxComponents;
 }

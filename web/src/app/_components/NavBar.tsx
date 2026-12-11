@@ -1,8 +1,6 @@
 "use client";
 
 import { Branding } from "@forest/ui/components/DashboardLayout";
-import { NavigationPageItem } from "@forest/ui/types/navigation";
-import { getItemTitle } from "@forest/ui/utils/navigation";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import MenuIcon from "@mui/icons-material/Menu";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
@@ -18,15 +16,16 @@ import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import Stack from "@mui/material/Stack";
-import { styled } from "@mui/material/styles";
+import { styled, SxProps, Theme } from "@mui/material/styles";
 import Toolbar from "@mui/material/Toolbar";
 import { Route } from "next";
 import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 
-import LibraryMenu from "~/components/layout/LibraryMenu";
+import DocsMenu from "~/components/layout/DocsMenu";
+import ProjectMenu from "~/components/layout/ProjectMenu";
 import NextLink from "~/components/NextLink";
-import { docsLibraries } from "~/constants/libraries";
+import { docsLinks, projectLinks } from "~/constants/links";
 
 // override media queries injected by theme.mixins.toolbar
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
@@ -47,21 +46,31 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   },
 }));
 
+/** Style of the navbar's menu buttons, highlighted when on one of their pages. */
+const menuButtonSx = (active: boolean): SxProps<Theme> => ({
+  color: "text.primary",
+  py: 1.5,
+  typography: "caption2",
+  px: { md: 2.25, lg: 3 },
+  ...(active && { color: "primary.main", fontWeight: 600 }),
+});
+
 /* --------------------------------- navbar --------------------------------- */
 
 interface NavBarProps {
   branding?: Branding;
-  items: NavigationPageItem[];
   buttons: ReactNode[];
-  /**
-   * Whether to start the links with a "Docs" menu of every library.
-   */
-  docsMenu?: boolean;
 }
 
+/**
+ * The site's navbar: the brand, a "Docs" menu of every library, a "Project"
+ * menu of the project's links, and `buttons`. Below `md`, the menus move into a
+ * drawer.
+ */
 export default function Navbar(props: NavBarProps) {
   const [open, setOpen] = useState<boolean>(false);
   const [docsAnchor, setDocsAnchor] = useState<HTMLElement | null>(null);
+  const [projectAnchor, setProjectAnchor] = useState<HTMLElement | null>(null);
   const currentPath = usePathname();
 
   return (
@@ -100,73 +109,50 @@ export default function Navbar(props: NavBarProps) {
                 {props.branding?.title}
               </Stack>
             </NextLink>
-            {props.items && (
-              <Card
-                sx={{
-                  flexBasis: "auto",
-                  borderRadius: 10,
-                  display: { xs: "none", md: "block" },
-                }}
+            <Card
+              sx={{
+                flexBasis: "auto",
+                borderRadius: 10,
+                display: { xs: "none", md: "block" },
+              }}
+            >
+              <Button
+                aria-controls={docsAnchor ? "docs-menu" : undefined}
+                aria-expanded={Boolean(docsAnchor)}
+                aria-haspopup="menu"
+                endIcon={<ExpandMoreIcon />}
+                onClick={(event) => setDocsAnchor(event.currentTarget)}
+                size="small"
+                sx={menuButtonSx(currentPath.startsWith("/docs"))}
               >
-                {props.docsMenu && (
-                  <>
-                    <Button
-                      aria-controls={docsAnchor ? "docs-menu" : undefined}
-                      aria-expanded={Boolean(docsAnchor)}
-                      aria-haspopup="menu"
-                      endIcon={<ExpandMoreIcon />}
-                      onClick={(event) => setDocsAnchor(event.currentTarget)}
-                      size="small"
-                      sx={{
-                        color: "text.primary",
-                        py: 1.5,
-                        typography: "caption2",
-                        pl: { md: 2.25, lg: 3 },
-                        pr: { md: 2.25, lg: 3 },
-                        ...(currentPath.startsWith("/docs") && {
-                          color: "primary.main",
-                          fontWeight: 600,
-                        }),
-                      }}
-                    >
-                      Docs
-                    </Button>
-                    <LibraryMenu
-                      anchorEl={docsAnchor}
-                      anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-                      id="docs-menu"
-                      onClose={() => setDocsAnchor(null)}
-                    />
-                  </>
+                Docs
+              </Button>
+              <DocsMenu
+                anchorEl={docsAnchor}
+                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                id="docs-menu"
+                onClose={() => setDocsAnchor(null)}
+              />
+              <Button
+                aria-controls={projectAnchor ? "project-menu" : undefined}
+                aria-expanded={Boolean(projectAnchor)}
+                aria-haspopup="menu"
+                endIcon={<ExpandMoreIcon />}
+                onClick={(event) => setProjectAnchor(event.currentTarget)}
+                size="small"
+                sx={menuButtonSx(
+                  projectLinks.some((link) => link.href === currentPath)
                 )}
-                {props.items.map((item, index) => (
-                  <Button
-                    component={NextLink}
-                    href={item.href}
-                    key={index}
-                    size="small"
-                    sx={{
-                      color: "text.primary",
-                      py: 1.5,
-                      typography: "caption2",
-                      pl: { md: 2.25, lg: 3 },
-                      pr: { md: 2.25, lg: 3 },
-                      ...(item.icon && {
-                        justifyContent: "center",
-                        gap: 0.75,
-                      }),
-                      ...(currentPath === item.href && {
-                        color: "primary.main",
-                        fontWeight: 600,
-                      }),
-                    }}
-                  >
-                    {getItemTitle(item)}
-                    {item?.icon}
-                  </Button>
-                ))}
-              </Card>
-            )}
+              >
+                Project
+              </Button>
+              <ProjectMenu
+                anchorEl={projectAnchor}
+                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                id="project-menu"
+                onClose={() => setProjectAnchor(null)}
+              />
+            </Card>
             <Stack
               direction="row"
               sx={{
@@ -197,6 +183,7 @@ export default function Navbar(props: NavBarProps) {
               </IconButton>
               <Drawer
                 anchor="right"
+                elevation={0}
                 id="site-menu"
                 onClose={() => setOpen(false)}
                 open={open}
@@ -226,39 +213,45 @@ export default function Navbar(props: NavBarProps) {
                     </IconButton>
                   </Stack>
                   <List sx={{ flex: 1 }}>
-                    {props.docsMenu && (
-                      <>
-                        <ListSubheader sx={{ background: "transparent" }}>
-                          Docs
-                        </ListSubheader>
-                        {docsLibraries.map((library) => (
-                          <ListItemButton
-                            href={library.href}
-                            key={library.id}
-                            sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
-                          >
-                            <ListItemIcon sx={{ color: "primary.main" }}>
-                              {library.icon}
-                            </ListItemIcon>
-                            <ListItemText
-                              primary={library.title}
-                              secondary={library.description}
-                            />
-                          </ListItemButton>
-                        ))}
-                        <ListSubheader sx={{ background: "transparent" }}>
-                          Links
-                        </ListSubheader>
-                      </>
-                    )}
-                    {props.items.map((item, index) => (
+                    <ListSubheader sx={{ background: "transparent" }}>
+                      Docs
+                    </ListSubheader>
+                    {docsLinks.map((library) => (
                       <ListItemButton
-                        href={item.href}
-                        key={index}
-                        selected={currentPath === item.href}
+                        href={library.href}
+                        key={library.id}
                         sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
                       >
-                        <ListItemText primary={getItemTitle(item)} />
+                        <ListItemIcon sx={{ color: "primary.main" }}>
+                          {library.icon}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={library.title}
+                          secondary={library.description}
+                        />
+                      </ListItemButton>
+                    ))}
+                    <ListSubheader sx={{ background: "transparent" }}>
+                      Project
+                    </ListSubheader>
+                    {projectLinks.map((link) => (
+                      <ListItemButton
+                        href={link.href}
+                        key={link.title}
+                        selected={currentPath === link.href}
+                        sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
+                        {...(link.href.startsWith("https://") && {
+                          rel: "noopener noreferrer",
+                          target: "_blank",
+                        })}
+                      >
+                        <ListItemIcon sx={{ color: "text.secondary" }}>
+                          {link.icon}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={link.title}
+                          secondary={link.description}
+                        />
                       </ListItemButton>
                     ))}
                   </List>

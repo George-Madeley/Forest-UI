@@ -7,9 +7,9 @@ import Menu, { MenuProps } from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 
 import NextLink from "~/components/NextLink";
-import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryId, docsLinks } from "~/constants/links";
 
-interface LibraryMenuProps {
+interface DocsMenuProps {
   /**
    * Element the menu opens from, or `null` when closed.
    */
@@ -40,7 +40,7 @@ interface LibraryMenuProps {
  * A menu linking to each library's docs, with its icon and a short
  * description.
  */
-export default function LibraryMenu(props: LibraryMenuProps) {
+export default function DocsMenu(props: DocsMenuProps) {
   return (
     <Menu
       anchorEl={props.anchorEl}
@@ -51,7 +51,7 @@ export default function LibraryMenu(props: LibraryMenuProps) {
       slotProps={{ list: { dense: true, sx: { minWidth: 280 } } }}
       transformOrigin={props.transformOrigin}
     >
-      {docsLibraries.map((library) => (
+      {docsLinks.map((library) => (
         <MenuItem
           component={NextLink}
           href={library.href}

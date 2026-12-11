@@ -19,8 +19,10 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 
 The root `tests/` workspace is a manual playground app, not a test suite.
 
-The `gen:lib`/`gen:deps`/`gen:learn` scripts in CONTRIBUTING.md no longer exist. Code generation
-(`web/scripts/`) runs automatically from `web/next.config.ts` on every dev/build.
+Code generation (`web/scripts/`) runs automatically from `web/next.config.ts` on every dev/build.
+
+The docs site shows `CONTRIBUTING.md` at `/contributing` and `CHANGELOG.md` at `/changelog`
+(`web/src/app/(site)/`), read when the site is built. Keep CONTRIBUTING.md's rules in step with this file.
 
 ## Code intelligence (agent-lsp)
 
@@ -62,7 +64,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     the file they test; shared helpers are in `tests/utils/`.
   - `scripts/sync-versions.ts` keeps `.claude-plugin/plugin.json`'s version in step with the packages.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
-  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`. A switcher in the title moves between them (`~/constants/libraries.tsx`).
+  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`. A switcher in the title moves between them (`~/constants/links.tsx`).
   - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, `content.mdx`,
     `_examples/`, and an `illustration.tsx` for the contents cards, drawn with `~/components/Illustration`'s frame and
     `ink` palette (theme variables only). Each library's `item.tsx` builds its navigation with `createDocsLibrary`.

@@ -1,20 +1,10 @@
-import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import LanguageIcon from "@mui/icons-material/Language";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { Route } from "next";
 
 import NextLink from "~/components/NextLink";
-import {
-  FOREST_UI_REPO_ISSUES_LINK,
-  GITHUB_LINK,
-  PORTFOLIO_LINK,
-} from "~/constants/link";
-import branding from "~/styles/branding";
 
 import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
 import DottedBackground from "./_components/DottedBackground";
@@ -22,7 +12,7 @@ import Footer from "./_components/Footer";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
 import HeroTag from "./_components/HeroTag";
-import Navbar from "./_components/NavBar";
+import SiteNavbar from "./_components/SiteNavbar";
 import UiShowcase from "./_components/UiShowcase";
 
 export default function Page() {
@@ -30,41 +20,7 @@ export default function Page() {
     <DottedBackground>
       <Container>
         <Stack sx={{ gap: 20 }}>
-          <Navbar
-            branding={branding}
-            buttons={[
-              <ThemeSwitcher key="theme-switcher" />,
-              <IconButton
-                aria-label="Portfolio"
-                color="primary"
-                href={PORTFOLIO_LINK}
-                key="portfolio-button"
-              >
-                <LanguageIcon />
-              </IconButton>,
-              <IconButton
-                aria-label="GitHub"
-                color="primary"
-                href={GITHUB_LINK}
-                key="github-button"
-              >
-                <GitHubIcon />
-              </IconButton>,
-            ]}
-            docsMenu
-            items={[
-              {
-                title: "Source Code",
-                href: GITHUB_LINK,
-                external: true,
-              },
-              {
-                title: "Issues",
-                href: FOREST_UI_REPO_ISSUES_LINK,
-                external: true,
-              },
-            ]}
-          />
+          <SiteNavbar />
           <Stack component="main" sx={{ gap: 20 }}>
             <Hero
               button={

@@ -8,9 +8,9 @@ import Stack from "@mui/material/Stack";
 import { useState } from "react";
 
 import NextLink from "~/components/NextLink";
-import { docsLibraries, DocsLibraryId } from "~/constants/libraries";
+import { DocsLibraryId, docsLinks } from "~/constants/links";
 
-import LibraryMenu from "./LibraryMenu";
+import DocsMenu from "./DocsMenu";
 
 interface LibrarySwitcherProps {
   /**
@@ -26,8 +26,7 @@ interface LibrarySwitcherProps {
 export default function LibrarySwitcher(props: LibrarySwitcherProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const current =
-    docsLibraries.find((library) => library.id === props.current) ??
-    docsLibraries[0];
+    docsLinks.find((library) => library.id === props.current) ?? docsLinks[0];
 
   return (
     <Stack direction="row" sx={{ alignItems: "center", gap: 0.5 }}>
@@ -59,7 +58,7 @@ export default function LibrarySwitcher(props: LibrarySwitcherProps) {
           {current.title}
         </Box>
       </Button>
-      <LibraryMenu
+      <DocsMenu
         anchorEl={anchor}
         current={current.id}
         id="library-switcher"
