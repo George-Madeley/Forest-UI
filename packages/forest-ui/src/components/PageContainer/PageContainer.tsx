@@ -1,8 +1,10 @@
 "use client";
 
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Button from "@mui/material/Button";
 import Container, { ContainerProps } from "@mui/material/Container";
+import IconButton, { IconButtonProps } from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
@@ -36,6 +38,12 @@ export interface PageContainerSlots {
    * Optional toolbar content rendered in the page header's right-side area.
    */
   toolbar: ReactNode;
+  /**
+   * Icon of the back button shown with `backButton`.
+   *
+   * @defaultValue `<ArrowBackIcon />`
+   */
+  backIcon?: ReactNode;
 }
 
 /**
@@ -50,6 +58,10 @@ export interface PageContainerSlotProps {
    * Props for the body wrapper element.
    */
   body?: HTMLAttributes<HTMLDivElement>;
+  /**
+   * Props for the back button shown with `backButton`, e.g. its `aria-label`.
+   */
+  backButton?: Partial<IconButtonProps>;
 }
 
 /**
@@ -97,6 +109,22 @@ export interface PageContainerProps<TRoute extends string = string>
    * Hides the page title when `true`.
    */
   hideTitle?: boolean;
+  /**
+   * Hides the active page's navigation icon, shown before the title at the
+   * title's size.
+   *
+   * @defaultValue false
+   */
+  hideTitleIcon?: boolean;
+  /**
+   * Shows a back button before the title, in place of the page's icon, that
+   * links to the parent page: the breadcrumb before the current page, not the
+   * previous page in the browser history. Top-level pages, which have no
+   * parent, show their icon instead.
+   *
+   * @defaultValue false
+   */
+  backButton?: boolean;
   /**
    * Element of the page title. It looks like an `h4` whichever element it is;
    * use a lower heading if the page already has an `h1`.
@@ -210,6 +238,33 @@ const PageContainerBreadcrumbIcon = styled(Stack, {
 });
 
 /**
+ * The active page's icon before the title, sized to the title's text.
+ */
+const PageContainerTitleIcon = styled("span", {
+  name: pageContainerName,
+  slot: "titleIcon",
+})(({ theme }) => ({
+  display: "inline-flex",
+  marginRight: theme.spacing(1.5),
+  verticalAlign: "-0.125em",
+  [`& .${svgIconClasses.root}`]: {
+    fontSize: "inherit",
+  },
+}));
+
+/**
+ * Link to the parent page, before the title.
+ */
+const PageContainerBackButton = styled(IconButton, {
+  name: pageContainerName,
+  slot: "backButton",
+})(({ theme }) => ({
+  alignSelf: "center",
+  marginLeft: theme.spacing(-1),
+  marginRight: theme.spacing(-1),
+})) as typeof IconButton;
+
+/**
  * Body wrapper that renders page children.
  */
 const PageContainerBody = styled("div", {
@@ -266,6 +321,17 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
      * Effective title used for rendering.
      */
     const resolvedTitle = props.title ?? activePage?.title ?? "";
+
+    /** The page above the current one, which `backButton` links to. */
+    const parentPage = props.backButton
+      ? resolvedBreadcrumbs.at(-2)
+      : undefined;
+
+    /** The active page's icon, unless hidden or replaced by the back button. */
+    const titleIcon =
+      props.hideTitleIcon || parentPage
+        ? undefined
+        : activePage?.breadcrumbs.at(-1)?.icon;
 
     /**
      * Breadcrumbs that can be shown, without the last one when it is hidden.
@@ -363,12 +429,36 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             className={pageContainerClasses.header}
             ownerState={ownerState}
           >
+            {parentPage && resolvedTitle && !props.hideTitle ? (
+              <PageContainerBackButton
+                aria-label={`Back to ${getItemTitle(parentPage, pathname)}`}
+                component={ForestLink}
+                href={resolveRoute(parentPage.href, pathname)}
+                {...props.slotProps?.backButton}
+                className={[
+                  pageContainerClasses.backButton,
+                  props.slotProps?.backButton?.className,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {props.slots?.backIcon ?? <ArrowBackIcon />}
+              </PageContainerBackButton>
+            ) : null}
             {resolvedTitle && !props.hideTitle ? (
               <Typography
                 className={pageContainerClasses.title}
                 component={props.titleComponent ?? "h1"}
                 variant="h4"
               >
+                {titleIcon ? (
+                  <PageContainerTitleIcon
+                    aria-hidden
+                    className={pageContainerClasses.titleIcon}
+                  >
+                    {titleIcon}
+                  </PageContainerTitleIcon>
+                ) : null}
                 {resolvedTitle}
               </Typography>
             ) : null}

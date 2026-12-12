@@ -3,6 +3,7 @@ import SeeMore from "~/components/SeeMore";
 
 import BreadcrumbsExample from "./_examples/PageContainer-breadcrumbs?example";
 import DynamicExample from "./_examples/PageContainer-dynamic?example";
+import TitleIconExample from "./_examples/PageContainer-titleIcon?example";
 import ToolbarExample from "./_examples/PageContainer-toolbar?example";
 import UsageExample from "./_examples/PageContainer-usage?example";
 
@@ -70,6 +71,19 @@ them against the current router pathname:
 
 <DynamicExample />
 
+### Title icon and back button
+
+The title shows the active page's navigation `icon` before it, at the title's size. Screen readers skip it, and pages
+without an icon show just the title. Set `hideTitleIcon` to leave it out. The icon is the `titleIcon` slot, with the
+`ForestPageContainer-titleIcon` class.
+
+Set `backButton` to show, in place of the icon, a back button that links to the parent page: the breadcrumb before the
+current page, so it goes up the route tree rather than back through the browser history. Top-level pages have no parent
+and keep their icon. The button is named "Back to" and the parent's title; change its icon with `slots.backIcon` and its
+props, such as `aria-label`, with `slotProps.backButton`. It has the `ForestPageContainer-backButton` class.
+
+<TitleIconExample />
+
 ### Toolbar
 
 Supply `slots.toolbar` to render actions or other content on the right side of the page header. The toolbar is rendered
@@ -79,23 +93,27 @@ alongside the page title and is commonly used for buttons, filters, or page-leve
 
 ### Props
 
-| Prop                 | Type                             | Default                 | Description                                                                                                      |
-| -------------------- | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `navigation`         | `LayoutNavigation<TRoute>`       | —                       | Navigation tree used to resolve active-page metadata.                                                            |
-| `title`              | `string`                         | Active page title       | Explicit page title. Overrides the title resolved from the active navigation item.                               |
-| `breadcrumbs`        | `NavigationPageItem<TRoute>[]`   | Active page breadcrumbs | Explicit breadcrumb items. Overrides breadcrumbs resolved from the active navigation item.                       |
-| `slots.toolbar`      | `ReactNode`                      | —                       | Content rendered in the right-hand side of the page header.                                                      |
-| `slotProps.body`     | `HTMLAttributes<HTMLDivElement>` | —                       | Props forwarded to the body wrapper containing the component children.                                           |
-| `hideIcons`          | `boolean`                        | `false`                 | Hides icons from breadcrumb items.                                                                               |
-| `hideTitle`          | `boolean`                        | `false`                 | Hides the resolved or explicit page title.                                                                       |
-| `titleComponent`     | `ElementType`                    | `"h1"`                  | Element of the page title, which always looks like an `h4`. Use a lower heading if the page already has an `h1`. |
-| `hideBreadcrumbs`    | `boolean`                        | `false`                 | Hides the breadcrumb row.                                                                                        |
-| `hideLastBreadcrumb` | `boolean`                        | `false`                 | Omits the final breadcrumb item from the breadcrumb row.                                                         |
-| `breadcrumbLimit`    | `number`                         | All breadcrumbs         | Maximum number of recent breadcrumb items shown before leading items are collapsed behind an overflow button.    |
-| `maxWidth`           | `ContainerProps["maxWidth"]`     | —                       | Maximum width forwarded to the underlying MUI `Container`.                                                       |
-| `fixed`              | `boolean`                        | —                       | Fixed-width behavior forwarded to the underlying MUI `Container`.                                                |
-| `disableGutters`     | `boolean`                        | —                       | Disables horizontal container gutters.                                                                           |
-| `sx`                 | `ContainerProps["sx"]`           | —                       | System styles applied to the root container.                                                                     |
+| Prop                   | Type                             | Default                 | Description                                                                                                      |
+| ---------------------- | -------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `navigation`           | `LayoutNavigation<TRoute>`       | —                       | Navigation tree used to resolve active-page metadata.                                                            |
+| `title`                | `string`                         | Active page title       | Explicit page title. Overrides the title resolved from the active navigation item.                               |
+| `breadcrumbs`          | `NavigationPageItem<TRoute>[]`   | Active page breadcrumbs | Explicit breadcrumb items. Overrides breadcrumbs resolved from the active navigation item.                       |
+| `slots.toolbar`        | `ReactNode`                      | —                       | Content rendered in the right-hand side of the page header.                                                      |
+| `slotProps.body`       | `HTMLAttributes<HTMLDivElement>` | —                       | Props forwarded to the body wrapper containing the component children.                                           |
+| `hideIcons`            | `boolean`                        | `false`                 | Hides icons from breadcrumb items.                                                                               |
+| `hideTitle`            | `boolean`                        | `false`                 | Hides the resolved or explicit page title.                                                                       |
+| `hideTitleIcon`        | `boolean`                        | `false`                 | Hides the active page's navigation icon before the title.                                                        |
+| `backButton`           | `boolean`                        | `false`                 | Shows a back button to the parent page in place of the title icon.                                               |
+| `slots.backIcon`       | `ReactNode`                      | `<ArrowBackIcon />`     | Icon of the back button.                                                                                         |
+| `slotProps.backButton` | `Partial<IconButtonProps>`       | —                       | Props forwarded to the back button.                                                                              |
+| `titleComponent`       | `ElementType`                    | `"h1"`                  | Element of the page title, which always looks like an `h4`. Use a lower heading if the page already has an `h1`. |
+| `hideBreadcrumbs`      | `boolean`                        | `false`                 | Hides the breadcrumb row.                                                                                        |
+| `hideLastBreadcrumb`   | `boolean`                        | `false`                 | Omits the final breadcrumb item from the breadcrumb row.                                                         |
+| `breadcrumbLimit`      | `number`                         | All breadcrumbs         | Maximum number of recent breadcrumb items shown before leading items are collapsed behind an overflow button.    |
+| `maxWidth`             | `ContainerProps["maxWidth"]`     | —                       | Maximum width forwarded to the underlying MUI `Container`.                                                       |
+| `fixed`                | `boolean`                        | —                       | Fixed-width behavior forwarded to the underlying MUI `Container`.                                                |
+| `disableGutters`       | `boolean`                        | —                       | Disables horizontal container gutters.                                                                           |
+| `sx`                   | `ContainerProps["sx"]`           | —                       | System styles applied to the root container.                                                                     |
 
 `PageContainerSlotProps` also declares `slotProps.content` for the content wrapper. In the current implementation, only
 `slotProps.body` is forwarded to its corresponding slot.

@@ -17,6 +17,10 @@ export interface PageContainerClasses {
   header: string;
   /** Title element. */
   title: string;
+  /** The active page's icon in the title. */
+  titleIcon: string;
+  /** The link to the parent page, with `backButton`. */
+  backButton: string;
   /** Toolbar wrapper. */
   toolbar: string;
   /** Main content wrapper under root. */
@@ -46,6 +50,8 @@ const pageContainerClasses: PageContainerClasses = generateUtilityClasses(
     "root",
     "header",
     "title",
+    "titleIcon",
+    "backButton",
     "toolbar",
     "content",
     "body",

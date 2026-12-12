@@ -146,7 +146,9 @@ describe("PageContainer", () => {
   it("shows breadcrumb icons by default", () => {
     renderAt("/devices");
 
-    expect(screen.getByTestId("devices-icon")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Devices" })).toContainElement(
+      screen.getAllByTestId("devices-icon")[0]
+    );
   });
 
   it("collapses leading breadcrumbs beyond the limit, and expands them", async () => {
@@ -246,6 +248,63 @@ describe("PageContainer", () => {
 
     expect(screen.queryByRole("heading")).toBeNull();
   });
+
+  it("shows the active page's icon in the title", () => {
+    renderAt("/devices");
+
+    /** The title icon wrapper. */
+    const icon = screen
+      .getByRole("heading", { name: "Devices" })
+      .querySelector(`.${pageContainerClasses.titleIcon}`);
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon?.querySelector("[data-testid=devices-icon]")).not.toBeNull();
+  });
+
+  it("leaves the icon out with hideTitleIcon, or when the page has none", () => {
+    /** Unmounts the first render. */
+    const { unmount } = renderAt("/devices", { hideTitleIcon: true });
+    expect(
+      document.querySelector(`.${pageContainerClasses.titleIcon}`)
+    ).toBeNull();
+    unmount();
+
+    renderAt("/devices/42");
+    expect(
+      document.querySelector(`.${pageContainerClasses.titleIcon}`)
+    ).toBeNull();
+  });
+
+  it("links the back button to the parent page", () => {
+    renderAt("/devices/42", { backButton: true });
+
+    expect(
+      screen.getByRole("link", { name: "Back to Devices" })
+    ).toHaveAttribute("href", "/devices");
+    expect(screen.getByRole("link", { name: "Back to Devices" })).toHaveClass(
+      pageContainerClasses.backButton
+    );
+  });
+
+  it("shows the icon instead of a back button on a top-level page", () => {
+    renderAt("/devices", { backButton: true });
+
+    expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
+    expect(
+      document.querySelector(`.${pageContainerClasses.titleIcon}`)
+    ).not.toBeNull();
+  });
+
+  it("takes the back button's icon and props from slots", () => {
+    renderAt("/devices/42", {
+      backButton: true,
+      slots: { toolbar: null, backIcon: <svg data-testid="up-icon" /> },
+      slotProps: { backButton: { "aria-label": "Up" } },
+    });
+
+    expect(screen.getByRole("link", { name: "Up" })).toContainElement(
+      screen.getByTestId("up-icon")
+    );
+  });
 });
 
 describe("PageContainer accessibility", () => {
@@ -266,6 +325,18 @@ describe("PageContainer accessibility", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Show all breadcrumbs" })
     );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a title icon", async () => {
+    renderAt("/devices");
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations with a back button", async () => {
+    renderAt("/devices/42", { backButton: true });
 
     await expectNoA11yViolations();
   });

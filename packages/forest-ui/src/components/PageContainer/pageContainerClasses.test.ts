@@ -16,6 +16,8 @@ describe("pageContainerClasses", () => {
       root: "ForestPageContainer-root",
       header: "ForestPageContainer-header",
       title: "ForestPageContainer-title",
+      titleIcon: "ForestPageContainer-titleIcon",
+      backButton: "ForestPageContainer-backButton",
       toolbar: "ForestPageContainer-toolbar",
       content: "ForestPageContainer-content",
       body: "ForestPageContainer-body",
