@@ -1,5 +1,8 @@
 {
   "author": "George Madeley",
+  "bugs": {
+    "url": "https://github.com/George-Madeley/Forest-UI/issues"
+  },
   "description": "GeoMap: a modular Leaflet map for React, themed with MUI and built on @forest/ui. Layers, devices, shapes, drawing, controls, and offline maps.",
   "devDependencies": {
     "@forest/ui": "workspace:^",
@@ -165,6 +168,7 @@
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx"
   ],
+  "homepage": "https://github.com/George-Madeley/Forest-UI",
   "keywords": [
     "react",
     "react-component",
@@ -197,6 +201,11 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/George-Madeley/Forest-UI.git",
+    "directory": "packages/forest-geomap"
   },
   "scripts": {
     "build": "tsc -b --noEmit && vite build",

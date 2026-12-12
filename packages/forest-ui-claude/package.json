@@ -4,6 +4,18 @@
     "forest-ui-claude": "dist/scripts/connect.js"
   },
   "description": "Claude Code plugin for @forest/ui and @forest/geomap: skills, docs and hooks for the projects that use them.",
+  "homepage": "https://github.com/George-Madeley/Forest-UI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/George-Madeley/Forest-UI.git",
+    "directory": "packages/forest-ui-claude"
+  },
+  "bugs": {
+    "url": "https://github.com/George-Madeley/Forest-UI/issues"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "files": [
     ".claude-plugin",
     "CHANGELOG.md",

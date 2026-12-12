@@ -1,5 +1,8 @@
 {
   "author": "George Madeley",
+  "bugs": {
+    "url": "https://github.com/George-Madeley/Forest-UI/issues"
+  },
   "description": "Forest UI is a React component library built upon Material UI. It's comprehensive and can be used in production out of the box.",
   "devDependencies": {
     "@tanstack/react-query": "^5.90.6",
@@ -210,6 +213,7 @@
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx"
   ],
+  "homepage": "https://github.com/George-Madeley/Forest-UI",
   "keywords": [
     "react",
     "react-component",
@@ -286,6 +290,11 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/George-Madeley/Forest-UI.git",
+    "directory": "packages/forest-ui"
   },
   "resolutions": {
     "picomatch": "^4.0.4",
