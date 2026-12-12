@@ -5,6 +5,7 @@ import CustomColorExample from "./_examples/IconStatus-customColor?example";
 import DisabledExample from "./_examples/IconStatus-disabled?example";
 import IconPositionExample from "./_examples/IconStatus-iconPosition?example";
 import IconSizeExample from "./_examples/IconStatus-iconSize?example";
+import MultilineCaptionExample from "./_examples/IconStatus-multilineCaption?example";
 import SizeExample from "./_examples/IconStatus-size?example";
 import UsageExample from "./_examples/IconStatus-usage?example";
 
@@ -48,6 +49,14 @@ All of these colors are already apart of the MUI theme.
 `disabled` prop still greys the icon.
 
 <CustomColorExample />
+
+#### Multi-line caption
+
+Pass an array as `caption` to show each entry on its own line, styled like a single caption. With more than one line,
+the icon lines up with the heading, as in the small size, instead of centring on the whole status, and the root has the
+`ForestIconStatus-multiline` class.
+
+<MultilineCaptionExample />
 
 #### Disabled
 

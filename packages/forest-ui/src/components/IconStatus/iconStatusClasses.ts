@@ -45,6 +45,10 @@ export interface IconStatusClasses {
    */
   medium: string;
   /**
+   * The root of the `IconStatus` component if the caption has several lines.
+   */
+  multiline: string;
+  /**
    * The root of the `IconStatus` component when color is set to success
    */
   colorSuccess: string;
@@ -97,6 +101,7 @@ const iconStatusClasses: IconStatusClasses = generateUtilityClasses(
     "disabled",
     "small",
     "medium",
+    "multiline",
     "colorSuccess",
     "colorWarning",
     "colorError",

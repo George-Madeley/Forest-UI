@@ -43,7 +43,9 @@ export interface IconStatusProps extends Omit<
    */
   color: IconStatusPaletteColor | (string & {});
   /**
-   * Caption to render
+   * Caption under or beside the heading. An array renders each entry on its
+   * own line, e.g. `["Last seen 5 minutes ago", "Battery 80%"]`, and aligns
+   * the icon with the heading instead of centring it.
    */
   caption?: ReactNode;
   /**
@@ -102,6 +104,10 @@ interface IconStatusOwnerState extends IconStatusProps {
    * Whether the resolved size is `"medium"` (heading and caption in a row).
    */
   isMedium: boolean;
+  /**
+   * Whether the caption has more than one line.
+   */
+  isMultiline: boolean;
 }
 
 /**
@@ -153,7 +159,8 @@ const IconStatusRoot = styled(Grid, {
   name: iconStatusName,
   slot: "root",
 })<{ ownerState: IconStatusOwnerState }>(({ ownerState }) => ({
-  alignItems: ownerState.isMedium ? "center" : "start",
+  alignItems:
+    ownerState.isMedium && !ownerState.isMultiline ? "center" : "start",
   flexDirection: ownerState.iconPosition === "end" ? "row-reverse" : "row",
   overflow: "hidden",
   width: "100%",
@@ -166,7 +173,8 @@ const IconStatusIcon = styled(Grid, {
   name: iconStatusName,
   slot: "icon",
 })<{ ownerState: IconStatusOwnerState }>(({ ownerState, theme }) => ({
-  alignItems: ownerState.isMedium ? "center" : "start",
+  alignItems:
+    ownerState.isMedium && !ownerState.isMultiline ? "center" : "start",
   justifyContent: "center",
   ["& > *"]: {
     color: getIconColor(theme, ownerState),
@@ -255,7 +263,11 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
     const isMedium = size === "medium";
 
     /** Styling state passed to the styled slots. */
-    const ownerState = { ...props, isMedium };
+    const ownerState = {
+      ...props,
+      isMedium,
+      isMultiline: caption.length > 1,
+    };
 
     /** Icon slot, placed beside or between the heading and caption by `iconPosition`. */
     const iconContainer = props.icon ? (
@@ -276,6 +288,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           iconStatusClasses.root,
           props.disabled ? iconStatusClasses.disabled : "",
           isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
+          caption.length > 1 && iconStatusClasses.multiline,
           getColorClass(props.color),
           className,
         ]

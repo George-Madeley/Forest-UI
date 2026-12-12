@@ -22,6 +22,7 @@ describe("iconStatusClasses", () => {
       disabled: "Mui-disabled",
       small: "ForestIconStatus-small",
       medium: "ForestIconStatus-medium",
+      multiline: "ForestIconStatus-multiline",
       colorSuccess: "ForestIconStatus-colorSuccess",
       colorWarning: "ForestIconStatus-colorWarning",
       colorError: "ForestIconStatus-colorError",

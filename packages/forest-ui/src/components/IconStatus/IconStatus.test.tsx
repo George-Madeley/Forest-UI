@@ -55,6 +55,38 @@ describe("IconStatus", () => {
     );
   });
 
+  it.each([
+    ["one line", "Line 1", "center", false],
+    ["several lines", ["Line 1", "Line 2"], "start", true],
+  ])(
+    "aligns a medium status's icon with %s",
+    (_, caption, alignItems, multiline) => {
+      renderWithProviders(
+        <IconStatus
+          caption={caption}
+          color="success"
+          heading="Online"
+          icon={icon}
+          size="medium"
+        />
+      );
+
+      /** The icon's container. */
+      const container = screen.getByTestId("icon").parentElement;
+      expect(container).toHaveStyle({ alignItems });
+      expect(container?.parentElement).toHaveStyle({ alignItems });
+      if (multiline) {
+        expect(container?.parentElement).toHaveClass(
+          iconStatusClasses.multiline
+        );
+      } else {
+        expect(container?.parentElement).not.toHaveClass(
+          iconStatusClasses.multiline
+        );
+      }
+    }
+  );
+
   it("wraps a text heading in a Typography, and leaves elements alone", () => {
     /** The rendered status. */
     const { rerender } = renderWithProviders(
