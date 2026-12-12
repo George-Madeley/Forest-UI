@@ -63,6 +63,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-ui/dialogs/EditorDialog": ["components/EditorDialog"],
         "/docs/forest-ui/dialogs/ProgressDialog": ["components/ProgressDialog"],
         "/docs/forest-ui/dialogs/PromptDialog": ["components/PromptDialog"],
+        "/docs/forest-ui/fields/ChipsField": ["components/ChipsField"],
         "/docs/forest-ui/fields/CoordinateField": [
           "components/CoordinateField",
           "components/CoordinateDdmField",

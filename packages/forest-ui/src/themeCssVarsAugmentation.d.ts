@@ -3,6 +3,7 @@ import type {} from "./components/AlertDialog/alertDialogOverrides";
 import type {} from "./components/AuthGuard/authGuardOverrides";
 import type {} from "./components/AwesomeIcon/awesomeIconOverrides";
 import type {} from "./components/ButtonDropdown/buttonDropdownOverrides";
+import type {} from "./components/ChipsField/chipsFieldOverrides";
 import type {} from "./components/ConfirmDialog/confirmDialogOverrides";
 import type {} from "./components/CoordinateDdmField/coordinateDdmFieldOverrides";
 import type {} from "./components/CoordinateDecimalField/coordinateDecimalFieldOverrides";

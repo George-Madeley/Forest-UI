@@ -1,0 +1,77 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import SeparatorsExample from "./_examples/ChipsField-separators?example";
+import UsageExample from "./_examples/ChipsField-usage?example";
+import ValidateExample from "./_examples/ChipsField-validate?example";
+
+# ChipsField
+
+<MuiEnhancedChip
+  componentName="ChipsField"
+  overridePath="/components/ChipsField/chipsFieldOverrides"
+/>
+
+`ChipsField` is a text field that turns each entry into a chip. It is built on the Material UI `Autocomplete` in its
+`multiple` and `freeSolo` modes, so users can type any entry and, optionally, choose from suggestions. Its value is an
+array of strings.
+
+## API
+
+### Usage
+
+Type an entry and press Enter, or type a separator (a comma by default), to add it as a chip. By default the text left
+in the input is also added when focus leaves the field (`addOnBlur`), so it isn't lost when a form is submitted. Pass
+`options` to list suggestions while typing.
+
+Chips can be removed with the keyboard: Backspace in an empty input removes the last chip, the left and right arrow keys
+move between chips, and Backspace or Delete removes the focused one. Each chip's delete icon and the clear button remove
+chips with the mouse.
+
+Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own chips. `inputValue` and
+`onInputChange` do the same for the text in the input; after entries become chips, `onInputChange` reports the cleared
+text with the reason `"reset"`.
+
+<UsageExample />
+
+#### Props
+
+- `value` / `defaultValue`: the chips, controlled or initial. Defaults to none.
+- `onChange(event, value)`: called with the new chips when chips are added or removed.
+- `inputValue` / `onInputChange(event, value, reason)`: the text in the input.
+- `options`: suggestions listed while typing. Defaults to none.
+- `addOnBlur`: adds the text in the input when focus leaves the field. Defaults to `true`.
+- `separators`: strings that end an entry. Defaults to `[","]`.
+- `normalize(entry)`: turns an entry into the chip's text; empty results are dropped. Defaults to trimming whitespace.
+- `validate(entry)`: returns `true` to accept a normalized entry, or `false` or a message to reject it.
+- `allowDuplicates`: allows the same chip more than once. Defaults to `false`.
+- `maxChips`: the most chips the field takes.
+- `label`, `placeholder`, `helperText`, `error`, `disabled`, `fullWidth`, `size`: as on `TextField`.
+- `labels`: replaces the default text: `invalid`, `maxChips` and `clear`.
+- `slotProps.textField`: other props of the `TextField`, e.g. `name` or `slotProps.htmlInput`.
+- `slotProps.chip`: props of every chip, e.g. `color` or `variant`.
+- `classes`: classes added to the `root` and `chip` slots.
+
+Other props, and the `ref`, go to the root element.
+
+### Separators and normalize
+
+Typing a separator adds the text before it as a chip. Pasting text that contains a separator adds every part at once, so
+a list copied from a spreadsheet or an email becomes chips in one go. Enter always adds the text, whatever the
+separators.
+
+`normalize` turns each entry into the chip's text before it is checked and added. Entries it turns into an empty string
+are dropped, and, unless `allowDuplicates` is set, so are entries already in the field. This example keeps number plates
+in upper case without spaces, and splits on commas, semicolons and new lines:
+
+<SeparatorsExample />
+
+### Validate
+
+`validate` receives each normalized entry. Returning `false`, or a message, rejects the entry: it stays in the input so
+the user can correct it, and the field shows the message (or `labels.invalid` for `false`) as its error until the text
+changes. Entries past `maxChips` are kept in the input the same way, with `labels.maxChips` as the error.
+
+<ValidateExample />
+
+<SeeMore href="/docs/forest-ui/fields/ChipsField" />

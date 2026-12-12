@@ -6,6 +6,8 @@ export { default as AuthGuard } from "./AuthGuard";
 export * from "./AuthGuard";
 export { default as ButtonDropdown } from "./ButtonDropdown";
 export * from "./ButtonDropdown";
+export { default as ChipsField } from "./ChipsField";
+export * from "./ChipsField";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export * from "./ConfirmDialog";
 export { default as CoordinateDdmField } from "./CoordinateDdmField";
