@@ -16,6 +16,7 @@ describe("responsiveButtonClasses", () => {
       root: "ForestResponsiveButton-root",
       tooltip: "ForestResponsiveButton-tooltip",
       icon: "ForestResponsiveButton-icon",
+      neutral: "ForestResponsiveButton-neutral",
     });
   });
 

@@ -229,6 +229,41 @@ describe("ResponsiveButton", () => {
   });
 });
 
+describe("ResponsiveButton neutral", () => {
+  it.each([
+    ["above", 1000],
+    ["below", 500],
+  ])("uses the text colour %s the breakpoint", (_, width) => {
+    setViewportWidth(width);
+    renderWithProviders(
+      <ResponsiveButton
+        breakpoint="md"
+        icon={icon}
+        neutral
+        title="Add device"
+        variant="outlined"
+      />
+    );
+
+    /** The button. */
+    const button = screen.getByRole("button");
+    expect(button).toHaveClass(responsiveButtonClasses.neutral);
+    expect(button).not.toHaveAttribute("neutral");
+    expect(button).toHaveStyle({ color: "rgba(0, 0, 0, 0.87)" });
+  });
+
+  it("keeps the button's colour by default", () => {
+    setViewportWidth(1000);
+    renderWithProviders(
+      <ResponsiveButton breakpoint="md" icon={icon} title="Add device" />
+    );
+
+    expect(screen.getByRole("button")).not.toHaveClass(
+      responsiveButtonClasses.neutral
+    );
+  });
+});
+
 describe("ResponsiveButton accessibility", () => {
   it("has no violations at or above the breakpoint", async () => {
     setViewportWidth(1000);

@@ -24,6 +24,10 @@ export interface ResponsiveButtonClasses {
    * icon-only button.
    */
   icon: string;
+  /**
+   * Applied to the root `Button` element when `neutral` is set.
+   */
+  neutral: string;
 }
 
 /**
@@ -46,7 +50,7 @@ export function getResponsiveButtonUtilityClass(slot: string): string {
  */
 const responsiveButtonClasses: ResponsiveButtonClasses = generateUtilityClasses(
   responsiveButtonName,
-  ["root", "tooltip", "icon"] satisfies ResponsiveButtonClassKey[]
+  ["root", "tooltip", "icon", "neutral"] satisfies ResponsiveButtonClassKey[]
 );
 
 export default responsiveButtonClasses;

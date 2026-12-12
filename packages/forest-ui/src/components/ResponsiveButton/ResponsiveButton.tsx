@@ -49,6 +49,14 @@ export type ResponsiveButtonProps = Omit<
    */
   title: string;
   /**
+   * Draws the button in the theme's primary text colour instead of `color`,
+   * for actions that shouldn't stand out. The outlined variant's border uses
+   * the divider colour. Follows the colour scheme, so it works in dark mode.
+   *
+   * @defaultValue false
+   */
+  neutral?: boolean;
+  /**
    * Props forwarded to the internal slots.
    */
   slotProps?: ResponsiveButtonSlotProps;
@@ -72,11 +80,23 @@ interface ResponsiveButtonOwnerState extends ResponsiveButtonProps {
 const ResponsiveButtonRoot = styled(Button, {
   name: responsiveButtonName,
   slot: "root",
-})<{ ownerState: ResponsiveButtonOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: ResponsiveButtonOwnerState }>(({ ownerState, theme }) => ({
   ...(!ownerState.isLarge && {
     padding: "5px",
     minWidth: "unset",
     aspectRatio: 1,
+  }),
+  ...(ownerState.neutral && {
+    color: (theme.vars ?? theme).palette.text.primary,
+    ...(ownerState.variant === "outlined" && {
+      borderColor: (theme.vars ?? theme).palette.divider,
+    }),
+    "&:hover": {
+      backgroundColor: (theme.vars ?? theme).palette.action.hover,
+      ...(ownerState.variant === "outlined" && {
+        borderColor: (theme.vars ?? theme).palette.text.primary,
+      }),
+    },
   }),
 }));
 
@@ -113,6 +133,7 @@ export const ResponsiveButton = forwardRef<
     breakpoint,
     children,
     title,
+    neutral,
     slotProps,
     className,
     ...buttonProps
@@ -130,7 +151,11 @@ export const ResponsiveButton = forwardRef<
     return (
       <ResponsiveButtonRoot
         {...buttonProps}
-        className={[responsiveButtonClasses.root, className]
+        className={[
+          responsiveButtonClasses.root,
+          neutral && responsiveButtonClasses.neutral,
+          className,
+        ]
           .filter(Boolean)
           .join(" ")}
         ownerState={ownerState}
@@ -179,6 +204,7 @@ export const ResponsiveButton = forwardRef<
           className={[
             responsiveButtonClasses.root,
             responsiveButtonClasses.icon,
+            neutral && responsiveButtonClasses.neutral,
             className,
           ]
             .filter(Boolean)
