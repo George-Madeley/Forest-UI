@@ -92,20 +92,27 @@ object, whose classes are added next to the utility classes of their slots. See
 ## Server-side rendering
 
 Leaflet reads `window` as soon as it is imported, so maps must only render in the browser. Single-page apps need nothing
-extra. With Next.js, or React Router with server rendering, load the component containing your map on the client only:
+extra. With Next.js, or React Router with server rendering, load the component containing your map on the client only
+with `createClientGeoMap`. It works in any framework, and renders its `fallback` on the server and until the map loads:
 
 ```tsx
 "use client";
 
-import dynamic from "next/dynamic";
+import createClientGeoMap from "@forest/geomap/utils/createClientGeoMap";
+import Skeleton from "@mui/material/Skeleton";
 
-const Map = dynamic(() => import("./Map"), { ssr: false });
+const DeviceMap = createClientGeoMap(() => import("./DeviceMap"), {
+  fallback: <Skeleton height={400} variant="rectangular" />,
+});
 ```
+
+With Next.js, `dynamic(() => import("./DeviceMap"), { ssr: false })` from `next/dynamic` does the same.
 
 These modules don't import Leaflet, so they can be imported on the server, e.g. to convert shapes or count tiles in a
 route handler. Import them by their own path, not from `@forest/geomap`:
 
 ```typescript
+import createClientGeoMap from "@forest/geomap/utils/createClientGeoMap";
 import { fromGeoJSON, toGeoJSON } from "@forest/geomap/utils/geoMap";
 import {
   countOfflineTiles,

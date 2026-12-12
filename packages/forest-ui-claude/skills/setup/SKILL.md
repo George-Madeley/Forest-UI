@@ -85,7 +85,7 @@ provider rather than nesting both. Check the adapter's props in the reference
 
 With GeoMap, import `@forest/geomap/styles/leaflet` once in the root layout or entry file. With Next.js, or React Router
 with server rendering, maps must render on the client only: load the component that contains a map with
-`dynamic(() => import("./Map"), { ssr: false })` in a `"use client"` file.
+`createClientGeoMap(() => import("./Map"))` from `@forest/geomap/utils/createClientGeoMap`, in a `"use client"` file.
 
 ## 6. Linters and formatters (submodule only)
 

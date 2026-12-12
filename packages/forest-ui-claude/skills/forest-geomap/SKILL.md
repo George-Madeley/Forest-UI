@@ -27,16 +27,19 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - Import Leaflet's stylesheet once, in the root layout or entry file: `import "@forest/geomap/styles/leaflet";`.
 - Leaflet reads `window` as soon as it is imported, so maps render in the browser only. Single-page apps need
   nothing extra. With Next.js, or React Router with server rendering, load the component that contains the map
-  on the client only:
+  on the client only, with `createClientGeoMap` (any framework; renders `fallback` until the map loads):
 
   ```tsx
   "use client";
-  const Map = dynamic(() => import("./Map"), { ssr: false });
+  import createClientGeoMap from "@forest/geomap/utils/createClientGeoMap";
+  const DeviceMap = createClientGeoMap(() => import("./DeviceMap"), {
+    fallback: <Skeleton height={400} />,
+  });
   ```
 
 - These modules don't import Leaflet and are safe on the server (e.g. in a route handler). Import them by their
   own path, never from `@forest/geomap` or `@forest/geomap/utils`, which pull in Leaflet:
-  `@forest/geomap/utils/geoMap` (`fromGeoJSON`, `toGeoJSON`), `@forest/geomap/utils/geoMapTiles`
+  `@forest/geomap/utils/createClientGeoMap`, `@forest/geomap/utils/geoMap` (`fromGeoJSON`, `toGeoJSON`), `@forest/geomap/utils/geoMapTiles`
   (`countOfflineTiles`, `latLngToTile`) and `@forest/geomap/utils/geoMapTileStore` (`tileKey`). The tile store's
   functions use IndexedDB, so call them in the browser.
 - Every map element (layers, shapes, devices, controls) renders inside a `GeoMap`. Read or drive the map state
