@@ -186,14 +186,14 @@ describe("Account", () => {
     renderAccount(
       <Account
         slotProps={{
-          avatarButton: { title: "Open account" },
+          avatarButton: { id: "account-button" },
           signOutButton: { color: "error" },
         }}
       />,
       { session }
     );
 
-    expect(avatarButton()).toHaveAttribute("title", "Open account");
+    expect(avatarButton()).toHaveAttribute("id", "account-button");
     await userEvent.click(avatarButton());
     expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
       "MuiButton-colorError"

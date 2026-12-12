@@ -25,6 +25,16 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
+/**
+ * jsdom has no canvas: its `getContext` returns null after logging "Not
+ * implemented". This returns null quietly.
+ *
+ * @returns No context.
+ */
+HTMLCanvasElement.prototype.getContext = function getContext() {
+  return null;
+};
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

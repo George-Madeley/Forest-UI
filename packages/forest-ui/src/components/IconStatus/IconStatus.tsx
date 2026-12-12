@@ -304,15 +304,8 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
             typeof props.heading === "number" ||
             typeof props.heading === "boolean" ? (
               <Typography
-                {...(props.disableWrap
-                  ? {
-                      noWrap: true,
-                      textOverflow: "ellipsis",
-                    }
-                  : {
-                      noWrap: false,
-                    })}
                 color={props.disabled ? "textDisabled" : "textPrimary"}
+                noWrap={props.disableWrap}
                 sx={{
                   minWidth: "fit-content",
                 }}

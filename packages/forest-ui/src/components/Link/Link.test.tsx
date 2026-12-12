@@ -19,6 +19,31 @@ import Link from "./Link";
 const link = () => screen.getByRole("link", { name: "Devices" });
 
 /**
+ * Clicks the link, then cancels whatever default action is left, as jsdom
+ * can't navigate to another document. Runs after React's handlers.
+ *
+ * @param init - The click's event properties.
+ * @returns Whether the link left the default action to the browser.
+ */
+const clickLink = (init?: MouseEventInit) => {
+  /** Whether the default action was still pending after React's handlers. */
+  let leftToBrowser = false;
+  /**
+   * Records whether the default action is still pending, then cancels it.
+   *
+   * @param event - The click.
+   */
+  const cancel = (event: Event) => {
+    leftToBrowser = !event.defaultPrevented;
+    event.preventDefault();
+  };
+  window.addEventListener("click", cancel);
+  fireEvent.click(link(), init);
+  window.removeEventListener("click", cancel);
+  return leftToBrowser;
+};
+
+/**
  * Renders the link inside a stub router.
  *
  * @param props - Extra link props.
@@ -61,7 +86,7 @@ describe("Link", () => {
     );
 
     /** Whether the click's default action was left alone. */
-    const notPrevented = fireEvent.click(link());
+    const notPrevented = clickLink();
 
     expect(notPrevented).toBe(true);
     expect(onClick).toHaveBeenCalledOnce();
@@ -72,7 +97,7 @@ describe("Link", () => {
     const { navigate, onClick } = renderRouted();
 
     /** Whether the click's default action was left alone. */
-    const notPrevented = fireEvent.click(link());
+    const notPrevented = clickLink();
 
     expect(notPrevented).toBe(false);
     expect(navigate).toHaveBeenCalledExactlyOnceWith("/devices?page=2#top", {
@@ -87,7 +112,7 @@ describe("Link", () => {
       /** The router. */
       const { navigate } = renderRouted({ history });
 
-      fireEvent.click(link());
+      clickLink();
 
       expect(navigate).toHaveBeenCalledWith(expect.any(String), { history });
     }
@@ -97,7 +122,7 @@ describe("Link", () => {
     /** The router. */
     const { navigate } = renderRouted({ target: "_self" });
 
-    fireEvent.click(link());
+    clickLink();
 
     expect(navigate).toHaveBeenCalledOnce();
   });
@@ -116,7 +141,7 @@ describe("Link", () => {
     const { navigate, onClick } = renderRouted(props);
 
     /** Whether the click's default action was left alone. */
-    const notPrevented = fireEvent.click(link(), click);
+    const notPrevented = clickLink(click);
 
     expect(notPrevented).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
@@ -147,7 +172,7 @@ describe("Link", () => {
       onClick: (event) => event.preventDefault(),
     });
 
-    fireEvent.click(link());
+    clickLink();
 
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -168,7 +193,7 @@ describe("Link", () => {
       { router }
     );
 
-    fireEvent.click(link());
+    clickLink();
 
     expect(calls).toEqual(["onClick", "navigate"]);
   });
