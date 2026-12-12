@@ -108,8 +108,8 @@ describe("GeoMapOfflineList", () => {
     const { container } = await renderList();
 
     expect(items(container)).toEqual([
-      ["satellite", "2 tiles · 3.0 MB · zoom 8–9"],
-      ["streets", "2 tiles · 1.5 KB · zoom 10–12"],
+      ["satellite", "2 tiles · 3 MiB · zoom 8–9"],
+      ["streets", "2 tiles · 1.5 KiB · zoom 10–12"],
     ]);
   });
 
@@ -180,7 +180,7 @@ describe("GeoMapOfflineList", () => {
     await waitFor(() =>
       expect(
         container.querySelector(`.${geoMapOfflineListClasses.storage}`)
-      ).toHaveTextContent("Using 1.0 MB of 2.0 GB browser storage")
+      ).toHaveTextContent("Using 1 MiB of 2 GiB browser storage")
     );
   });
 

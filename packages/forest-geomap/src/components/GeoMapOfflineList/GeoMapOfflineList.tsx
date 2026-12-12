@@ -1,5 +1,6 @@
 "use client";
 
+import { formatBytes } from "@forest/ui/utils/numbers";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
@@ -27,9 +28,9 @@ import geoMapOfflineListClasses, {
 export interface GeoMapOfflineListLabels {
   /** Shown when nothing is saved. */
   empty: string;
-  /** Describes a saved layer. */
+  /** Describes a saved layer; `size` is formatted in binary units, e.g. `"1.5 MiB"`. */
   details: (layer: GeoMapStoredLayer, size: string) => string;
-  /** Describes storage usage. */
+  /** Describes storage usage; both sizes are formatted like `details`'s. */
   storage: (usage: string, quota: string) => string;
   /** Accessible label of a delete button. */
   delete: (title: string) => string;
@@ -56,25 +57,6 @@ export interface GeoMapOfflineListProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
-}
-
-/**
- * Formats a size in bytes.
- * @param bytes - The size.
- * @returns The size in B, KB, MB, or GB.
- */
-function formatBytes(bytes: number): string {
-  /** Units, smallest first. */
-  const units = ["B", "KB", "MB", "GB"];
-  /** Index of the unit to use. */
-  let unit = 0;
-  /** Size in the chosen unit. */
-  let size = bytes;
-  while (size >= 1024 && unit < units.length - 1) {
-    size /= 1024;
-    unit++;
-  }
-  return `${size.toFixed(unit ? 1 : 0)} ${units[unit]}`;
 }
 
 /** Default text. */
@@ -222,7 +204,10 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
               >
                 <ListItemText
                   primary={title}
-                  secondary={labels.details(layer, formatBytes(layer.size))}
+                  secondary={labels.details(
+                    layer,
+                    formatBytes(layer.size, { binary: true })
+                  )}
                 />
               </ListItem>
             );
@@ -236,8 +221,8 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
           variant="caption"
         >
           {labels.storage(
-            formatBytes(storage.usage),
-            formatBytes(storage.quota)
+            formatBytes(storage.usage, { binary: true }),
+            formatBytes(storage.quota, { binary: true })
           )}
         </Typography>
       )}
