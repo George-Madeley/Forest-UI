@@ -29,6 +29,20 @@ Some modules need an optional peer dependency too, such as `notistack` for notif
 
 To try an upcoming release, install the `develop` tag: `yarn add @forest/ui@develop`.
 
+### Fonts
+
+MUI's default theme uses Roboto, which Forest-UI doesn't bundle. To load it from your app rather than a CDN, install the
+optional `@fontsource/roboto` peer and import `@forest/ui/styles/fonts` once, at your app's entry. It loads the 300, 400, 500
+and 700 weights:
+
+```bash
+yarn add @fontsource/roboto
+```
+
+```ts
+import "@forest/ui/styles/fonts";
+```
+
 ### TypeScript
 
 Forest-UI's types resolve with `"moduleResolution": "bundler"`, the default of Vite's and Next.js's templates. Set it in

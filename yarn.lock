@@ -1512,6 +1512,7 @@ __metadata:
     "@emotion/cache": ^11.14.0
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
+    "@fontsource/roboto": ">=5"
     "@fortawesome/fontawesome-svg-core": 1.2.36
     "@fortawesome/react-fontawesome": 0.2.6
     "@mui/icons-material": ^9.4.0
@@ -1529,6 +1530,8 @@ __metadata:
     zod: ^4.0.0
     zxcvbn: ^4.4.2
   peerDependenciesMeta:
+    "@fontsource/roboto":
+      optional: true
     "@fortawesome/fontawesome-svg-core":
       optional: true
     "@fortawesome/react-fontawesome":
