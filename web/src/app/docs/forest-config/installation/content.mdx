@@ -1,0 +1,71 @@
+# Installation
+
+`@forest/config` holds the presets every app that uses Forest UI repeats, so each app starts from the same lint, format,
+build and test setup:
+
+- [ESLint](/docs/forest-config/eslint): a flat config with React, TypeScript and import rules.
+- [Prettier](/docs/forest-config/prettier): the shared formatting options.
+- [Knip](/docs/forest-config/knip): finds unused files, exports and dependencies.
+- [TypeScript](/docs/forest-config/typescript): base `tsconfig` files for browser apps and Node scripts.
+- [Vite](/docs/forest-config/vite): a plugin for submodule sources, env checks, proxies, the app version and gzip.
+- [Vitest](/docs/forest-config/vitest): a jsdom config and setup file.
+
+Each page explains why each option was chosen and links to the tool's own documentation. Each preset is optional: use
+the ones you want, and keep or override the rest of your own config.
+
+## From npm
+
+`@forest/config` is published to the same registry as `@forest/ui` (see the [Forest UI
+installation](/docs/forest-ui/getting-started/Installation)). Add it as a dev dependency:
+
+```bash
+yarn add -D @forest/config
+```
+
+Then import each preset by its package path:
+
+```typescript
+import forestEslint from "@forest/config/eslint";
+import forestKnip from "@forest/config/knip";
+import forestUi from "@forest/config/vite";
+import forestVitest from "@forest/config/vitest";
+```
+
+```json
+{
+  "extends": "@forest/config/tsconfig/app"
+}
+```
+
+## From a submodule
+
+The forest-ui repository already contains `@forest/config` at `packages/forest-config`. It isn't built there, so import its
+source by path. Node 22.18 or later runs it directly, stripping the types. With the submodule at `imports/forest-ui`:
+
+```typescript
+// eslint.config.ts
+import forestEslint from "./imports/forest-ui/packages/forest-config/src/eslint/index.ts";
+```
+
+```json
+{
+  "extends": "./imports/forest-ui/packages/forest-config/src/tsconfig/app.json"
+}
+```
+
+Adjust the paths to where the importing file sits, e.g. `../imports/forest-ui/...` from a subfolder.
+
+## Peer dependencies
+
+Every peer is optional: install the ones of the presets you use.
+
+| Preset       | Peers                                                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `eslint`     | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-import`, `eslint-plugin-simple-import-sort`, `globals` |
+| `prettier`   | `prettier`                                                                                                                                                             |
+| `knip`       | `knip` 5 or 6                                                                                                                                                          |
+| `tsconfig/*` | `typescript`                                                                                                                                                           |
+| `vite`       | `vite` 7 or 8                                                                                                                                                          |
+| `vitest`     | `vitest` 4 or 5, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`                                                                                        |
+
+The `app` tsconfig also lists Vite's client types, and the `node` one `@types/node`.

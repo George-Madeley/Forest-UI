@@ -1,0 +1,74 @@
+# Vitest
+
+`forestVitest()` builds the Vitest config the apps share: jsdom, the shared setup file, and tests next to the source or in
+`tests/`. Merging it with your Vite config means tests resolve imports, aliases and plugins exactly as the app does.
+New to Vitest? Start with its [getting started guide](https://vitest.dev/guide/) and [config
+reference](https://vitest.dev/config/). Merge it with your Vite config:
+
+```bash
+yarn add -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom
+```
+
+```typescript
+// vitest.config.ts
+import forestVitest from "@forest/config/vitest";
+import { mergeConfig } from "vitest/config";
+
+import viteConfig from "./vite.config";
+
+export default mergeConfig(
+  viteConfig,
+  forestVitest({ setupFiles: ["./tests/setup.ts"] })
+);
+```
+
+From a submodule, import `./imports/forest-ui/packages/forest-config/src/vitest/index.ts` instead.
+
+## Options
+
+| Option       | Default                                  | Description                                 |
+| ------------ | ---------------------------------------- | ------------------------------------------- |
+| `include`    | `["{src,app,tests}/**/*.test.{ts,tsx}"]` | Test files.                                 |
+| `setupFiles` | `[]`                                     | More setup files, run after the shared one. |
+
+The config also sets:
+
+- [`environment: "jsdom"`](https://vitest.dev/config/): components render into a simulated DOM, without a
+  browser, so tests run fast in CI.
+- [`include`](https://vitest.dev/config/): tests sit next to the file they test (`Foo.test.tsx`) or in `tests/`,
+  where they're easy to find and move with the code.
+- [`clearMocks`](https://vitest.dev/config/) and [`restoreMocks`](https://vitest.dev/config/):
+  every test starts with fresh mocks and the original implementations of spied functions, so tests can't leak into
+  each other or depend on their order.
+
+## Setup file
+
+The shared setup file runs before each test file. It:
+
+- adds [jest-dom](https://github.com/testing-library/jest-dom)'s matchers to `expect`, e.g. `toBeInTheDocument()`,
+  which read better and fail with clearer messages than checks on raw DOM properties;
+- stubs `window.matchMedia` (never matching) and `ResizeObserver`, which jsdom lacks and MUI and `useSize` need;
+- makes canvas `getContext()` return `null` without jsdom's "Not implemented" error;
+- unmounts rendered components ([Testing Library's `cleanup`](https://testing-library.com/docs/react-testing-library/api#cleanup))
+  and clears `localStorage` and `sessionStorage` after each test, so each test starts from an empty page.
+
+Its path is exported as `setupFile`, and the module as `@forest/config/vitest/setup`, for configs that don't use
+`forestVitest()`.
+
+## Rendering components
+
+Components from Forest UI need an MUI theme, and some a router. Render them with
+[`renderWithProviders`](/docs/forest-ui/utils/renderWithProviders) from `@forest/ui/testing/renderWithProviders`:
+
+```tsx
+import { renderWithProviders } from "@forest/ui/testing/renderWithProviders";
+import { screen } from "@testing-library/react";
+import { expect, it } from "vitest";
+
+import StatusCard from "./StatusCard";
+
+it("shows the status", () => {
+  renderWithProviders(<StatusCard status="online" />);
+  expect(screen.getByText("Online")).toBeInTheDocument();
+});
+```

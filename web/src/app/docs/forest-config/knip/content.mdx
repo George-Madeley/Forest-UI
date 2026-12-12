@@ -1,0 +1,56 @@
+# Knip
+
+`forestKnip()` builds the [Knip](https://knip.dev) config the apps share. Knip finds unused files, exports and
+dependencies, and dependencies used but not listed in `package.json`, which a linter checking one file at a time can't
+see. New to Knip? Start with its [getting started guide](https://knip.dev/overview/getting-started).
+
+```bash
+yarn add -D knip
+```
+
+```typescript
+// knip.ts
+import forestKnip from "@forest/config/knip";
+
+export default forestKnip({
+  entry: ["scripts/*.ts"],
+  ignoreDependencies: ["@fontsource/roboto"],
+});
+```
+
+From a submodule, import `./imports/forest-ui/packages/forest-config/src/knip/index.ts` instead. Then run it, e.g. from a
+`package.json` script:
+
+```bash
+npx knip
+```
+
+## What it sets, and why
+
+- [`project`](https://knip.dev/reference/configuration#project) defaults to `{src,app}/**/*.{ts,tsx}`: the app's source,
+  where unused files are worth reporting. Config files and scripts outside it aren't reported as unused.
+- [`entry`](https://knip.dev/reference/configuration#entry) adds to the entry files Knip's
+  [plugins](https://knip.dev/reference/plugins) already find, for Vite, Vitest, ESLint, React Router, Next and more, so
+  most apps need none.
+- [`ignore`](https://knip.dev/reference/configuration#ignore) always leaves out generated code (`**/gen/**`, e.g. gRPC
+  clients), which may export more than the app uses, and the forest-ui submodule (`imports/**`), which is checked in its
+  own repository.
+- [`ignoreExportsUsedInFile`](https://knip.dev/reference/configuration#ignoreexportsusedinfile) is on: an export also
+  used in its own file, such as a props type exported beside its component, isn't reported. Exporting such types is
+  part of a module's API even when nothing imports them yet.
+- [`ignoreDependencies`](https://knip.dev/reference/configuration#ignoredependencies) is for dependencies Knip can't see
+  used, e.g. those only named in a tool's config string or loaded by CSS.
+
+See [configuring Knip](https://knip.dev/overview/configuration) and its [configuration
+reference](https://knip.dev/reference/configuration) for the rest.
+
+## Options
+
+| Option               | Default                       | Description                                                        |
+| -------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `entry`              | `[]`                          | Entry files, added to those Knip's plugins find.                   |
+| `project`            | `["{src,app}/**/*.{ts,tsx}"]` | The app's source files.                                            |
+| `ignore`             | `[]`                          | Files to leave out, added to the default ignores.                  |
+| `ignoreDependencies` | `[]`                          | Dependencies Knip can't see used, as names or regular expressions. |
+
+The default ignores are exported too, as `defaultIgnore`.

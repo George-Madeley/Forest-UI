@@ -1,0 +1,103 @@
+# ESLint
+
+`forestEslint()` builds the ESLint flat config the apps share. Spread it into your `eslint.config.ts` and add or override
+rules after it. New to ESLint? Start with its [getting started guide](https://eslint.org/docs/latest/use/getting-started)
+and the [flat config docs](https://eslint.org/docs/latest/use/configure/configuration-files).
+
+```bash
+yarn add -D eslint @eslint/js typescript-eslint eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-import eslint-plugin-simple-import-sort globals
+```
+
+```typescript
+// eslint.config.ts
+import forestEslint from "@forest/config/eslint";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([
+  ...forestEslint({ ignores: ["src/legacy/"] }),
+  {
+    rules: { "react/jsx-sort-props": "off" },
+  },
+]);
+```
+
+From a submodule, import `./imports/forest-ui/packages/forest-config/src/eslint/index.ts` instead.
+
+## What it includes, and why
+
+Rules that catch bugs are errors; rules about style are warnings, most of which `eslint --fix` fixes, so they never
+block a build.
+
+### Recommended sets
+
+- [`@eslint/js` recommended](https://eslint.org/docs/latest/rules/): the rules ESLint marks as catching likely bugs.
+- [typescript-eslint](https://typescript-eslint.io) [`recommended` and `stylistic`](https://typescript-eslint.io/users/configs):
+  TypeScript-aware versions of the core rules, and consistent TypeScript syntax (e.g. `interface` over `type` for
+  objects). Both work without type information, so linting stays fast and needs no `parserOptions.project`.
+- [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) recommended, with its `jsx-runtime` config:
+  the apps use the automatic JSX runtime, so React needn't be imported in every file.
+- [eslint-plugin-react-hooks](https://www.npmjs.com/package/eslint-plugin-react-hooks) `recommended-latest`: enforces the
+  [Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks) and complete effect dependencies, which otherwise
+  cause stale values and render loops.
+- Browser and Node [globals](https://www.npmjs.com/package/globals): app code runs in the browser, its config files and
+  scripts in Node.
+
+### TypeScript adjustments
+
+- [`no-empty-function`](https://typescript-eslint.io/rules/no-empty-function) is off: empty no-op callbacks and
+  defaults (`onClose = () => {}`) are intentional.
+- [`no-explicit-any`](https://typescript-eslint.io/rules/no-explicit-any) warns rather than errors: avoid `any`, but
+  interop with untyped code sometimes needs it.
+- [`no-unused-expressions`](https://typescript-eslint.io/rules/no-unused-expressions) allows short-circuits and
+  ternaries, e.g. `onChange && onChange(value)`.
+- [`no-unused-vars`](https://typescript-eslint.io/rules/no-unused-vars) ignores rest siblings, so
+  `const { color, ...rest } = props` can drop a prop without using it.
+
+### React rules
+
+Stricter rules of [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react#list-of-supported-rules):
+
+- `button-has-type`: a `<button>` without `type` submits its form when clicked.
+- `display-name`: components keep a name in React DevTools and error messages, e.g. when wrapped in `memo`.
+- `prop-types`: every prop a component reads must be declared in its props type.
+- `no-children-prop` and `no-danger-with-children`: pass children as JSX children, never beside
+  `dangerouslySetInnerHTML`.
+- `prefer-stateless-function`: function components, which can use hooks, over classes.
+- `boolean-prop-naming`, `hook-use-state` (`[value, setValue]`), `jsx-handler-names` (`onClick={handleClick}`),
+  `jsx-pascal-case`, `jsx-boolean-value` (`<Switch checked />`) and `jsx-sort-props`: one naming and prop order across
+  the apps, so code reads the same everywhere and reordered props don't cause merge conflicts.
+
+### Imports
+
+- [simple-import-sort](https://github.com/lydell/eslint-plugin-simple-import-sort): sorted imports and exports, fixed
+  automatically, so diffs show real changes rather than reordering.
+- [eslint-plugin-import](https://github.com/import-js/eslint-plugin-import)'s `import/first`,
+  `import/newline-after-import` and `import/no-duplicates`: imports at the top, set apart from the code, and one
+  import per module.
+- [`no-restricted-imports`](https://eslint.org/docs/latest/rules/no-restricted-imports) bans barrel imports:
+  `@mui/material` and other `@mui/*` roots, and the roots and category barrels of `@forest/ui` and `@forest/geomap` (e.g.
+  `@forest/ui/hooks`). A barrel loads every module it re-exports, which slows the dev server and tests and can bloat the
+  bundle; import from each module's own path instead (`@mui/material/Button`, `@forest/ui/hooks/useNoti`).
+- [`no-restricted-properties`](https://eslint.org/docs/latest/rules/no-restricted-properties) bans the prototype
+  helpers of the deprecated `@forest/ui/overrides`, e.g. `Object.merge` and `.toTitleCase()`, because changing built-ins
+  affects every library in the app. Each message names the plain function to call instead, from
+  `@forest/ui/utils/collections`, `@forest/ui/utils/numbers` or `@forest/ui/utils/strings` (see
+  [collections](/docs/forest-ui/utils/collections), [numbers](/docs/forest-ui/utils/numbers) and
+  [strings](/docs/forest-ui/utils/strings)).
+
+### Ignores
+
+[Global ignores](https://eslint.org/docs/latest/use/configure/ignore) for code the app doesn't own or write by hand:
+dependencies (`node_modules`), build output (`public`, `build`, `dist`, `coverage`, `target`, `.react-router`,
+`.next`), generated code (`gen`), and the forest-ui submodule (`imports`), which is linted in its own repository.
+
+## Options
+
+| Option              | Default                                    | Description                                                                |
+| ------------------- | ------------------------------------------ | -------------------------------------------------------------------------- |
+| `files`             | `["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"]` | Files the rules apply to.                                                  |
+| `ignores`           | `[]`                                       | Folders and files to ignore, added to the default ignores.                 |
+| `restrictedImports` | `[]`                                       | Imports to ban, as `{ regex, message }`, added to the default barrel bans. |
+| `reactVersion`      | `"detect"`                                 | React version for eslint-plugin-react; `"detect"` reads the installed one. |
+
+The defaults are exported too, as `defaultIgnores` and `defaultRestrictedImports`.

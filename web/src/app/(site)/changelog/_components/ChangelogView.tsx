@@ -40,6 +40,7 @@ type ChangeType = (typeof changeTypes)[number]["id"] | "other";
 const changeScopes = [
   { id: "forest-ui", label: "forest-ui" },
   { id: "forest-geomap", label: "forest-geomap" },
+  { id: "forest-config", label: "forest-config" },
   { id: "forest-ui-claude", label: "forest-ui-claude" },
   { id: "web", label: "web" },
   { id: "other", label: "Other" },

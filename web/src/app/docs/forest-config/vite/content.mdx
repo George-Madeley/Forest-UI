@@ -1,0 +1,111 @@
+# Vite
+
+`forestUi()` is a [Vite plugin](https://vite.dev/guide/using-plugins) with the setup the apps repeat, so each app's
+`vite.config.ts` only lists what differs. New to Vite? Start with its [guide](https://vite.dev/guide/) and
+[config reference](https://vite.dev/config/). Add it beside your framework's plugin:
+
+```bash
+yarn add -D vite
+```
+
+```typescript
+// vite.config.ts
+import forestUi from "@forest/config/vite";
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { z } from "zod";
+
+export default defineConfig({
+  plugins: [
+    reactRouter(),
+    forestUi({
+      source: "imports/forest-ui",
+      baseEnv: "VITE_PROXY_PATH",
+      proxy: {
+        "/api": { env: "GRPC_PROXY_ADDRESS", default: "http://localhost:8080" },
+      },
+      env: z.object({ VITE_PROXY_PATH: z.string().optional() }),
+      appVersion: true,
+      gzip: true,
+    }),
+  ],
+});
+```
+
+From a submodule, import `./imports/forest-ui/packages/forest-config/src/vite/index.ts` instead.
+
+## Options
+
+| Option       | Default | Description                                                                                                                          |
+| ------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`     |         | Path of an forest-ui checkout (e.g. a submodule), relative to the Vite root. Leave it out when the libraries are installed from npm. |
+| `dedupe`     | `true`  | Resolve one copy of React, React Router, Emotion, MUI and the other context-holding peers, which a checkout would duplicate.         |
+| `baseEnv`    |         | Env variable holding the app's base path. Its value must start and end with `/`; an unset variable leaves the base as it is.         |
+| `proxy`      | `{}`    | Dev server proxies by path: a URL, or `{ env, default }` to read it from an env variable.                                            |
+| `env`        |         | A [Standard Schema](https://standardschema.dev) (e.g. a zod object) the env variables must match.                                    |
+| `appVersion` | `false` | Define the global `APP_VERSION` from a `package.json`: `true` for the root's own, or a path relative to the Vite root.               |
+| `gzip`       | `false` | Write a `.gz` copy of every matching build file: `true` for the default file types, or a regular expression.                         |
+
+## Source
+
+With `source`, `@forest/ui` and `@forest/geomap` resolve to the checkout's `packages/forest-ui/src` and `packages/forest-geomap/src`,
+so changes show without a build ([`resolve.alias`](https://vite.dev/config/shared-options#resolve-alias)), and
+`@forest/ui/overrides` to its `utils/overrides`. Vite
+doesn't pre-bundle them ([`optimizeDeps.exclude`](https://vite.dev/config/dep-optimization-options#optimizedeps-exclude)),
+since pre-bundled code wouldn't update as the sources change, and the dev server may read files from the checkout
+([`server.fs.allow`](https://vite.dev/config/server-options#server-fs-allow)), which sits outside the app's root, as
+well as the app's workspace. Keep
+the matching `paths` in your tsconfig (see the [Forest UI installation](/docs/forest-ui/getting-started/Installation)).
+
+## Dedupe
+
+`dedupe` ([`resolve.dedupe`](https://vite.dev/config/shared-options#resolve-dedupe)) resolves React, React DOM, React
+Router, Emotion, MUI, TanStack Query, notistack, Leaflet and React Leaflet from the app's own `node_modules`. Sources
+imported from a checkout would otherwise load the checkout's copies: two copies of React fail with "Invalid hook call",
+and components from a second copy of a package that holds a context (Emotion, MUI, TanStack Query, notistack, React
+Leaflet) don't see the app's provider. The list is exported as `dedupedPackages`.
+
+## Base path
+
+`baseEnv` sets [`base`](https://vite.dev/config/shared-options#base) from an env variable, so the same code can be
+served at `/` in development and under a sub-path (e.g. behind a reverse proxy) in a deployment. A value that doesn't
+start and end with `/` stops the build, rather than producing broken asset URLs.
+
+## Env
+
+The plugin loads every env variable (see [env variables and modes](https://vite.dev/guide/env-and-mode)) for the mode, not only the `VITE_` ones, from the Vite root (or `envDir`; with `envDir: false`, from `process.env`). With
+`env`, the dev server and build stop with a list of the issues when they don't match the schema, so a missing or
+mistyped variable fails at start-up rather than as `undefined` at run time. Any library that
+implements Standard Schema works, e.g. zod, valibot or arktype.
+
+## Proxy
+
+`proxy` sets [`server.proxy`](https://vite.dev/config/server-options#server-proxy): the dev server forwards those paths
+to the backend, so the app calls its API on its own origin, as it does when deployed, without CORS. Reading the target
+from an env variable lets each developer point at their own backend without editing the config. A proxy whose variable
+is unset and has no `default` is left out. Each proxy forwards WebSockets too (for streams), keeps the original `Host`
+header and accepts self-signed certificates, which development backends often use.
+
+## App version
+
+`appVersion` defines ([`define`](https://vite.dev/config/shared-options#define)) `APP_VERSION` as the `version` field
+of the `package.json`, so the app can show the version it was built from without keeping a copy in step by hand. Declare it for TypeScript by adding the
+plugin's client types to your tsconfig:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["vite/client", "@forest/config/vite/client"]
+  }
+}
+```
+
+From a submodule, list `./imports/forest-ui/packages/forest-config/src/vite/client.d.ts` in `include` instead.
+
+## Gzip
+
+`gzip: true` compresses scripts, styles, HTML, SVG, JSON, icons, text and source maps (`.js`, `.mjs`, `.css`, `.html`,
+`.svg`, `.json`, `.ico`, `.txt` and `.map`) after the build, at the highest level, for servers that serve precompressed
+files (e.g. nginx's [`gzip_static`](https://nginx.org/en/docs/http/ngx_http_gzip_static_module.html)). Compressing once
+at build time costs the server no CPU per request, and allows a higher level than on-the-fly compression would. The
+originals are kept for clients that don't accept gzip.

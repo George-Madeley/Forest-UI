@@ -1,0 +1,75 @@
+# TypeScript
+
+Two base tsconfig files: `app` for code bundled for the browser, and `node` for scripts and config files Node runs.
+New to tsconfig files? See the [TypeScript handbook's tsconfig page](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)
+and the [TSConfig reference](https://www.typescriptlang.org/tsconfig/). Extend one and add your own paths, `include`
+and overrides:
+
+```json
+{
+  "extends": "@forest/config/tsconfig/app",
+  "compilerOptions": {
+    "paths": { "~/*": ["./src/*"] }
+  },
+  "include": ["src"]
+}
+```
+
+From a submodule, extend `./imports/forest-ui/packages/forest-config/src/tsconfig/app.json` (or `node.json`).
+
+## Both files
+
+### Type checking
+
+- [`strict`](https://www.typescriptlang.org/tsconfig/#strict): every strict check, including `strictNullChecks`, so
+  `null` and `undefined` must be handled before use. [`noImplicitAny`](https://www.typescriptlang.org/tsconfig/#noImplicitAny)
+  is part of it, and listed too so it stays on if `strict` is turned off.
+- [`noUnusedLocals`](https://www.typescriptlang.org/tsconfig/#noUnusedLocals) and
+  [`noUnusedParameters`](https://www.typescriptlang.org/tsconfig/#noUnusedParameters): dead code fails the type check
+  rather than piling up. Prefix a parameter with `_` to keep it.
+- [`noFallthroughCasesInSwitch`](https://www.typescriptlang.org/tsconfig/#noFallthroughCasesInSwitch): a `case` that
+  forgets its `break` or `return` is an error.
+
+### Output and modules
+
+- [`target`](https://www.typescriptlang.org/tsconfig/#target) and [`lib`](https://www.typescriptlang.org/tsconfig/#lib)
+  `ES2023`: the syntax and built-ins (e.g. `Array.prototype.findLast`, `toSorted`) of the browsers and Node versions
+  the apps support, without down-levelling.
+- [`moduleDetection: "force"`](https://www.typescriptlang.org/tsconfig/#moduleDetection): every file is a module, so a
+  file without imports can't leak its declarations into the global scope.
+- [`noEmit`](https://www.typescriptlang.org/tsconfig/#noEmit) with
+  [`allowImportingTsExtensions`](https://www.typescriptlang.org/tsconfig/#allowImportingTsExtensions): TypeScript only
+  type-checks, because the bundler or Node emits the JavaScript. That allows imports ending in `.ts`, which Node's
+  type stripping requires.
+- [`skipLibCheck`](https://www.typescriptlang.org/tsconfig/#skipLibCheck): skips checking dependencies' `.d.ts` files,
+  which speeds up the type check and avoids errors in code the app doesn't own.
+- [`allowJs`](https://www.typescriptlang.org/tsconfig/#allowJs): JavaScript files can be imported while code moves to
+  TypeScript.
+- [`esModuleInterop`](https://www.typescriptlang.org/tsconfig/#esModuleInterop): default imports of CommonJS packages
+  work as the bundler and Node resolve them.
+- [`resolveJsonModule`](https://www.typescriptlang.org/tsconfig/#resolveJsonModule): JSON files can be imported, typed.
+- [`forceConsistentCasingInFileNames`](https://www.typescriptlang.org/tsconfig/#forceConsistentCasingInFileNames): an
+  import whose casing differs from the file's fails everywhere, not only on Linux build servers, whose file systems
+  are case-sensitive.
+- [`useDefineForClassFields`](https://www.typescriptlang.org/tsconfig/#useDefineForClassFields): class fields follow the
+  JavaScript standard, as the bundler emits them.
+
+## app
+
+- [`module: "ESNext"`](https://www.typescriptlang.org/tsconfig/#module) with
+  [`moduleResolution: "bundler"`](https://www.typescriptlang.org/tsconfig/#moduleResolution): resolves imports as Vite
+  does, including package `exports` and imports without extensions.
+- [`isolatedModules`](https://www.typescriptlang.org/tsconfig/#isolatedModules): reports code a bundler compiling one
+  file at a time (esbuild, SWC) can't handle, such as re-exporting a type without `export type`.
+- [`jsx: "react-jsx"`](https://www.typescriptlang.org/tsconfig/#jsx): the automatic JSX runtime, so files needn't import
+  React.
+- Lib adds `DOM` and `DOM.Iterable`: the browser's APIs.
+- [`types`](https://www.typescriptlang.org/tsconfig/#types) `["vite/client"]`: types of `import.meta.env` and asset
+  imports. To also declare `APP_VERSION`, add `"@forest/config/vite/client"` (see
+  [Vite](/docs/forest-config/vite#app-version)); `types` replaces the base list, so repeat `vite/client`.
+
+## node
+
+- `module` and `moduleResolution` `"nodenext"`: resolves imports as Node does, so the type check fails on imports Node
+  would reject at run time, e.g. a relative import without its extension in an ES module.
+- `types: ["node"]`, which needs `@types/node`: the types of Node's built-in modules and globals.

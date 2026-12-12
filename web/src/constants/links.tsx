@@ -5,6 +5,7 @@ import HistoryIcon from "@mui/icons-material/History";
 import type { Route } from "next";
 import { ReactNode } from "react";
 
+import ConfigIcon from "~/components/icons/ConfigIcon";
 import GeoMapIcon from "~/components/icons/GeoMapIcon";
 import UiIcon from "~/components/icons/UiIcon";
 
@@ -32,7 +33,7 @@ export const FOREST_UI_REPO_ISSUES_LINK = `${GITHUB_LINK}/issues`;
 /**
  * Libraries with their own docs dashboard.
  */
-export type DocsLibraryId = "ui" | "geomap";
+export type DocsLibraryId = "ui" | "geomap" | "config";
 
 /**
  * A library listed in the docs library switcher.
@@ -68,6 +69,13 @@ export const docsLinks: DocsLink[] = [
     description: "Interactive Leaflet maps themed with MUI.",
     icon: <GeoMapIcon />,
     href: "/docs/forest-geomap",
+  },
+  {
+    id: "config",
+    title: "Forest Config",
+    description: "Shared lint, format, build and test presets.",
+    icon: <ConfigIcon />,
+    href: "/docs/forest-config",
   },
 ];
 

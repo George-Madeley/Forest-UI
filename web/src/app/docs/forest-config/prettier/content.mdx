@@ -1,0 +1,37 @@
+# Prettier
+
+The shared Prettier options, so every app formats code the same way and diffs only show real changes. New to Prettier?
+Start with its [installation guide](https://prettier.io/docs/install) and [option
+philosophy](https://prettier.io/docs/option-philosophy).
+
+Reference them from your `package.json`:
+
+```json
+{
+  "prettier": "@forest/config/prettier"
+}
+```
+
+or, to add options of your own, re-export them from a config file:
+
+```typescript
+// prettier.config.ts
+import forestPrettier from "@forest/config/prettier";
+
+export default { ...forestPrettier, proseWrap: "always" };
+```
+
+From a submodule, import `./imports/forest-ui/packages/forest-config/src/prettier/index.ts` in the config file.
+
+## Options
+
+| Option                                                              | Value   | Why                                                                                                                                               |
+| ------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`trailingComma`](https://prettier.io/docs/options#trailing-commas) | `"es5"` | Commas after the last item of arrays and objects, so adding an item changes one line, not two. Not after function parameters, which `"all"` adds. |
+| [`tabWidth`](https://prettier.io/docs/options#tab-width)            | `2`     | The common width in JavaScript and TypeScript, which keeps nested JSX readable.                                                                   |
+| [`useTabs`](https://prettier.io/docs/options#tabs)                  | `false` | Spaces look the same in every editor, diff and code review tool.                                                                                  |
+| [`singleQuote`](https://prettier.io/docs/options#quotes)            | `false` | Double quotes match JSX attributes and JSON, so one style covers every file.                                                                      |
+| [`printWidth`](https://prettier.io/docs/options#print-width)        | `80`    | Prettier's default: short lines read well side by side in diffs and split editors.                                                                |
+| [`endOfLine`](https://prettier.io/docs/options#end-of-line)         | `"lf"`  | Files checked out or saved on Windows keep LF endings, so they don't show as fully changed in Git with CRLF.                                      |
+
+Git and every tool the apps use handle LF on Windows too.
