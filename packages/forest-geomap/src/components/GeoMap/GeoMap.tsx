@@ -379,7 +379,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
  * and control components. Shares state with the nearest `GeoMapProvider`, or
  * creates its own if there is none.
  *
- * Requires `leaflet/dist/leaflet.css` to be imported by the app, and must only
+ * Requires Leaflet's stylesheet (`@forest/geomap/styles/leaflet`), and must only
  * render on the client because Leaflet accesses `window` on import.
  */
 const GeoMap = forwardRef<HTMLDivElement, GeoMapProps>(

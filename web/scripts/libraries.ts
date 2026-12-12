@@ -151,6 +151,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/GeoMapFocusControl",
           "hooks/useGeoMapUserLocation",
         ],
+        "/docs/forest-geomap/getting-started/Installation": ["styles/leaflet"],
         "/docs/forest-geomap/layers": [
           "components/GeoMapLayerControl",
           "components/GeoMapLoadingIndicator",

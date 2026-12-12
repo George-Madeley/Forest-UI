@@ -80,6 +80,11 @@
       "import": "./dist/esm/providers/*/index.mjs",
       "require": "./dist/cjs/providers/*/index.cjs"
     },
+    "./styles/*": {
+      "types": "./dist/types/styles/*/index.d.ts",
+      "import": "./dist/esm/styles/*/index.mjs",
+      "require": "./dist/cjs/styles/*/index.cjs"
+    },
     "./utils": {
       "types": "./dist/types/utils/index.d.ts",
       "import": "./dist/esm/utils/index.mjs",
@@ -137,7 +142,9 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/styles/leaflet/index.*"
+  ],
   "type": "module",
   "types": "./dist/types/index.d.ts",
   "version": "2.1.0"

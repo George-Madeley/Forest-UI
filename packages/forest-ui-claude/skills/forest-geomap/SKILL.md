@@ -24,7 +24,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
 - Peers: `leaflet`, `react-leaflet` (and `@types/leaflet` as a dev dependency). Vector layers also need
   `protomaps-leaflet`; skip it for raster, WMS and WMTS layers only.
-- Import Leaflet's stylesheet once, in the root layout or entry file: `import "leaflet/dist/leaflet.css";`.
+- Import Leaflet's stylesheet once, in the root layout or entry file: `import "@forest/geomap/styles/leaflet";`.
 - Leaflet reads `window` as soon as it is imported, so maps render in the browser only. Single-page apps need
   nothing extra. With Next.js, or React Router with server rendering, load the component that contains the map
   on the client only:
@@ -41,7 +41,8 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   functions use IndexedDB, so call them in the browser.
 - Every map element (layers, shapes, devices, controls) renders inside a `GeoMap`. Read or drive the map state
   with `useGeoMap` (`@forest/geomap/hooks/useGeoMap`).
-- `@forest/geomap` has no side effects, so importing from the package root is tree-shaken, but folder paths such as
+- `@forest/geomap` has no side effects apart from `@forest/geomap/styles/leaflet`, so importing from the package root is
+  tree-shaken, but folder paths such as
   `@forest/geomap/hooks/useGeoMap` are still preferred.
 
 ## Theme
