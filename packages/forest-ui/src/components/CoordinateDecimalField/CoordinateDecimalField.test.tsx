@@ -191,6 +191,26 @@ describe("CoordinateDecimalField", () => {
       "mine"
     );
   });
+
+  it("keeps its own value without value, starting from defaultValue", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    renderWithProviders(
+      <CoordinateDecimalField
+        defaultValue={{ degrees: 12.5, cardinal: "S" }}
+        direction="lat"
+        label="Coordinate"
+        onChange={onChange}
+      />
+    );
+    expect(input()).toHaveValue("-12.5");
+
+    await userEvent.clear(input());
+    await userEvent.type(input(), "4");
+
+    expect(input()).toHaveValue("4");
+    expect(onChange).toHaveBeenLastCalledWith({ degrees: 4, cardinal: "N" });
+  });
 });
 
 describe("CoordinateDecimalField accessibility", () => {

@@ -11,22 +11,24 @@ import UsageExample from "./_examples/CoordinateField-usage?example";
   overridePath="/components/CoordinateField/coordinateFieldOverrides"
 />
 
-`CoordinateField` is a controlled input for latitude and longitude values. It supports three coordinate representations:
+`CoordinateField` is an input for latitude and longitude values. It supports three coordinate representations:
 `Decimal`, `DDM` (degrees + decimal minutes), and `DMS` (degrees + minutes + seconds).
 
 ## API
 
 ### Usage
 
-To use the `CoordinateField`, you must provide a `direction` prop (`lat` or `lng`) and a controlled `value` with an
-`onChange` callback. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
+To use the `CoordinateField`, provide a `direction` prop (`lat` or `lng`), and either a `value` with an `onChange`
+callback to control it, or a `defaultValue` to let the field keep its own value, starting there (`0°` north or east
+without one). `onChange` reports every change in both cases. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
 root element, and `CoordinateFieldProps` is exported for typing wrappers.
 
 <UsageExample />
 
-<Alert severity="warning" title="Controlled Components">
-  `CoordinateField` is fully controlled. You must provide both a `value` and an
-  `onChange` handler.
+<Alert severity="info" title="Controlled and uncontrolled">
+  The field is controlled when `value` is set. Pick one mode for its lifetime: a
+  field that starts uncontrolled ignores a later `value`. `value` or
+  `defaultValue` must have the shape of `format`.
 </Alert>
 
 ### Formats

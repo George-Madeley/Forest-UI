@@ -4,6 +4,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { useControlled } from "@mui/material/utils";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
 import { Ddm, isCardinalNegative } from "../../utils/coordinates";
@@ -14,22 +15,29 @@ import coordinateDdmFieldClasses from "./coordinateDdmFieldClasses";
  */
 export interface CoordinateDdmFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value"
+  "onChange" | "value" | "defaultValue"
 > {
   /**
    * The coordinate direction.
    */
   direction: "lat" | "lng";
   /**
-   * Controlled DDM value.
+   * The value, when controlled with `onChange`. Leave it out to let the field
+   * keep its own value, starting from `defaultValue`.
    */
-  value: Ddm;
+  value?: Ddm;
+  /**
+   * The starting value while uncontrolled.
+   *
+   * @defaultValue 0° north or east
+   */
+  defaultValue?: Ddm;
   /**
    * Callback fired when the user changes the value.
    *
    * @param value - Updated DDM coordinate value.
    */
-  onChange: (value: Ddm) => void;
+  onChange?: (value: Ddm) => void;
   /**
    * Has no effect; the field always renders separate degree and minute
    * inputs.
@@ -95,8 +103,9 @@ export const CoordinateDdmField = forwardRef<
   /** Remaining `TextField` props are forwarded to every subfield. */
   const {
     direction,
-    value,
-    onChange,
+    value: valueProp,
+    defaultValue,
+    onChange: onChangeProp,
     spacing,
     onBlur,
     helperText,
@@ -105,6 +114,27 @@ export const CoordinateDdmField = forwardRef<
     split,
     ...textFieldProps
   } = props;
+
+  /** The value: `value` when controlled, else the field's own. */
+  const [value, setValue] = useControlled<Ddm>({
+    controlled: valueProp,
+    default: defaultValue ?? {
+      degrees: 0,
+      minutes: 0,
+      cardinal: direction === "lat" ? "N" : "E",
+    },
+    name: "CoordinateDdmField",
+  });
+
+  /**
+   * Keeps an uncontrolled value and reports the change.
+   *
+   * @param next - The new value.
+   */
+  const onChange = (next: Ddm) => {
+    setValue(next);
+    onChangeProp?.(next);
+  };
 
   /** The input class plus the consumer's `className`, for each subfield. */
   const inputClassName = [

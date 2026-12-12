@@ -2,6 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { useControlled } from "@mui/material/utils";
 import {
   ChangeEvent,
   FocusEvent,
@@ -22,22 +23,29 @@ import coordinateDecimalFieldClasses from "./coordinateDecimalFieldClasses";
  */
 export interface CoordinateDecimalFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value"
+  "onChange" | "value" | "defaultValue"
 > {
   /**
    * The coordinate direction.
    */
   direction: "lat" | "lng";
   /**
-   * The controlled decimal value.
+   * The value, when controlled with `onChange`. Leave it out to let the field
+   * keep its own value, starting from `defaultValue`.
    */
-  value: Decimal;
+  value?: Decimal;
+  /**
+   * The starting value while uncontrolled.
+   *
+   * @defaultValue 0° north or east
+   */
+  defaultValue?: Decimal;
   /**
    * Callback fired when the user changes the value.
    *
    * @param value - The updated decimal coordinate value.
    */
-  onChange: (value: Decimal) => void;
+  onChange?: (value: Decimal) => void;
 }
 
 /**
@@ -70,13 +78,34 @@ export const CoordinateDecimalField = forwardRef<
   /** `onBlur` is chained after the text reset; the rest go to the TextField. */
   const {
     direction,
-    value,
-    onChange,
+    value: valueProp,
+    defaultValue,
+    onChange: onChangeProp,
     onBlur,
     className,
     slotProps,
     ...textFieldProps
   } = props;
+
+  /** The value: `value` when controlled, else the field's own. */
+  const [value, setValue] = useControlled<Decimal>({
+    controlled: valueProp,
+    default: defaultValue ?? {
+      degrees: 0,
+      cardinal: direction === "lat" ? "N" : "E",
+    },
+    name: "CoordinateDecimalField",
+  });
+
+  /**
+   * Keeps an uncontrolled value and reports the change.
+   *
+   * @param next - The new value.
+   */
+  const onChange = (next: Decimal) => {
+    setValue(next);
+    onChangeProp?.(next);
+  };
 
   /** The consumer's `htmlInput` slot props, when given as an object. */
   const htmlInputProps =

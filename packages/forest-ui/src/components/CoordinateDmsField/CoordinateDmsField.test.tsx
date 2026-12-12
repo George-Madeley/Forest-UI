@@ -355,6 +355,25 @@ describe("CoordinateDmsField", () => {
     expect(field("Minutes")).toHaveAttribute("id", "spot-minutes");
     expect(field("Seconds")).toHaveAttribute("id", "spot-seconds");
   });
+
+  it("keeps its own value without value, starting from defaultValue", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    renderWithProviders(
+      <CoordinateDmsField
+        defaultValue={north}
+        direction="lat"
+        onChange={onChange}
+      />
+    );
+    expect(field("Degrees")).toHaveValue("10");
+
+    await userEvent.clear(field("Seconds"));
+    await userEvent.type(field("Seconds"), "30");
+
+    expect(field("Seconds")).toHaveValue("30");
+    expect(onChange).toHaveBeenLastCalledWith({ ...north, seconds: 30 });
+  });
 });
 
 describe("CoordinateDmsField accessibility", () => {

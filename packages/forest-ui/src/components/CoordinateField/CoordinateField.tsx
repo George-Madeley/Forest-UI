@@ -24,7 +24,7 @@ import coordinateFieldClasses from "./coordinateFieldClasses";
  */
 export interface CoordinateFieldProps<
   Format extends CoordinateFormat,
-> extends Omit<TextFieldProps, "onChange" | "value" | "ref"> {
+> extends Omit<TextFieldProps, "onChange" | "value" | "defaultValue" | "ref"> {
   /**
    * The target coordinate format.
    */
@@ -34,15 +34,22 @@ export interface CoordinateFieldProps<
    */
   direction: "lat" | "lng";
   /**
-   * The controlled value for the selected format.
+   * The value in the selected format, when controlled with `onChange`. Leave
+   * it out to let the field keep its own value, starting from `defaultValue`.
    */
-  value: CoordinateFormatType<Format>;
+  value?: CoordinateFormatType<Format>;
+  /**
+   * The starting value in the selected format while uncontrolled.
+   *
+   * @defaultValue 0° north or east
+   */
+  defaultValue?: CoordinateFormatType<Format>;
   /**
    * Callback fired when the value changes.
    *
    * @param value - The updated value in the selected format.
    */
-  onChange: (value: CoordinateFormatType<Format>) => void;
+  onChange?: (value: CoordinateFormatType<Format>) => void;
   /**
    * Vertical/horizontal spacing between split inputs when applicable.
    */
@@ -95,6 +102,8 @@ export function CoordinateField<Format extends CoordinateFormat>(
     // eslint-disable-next-line react/prop-types
     value,
     // eslint-disable-next-line react/prop-types
+    defaultValue,
+    // eslint-disable-next-line react/prop-types
     onChange,
     // eslint-disable-next-line react/prop-types
     spacing,
@@ -103,53 +112,59 @@ export function CoordinateField<Format extends CoordinateFormat>(
     ...textFieldProps
   } = props;
 
+  /** The value whose shape must match `format`, if either is given. */
+  const shape = value ?? defaultValue;
+
   /**
    * The wrapper renders the correct concrete field based on the selected format.
    * This ensures the parent component can keep a single prop interface without
    * knowing the underlying coordinate representation.
    */
-  if (format === "DDM" && isDdm(value) && !isDms(value)) {
+  if (format === "DDM" && (!shape || (isDdm(shape) && !isDms(shape)))) {
     return (
       <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
         <CoordinateDdmField
           {...textFieldProps}
           autoComplete="off"
+          defaultValue={defaultValue as Ddm | undefined}
           direction={direction}
-          onChange={onChange as (value: Ddm) => void}
+          onChange={onChange as ((value: Ddm) => void) | undefined}
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
-          value={value}
+          value={value as Ddm | undefined}
         />
       </CoordinateFieldRoot>
     );
   }
 
-  if (format === "DMS" && isDms(value)) {
+  if (format === "DMS" && (!shape || isDms(shape))) {
     return (
       <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
         <CoordinateDmsField
           {...textFieldProps}
           autoComplete="off"
+          defaultValue={defaultValue as Dms | undefined}
           direction={direction}
-          onChange={onChange as (value: Dms) => void}
+          onChange={onChange as ((value: Dms) => void) | undefined}
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
-          value={value}
+          value={value as Dms | undefined}
         />
       </CoordinateFieldRoot>
     );
   }
 
-  if (format === "decimal" && isDecimal(value) && !isDdm(value)) {
+  if (format === "decimal" && (!shape || (isDecimal(shape) && !isDdm(shape)))) {
     return (
       <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
         <CoordinateDecimalField
           {...textFieldProps}
           autoComplete="off"
+          defaultValue={defaultValue as Decimal | undefined}
           direction={direction}
-          onChange={onChange as (value: Decimal) => void}
+          onChange={onChange as ((value: Decimal) => void) | undefined}
           sx={{ ...textFieldProps.sx }}
-          value={value}
+          value={value as Decimal | undefined}
         />
       </CoordinateFieldRoot>
     );

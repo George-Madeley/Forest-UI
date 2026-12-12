@@ -12,7 +12,7 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { ChangeEvent, forwardRef, useImperativeHandle } from "react";
+import { ChangeEvent, forwardRef, useImperativeHandle, useState } from "react";
 import {
   CountryIso2,
   defaultCountries,
@@ -32,18 +32,26 @@ import phoneFieldClasses, { phoneFieldName } from "./phoneFieldClasses";
  */
 export interface PhoneFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value"
+  "onChange" | "value" | "defaultValue"
 > {
   /**
    * The on change callback.
    * @param value - The entered phone number, in E.164 format, or an empty
    * string if the field has been cleared.
    */
-  onChange: (value: string) => void;
+  onChange?: (value: string) => void;
   /**
-   * The controlled value.
+   * The value, in E.164 format, when controlled with `onChange`. Passing the
+   * prop at all, even as `undefined`, controls the field; leave it out to let
+   * the field keep its own value, starting from `defaultValue`.
    */
-  value: string | undefined;
+  value?: string | undefined;
+  /**
+   * The starting value, in E.164 format, while uncontrolled.
+   *
+   * @defaultValue ""
+   */
+  defaultValue?: string;
   /**
    * The default selected country.
    * @default "us"
@@ -130,6 +138,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
     /** PhoneField-only props; `textFieldProps` is forwarded to the `TextField`. */
     const {
       value,
+      defaultValue = "",
       onChange,
       src,
       disableDialCodePrefill = true,
@@ -138,6 +147,15 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       slotProps,
       ...textFieldProps
     } = props;
+
+    /**
+     * Whether `value` controls the field, fixed at mount. A form library may
+     * pass `undefined` before it has a value, so the prop's presence decides.
+     */
+    // eslint-disable-next-line react/hook-use-state -- never changes
+    const [controlled] = useState(() => "value" in inProps);
+    /** The value while uncontrolled. */
+    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
 
     /** Formatted input state and country selection from `usePhoneInput`. */
     const {
@@ -148,7 +166,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       setCountry,
     } = usePhoneInput({
       defaultCountry,
-      value: value,
+      value: controlled ? value : uncontrolledValue,
       countries: defaultCountries,
       // Prevents the library from auto-inserting the default/selected
       // country's dial code (e.g. "+1") when `value` is empty. Without
@@ -161,7 +179,10 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
        *
        * @param data - Phone data emitted by `usePhoneInput`.
        */
-      onChange: (data) => onChange(data.phone),
+      onChange: (data) => {
+        if (!controlled) setUncontrolledValue(data.phone);
+        onChange?.(data.phone);
+      },
     });
 
     useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(

@@ -351,6 +351,29 @@ describe("CoordinateDdmField", () => {
     expect(degrees()).toHaveAttribute("id", "spot-degrees");
     expect(minutes()).toHaveAttribute("id", "spot-minutes");
   });
+
+  it("keeps its own value without value, starting from defaultValue", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    renderWithProviders(
+      <CoordinateDdmField
+        defaultValue={{ degrees: 12, minutes: 3, cardinal: "S" }}
+        direction="lat"
+        onChange={onChange}
+      />
+    );
+    expect(degrees()).toHaveValue("-12");
+
+    await userEvent.clear(minutes());
+    await userEvent.type(minutes(), "7");
+
+    expect(minutes()).toHaveValue("7");
+    expect(onChange).toHaveBeenLastCalledWith({
+      degrees: 12,
+      minutes: 7,
+      cardinal: "S",
+    });
+  });
 });
 
 describe("CoordinateDdmField accessibility", () => {

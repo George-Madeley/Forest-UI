@@ -189,6 +189,24 @@ describe("CoordinateField", () => {
       "DDM" | undefined
     >();
   });
+
+  it("renders the format's field without a value", () => {
+    renderWithProviders(<CoordinateField direction="lat" format="DDM" />);
+
+    expect(screen.getByLabelText("Degrees")).toHaveValue("0");
+  });
+
+  it("checks defaultValue against the format", () => {
+    renderWithProviders(
+      <CoordinateField
+        defaultValue={{ degrees: 3, minutes: 4.5, cardinal: "W" }}
+        direction="lng"
+        format="DDM"
+      />
+    );
+
+    expect(screen.getByLabelText("Degrees")).toHaveValue("-3");
+  });
 });
 
 describe("CoordinateField accessibility", () => {
