@@ -10,7 +10,9 @@ import { ReactNode, Ref } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
+import { mergeClasses } from "../../utils/classes";
 import confirmDialogClasses, {
+  ConfirmDialogClasses,
   ConfirmDialogClassKey,
   confirmDialogName,
 } from "./confirmDialogClasses";
@@ -65,8 +67,12 @@ export interface ConfirmDialogProps
     DialogProps<ConfirmDialogPayload, boolean>,
     Omit<
       MuiDialogProps,
-      "open" | "onClose" | "container" | "children" | "ref"
+      "open" | "onClose" | "container" | "children" | "ref" | "classes"
     > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ConfirmDialogClasses>;
   /**
    * Ref to the root of the dialog.
    */
@@ -131,8 +137,17 @@ const ConfirmDialogOkButton = styled(Button, {
  */
 export default function ConfirmDialog(props: ConfirmDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container, payload, className, ...dialogProps } =
-    props;
+  const {
+    open,
+    onClose,
+    container,
+    payload,
+    className,
+    classes: classesProp,
+    ...dialogProps
+  } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(confirmDialogClasses, classesProp);
   /** The payload, with the theme's defaults. */
   const {
     msg,
@@ -151,23 +166,19 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
       fullWidth
       maxWidth="xs"
       {...dialogProps}
-      className={[confirmDialogClasses.root, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       container={container}
       onClose={() => onClose(false)}
       open={open}
     >
-      <ConfirmDialogTitle className={confirmDialogClasses.title}>
-        {title}
-      </ConfirmDialogTitle>
-      <ConfirmDialogContent className={confirmDialogClasses.content}>
+      <ConfirmDialogTitle className={classes.title}>{title}</ConfirmDialogTitle>
+      <ConfirmDialogContent className={classes.content}>
         {msg}
       </ConfirmDialogContent>
-      <ConfirmDialogActions className={confirmDialogClasses.actions}>
+      <ConfirmDialogActions className={classes.actions}>
         <ConfirmDialogCancelButton
           autoFocus
-          className={confirmDialogClasses.cancelButton}
+          className={classes.cancelButton}
           disabled={!open}
           loading={cancelBtnLoading}
           onClick={handleCancelBtn}
@@ -175,7 +186,7 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
           {cancelText}
         </ConfirmDialogCancelButton>
         <ConfirmDialogOkButton
-          className={confirmDialogClasses.okButton}
+          className={classes.okButton}
           color={severity}
           disabled={!open}
           loading={okBtnLoading}

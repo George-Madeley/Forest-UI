@@ -14,7 +14,11 @@ import { useCallback, useId } from "react";
 
 import { Noti } from "../../contexts/notiContext";
 import useNoti from "../../hooks/useNoti";
-import notiDrawerClasses, { notiDrawerName } from "./notiDrawerClasses";
+import { mergeClasses } from "../../utils/classes";
+import notiDrawerClasses, {
+  NotiDrawerClasses,
+  notiDrawerName,
+} from "./notiDrawerClasses";
 
 /**
  * Noti drawer props.
@@ -22,8 +26,12 @@ import notiDrawerClasses, { notiDrawerName } from "./notiDrawerClasses";
  * Extends MUI {@link DrawerProps} and is intended to be used as the default
  * notification drawer UI rendered by `NotiProvider`.
  */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface NotiDrawerProps extends DrawerProps {}
+export interface NotiDrawerProps extends Omit<DrawerProps, "classes"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<NotiDrawerClasses>;
+}
 
 /**
  * Themed root wrapper for MUI's `Drawer`.
@@ -145,8 +153,12 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
     onClose,
     // eslint-disable-next-line react/prop-types
     slotProps,
+    // eslint-disable-next-line react/prop-types
+    classes: classesProp,
     ...drawerProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(notiDrawerClasses, classesProp);
   /** The consumer's `paper` slot props, as an object or a function. */
   // eslint-disable-next-line react/prop-types
   const paperSlotProps = slotProps?.paper;
@@ -182,7 +194,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
   return (
     <NotiDrawerRoot
       {...drawerProps}
-      className={[notiDrawerClasses.root, className].filter(Boolean).join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       onClose={onClose ?? (() => toggleDrawerOpen(false))}
       slotProps={{
         ...slotProps,
@@ -195,18 +207,18 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
             : { "aria-labelledby": titleId, ...paperSlotProps },
       }}
     >
-      <NotiDrawerContainer className={notiDrawerClasses.container} spacing={1}>
-        <NotiDrawerHeader className={notiDrawerClasses.header} direction="row">
+      <NotiDrawerContainer className={classes.container} spacing={1}>
+        <NotiDrawerHeader className={classes.header} direction="row">
           <IconButton
             aria-label="Close notifications"
-            className={notiDrawerClasses.closeButton}
+            className={classes.closeButton}
             onClick={() => toggleDrawerOpen(false)}
             sx={{ alignSelf: "start" }}
           >
             <CloseIcon />
           </IconButton>
           <Typography
-            className={notiDrawerClasses.title}
+            className={classes.title}
             id={titleId}
             sx={{ width: "100%", textAlign: "center" }}
             variant="h6"
@@ -219,7 +231,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
            */}
           <IconButton
             aria-hidden
-            className={notiDrawerClasses.titlePlaceholder}
+            className={classes.titlePlaceholder}
             sx={{ visibility: "hidden" }}
             tabIndex={-1}
           >
@@ -227,11 +239,11 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
           </IconButton>
         </NotiDrawerHeader>
 
-        <Divider className={notiDrawerClasses.dividerTop} />
+        <Divider className={classes.dividerTop} />
 
-        <NotiDrawerList className={notiDrawerClasses.list} spacing={1}>
+        <NotiDrawerList className={classes.list} spacing={1}>
           {committedNoti.length === 0 && (
-            <NotiDrawerEmpty className={notiDrawerClasses.empty}>
+            <NotiDrawerEmpty className={classes.empty}>
               No notifications
             </NotiDrawerEmpty>
           )}
@@ -242,7 +254,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
               <NotiDrawerItem
                 action={
                   <NotiDrawerItemActions
-                    className={notiDrawerClasses.itemActions}
+                    className={classes.itemActions}
                     direction="row"
                     spacing={1}
                   >
@@ -251,7 +263,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                       : noti.action}
                     <Button
                       aria-describedby={`${idPrefix}-${noti.key}`}
-                      className={notiDrawerClasses.itemCloseButton}
+                      className={classes.itemCloseButton}
                       color="inherit"
                       onClick={() => removeNoti(noti.key)}
                       size="small"
@@ -260,20 +272,20 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                     </Button>
                   </NotiDrawerItemActions>
                 }
-                className={notiDrawerClasses.item}
+                className={classes.item}
                 key={noti.key}
                 severity={noti.variant}
               >
-                <Stack className={notiDrawerClasses.itemBody}>
+                <Stack className={classes.itemBody}>
                   <Typography
-                    className={notiDrawerClasses.itemMessage}
+                    className={classes.itemMessage}
                     id={`${idPrefix}-${noti.key}`}
                     variant="body2"
                   >
                     {formatNoti(noti)}
                   </Typography>
                   <Typography
-                    className={notiDrawerClasses.itemTimestamp}
+                    className={classes.itemTimestamp}
                     sx={{ opacity: 0.8 }}
                     variant="caption"
                   >
@@ -284,10 +296,10 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
             ))}
         </NotiDrawerList>
 
-        <Divider className={notiDrawerClasses.dividerBottom} />
+        <Divider className={classes.dividerBottom} />
 
         <NotiDrawerClearButton
-          className={notiDrawerClasses.clearButton}
+          className={classes.clearButton}
           disabled={committedNoti.length === 0}
           onClick={() => removeNoti()}
           startIcon={<ClearAllIcon />}

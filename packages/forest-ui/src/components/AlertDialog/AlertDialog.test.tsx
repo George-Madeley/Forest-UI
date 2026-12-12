@@ -115,6 +115,25 @@ describe("AlertDialog", () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <AlertDialog
+        classes={{ root: "mine", title: "other" }}
+        container={undefined}
+        onClose={vi.fn(async () => {})}
+        open
+        payload={{ msg: "Saved" }}
+      />
+    );
+
+    expect(document.querySelector(`.${alertDialogClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${alertDialogClasses.title}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("AlertDialog theming", () => {

@@ -318,4 +318,22 @@ describe("IconStatus", () => {
 
     await expectNoA11yViolations();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <IconStatus
+        classes={{ root: "mine", heading: "other" }}
+        color="success"
+        heading="Online"
+        icon={icon}
+      />
+    );
+
+    expect(document.querySelector(`.${iconStatusClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${iconStatusClasses.heading}`)).toHaveClass(
+      "other"
+    );
+  });
 });

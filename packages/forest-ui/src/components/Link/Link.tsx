@@ -10,12 +10,17 @@ import {
 } from "react";
 
 import routerContext from "../../contexts/routerContext";
-import linkClasses, { linkName } from "./linkClasses";
+import { mergeClasses } from "../../utils/classes";
+import linkClasses, { LinkClasses, linkName } from "./linkClasses";
 
 /**
  * Props of {@link Link}.
  */
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<LinkClasses>;
   /**
    * "replace" will replace the history stack with the URL being navigated to
    * "push" will push the URL being navigated to as a new entry onto the history stack
@@ -43,7 +48,17 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     /** Props merged with the theme's default props for `ForestLink`. */
     const props = useThemeProps({ props: inProps, name: linkName });
     /** Link-specific props; `rest` is forwarded to the `<a>` element. */
-    const { children, href, onClick, history, className, ...rest } = props;
+    const {
+      children,
+      href,
+      onClick,
+      history,
+      className,
+      classes: classesProp,
+      ...rest
+    } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(linkClasses, classesProp);
     /** Router adapter from `RouterProvider`, or falsy when no router is provided. */
     const router = useContext(routerContext);
 
@@ -88,7 +103,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         href={href}
         ref={ref}
         {...rest}
-        className={[linkClasses.root, className].filter(Boolean).join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         onClick={handleLinkClick}
       >
         {children}

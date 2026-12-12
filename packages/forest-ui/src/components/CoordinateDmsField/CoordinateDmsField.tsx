@@ -7,16 +7,23 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { useControlled } from "@mui/material/utils";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import { Dms, isCardinalNegative } from "../../utils/coordinates";
-import coordinateDmsFieldClasses from "./coordinateDmsFieldClasses";
+import coordinateDmsFieldClasses, {
+  CoordinateDMSFieldClasses,
+} from "./coordinateDmsFieldClasses";
 
 /**
  * Props for the DMS coordinate field.
  */
 export interface CoordinateDmsFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value" | "defaultValue"
+  "onChange" | "value" | "defaultValue" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<CoordinateDMSFieldClasses>;
   /**
    * Direction of the coordinate.
    */
@@ -114,8 +121,11 @@ export const CoordinateDmsField = forwardRef<
     id,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the DOM
     split,
+    classes: classesProp,
     ...textFieldProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(coordinateDmsFieldClasses, classesProp);
 
   /** The value: `value` when controlled, else the field's own. */
   const [value, setValue] = useControlled<Dms>({
@@ -140,10 +150,7 @@ export const CoordinateDmsField = forwardRef<
   };
 
   /** The input class plus the consumer's `className`, for each subfield. */
-  const inputClassName = [
-    coordinateDmsFieldClasses.input,
-    textFieldProps.className,
-  ]
+  const inputClassName = [classes.input, textFieldProps.className]
     .filter(Boolean)
     .join(" ");
 
@@ -359,7 +366,7 @@ export const CoordinateDmsField = forwardRef<
 
   return (
     <CoordinateDmsFieldRoot
-      className={coordinateDmsFieldClasses.root}
+      className={classes.root}
       ownerState={{ spacing }}
       ref={ref}
     >

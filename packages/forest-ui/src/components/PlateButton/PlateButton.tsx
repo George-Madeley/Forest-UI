@@ -13,7 +13,11 @@ import { svgIconClasses } from "@mui/material/SvgIcon";
 import { forwardRef, useId, useState } from "react";
 
 import getMesh from "../../styles/getMesh";
-import plateButtonClasses, { plateButtonName } from "./plateButtonClasses";
+import { mergeClasses } from "../../utils/classes";
+import plateButtonClasses, {
+  PlateButtonClasses,
+  plateButtonName,
+} from "./plateButtonClasses";
 
 /**
  * A palette colour of `Button`.
@@ -31,8 +35,12 @@ type PlateButtonPaletteColor = Exclude<
  */
 export interface PlateButtonProps extends Omit<
   ButtonProps,
-  "color" | "startIcon" | "endIcon"
+  "color" | "startIcon" | "endIcon" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<PlateButtonClasses>;
   /**
    * Seed for the background mesh. If undefined, a random seed is picked once
    * per mount, so the mesh stays the same across re-renders. Any number
@@ -211,8 +219,11 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
       icon,
       color = "primary",
       className,
+      classes: classesProp,
       ...buttonProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(plateButtonClasses, classesProp);
     /** The button's id while loading, which names the loading indicator. */
     const loadingId = buttonProps.id ?? fallbackId;
 
@@ -226,9 +237,7 @@ export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
     return (
       <PlateButtonRoot
         {...buttonProps}
-        className={[plateButtonClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         id={buttonProps.loading ? loadingId : buttonProps.id}
         loadingIndicator={
           <CircularProgress

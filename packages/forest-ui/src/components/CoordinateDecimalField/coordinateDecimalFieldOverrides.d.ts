@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { CoordinateDecimalFieldProps } from "./CoordinateDecimalField";
+import { CoordinateDecimalFieldClassKey } from "./coordinateDecimalFieldClasses";
 
 /**
  * Internal theme type with the MUI component map removed.
@@ -16,7 +17,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestCoordinateDecimalField: "root" | "input";
+    ForestCoordinateDecimalField: CoordinateDecimalFieldClassKey;
   }
 
   interface ComponentsPropsList {

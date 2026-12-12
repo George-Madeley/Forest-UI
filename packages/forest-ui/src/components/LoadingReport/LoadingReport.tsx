@@ -4,8 +4,10 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import { HTMLAttributes, ReactNode, Ref } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import ReportCard, { ReportCardSeverity } from "../ReportCard";
 import loadingReportClasses, {
+  LoadingReportClasses,
   loadingReportName,
 } from "./loadingReportClasses";
 
@@ -17,6 +19,10 @@ export interface LoadingReportProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "title" | "children"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<LoadingReportClasses>;
   /**
    * The heading, which also labels the progress indicator.
    * @default "Loading"
@@ -106,12 +112,15 @@ export default function LoadingReport(inProps: LoadingReportProps) {
     fullPage = false,
     seed = 0,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   }: LoadingReportProps = useThemeProps({
     props: inProps,
     name: loadingReportName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(loadingReportClasses, classesProp);
   /** `value` rounded and kept within 0 to 100. */
   const progress =
     value === undefined
@@ -121,15 +130,13 @@ export default function LoadingReport(inProps: LoadingReportProps) {
   return (
     <LoadingReportRoot
       {...rootProps}
-      className={[loadingReportClasses.root, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       fullPage={fullPage}
       icon={
         <>
           <LoadingReportProgress
             aria-label={title}
-            className={loadingReportClasses.progress}
+            className={classes.progress}
             size={64}
             thickness={3}
             {...(progress === undefined
@@ -137,10 +144,7 @@ export default function LoadingReport(inProps: LoadingReportProps) {
               : { variant: "determinate", value: progress })}
           />
           {progress !== undefined && (
-            <LoadingReportValue
-              aria-hidden
-              className={loadingReportClasses.value}
-            >
+            <LoadingReportValue aria-hidden className={classes.value}>
               {progress}%
             </LoadingReportValue>
           )}

@@ -12,7 +12,9 @@ import { FormEvent, ReactNode, Ref, useId, useRef, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
+import { mergeClasses } from "../../utils/classes";
 import promptDialogClasses, {
+  PromptDialogClasses,
   PromptDialogClassKey,
   promptDialogName,
 } from "./promptDialogClasses";
@@ -87,8 +89,12 @@ export interface PromptDialogProps
     DialogProps<PromptDialogPayload, string | null>,
     Omit<
       MuiDialogProps,
-      "open" | "onClose" | "container" | "children" | "ref"
+      "open" | "onClose" | "container" | "children" | "ref" | "classes"
     > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<PromptDialogClasses>;
   /**
    * Ref to the root of the dialog.
    */
@@ -178,8 +184,17 @@ const PromptDialogOkButton = styled(Button, {
  */
 export default function PromptDialog(props: PromptDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container, payload, className, ...dialogProps } =
-    props;
+  const {
+    open,
+    onClose,
+    container,
+    payload,
+    className,
+    classes: classesProp,
+    ...dialogProps
+  } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(promptDialogClasses, classesProp);
   /** The payload, with the theme's defaults. */
   const {
     msg,
@@ -249,33 +264,22 @@ export default function PromptDialog(props: PromptDialogProps) {
       fullWidth
       maxWidth="xs"
       {...dialogProps}
-      className={[promptDialogClasses.root, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       container={container}
       onClose={() => {
         if (!loading) void onClose(null);
       }}
       open={open}
     >
-      <PromptDialogForm
-        aria-busy={loading}
-        className={promptDialogClasses.form}
-        onSubmit={handleSubmit}
-      >
-        <PromptDialogTitle className={promptDialogClasses.title}>
-          {title}
-        </PromptDialogTitle>
-        <PromptDialogContent className={promptDialogClasses.content}>
-          <PromptDialogMessage
-            className={promptDialogClasses.message}
-            id={`${id}-message`}
-          >
+      <PromptDialogForm aria-busy={loading} className={classes.form} onSubmit={handleSubmit}>
+        <PromptDialogTitle className={classes.title}>{title}</PromptDialogTitle>
+        <PromptDialogContent className={classes.content}>
+          <PromptDialogMessage className={classes.message} id={`${id}-message`}>
             {msg}
           </PromptDialogMessage>
           <PromptDialogField
             autoFocus
-            className={promptDialogClasses.field}
+            className={classes.field}
             error={touched && error !== null}
             fullWidth
             helperText={touched ? error : null}
@@ -299,9 +303,9 @@ export default function PromptDialog(props: PromptDialogProps) {
             variant="standard"
           />
         </PromptDialogContent>
-        <PromptDialogActions className={promptDialogClasses.actions}>
+        <PromptDialogActions className={classes.actions}>
           <PromptDialogCancelButton
-            className={promptDialogClasses.cancelButton}
+            className={classes.cancelButton}
             disabled={!open || loading}
             loading={cancelBtnLoading}
             onClick={handleCancelBtn}
@@ -309,7 +313,7 @@ export default function PromptDialog(props: PromptDialogProps) {
             {cancelText}
           </PromptDialogCancelButton>
           <PromptDialogOkButton
-            className={promptDialogClasses.okButton}
+            className={classes.okButton}
             disabled={!open || (touched && error !== null)}
             loading={loading}
             type="submit"

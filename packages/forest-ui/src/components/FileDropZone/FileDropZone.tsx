@@ -13,8 +13,10 @@ import {
   useState,
 } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import FileButton from "../FileButton";
 import fileDropZoneClasses, {
+  FileDropZoneClasses,
   FileDropZoneClassKey,
   fileDropZoneName,
 } from "./fileDropZoneClasses";
@@ -87,6 +89,10 @@ export interface FileDropZoneSlotProps {
  */
 export type FileDropZoneProps = FileDropZoneReadProps &
   Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+    /**
+     * Classes added to the component's slots, next to their utility classes.
+     */
+    classes?: Partial<FileDropZoneClasses>;
     /**
      * The file types it accepts, as for `<input accept>`: extensions (`.json`),
      * MIME types (`application/json`) or wildcards (`image/*`), separated by
@@ -379,6 +385,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
       overlayText = multiple ? "Drop the files here" : "Drop the file here",
       slotProps,
       className,
+      classes: classesProp,
       sx,
       read,
       onRead,
@@ -388,6 +395,8 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
       onDrop,
       ...rootProps
     } = themedProps;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(fileDropZoneClasses, classesProp);
     /** Whether files are dragged over it. */
     const [dragOver, setDragOver] = useState(false);
     /** Drag enters minus leaves, as each child entered fires its own pair. */
@@ -473,10 +482,10 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
         {...rootProps}
         aria-disabled={disabled || undefined}
         className={[
-          fileDropZoneClasses.root,
-          tile && fileDropZoneClasses.tile,
-          dragOver && fileDropZoneClasses.dragOver,
-          disabled && fileDropZoneClasses.disabled,
+          classes.root,
+          tile && classes.tile,
+          dragOver && classes.dragOver,
+          disabled && classes.disabled,
           className,
         ]
           .filter(Boolean)
@@ -493,13 +502,13 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
           <>
             <FileDropZoneIcon
               aria-hidden
-              className={fileDropZoneClasses.icon}
+              className={classes.icon}
               ownerState={ownerState}
             >
               {icon}
             </FileDropZoneIcon>
             <FileDropZoneLabel
-              className={fileDropZoneClasses.label}
+              className={classes.label}
               ownerState={ownerState}
             >
               {label}
@@ -513,10 +522,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
                 disabled={disabled}
                 variant="outlined"
                 {...slotProps?.button}
-                className={[
-                  fileDropZoneClasses.button,
-                  slotProps?.button?.className,
-                ]
+                className={[classes.button, slotProps?.button?.className]
                   .filter(Boolean)
                   .join(" ")}
               >
@@ -528,10 +534,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
           <>
             {children}
             {dragOver && (
-              <FileDropZoneOverlay
-                aria-hidden
-                className={fileDropZoneClasses.overlay}
-              >
+              <FileDropZoneOverlay aria-hidden className={classes.overlay}>
                 {overlayText}
               </FileDropZoneOverlay>
             )}

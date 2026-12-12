@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { NotiDrawerProps } from "./noti-drawer";
+import { NotiDrawerClassKey } from "./notiDrawerClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
@@ -13,24 +14,7 @@ declare module "@mui/material/styles" {
     /**
      * Registers `ForestNotiDrawer` slots for `theme.components` styling.
      */
-    ForestNotiDrawer:
-      | "root"
-      | "container"
-      | "header"
-      | "closeButton"
-      | "title"
-      | "titlePlaceholder"
-      | "dividerTop"
-      | "dividerBottom"
-      | "list"
-      | "empty"
-      | "item"
-      | "itemActions"
-      | "itemCloseButton"
-      | "itemBody"
-      | "itemMessage"
-      | "itemTimestamp"
-      | "clearButton";
+    ForestNotiDrawer: NotiDrawerClassKey;
   }
 
   interface ComponentsPropsList {

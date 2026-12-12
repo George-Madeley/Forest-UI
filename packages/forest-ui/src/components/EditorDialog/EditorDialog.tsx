@@ -17,7 +17,9 @@ import { FormEvent, ReactNode, Ref, useId, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
+import { mergeClasses } from "../../utils/classes";
 import editorDialogClasses, {
+  EditorDialogClasses,
   EditorDialogClassKey,
   editorDialogName,
 } from "./editorDialogClasses";
@@ -88,8 +90,18 @@ export interface EditorDialogProps
     DialogProps<EditorDialogPayload, string | null>,
     Omit<
       MuiDialogProps,
-      "open" | "onClose" | "container" | "children" | "ref" | "fullScreen"
+      | "open"
+      | "onClose"
+      | "container"
+      | "children"
+      | "ref"
+      | "classes"
+      | "fullScreen"
     > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<EditorDialogClasses>;
   /**
    * Ref to the root of the dialog.
    */
@@ -200,8 +212,17 @@ const EditorDialogOkButton = styled(Button, {
  */
 export default function EditorDialog(props: EditorDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container, payload, className, ...dialogProps } =
-    props;
+  const {
+    open,
+    onClose,
+    container,
+    payload,
+    className,
+    classes: classesProp,
+    ...dialogProps
+  } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(editorDialogClasses, classesProp);
   /** The payload, with the theme's defaults. */
   const {
     value: initial,
@@ -253,11 +274,7 @@ export default function EditorDialog(props: EditorDialogProps) {
       fullWidth
       maxWidth="md"
       {...dialogProps}
-      className={[
-        editorDialogClasses.root,
-        fullScreen ? editorDialogClasses.fullScreen : "",
-        className,
-      ]
+      className={[classes.root, fullScreen ? classes.fullScreen : "", className]
         .filter(Boolean)
         .join(" ")}
       container={container}
@@ -269,20 +286,17 @@ export default function EditorDialog(props: EditorDialogProps) {
       ownerState={{ fullScreen }}
     >
       <EditorDialogForm
-        className={editorDialogClasses.form}
+        className={classes.form}
         noValidate
         onSubmit={handleSubmit}
       >
-        <EditorDialogTitle
-          className={editorDialogClasses.title}
-          id={`${id}-title`}
-        >
+        <EditorDialogTitle className={classes.title} id={`${id}-title`}>
           {title}
         </EditorDialogTitle>
-        <EditorDialogContent className={editorDialogClasses.content}>
+        <EditorDialogContent className={classes.content}>
           {msg !== undefined && (
             <EditorDialogMessage
-              className={editorDialogClasses.message}
+              className={classes.message}
               id={`${id}-message`}
             >
               {msg}
@@ -290,7 +304,7 @@ export default function EditorDialog(props: EditorDialogProps) {
           )}
           <EditorDialogEditor
             autoFocus
-            className={editorDialogClasses.editor}
+            className={classes.editor}
             error={touched && error !== null}
             fullWidth
             helperText={touched ? error : null}
@@ -319,9 +333,9 @@ export default function EditorDialog(props: EditorDialogProps) {
             value={text}
           />
         </EditorDialogContent>
-        <EditorDialogActions className={editorDialogClasses.actions}>
+        <EditorDialogActions className={classes.actions}>
           <EditorDialogCancelButton
-            className={editorDialogClasses.cancelButton}
+            className={classes.cancelButton}
             disabled={!open}
             loading={cancelLoading}
             onClick={handleCancel}
@@ -329,7 +343,7 @@ export default function EditorDialog(props: EditorDialogProps) {
             {cancelText}
           </EditorDialogCancelButton>
           <EditorDialogOkButton
-            className={editorDialogClasses.okButton}
+            className={classes.okButton}
             disabled={!open || (touched && error !== null)}
             loading={loading}
             type="submit"

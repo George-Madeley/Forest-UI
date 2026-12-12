@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ToggleFormProps } from "./ToggleForm";
+import { ToggleFormClassKey } from "./toggleFormClasses";
 
 /**
  * Internal theme type with the MUI component map removed, used to type
@@ -17,13 +18,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestToggleForm:
-      | "root"
-      | "collapse"
-      | "content"
-      | "standard"
-      | "outlined"
-      | "sectioned";
+    ForestToggleForm: ToggleFormClassKey;
   }
 
   interface ComponentsPropsList {

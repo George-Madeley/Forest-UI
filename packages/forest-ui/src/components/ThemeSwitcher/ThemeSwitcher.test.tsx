@@ -172,6 +172,14 @@ describe("ThemeSwitcher", () => {
     expect(screen.getByTestId(shown)).toBeVisible();
     expect(screen.getByTestId(hidden)).not.toBeVisible();
   });
+
+  it("adds classes to its slots", () => {
+    renderSwitcher({}, { classes: { root: "mine" } });
+
+    expect(document.querySelector(`.${themeSwitcherClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("ThemeSwitcher accessibility", () => {

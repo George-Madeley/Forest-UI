@@ -25,7 +25,9 @@ import {
 
 import useNoti from "../../hooks/useNoti";
 import { ExplicitOmit } from "../../types/utility";
+import { mergeClasses } from "../../utils/classes";
 import infoLabelClasses, {
+  InfoLabelClasses,
   InfoLabelClassKey,
   infoLabelName,
 } from "./infoLabelClasses";
@@ -95,6 +97,10 @@ export interface InfoLabelSlotProps {
  * Info Label Props
  */
 export interface InfoLabelProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<InfoLabelClasses>;
   /**
    * Show the label with disabled color scheme
    */
@@ -347,6 +353,8 @@ const NotiWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function NotiWrapper(props, ref) {
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Props used to build the notification and its button icon. */
   const { info, severity, slotProps, slots } = props;
   /** Queues a notification on the surrounding `NotiProvider`. */
@@ -369,7 +377,7 @@ const NotiWrapper = forwardRef<
       infoButton={
         <InfoLabelIconButton
           aria-label="Show information"
-          className={infoLabelClasses.button}
+          className={classes.button}
           onClick={handleClick}
           ownerState={{ hasInfo: hasInfo(props.info) }}
         >
@@ -387,6 +395,8 @@ const AlertWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function AlertWrapper(props, ref) {
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Whether the info alert is expanded. */
   const [open, setOpen] = useState<boolean>(false);
 
@@ -404,12 +414,12 @@ const AlertWrapper = forwardRef<
 
   return (
     <InfoLabelStack
-      className={infoLabelClasses.stack}
+      className={classes.stack}
       direction={position === "above" ? "column" : "column-reverse"}
     >
       <Collapse in={open} sx={{ ml: nested }}>
         <InfoLabelAlert
-          className={infoLabelClasses.alert}
+          className={classes.alert}
           {...alertProps}
           ownerState={{ position }}
           severity={props.severity ?? "info"}
@@ -424,7 +434,7 @@ const AlertWrapper = forwardRef<
           <InfoLabelIconButton
             aria-expanded={open}
             aria-label={open ? "Hide information" : "Show information"}
-            className={infoLabelClasses.button}
+            className={classes.button}
             onClick={handleClick}
             ownerState={{ hasInfo: hasInfo(props.info) }}
           >
@@ -443,6 +453,8 @@ const TooltipWrapper = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelProps>
 >(function TooltipWrapper(props, ref) {
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Whether the info tooltip is shown. */
   const [open, setOpen] = useState<boolean>(false);
 
@@ -518,7 +530,7 @@ const TooltipWrapper = forwardRef<
             <InfoLabelIconButton
               aria-expanded={open}
               aria-label={open ? "Hide information" : "Show information"}
-              className={infoLabelClasses.button}
+              className={classes.button}
               onClick={handleClick}
               ownerState={{ hasInfo: hasInfo(props.info) }}
             >
@@ -557,6 +569,8 @@ const InfoLabelLayout = forwardRef<
   HTMLDivElement,
   PropsWithChildren<InfoLabelLayoutProps>
 >(function InfoLabelLayout(props, ref) {
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Active theme, used to build the breakpoint media query. */
   const theme = useTheme();
   /** Whether the viewport is below `md`; picks the default size. */
@@ -572,9 +586,9 @@ const InfoLabelLayout = forwardRef<
   return (
     <InfoLabelRoot
       className={[
-        infoLabelClasses.root,
-        size === "small" ? infoLabelClasses.small : infoLabelClasses.medium,
-        props.disabled ? infoLabelClasses.disabled : "",
+        classes.root,
+        size === "small" ? classes.small : classes.medium,
+        props.disabled ? classes.disabled : "",
       ].join(" ")}
       container
       ref={ref}
@@ -583,7 +597,7 @@ const InfoLabelLayout = forwardRef<
         <>
           <InfoLabelRoot container size={12}>
             <InfoLabelText
-              className={infoLabelClasses.label}
+              className={classes.label}
               ownerState={{ disabled: props.disabled, nested }}
               size="grow"
             >
@@ -596,7 +610,7 @@ const InfoLabelLayout = forwardRef<
             )}
           </InfoLabelRoot>
           <InfoLabelChild
-            className={infoLabelClasses.child}
+            className={classes.child}
             ownerState={{ nested }}
             size={12}
           >
@@ -607,7 +621,7 @@ const InfoLabelLayout = forwardRef<
       {size === "small" && !props.label && (
         <>
           <InfoLabelChild
-            className={infoLabelClasses.child}
+            className={classes.child}
             ownerState={{ nested }}
             size="grow"
           >
@@ -624,7 +638,7 @@ const InfoLabelLayout = forwardRef<
         <>
           {props.label && (
             <InfoLabelText
-              className={infoLabelClasses.label}
+              className={classes.label}
               ownerState={{ disabled: props.disabled, nested }}
               size={{ xs: 9, md: 3 }}
             >
@@ -632,7 +646,7 @@ const InfoLabelLayout = forwardRef<
             </InfoLabelText>
           )}
           <InfoLabelChild
-            className={infoLabelClasses.child}
+            className={classes.child}
             ownerState={{ nested: props.label ? 0 : nested }}
             size="grow"
           >

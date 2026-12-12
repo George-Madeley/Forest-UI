@@ -140,6 +140,19 @@ describe("AuthGuard", () => {
       authGuardClasses.fallback
     );
   });
+
+  it("adds classes to its slots", () => {
+    renderGuard(undefined, {
+      classes: { fallback: "mine", progress: "other" },
+    });
+
+    expect(document.querySelector(`.${authGuardClasses.fallback}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${authGuardClasses.progress}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("getAuthRedirect", () => {

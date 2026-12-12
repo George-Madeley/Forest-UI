@@ -5,25 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import type { DashboardListProps } from "./DashboardList";
+import { DashboardListClassKey } from "./dashboardListClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestDashboardList:
-      | "root"
-      | "list"
-      | "header"
-      | "divider"
-      | "pageItem"
-      | "popover"
-      | "depth0"
-      | "depth1"
-      | "depth2"
-      | "depth3"
-      | "hiddenIcons"
-      | "sizeSmall"
-      | "sizeMedium";
+    ForestDashboardList: DashboardListClassKey;
   }
 
   interface ComponentsPropsList {

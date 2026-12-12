@@ -324,6 +324,17 @@ describe("PageContainer", () => {
       screen.getByTestId("up-icon")
     );
   });
+
+  it("adds classes to its slots", () => {
+    renderAt("/devices/42", { classes: { root: "mine", title: "other" } });
+
+    expect(document.querySelector(`.${pageContainerClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${pageContainerClasses.title}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("PageContainer accessibility", () => {

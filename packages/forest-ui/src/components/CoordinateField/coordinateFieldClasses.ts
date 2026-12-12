@@ -17,6 +17,11 @@ export interface CoordinateFieldClasses {
 }
 
 /**
+ * Valid slot keys for `CoordinateField` utility classes.
+ */
+export type CoordinateFieldClassKey = keyof CoordinateFieldClasses;
+
+/**
  * Returns the generated class name for a field slot.
  *
  * @param slot - The slot name.

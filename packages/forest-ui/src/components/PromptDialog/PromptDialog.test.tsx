@@ -361,6 +361,25 @@ describe("PromptDialog", () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <PromptDialog
+        classes={{ root: "mine", title: "other" }}
+        container={undefined}
+        onClose={vi.fn(async () => {})}
+        open
+        payload={{ msg: "Name it" }}
+      />
+    );
+
+    expect(document.querySelector(`.${promptDialogClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${promptDialogClasses.title}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("PromptDialog theming", () => {

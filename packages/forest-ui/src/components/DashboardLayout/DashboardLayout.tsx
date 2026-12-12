@@ -37,10 +37,12 @@ import dashboardContext, {
 } from "../../contexts/dashboardContext";
 import windowContext from "../../contexts/windowContext";
 import { LayoutNavigation } from "../../types/navigation";
+import { mergeClasses } from "../../utils/classes";
 import { DashboardItemProps } from "../DashboardItem/DashboardItem";
 import DashboardList from "../DashboardList/DashboardList";
 import Link from "../Link";
 import dashboardLayoutClasses, {
+  DashboardLayoutClasses,
   dashboardLayoutName,
 } from "./dashboardLayoutClasses";
 
@@ -122,6 +124,10 @@ export interface DashboardLayoutSlotProps {
 export interface DashboardLayoutProps<
   TRoute extends string = string,
 > extends Required<PropsWithChildren> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<DashboardLayoutClasses>;
   /**
    * Optional app branding for title/logo/home link.
    */
@@ -608,6 +614,8 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      * Theme-resolved component props.
      */
     const props = useThemeProps({ props: inProps, name: dashboardLayoutName });
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(dashboardLayoutClasses, props.classes);
     /**
      * MUI theme instance used for breakpoints and transitions.
      */
@@ -860,7 +868,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
 
     /** The footer, when `slots.footer` is set. */
     const footer = props.slots?.footer ? (
-      <DashboardLayoutFooter className={dashboardLayoutClasses.footer}>
+      <DashboardLayoutFooter className={classes.footer}>
         {props.slots.footer}
       </DashboardLayoutFooter>
     ) : null;
@@ -868,7 +876,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
     /** The app bar: across the layout, or beside the sidebar when underlapped. */
     const appBar = (
       <DashboardLayoutAppBar
-        className={dashboardLayoutClasses.appBar}
+        className={classes.appBar}
         color="inherit"
         elevation={0}
         position={headerUnderlap ? "static" : "absolute"}
@@ -900,12 +908,10 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
         }}
       >
         <DashboardLayoutToolbar
-          className={dashboardLayoutClasses.toolbar}
+          className={classes.toolbar}
           sx={{ backgroundColor: "inherit", mx: { xs: -0.75, sm: -1 } }}
         >
-          <DashboardLayoutTitleArea
-            className={dashboardLayoutClasses.titleArea}
-          >
+          <DashboardLayoutTitleArea className={classes.titleArea}>
             {!hideMenuButton ? (
               <Tooltip
                 enterDelay={1000}
@@ -918,7 +924,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
                     }
                     aria-expanded={drawerExpanded}
                     aria-label={`${drawerExpanded ? "Collapse" : "Expand"} navigation menu`}
-                    className={dashboardLayoutClasses.menuButton}
+                    className={classes.menuButton}
                     color="inherit"
                     onClick={() => setDrawerExpanded(!drawerExpanded)}
                   >
@@ -932,16 +938,14 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
               props.slots.appTitle
             ) : (
               <DashboardLayoutTitleLink
-                className={dashboardLayoutClasses.titleLink}
+                className={classes.titleLink}
                 href={props.branding?.homeUrl ?? "/"}
               >
-                <DashboardLayoutTitleLogo
-                  className={dashboardLayoutClasses.titleLogo}
-                >
+                <DashboardLayoutTitleLogo className={classes.titleLogo}>
                   {props.branding?.logo}
                 </DashboardLayoutTitleLogo>
                 <DashboardLayoutTitleText
-                  className={dashboardLayoutClasses.titleText}
+                  className={classes.titleText}
                   sx={{
                     color: (theme.vars ?? theme).palette.primary.main,
                     ml: 1,
@@ -954,7 +958,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
             )}
           </DashboardLayoutTitleArea>
 
-          <DashboardLayoutActions className={dashboardLayoutClasses.actions}>
+          <DashboardLayoutActions className={classes.actions}>
             {props.slots?.toolbarActions}
           </DashboardLayoutActions>
         </DashboardLayoutToolbar>
@@ -965,14 +969,14 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
       <dashboardContext.Provider value={dashboardValue}>
         <DashboardLayoutRoot
           className={[
-            dashboardLayoutClasses.root,
+            classes.root,
             viewport === "desktop"
-              ? dashboardLayoutClasses.viewportDesktop
+              ? classes.viewportDesktop
               : viewport === "tablet"
-                ? dashboardLayoutClasses.viewportTablet
-                : dashboardLayoutClasses.viewportMobile,
-            headerUnderlap && dashboardLayoutClasses.headerUnderlap,
-            footerUnderlap && dashboardLayoutClasses.footerUnderlap,
+                ? classes.viewportTablet
+                : classes.viewportMobile,
+            headerUnderlap && classes.headerUnderlap,
+            footerUnderlap && classes.footerUnderlap,
           ]
             .filter(Boolean)
             .join(" ")}
@@ -981,21 +985,19 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
           sx={{ ...props.sx }}
         >
           <DashboardLayoutSkipLink
-            className={dashboardLayoutClasses.skipLink}
+            className={classes.skipLink}
             href={`#${mainId}`}
           >
             {props.skipLinkText ?? "Skip to content"}
           </DashboardLayoutSkipLink>
           {headerUnderlap ? null : appBar}
-          <DashboardLayoutBody className={dashboardLayoutClasses.body}>
+          <DashboardLayoutBody className={classes.body}>
             {!props.hideNavigation ? (
               <DashboardLayoutDrawer
                 ModalProps={{ keepMounted: true }}
                 className={[
-                  dashboardLayoutClasses.navigationDrawer,
-                  drawerExpanded
-                    ? dashboardLayoutClasses.drawerOpen
-                    : dashboardLayoutClasses.drawerClosed,
+                  classes.navigationDrawer,
+                  drawerExpanded ? classes.drawerOpen : classes.drawerClosed,
                 ].join(" ")}
                 container={
                   viewport === "mobile"
@@ -1030,7 +1032,7 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
                 {headerUnderlap ? null : <Toolbar />}
                 <DashboardLayoutNav
                   aria-label="Main navigation"
-                  className={dashboardLayoutClasses.navigationNav}
+                  className={classes.navigationNav}
                   id={navigationId}
                   ownerState={ownerState}
                   sx={{
@@ -1054,14 +1056,14 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
               </DashboardLayoutDrawer>
             ) : null}
 
-            <DashboardLayoutMain className={dashboardLayoutClasses.main}>
+            <DashboardLayoutMain className={classes.main}>
               {headerUnderlap ? (
                 appBar
               ) : (
                 <Toolbar sx={{ displayPrint: "none" }} />
               )}
               <DashboardLayoutContent
-                className={dashboardLayoutClasses.content}
+                className={classes.content}
                 id={mainId}
                 tabIndex={-1}
               >

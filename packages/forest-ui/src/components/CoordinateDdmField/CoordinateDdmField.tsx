@@ -7,16 +7,23 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { useControlled } from "@mui/material/utils";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import { Ddm, isCardinalNegative } from "../../utils/coordinates";
-import coordinateDdmFieldClasses from "./coordinateDdmFieldClasses";
+import coordinateDdmFieldClasses, {
+  CoordinateDDMFieldClasses,
+} from "./coordinateDdmFieldClasses";
 
 /**
  * Props for the DDM coordinate field.
  */
 export interface CoordinateDdmFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value" | "defaultValue"
+  "onChange" | "value" | "defaultValue" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<CoordinateDDMFieldClasses>;
   /**
    * The coordinate direction.
    */
@@ -112,8 +119,11 @@ export const CoordinateDdmField = forwardRef<
     id,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the DOM
     split,
+    classes: classesProp,
     ...textFieldProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(coordinateDdmFieldClasses, classesProp);
 
   /** The value: `value` when controlled, else the field's own. */
   const [value, setValue] = useControlled<Ddm>({
@@ -137,10 +147,7 @@ export const CoordinateDdmField = forwardRef<
   };
 
   /** The input class plus the consumer's `className`, for each subfield. */
-  const inputClassName = [
-    coordinateDdmFieldClasses.input,
-    textFieldProps.className,
-  ]
+  const inputClassName = [classes.input, textFieldProps.className]
     .filter(Boolean)
     .join(" ");
 
@@ -304,7 +311,7 @@ export const CoordinateDdmField = forwardRef<
 
   return (
     <CoordinateDdmFieldRoot
-      className={coordinateDdmFieldClasses.root}
+      className={classes.root}
       ownerState={{ spacing }}
       ref={ref}
     >

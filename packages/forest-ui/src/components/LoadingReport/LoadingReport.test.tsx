@@ -110,6 +110,19 @@ describe("LoadingReport", () => {
     expect(root).toHaveClass(loadingReportClasses.root, "mine");
     expect(ref.current).toBe(root);
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <LoadingReport classes={{ root: "mine", progress: "other" }} />
+    );
+
+    expect(document.querySelector(`.${loadingReportClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${loadingReportClasses.progress}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("LoadingReport accessibility", () => {

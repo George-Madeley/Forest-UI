@@ -374,6 +374,22 @@ describe("CoordinateDmsField", () => {
     expect(field("Seconds")).toHaveValue("30");
     expect(onChange).toHaveBeenLastCalledWith({ ...north, seconds: 30 });
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <CoordinateDmsField
+        classes={{ root: "mine", input: "other" }}
+        direction="lat"
+      />
+    );
+
+    expect(
+      document.querySelector(`.${coordinateDmsFieldClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${coordinateDmsFieldClasses.input}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("CoordinateDmsField accessibility", () => {

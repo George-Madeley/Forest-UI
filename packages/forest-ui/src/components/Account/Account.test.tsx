@@ -296,6 +296,19 @@ describe("Account", () => {
     expect(onClick).toHaveBeenCalledOnce();
     expect(authentication?.signIn).not.toHaveBeenCalled();
   });
+
+  it("adds classes to its slots", () => {
+    renderAccount(<Account classes={{ root: "mine", avatar: "other" }} />, {
+      session,
+    });
+
+    expect(document.querySelector(`.${accountClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${accountClasses.avatar}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("Account accessibility", () => {

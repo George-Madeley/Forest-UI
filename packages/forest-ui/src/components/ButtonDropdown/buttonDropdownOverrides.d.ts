@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ButtonDropdownProps } from "./ButtonDropdown";
+import { ButtonDropdownClassKey } from "./buttonDropdownClasses";
 
 /**
  * Internal theme type with the MUI component map removed, used to type
@@ -18,16 +19,9 @@ type Theme = Omit<MuiTheme, "components">;
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
     /**
-     * Registers `ForestButtonDropdown` slots for `theme.components` styling
-     * (`root`, `button`, `toggle`, `menu`, `menuItem`, `iconOnly`).
+     * Registers `ForestButtonDropdown` slots for `theme.components` styling.
      */
-    ForestButtonDropdown:
-      | "root"
-      | "button"
-      | "toggle"
-      | "menu"
-      | "menuItem"
-      | "iconOnly";
+    ForestButtonDropdown: ButtonDropdownClassKey;
   }
 
   interface ComponentsPropsList {

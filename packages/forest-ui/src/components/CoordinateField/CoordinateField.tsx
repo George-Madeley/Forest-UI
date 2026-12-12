@@ -4,6 +4,7 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import { TextFieldProps } from "@mui/material/TextField";
 import { Ref } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import {
   CoordinateFormat,
   CoordinateFormatType,
@@ -17,14 +18,23 @@ import {
 import { CoordinateDdmField } from "../CoordinateDdmField";
 import { CoordinateDecimalField } from "../CoordinateDecimalField";
 import { CoordinateDmsField } from "../CoordinateDmsField";
-import coordinateFieldClasses from "./coordinateFieldClasses";
+import coordinateFieldClasses, {
+  CoordinateFieldClasses,
+} from "./coordinateFieldClasses";
 
 /**
  * Props for the coordinate field wrapper.
  */
 export interface CoordinateFieldProps<
   Format extends CoordinateFormat,
-> extends Omit<TextFieldProps, "onChange" | "value" | "defaultValue" | "ref"> {
+> extends Omit<
+  TextFieldProps,
+  "onChange" | "value" | "defaultValue" | "ref" | "classes"
+> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<CoordinateFieldClasses>;
   /**
    * The target coordinate format.
    */
@@ -109,8 +119,12 @@ export function CoordinateField<Format extends CoordinateFormat>(
     spacing,
     // eslint-disable-next-line react/prop-types
     ref,
+    // eslint-disable-next-line react/prop-types
+    classes: classesProp,
     ...textFieldProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(coordinateFieldClasses, classesProp);
 
   /** The value whose shape must match `format`, if either is given. */
   const shape = value ?? defaultValue;
@@ -122,7 +136,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
    */
   if (format === "DDM" && (!shape || (isDdm(shape) && !isDms(shape)))) {
     return (
-      <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
+      <CoordinateFieldRoot className={classes.root} ref={ref}>
         <CoordinateDdmField
           {...textFieldProps}
           autoComplete="off"
@@ -139,7 +153,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
 
   if (format === "DMS" && (!shape || isDms(shape))) {
     return (
-      <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
+      <CoordinateFieldRoot className={classes.root} ref={ref}>
         <CoordinateDmsField
           {...textFieldProps}
           autoComplete="off"
@@ -156,7 +170,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
 
   if (format === "decimal" && (!shape || (isDecimal(shape) && !isDdm(shape)))) {
     return (
-      <CoordinateFieldRoot className={coordinateFieldClasses.root} ref={ref}>
+      <CoordinateFieldRoot className={classes.root} ref={ref}>
         <CoordinateDecimalField
           {...textFieldProps}
           autoComplete="off"

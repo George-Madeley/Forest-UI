@@ -8,14 +8,23 @@ import { MouseEvent, Ref } from "react";
 
 import useAppTheme from "../../hooks/useAppTheme";
 import useSsr from "../../hooks/useSsr";
+import { mergeClasses } from "../../utils/classes";
 import themeSwitcherClasses, {
+  ThemeSwitcherClasses,
   themeSwitcherName,
 } from "./themeSwitcherClasses";
 
 /**
  * Props of `ThemeSwitcher`: those of the `IconButton`, which it passes on.
  */
-export interface ThemeSwitcherProps extends Omit<IconButtonProps, "children"> {
+export interface ThemeSwitcherProps extends Omit<
+  IconButtonProps,
+  "children" | "classes"
+> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ThemeSwitcherClasses>;
   /**
    * Ref to the button.
    */
@@ -47,7 +56,14 @@ export default function ThemeSwitcher(inProps: ThemeSwitcherProps) {
     name: themeSwitcherName,
   });
   /** Props this component handles; `buttonProps` go to the button. */
-  const { className, onClick, ...buttonProps } = themedProps;
+  const {
+    className,
+    classes: classesProp,
+    onClick,
+    ...buttonProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(themeSwitcherClasses, classesProp);
 
   /** True during SSR and hydration, when the client theme mode is not yet known. */
   const isSsr = useSsr();
@@ -80,9 +96,7 @@ export default function ThemeSwitcher(inProps: ThemeSwitcherProps) {
           aria-label={label}
           color="primary"
           {...buttonProps}
-          className={[themeSwitcherClasses.root, className]
-            .filter(Boolean)
-            .join(" ")}
+          className={[classes.root, className].filter(Boolean).join(" ")}
           onClick={toggleMode}
         >
           <DarkModeIcon

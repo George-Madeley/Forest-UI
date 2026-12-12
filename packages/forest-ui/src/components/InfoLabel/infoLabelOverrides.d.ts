@@ -5,19 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { InfoLabelProps } from "./InfoLabel";
+import { InfoLabelClassKey } from "./infoLabelClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestInfoLabel:
-      | "stack"
-      | "alert"
-      | "root"
-      | "label"
-      | "info"
-      | "button"
-      | "child";
+    ForestInfoLabel: InfoLabelClassKey;
   }
 
   interface ComponentsPropsList {

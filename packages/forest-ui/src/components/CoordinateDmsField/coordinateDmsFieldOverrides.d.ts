@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { CoordinateDmsFieldProps } from "./CoordinateDmsField";
+import { CoordinateDMSFieldClassKey } from "./coordinateDmsFieldClasses";
 
 /**
  * Internal theme type without MUI component definitions.
@@ -16,7 +17,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestCoordinateDMSField: "root" | "input";
+    ForestCoordinateDMSField: CoordinateDMSFieldClassKey;
   }
 
   interface ComponentsPropsList {

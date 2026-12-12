@@ -274,6 +274,22 @@ describe("ButtonDropdown", () => {
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ButtonDropdown
+        classes={{ root: "mine", button: "other" }}
+        options={makeOptions()}
+      />
+    );
+
+    expect(
+      document.querySelector(`.${buttonDropdownClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${buttonDropdownClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("ButtonDropdown accessibility", () => {

@@ -11,7 +11,9 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import { ChangeEvent, forwardRef, ReactNode, useId, useState } from "react";
 import zxcvbn, { ZXCVBNScore } from "zxcvbn";
 
+import { mergeClasses } from "../../utils/classes";
 import passwordFieldClasses, {
+  PasswordFieldClasses,
   passwordFieldName,
 } from "./passwordFieldClasses";
 
@@ -21,7 +23,11 @@ import passwordFieldClasses, {
  * Extends {@link TextFieldProps} with password-specific behaviour: visibility
  * toggling and `zxcvbn`-powered strength estimation.
  */
-export interface PasswordFieldProps extends Omit<TextFieldProps, ""> {
+export interface PasswordFieldProps extends Omit<TextFieldProps, "classes"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<PasswordFieldClasses>;
   /**
    * Show the password strength segments below the field. Useful for new
    * passwords. Strength rating is provided by `zxcvbn`.
@@ -185,8 +191,11 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       initialVisibility,
       onVisibilityChange,
       id,
+      classes: classesProp,
       ...textFieldProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(passwordFieldClasses, classesProp);
 
     /**
      * Toggles the password visibility. When `true`, the field renders its
@@ -255,10 +264,10 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         ? ""
         : [
             "",
-            passwordFieldClasses.colorError_,
-            passwordFieldClasses.colorWarning,
-            passwordFieldClasses.colorSuccess,
-            passwordFieldClasses.colorSuccess_,
+            classes.colorError_,
+            classes.colorWarning,
+            classes.colorSuccess,
+            classes.colorSuccess_,
           ][passwordStrength];
 
     /** The consumer's `htmlInput` slot props, when given as an object. */
@@ -269,17 +278,14 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
 
     return (
       <PasswordFieldRoot
-        className={[
-          passwordFieldClasses.root,
-          props.disabled ? passwordFieldClasses.disabled : "",
-        ]
+        className={[classes.root, props.disabled ? classes.disabled : ""]
           .filter(Boolean)
           .join(" ")}
         ownerState={ownerState}
       >
         <PasswordFieldInput
           {...textFieldProps}
-          className={passwordFieldClasses.input}
+          className={classes.input}
           id={fieldId}
           onChange={handleChange}
           ref={ref}
@@ -319,13 +325,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         />
         {showStrength && (
           <PasswordFieldStrength
-            className={passwordFieldClasses.strength}
+            className={classes.strength}
             ownerState={ownerState}
           >
             {([0, 1, 2, 3, 4] as ZXCVBNScore[]).map((value) => (
               <PasswordFieldSegment
                 className={[
-                  passwordFieldClasses.segment,
+                  classes.segment,
                   passwordStrength !== null && passwordStrength >= value
                     ? scoreClass
                     : "",
@@ -342,8 +348,8 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         {helperText && (
           <FormHelperText
             className={[
-              passwordFieldClasses.helperText,
-              props.error ? passwordFieldClasses.colorError : "",
+              classes.helperText,
+              props.error ? classes.colorError : "",
             ].join(" ")}
             error={props.error}
             id={helperTextId}

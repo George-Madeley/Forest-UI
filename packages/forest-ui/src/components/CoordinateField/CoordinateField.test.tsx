@@ -207,6 +207,22 @@ describe("CoordinateField", () => {
 
     expect(screen.getByLabelText("Degrees")).toHaveValue("-3");
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <CoordinateField
+        classes={{ root: "mine" }}
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 1, cardinal: "N" }}
+      />
+    );
+
+    expect(
+      document.querySelector(`.${coordinateFieldClasses.root}`)
+    ).toHaveClass("mine");
+  });
 });
 
 describe("CoordinateField accessibility", () => {

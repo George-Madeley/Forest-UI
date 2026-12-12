@@ -21,6 +21,11 @@ export interface CoordinateDMSFieldClasses {
 }
 
 /**
+ * Valid slot keys for `CoordinateDMSField` utility classes.
+ */
+export type CoordinateDMSFieldClassKey = keyof CoordinateDMSFieldClasses;
+
+/**
  * Returns a themed utility class for a given slot name.
  *
  * @param slot - The slot name.

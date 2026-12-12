@@ -24,9 +24,11 @@ import {
 import routerContext from "../../contexts/routerContext";
 import useActivePage from "../../hooks/useActivePage";
 import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
+import { mergeClasses } from "../../utils/classes";
 import { getItemTitle, resolveRoute } from "../../utils/navigation";
 import { default as ForestLink } from "../Link";
 import pageContainerClasses, {
+  PageContainerClasses,
   pageContainerName,
 } from "./pageContainerClasses";
 
@@ -101,6 +103,10 @@ export interface PageContainerProps<TRoute extends string = string>
    * Optional slot overrides for replaceable UI regions.
    */
   slots?: PageContainerSlots;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<PageContainerClasses>;
   /**
    * Hides navigation item icons in the breadcrumbs.
    */
@@ -297,6 +303,8 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
       props: inProps,
       name: pageContainerName,
     }) as PageContainerProps<TRoute>;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(pageContainerClasses, props.classes);
 
     /**
      * Active page metadata resolved from navigation.
@@ -361,7 +369,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
 
     return (
       <PageContainerRoot
-        className={pageContainerClasses.root}
+        className={classes.root}
         disableGutters={props.disableGutters}
         fixed={props.fixed}
         maxWidth={props.maxWidth}
@@ -371,10 +379,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
       >
         <PageContainerContent
           {...props.slotProps?.content}
-          className={[
-            pageContainerClasses.content,
-            props.slotProps?.content?.className,
-          ]
+          className={[classes.content, props.slotProps?.content?.className]
             .filter(Boolean)
             .join(" ")}
         >
@@ -426,7 +431,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
           )}
 
           <PageContainerHeader
-            className={pageContainerClasses.header}
+            className={classes.header}
             ownerState={ownerState}
           >
             {parentPage && resolvedTitle && !props.hideTitle ? (
@@ -436,7 +441,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
                 href={resolveRoute(parentPage.href, pathname)}
                 {...props.slotProps?.backButton}
                 className={[
-                  pageContainerClasses.backButton,
+                  classes.backButton,
                   props.slotProps?.backButton?.className,
                 ]
                   .filter(Boolean)
@@ -447,14 +452,14 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             ) : null}
             {resolvedTitle && !props.hideTitle ? (
               <Typography
-                className={pageContainerClasses.title}
+                className={classes.title}
                 component={props.titleComponent ?? "h1"}
                 variant="h4"
               >
                 {titleIcon ? (
                   <PageContainerTitleIcon
                     aria-hidden
-                    className={pageContainerClasses.titleIcon}
+                    className={classes.titleIcon}
                   >
                     {titleIcon}
                   </PageContainerTitleIcon>
@@ -464,7 +469,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             ) : null}
 
             <PageContainerToolbar
-              className={pageContainerClasses.toolbar}
+              className={classes.toolbar}
               ownerState={ownerState}
             >
               {props.slots?.toolbar}
@@ -474,10 +479,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
 
         <PageContainerBody
           {...props.slotProps?.body}
-          className={[
-            pageContainerClasses.body,
-            props.slotProps?.body?.className,
-          ]
+          className={[classes.body, props.slotProps?.body?.className]
             .filter(Boolean)
             .join(" ")}
           ownerState={ownerState}

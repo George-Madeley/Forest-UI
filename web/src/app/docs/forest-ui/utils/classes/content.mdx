@@ -1,0 +1,24 @@
+import SeeMore from "~/components/SeeMore";
+
+# Classes
+
+`mergeClasses()` adds a component's `classes` prop to its utility classes, slot by slot, the way MUI components handle
+their own `classes` prop. Each slot keeps its utility class, followed by the consumer's class for that slot, if any.
+The components of `@forest/ui` and `@forest/geomap` use it, and it suits components of your own that follow the same pattern.
+
+## API
+
+### Usage
+
+```tsx
+import { mergeClasses } from "@forest/ui";
+
+const classes = mergeClasses(pageContainerClasses, { title: "page-title" });
+
+classes.root; // "ForestPageContainer-root"
+classes.title; // "ForestPageContainer-title page-title"
+```
+
+Without classes, it returns the utility classes unchanged; it never changes them.
+
+<SeeMore href="/docs/forest-ui/utils/classes" />

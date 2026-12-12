@@ -5,16 +5,16 @@ import {
 } from "@mui/material/styles";
 
 import { PlateButtonProps } from "./PlateButton";
+import { PlateButtonClassKey } from "./plateButtonClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
     /**
-     * Registers `ForestPlateButton` slots for `theme.components` styling
-     * (`root`, `icon`).
+     * Registers `ForestPlateButton` slots for `theme.components` styling.
      */
-    ForestPlateButton: "root" | "icon";
+    ForestPlateButton: PlateButtonClassKey;
   }
 
   interface ComponentsPropsList {

@@ -161,4 +161,24 @@ describe("NotiAlert", () => {
 
     await expectNoA11yViolations();
   });
+
+  it("adds classes to its slots", async () => {
+    renderSnackbar(
+      createTheme({
+        components: {
+          ForestNotiAlert: {
+            defaultProps: { classes: { root: "mine", content: "other" } },
+          },
+        },
+      })
+    )("Saved");
+    await screen.findByRole("alert");
+
+    expect(document.querySelector(`.${notiAlertClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${notiAlertClasses.content}`)).toHaveClass(
+      "other"
+    );
+  });
 });

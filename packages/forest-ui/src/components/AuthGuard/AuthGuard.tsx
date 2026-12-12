@@ -5,7 +5,9 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import { ReactNode, useEffect } from "react";
 
 import useRouter from "../../hooks/useRouter";
+import { mergeClasses } from "../../utils/classes";
 import authGuardClasses, {
+  AuthGuardClasses,
   AuthGuardClassKey,
   authGuardName,
 } from "./authGuardClasses";
@@ -14,6 +16,10 @@ import authGuardClasses, {
  * AuthGuard props.
  */
 export interface AuthGuardProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<AuthGuardClasses>;
   /**
    * Whether the user is signed in; `undefined` while that is still being
    * checked, e.g. while a stored token is validated.
@@ -140,16 +146,18 @@ export default function AuthGuard(inProps: AuthGuardProps) {
     props: inProps,
     name: authGuardName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(authGuardClasses, themedProps.classes);
   /** The props, with defaults. */
   const {
     isAuthenticated,
     redirectTo = "/login",
     returnParam = "redirect",
     fallback = (
-      <AuthGuardFallback className={authGuardClasses.fallback}>
+      <AuthGuardFallback className={classes.fallback}>
         <AuthGuardProgress
           aria-label="Checking sign-in"
-          className={authGuardClasses.progress}
+          className={classes.progress}
         />
       </AuthGuardFallback>
     ),

@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ErrorReportProps } from "./ErrorReport";
+import { ErrorReportClassKey } from "./errorReportClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
@@ -13,7 +14,7 @@ declare module "@mui/material/styles" {
     /**
      * Registers `ForestErrorReport` slots for `theme.components` styling.
      */
-    ForestErrorReport: "root" | "details";
+    ForestErrorReport: ErrorReportClassKey;
   }
 
   interface ComponentsPropsList {

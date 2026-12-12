@@ -1,3 +1,4 @@
+export * from "./classes";
 export * from "./collections";
 export * from "./coordinates";
 export * from "./files";

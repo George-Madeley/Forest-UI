@@ -6,7 +6,8 @@ import { styled } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 
 import { SessionUser } from "../../contexts/sessionContext";
-import accountClasses, { accountName } from "./accountClasses";
+import { mergeClasses } from "../../utils/classes";
+import accountClasses, { AccountClasses, accountName } from "./accountClasses";
 
 /**
  * How much of the user `AccountPreview` shows.
@@ -29,6 +30,11 @@ export interface AccountPreviewProps {
   variant?: AccountPreviewVariant;
   /** Props forwarded to the `Avatar`. */
   avatarProps?: AvatarProps;
+  /**
+   * Classes added to the slots of `Account` that the preview renders, next
+   * to their utility classes.
+   */
+  classes?: Partial<AccountClasses>;
 }
 
 /**
@@ -71,6 +77,8 @@ function initials(name?: string | null) {
 export default function AccountPreview(props: AccountPreviewProps) {
   /** The user, variant, and avatar props. */
   const { user, variant = "condensed", avatarProps } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(accountClasses, props.classes);
   /** Diameter of the avatar in pixels. */
   const size = variant === "expanded" ? 48 : 32;
 
@@ -80,9 +88,7 @@ export default function AccountPreview(props: AccountPreviewProps) {
       alt={user.name ?? user.email ?? ""}
       src={user.image ?? undefined}
       {...avatarProps}
-      className={[accountClasses.avatar, avatarProps?.className ?? ""].join(
-        " "
-      )}
+      className={[classes.avatar, avatarProps?.className ?? ""].join(" ")}
       sx={[{ width: size, height: size }, ...[avatarProps?.sx ?? []].flat()]}
     >
       {initials(user.name)}
@@ -92,12 +98,12 @@ export default function AccountPreview(props: AccountPreviewProps) {
   if (variant === "condensed") return avatar;
 
   return (
-    <AccountPreviewRoot className={accountClasses.preview}>
+    <AccountPreviewRoot className={classes.preview}>
       {avatar}
       <Stack sx={{ minWidth: 0 }}>
         {user.name && (
           <Typography
-            className={accountClasses.name}
+            className={classes.name}
             noWrap
             sx={{ fontWeight: "bold" }}
             variant="body2"
@@ -106,7 +112,7 @@ export default function AccountPreview(props: AccountPreviewProps) {
           </Typography>
         )}
         {user.email && (
-          <Typography className={accountClasses.email} noWrap variant="caption">
+          <Typography className={classes.email} noWrap variant="caption">
             {user.email}
           </Typography>
         )}

@@ -374,6 +374,22 @@ describe("CoordinateDdmField", () => {
       cardinal: "S",
     });
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        classes={{ root: "mine", input: "other" }}
+        direction="lat"
+      />
+    );
+
+    expect(
+      document.querySelector(`.${coordinateDdmFieldClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${coordinateDdmFieldClasses.input}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("CoordinateDdmField accessibility", () => {

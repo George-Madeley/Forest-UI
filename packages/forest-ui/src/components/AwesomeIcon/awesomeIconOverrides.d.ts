@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { ForestAwesomeIconProps } from "./AwesomeIcon";
+import { AwesomeIconClassKey } from "./awesomeIconClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestAwesomeIcon: "root" | "heading" | "caption" | "icon";
+    ForestAwesomeIcon: AwesomeIconClassKey;
   }
 
   interface ComponentsPropsList {

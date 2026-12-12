@@ -229,6 +229,18 @@ describe("PlateButton", () => {
 
     expect(button()).toHaveClass(plateButtonClasses.root, "mine");
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <PlateButton classes={{ root: "mine" }} seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(document.querySelector(`.${plateButtonClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("PlateButton accessibility", () => {

@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { LoadingReportProps } from "./LoadingReport";
+import { LoadingReportClassKey } from "./loadingReportClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
@@ -13,7 +14,7 @@ declare module "@mui/material/styles" {
     /**
      * Registers `ForestLoadingReport` slots for `theme.components` styling.
      */
-    ForestLoadingReport: "root" | "progress" | "value";
+    ForestLoadingReport: LoadingReportClassKey;
   }
 
   interface ComponentsPropsList {

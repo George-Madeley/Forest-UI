@@ -92,6 +92,23 @@ describe("AccountPreview", () => {
     expect(screen.getByText("A")).toHaveClass(accountClasses.avatar, "mine");
     expect(screen.getByText("A")).toHaveStyle({ width: "20px" });
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <AccountPreview
+        classes={{ preview: "mine", name: "other" }}
+        user={{ name: "Ada Lovelace", email: "ada@example.com" }}
+        variant="expanded"
+      />
+    );
+
+    expect(document.querySelector(`.${accountClasses.preview}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${accountClasses.name}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("AccountPreview accessibility", () => {

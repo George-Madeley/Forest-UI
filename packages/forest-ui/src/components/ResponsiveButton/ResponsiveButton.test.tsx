@@ -227,6 +227,24 @@ describe("ResponsiveButton", () => {
       "mine"
     );
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ResponsiveButton
+        breakpoint="md"
+        classes={{ root: "mine", icon: "other" }}
+        icon={icon}
+        title="Add device"
+      />
+    );
+
+    expect(
+      document.querySelector(`.${responsiveButtonClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${responsiveButtonClasses.icon}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("ResponsiveButton neutral", () => {

@@ -232,4 +232,14 @@ describe("Link", () => {
 
     await expectNoA11yViolations();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <Link classes={{ root: "mine" }} href="/devices">
+        Devices
+      </Link>
+    );
+
+    expect(document.querySelector(`.${linkClasses.root}`)).toHaveClass("mine");
+  });
 });

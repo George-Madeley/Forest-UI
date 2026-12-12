@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ReportCardProps } from "./ReportCard";
+import { ReportCardClassKey } from "./reportCardClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
@@ -13,21 +14,7 @@ declare module "@mui/material/styles" {
     /**
      * Registers `ForestReportCard` slots for `theme.components` styling.
      */
-    ForestReportCard:
-      | "root"
-      | "colorSuccess"
-      | "colorInfo"
-      | "colorWarning"
-      | "colorError"
-      | "fullPage"
-      | "card"
-      | "header"
-      | "avatar"
-      | "headline"
-      | "content"
-      | "title"
-      | "message"
-      | "actions";
+    ForestReportCard: ReportCardClassKey;
   }
 
   interface ComponentsPropsList {

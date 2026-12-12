@@ -5,21 +5,16 @@ import {
 } from "@mui/material/styles";
 
 import { PasswordFieldProps } from "./password-field";
+import { PasswordFieldClassKey } from "./passwordFieldClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
     /**
-     * Registers `ForestPasswordField` slots for `theme.components` styling
-     * (`root`, `input`, `strength`, `segment`, `helperText`).
+     * Registers `ForestPasswordField` slots for `theme.components` styling.
      */
-    ForestPasswordField:
-      | "root"
-      | "input"
-      | "strength"
-      | "segment"
-      | "helperText";
+    ForestPasswordField: PasswordFieldClassKey;
   }
 
   interface ComponentsPropsList {

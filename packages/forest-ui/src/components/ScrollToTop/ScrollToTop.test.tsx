@@ -200,6 +200,15 @@ describe("ScrollToTop", () => {
 
     expect(screen.getByRole("button")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(<ScrollToTop classes={{ root: "mine" }} />);
+    scrollWindow(201);
+
+    expect(document.querySelector(`.${scrollToTopClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("ScrollToTop accessibility", () => {

@@ -5,16 +5,16 @@ import {
 } from "@mui/material/styles";
 
 import { NotiAlertProps } from "./noti-alert";
+import { NotiAlertClassKey } from "./notiAlertClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
     /**
-     * Registers `ForestNotiAlert` slots for `theme.components` styling
-     * (`root`, `content`, `actions`, `closeButton`).
+     * Registers `ForestNotiAlert` slots for `theme.components` styling.
      */
-    ForestNotiAlert: "root" | "content" | "actions" | "closeButton";
+    ForestNotiAlert: NotiAlertClassKey;
   }
 
   interface ComponentsPropsList {

@@ -7,14 +7,22 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { forwardRef, MouseEvent, RefObject, useEffect, useState } from "react";
 
-import scrollToTopClasses, { scrollToTopName } from "./scrollToTopClasses";
+import { mergeClasses } from "../../utils/classes";
+import scrollToTopClasses, {
+  ScrollToTopClasses,
+  scrollToTopName,
+} from "./scrollToTopClasses";
 
 /**
  * Scroll to top props.
  *
  * Extends {@link IconButtonProps}. `children` replaces the default arrow icon.
  */
-export interface ScrollToTopProps extends IconButtonProps {
+export interface ScrollToTopProps extends Omit<IconButtonProps, "classes"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ScrollToTopClasses>;
   /**
    * The element that scrolls. Without one, the window does.
    */
@@ -63,10 +71,13 @@ export const ScrollToTop = forwardRef<HTMLButtonElement, ScrollToTopProps>(
       threshold = 200,
       children = <ArrowUpwardIcon />,
       className,
+      classes: classesProp,
       onClick,
       "aria-label": ariaLabel = "Scroll to top",
       ...iconButtonProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(scrollToTopClasses, classesProp);
 
     /** Whether the target is scrolled past the threshold. */
     const [show, setShow] = useState(false);
@@ -107,9 +118,7 @@ export const ScrollToTop = forwardRef<HTMLButtonElement, ScrollToTopProps>(
         <ScrollToTopRoot
           {...iconButtonProps}
           aria-label={ariaLabel}
-          className={[scrollToTopClasses.root, className]
-            .filter(Boolean)
-            .join(" ")}
+          className={[classes.root, className].filter(Boolean).join(" ")}
           onClick={handleClick}
           ref={ref}
         >

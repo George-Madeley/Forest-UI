@@ -240,6 +240,17 @@ describe("PhoneField", () => {
     expect(onChange).toHaveBeenLastCalledWith("+447911123456");
     expect(input().value.replace(/\D/g, "")).toBe("447911123456");
   });
+
+  it("adds classes to its slots", () => {
+    renderControlled("", { classes: { root: "mine", adornment: "other" } });
+
+    expect(document.querySelector(`.${phoneFieldClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${phoneFieldClasses.adornment}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("PhoneField accessibility", () => {

@@ -9,6 +9,18 @@ After installation, you can import any Forest-UI component and start playing aro
 
 Please ensure you are using the `@forest/ui` alias when importing components and functions into your project.
 
+## Styling
+
+Each component has a utility class for each of its slots, listed in its `*Classes` object (e.g. `pageContainerClasses`),
+and can be styled per slot through `styleOverrides` in your MUI theme. As in MUI, every component also takes a `classes`
+prop, keyed like its `*Classes` object, whose classes are added next to the utility classes of their slots:
+
+```tsx
+<PageContainer classes={{ title: "page-title" }} navigation={navigation} />
+```
+
+[`mergeClasses`](/docs/forest-ui/utils/classes) does the same for components of your own.
+
 ## Optimizations
 
 Importing from `@forest/ui` itself, i.e. `import { IconStatus } from "@forest/ui";`, works without any optional peer

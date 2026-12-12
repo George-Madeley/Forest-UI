@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { RemoteIconProps } from "./RemoteIcon";
+import { RemoteIconClassKey } from "./remoteIconClasses";
 
 /**
  * Internal theme type with the MUI component map removed, used to type
@@ -17,7 +18,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestRemoteIcon: "root";
+    ForestRemoteIcon: RemoteIconClassKey;
   }
 
   interface ComponentsPropsList {

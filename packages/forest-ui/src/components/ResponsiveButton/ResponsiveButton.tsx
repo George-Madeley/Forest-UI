@@ -11,7 +11,9 @@ import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { forwardRef } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import responsiveButtonClasses, {
+  ResponsiveButtonClasses,
   responsiveButtonName,
 } from "./responsiveButtonClasses";
 
@@ -31,8 +33,12 @@ export interface ResponsiveButtonSlotProps {
  */
 export type ResponsiveButtonProps = Omit<
   ButtonProps,
-  "startIcon" | "endIcon"
+  "startIcon" | "endIcon" | "classes"
 > & {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ResponsiveButtonClasses>;
   /**
    * The icon to render as the `Button`'s `startIcon` when expanded, and as
    * the sole content of the button when collapsed into an icon button.
@@ -142,8 +148,11 @@ export const ResponsiveButton = forwardRef<
     neutral,
     slotProps,
     className,
+    classes: classesProp,
     ...buttonProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(responsiveButtonClasses, classesProp);
 
   /** Active theme, used to build the breakpoint media query. */
   const theme = useTheme();
@@ -157,11 +166,7 @@ export const ResponsiveButton = forwardRef<
     return (
       <ResponsiveButtonRoot
         {...buttonProps}
-        className={[
-          responsiveButtonClasses.root,
-          neutral && responsiveButtonClasses.neutral,
-          className,
-        ]
+        className={[classes.root, neutral && classes.neutral, className]
           .filter(Boolean)
           .join(" ")}
         ownerState={ownerState}
@@ -193,10 +198,7 @@ export const ResponsiveButton = forwardRef<
             ? tooltipSlots.tooltip
             : {
                 ...popupProps,
-                className: [
-                  responsiveButtonClasses.tooltip,
-                  popupProps?.className,
-                ]
+                className: [classes.tooltip, popupProps?.className]
                   .filter(Boolean)
                   .join(" "),
               },
@@ -208,9 +210,9 @@ export const ResponsiveButton = forwardRef<
           {...buttonProps}
           aria-label={buttonProps["aria-label"] ?? title}
           className={[
-            responsiveButtonClasses.root,
-            responsiveButtonClasses.icon,
-            neutral && responsiveButtonClasses.neutral,
+            classes.root,
+            classes.icon,
+            neutral && classes.neutral,
             className,
           ]
             .filter(Boolean)

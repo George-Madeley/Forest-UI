@@ -22,7 +22,8 @@ import {
 
 import authenticationContext from "../../contexts/authenticationContext";
 import useSession from "../../hooks/useSession";
-import accountClasses, { accountName } from "./accountClasses";
+import { mergeClasses } from "../../utils/classes";
+import accountClasses, { AccountClasses, accountName } from "./accountClasses";
 import AccountPreview from "./AccountPreview";
 
 /**
@@ -67,6 +68,10 @@ export interface AccountProps
   labels?: Partial<AccountLabels>;
   /** Props forwarded to each part of the component. */
   slotProps?: AccountSlotProps;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<AccountClasses>;
   /** Class name applied to the root element. */
   className?: string;
   /** Styles applied to the root element. */
@@ -168,11 +173,14 @@ export default function Account(inProps: AccountProps) {
     children,
     slotProps,
     className,
+    classes: classesProp,
     sx,
     labels: labelsProp,
     onClick,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(accountClasses, classesProp);
   /** Text of the component. */
   const labels = { ...defaultLabels, ...labelsProp };
   /** The current session. */
@@ -215,7 +223,7 @@ export default function Account(inProps: AccountProps) {
    * @returns The root's class names.
    */
   const rootClassName = (slot: string, slotClassName?: string) =>
-    joinClasses(accountClasses.root, slot, className, slotClassName);
+    joinClasses(classes.root, slot, className, slotClassName);
 
   /** The signed-in user, if any. */
   const user = session?.user;
@@ -231,7 +239,7 @@ export default function Account(inProps: AccountProps) {
         sx={sx}
         {...slotProps?.signInButton}
         className={rootClassName(
-          accountClasses.signInButton,
+          classes.signInButton,
           slotProps?.signInButton?.className
         )}
       >
@@ -256,11 +264,15 @@ export default function Account(inProps: AccountProps) {
           sx={sx}
           {...slotProps?.avatarButton}
           className={rootClassName(
-            accountClasses.avatarButton,
+            classes.avatarButton,
             slotProps?.avatarButton?.className
           )}
         >
-          <AccountPreview avatarProps={slotProps?.avatar} user={user} />
+          <AccountPreview
+            avatarProps={slotProps?.avatar}
+            classes={classesProp}
+            user={user}
+          />
         </AccountAvatarButton>
       </Tooltip>
       <AccountPopover
@@ -271,13 +283,11 @@ export default function Account(inProps: AccountProps) {
         open={open}
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         {...slotProps?.popover}
-        className={joinClasses(
-          accountClasses.popover,
-          slotProps?.popover?.className
-        )}
+        className={joinClasses(classes.popover, slotProps?.popover?.className)}
       >
         <AccountPreview
           avatarProps={slotProps?.avatar}
+          classes={classesProp}
           user={user}
           variant="expanded"
         />
@@ -287,10 +297,7 @@ export default function Account(inProps: AccountProps) {
             <AccountMenu
               onClick={() => setAnchorEl(null)}
               {...slotProps?.menu}
-              className={joinClasses(
-                accountClasses.menu,
-                slotProps?.menu?.className
-              )}
+              className={joinClasses(classes.menu, slotProps?.menu?.className)}
             >
               {children}
             </AccountMenu>
@@ -299,7 +306,7 @@ export default function Account(inProps: AccountProps) {
         {authentication && (
           <>
             <Divider />
-            <AccountFooter className={accountClasses.footer}>
+            <AccountFooter className={classes.footer}>
               <AccountSignOutButton
                 fullWidth
                 onClick={() => {
@@ -311,7 +318,7 @@ export default function Account(inProps: AccountProps) {
                 variant="outlined"
                 {...slotProps?.signOutButton}
                 className={joinClasses(
-                  accountClasses.signOutButton,
+                  classes.signOutButton,
                   slotProps?.signOutButton?.className
                 )}
               >

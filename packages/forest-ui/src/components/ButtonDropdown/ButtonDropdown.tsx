@@ -21,7 +21,9 @@ import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { ReactNode, useId, useRef, useState } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import buttonDropdownClasses, {
+  ButtonDropdownClasses,
   buttonDropdownName,
 } from "./buttonDropdownClasses";
 
@@ -74,6 +76,10 @@ export interface ButtonDropdownProps extends Pick<
   ButtonGroupProps,
   "variant" | "color" | "disabled" | "fullWidth" | "sx" | "className"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ButtonDropdownClasses>;
   /**
    * The actions to offer. The main button runs the one chosen last.
    */
@@ -230,6 +236,8 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
     sx,
     className,
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(buttonDropdownClasses, themedProps.classes);
 
   /** Active theme, used to read the breakpoints. */
   const theme = useTheme();
@@ -277,10 +285,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
   const mainButton = (
     <ButtonDropdownButton
       aria-label={current.label}
-      className={[
-        buttonDropdownClasses.button,
-        iconOnly ? buttonDropdownClasses.iconOnly : "",
-      ]
+      className={[classes.button, iconOnly ? classes.iconOnly : ""]
         .filter(Boolean)
         .join(" ")}
       disabled={disabled || current.disabled}
@@ -296,9 +301,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
   return (
     <>
       <ButtonDropdownRoot
-        className={[buttonDropdownClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         color={color}
         disabled={disabled}
         fullWidth={fullWidth}
@@ -318,7 +321,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
           aria-expanded={menuOpen}
           aria-haspopup="menu"
           aria-label="More options"
-          className={buttonDropdownClasses.toggle}
+          className={classes.toggle}
           disabled={disabled}
           onClick={() => setMenuOpen((open) => !open)}
           ref={toggleRef}
@@ -328,7 +331,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
       </ButtonDropdownRoot>
       <ButtonDropdownMenu
         anchorEl={anchor}
-        className={buttonDropdownClasses.menu}
+        className={classes.menu}
         open={menuOpen && anchor !== null}
         placement="bottom-end"
         style={{ minWidth: anchor?.offsetWidth }}
@@ -350,7 +353,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
                 >
                   {options.map((option, index) => (
                     <ButtonDropdownMenuItem
-                      className={buttonDropdownClasses.menuItem}
+                      className={classes.menuItem}
                       disabled={option.disabled}
                       // Labels may repeat; options have no other identity.
                       key={index}

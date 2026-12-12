@@ -14,7 +14,11 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { forwardRef, HTMLAttributes, ReactNode } from "react";
 
 import { ExplicitExtract } from "../../types/utility";
-import iconStatusClasses, { iconStatusName } from "./iconStatusClasses";
+import { mergeClasses } from "../../utils/classes";
+import iconStatusClasses, {
+  IconStatusClasses,
+  iconStatusName,
+} from "./iconStatusClasses";
 
 /**
  * Palette colours `IconStatus` maps to a theme colour and a `color*` class.
@@ -32,6 +36,10 @@ export interface IconStatusProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "color" | "children"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<IconStatusClasses>;
   /**
    * Status heading. If a sting, number, or boolean is used, `IconStatus` wraps
    * the heading an formats the text accordingly.
@@ -135,18 +143,22 @@ function getIconColor(theme: Theme, ownerState: IconStatusOwnerState) {
 /**
  * Get the root class for a palette colour.
  * @param color - The `color` prop.
+ * @param classes - The component's classes.
  * @returns The `color*` class, or `undefined` for a CSS colour.
  */
-function getColorClass(color: IconStatusProps["color"]) {
+function getColorClass(
+  color: IconStatusProps["color"],
+  classes: IconStatusClasses
+) {
   switch (color) {
     case "success":
-      return iconStatusClasses.colorSuccess;
+      return classes.colorSuccess;
     case "warning":
-      return iconStatusClasses.colorWarning;
+      return classes.colorWarning;
     case "error":
-      return iconStatusClasses.colorError;
+      return classes.colorError;
     case "disabled":
-      return iconStatusClasses.colorDisabled;
+      return classes.colorDisabled;
     default:
       return undefined;
   }
@@ -240,10 +252,13 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
       disableWrap,
       size: sizeProp,
       className,
+      classes: classesProp,
       sx,
       ...rootProps
     } = props;
     /* eslint-enable @typescript-eslint/no-unused-vars */
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(iconStatusClasses, classesProp);
 
     /** `caption` normalised to an array of lines; `0` is a valid caption. */
     const caption =
@@ -272,7 +287,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
     /** Icon slot, placed beside or between the heading and caption by `iconPosition`. */
     const iconContainer = props.icon ? (
       <IconStatusIcon
-        className={iconStatusClasses.icon}
+        className={classes.icon}
         container
         ownerState={ownerState}
         size={props.iconSize ?? "auto"}
@@ -285,11 +300,11 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
       <IconStatusRoot
         {...rootProps}
         className={[
-          iconStatusClasses.root,
-          props.disabled ? iconStatusClasses.disabled : "",
-          isMedium ? iconStatusClasses.medium : iconStatusClasses.small,
-          caption.length > 1 && iconStatusClasses.multiline,
-          getColorClass(props.color),
+          classes.root,
+          props.disabled ? classes.disabled : "",
+          isMedium ? classes.medium : classes.small,
+          caption.length > 1 && classes.multiline,
+          getColorClass(props.color, classes),
           className,
         ]
           .filter(Boolean)
@@ -302,14 +317,14 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
       >
         {(props.iconPosition !== "center" || !isMedium) && iconContainer}
         <IconStatusContent
-          className={iconStatusClasses.content}
+          className={classes.content}
           columns={12}
           container
           ownerState={ownerState}
           size="grow"
         >
           <IconStatusHeading
-            className={iconStatusClasses.heading}
+            className={classes.heading}
             ownerState={ownerState}
             size={{ xs: isMedium ? 6 : 12, sm: 6, lg: 4 }}
           >
@@ -333,7 +348,7 @@ const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
           </IconStatusHeading>
           {props.iconPosition === "center" && isMedium && iconContainer}
           <IconStatusCaption
-            className={iconStatusClasses.caption}
+            className={classes.caption}
             ownerState={ownerState}
             size={isMedium ? "grow" : 12}
           >

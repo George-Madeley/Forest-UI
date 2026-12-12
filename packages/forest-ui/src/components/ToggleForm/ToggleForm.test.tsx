@@ -160,6 +160,25 @@ describe("ToggleForm", () => {
       "my-collapse"
     );
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ToggleForm
+        classes={{ root: "mine", content: "other" }}
+        header="Header"
+        open
+      >
+        Content
+      </ToggleForm>
+    );
+
+    expect(document.querySelector(`.${toggleFormClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${toggleFormClasses.content}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("ToggleForm accessibility", () => {

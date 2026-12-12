@@ -10,7 +10,9 @@ import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
 import { forwardRef } from "react";
 
 import { ExplicitOmit } from "../../types/utility";
+import { mergeClasses } from "../../utils/classes";
 import awesomeIconClasses, {
+  AwesomeIconClasses,
   AwesomeIconClassKey,
   awesomeIconName,
 } from "./awesomeIconClasses";
@@ -18,7 +20,11 @@ import awesomeIconClasses, {
 /**
  * Props for the AwesomeIcon component
  */
-export interface AwesomeIconProps extends SvgIconProps {
+export interface AwesomeIconProps extends Omit<SvgIconProps, "classes"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<AwesomeIconClasses>;
   /**
    * The selected font awesome icon
    */
@@ -49,18 +55,24 @@ const AwesomeIconRoot = styled(SvgIcon, {
 const AwesomeIcon = forwardRef<SVGSVGElement, AwesomeIconProps>(
   function MuiAwesomeIcon(inProps, ref) {
     /** Theme-resolved props, split into the icon, slot props and the remaining `SvgIcon` props. */
-    const { icon, slotProps, className, ...svgProps } = useThemeProps({
+    const {
+      icon,
+      slotProps,
+      className,
+      classes: classesProp,
+      ...svgProps
+    } = useThemeProps({
       props: inProps,
       name: awesomeIconName,
     });
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(awesomeIconClasses, classesProp);
 
     return (
       <AwesomeIconRoot
         ref={ref}
         {...svgProps}
-        className={[awesomeIconClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
       >
         <svg
           height="24"

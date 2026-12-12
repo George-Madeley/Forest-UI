@@ -285,4 +285,23 @@ describe("InfoLabel", () => {
       await expectNoA11yViolations();
     });
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <InfoLabel
+        classes={{ root: "mine", label: "other" }}
+        info="Help"
+        label="Name"
+      >
+        <input aria-label="Field" />
+      </InfoLabel>
+    );
+
+    expect(document.querySelector(`.${infoLabelClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${infoLabelClasses.label}`)).toHaveClass(
+      "other"
+    );
+  });
 });

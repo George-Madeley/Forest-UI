@@ -216,6 +216,21 @@ describe("FileButton", () => {
 
     expect(fileInput()).toHaveAttribute("accept", ".csv");
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <FileButton classes={{ root: "mine", input: "other" }} onFiles={vi.fn()}>
+        <Button>Import</Button>
+      </FileButton>
+    );
+
+    expect(document.querySelector(`.${fileButtonClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${fileButtonClasses.input}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("FileButton with other buttons", () => {

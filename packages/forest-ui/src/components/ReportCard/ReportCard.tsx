@@ -16,7 +16,9 @@ import {
 import { HTMLAttributes, ReactNode, Ref } from "react";
 
 import getMesh from "../../styles/getMesh";
+import { mergeClasses } from "../../utils/classes";
 import reportCardClasses, {
+  ReportCardClasses,
   ReportCardClassKey,
   reportCardName,
 } from "./reportCardClasses";
@@ -34,6 +36,10 @@ export interface ReportCardProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "title"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ReportCardClasses>;
   /**
    * The icon in the header's avatar.
    */
@@ -267,16 +273,19 @@ export default function ReportCard(inProps: ReportCardProps) {
     fullPage = false,
     seed = 0,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   }: ReportCardProps = useThemeProps({
     props: inProps,
     name: reportCardName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(reportCardClasses, classesProp);
   /** The classes of the outermost element. */
   const rootClassName = [
-    reportCardClasses.root,
-    severity && reportCardClasses[severityClassKeys[severity]],
+    classes.root,
+    severity && classes[severityClassKeys[severity]],
     className,
   ]
     .filter(Boolean)
@@ -286,17 +295,13 @@ export default function ReportCard(inProps: ReportCardProps) {
   const card = (
     <ReportCardCard
       {...(fullPage ? {} : rootProps)}
-      className={
-        fullPage
-          ? reportCardClasses.card
-          : `${reportCardClasses.card} ${rootClassName}`
-      }
+      className={fullPage ? classes.card : `${classes.card} ${rootClassName}`}
       elevation={fullPage ? 8 : 2}
       ownerState={{ fullPage }}
       sx={fullPage ? undefined : sx}
     >
       <ReportCardHeader
-        className={reportCardClasses.header}
+        className={classes.header}
         ownerState={{ severity }}
         sx={(theme) => {
           /** The header's colour. */
@@ -308,26 +313,22 @@ export default function ReportCard(inProps: ReportCardProps) {
           );
         }}
       >
-        <ReportCardAvatar className={reportCardClasses.avatar}>
-          {icon}
-        </ReportCardAvatar>
+        <ReportCardAvatar className={classes.avatar}>{icon}</ReportCardAvatar>
         {headline !== undefined && (
-          <ReportCardHeadline className={reportCardClasses.headline}>
+          <ReportCardHeadline className={classes.headline}>
             {headline}
           </ReportCardHeadline>
         )}
       </ReportCardHeader>
-      <ReportCardContent className={reportCardClasses.content}>
-        <ReportCardTitle className={reportCardClasses.title}>
-          {title}
-        </ReportCardTitle>
+      <ReportCardContent className={classes.content}>
+        <ReportCardTitle className={classes.title}>{title}</ReportCardTitle>
         {message && (
-          <ReportCardMessage className={reportCardClasses.message}>
+          <ReportCardMessage className={classes.message}>
             {message}
           </ReportCardMessage>
         )}
         {actions && (
-          <ReportCardActions className={reportCardClasses.actions}>
+          <ReportCardActions className={classes.actions}>
             {actions}
           </ReportCardActions>
         )}
@@ -339,7 +340,7 @@ export default function ReportCard(inProps: ReportCardProps) {
   return fullPage ? (
     <ReportCardFullPage
       {...rootProps}
-      className={`${reportCardClasses.fullPage} ${rootClassName}`}
+      className={`${classes.fullPage} ${rootClassName}`}
       sx={sx}
     >
       {card}

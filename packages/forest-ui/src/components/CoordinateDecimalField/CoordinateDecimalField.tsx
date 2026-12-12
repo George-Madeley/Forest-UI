@@ -11,20 +11,27 @@ import {
   useState,
 } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import {
   Cardinal,
   Decimal,
   toDecimalDisplayString,
 } from "../../utils/coordinates";
-import coordinateDecimalFieldClasses from "./coordinateDecimalFieldClasses";
+import coordinateDecimalFieldClasses, {
+  CoordinateDecimalFieldClasses,
+} from "./coordinateDecimalFieldClasses";
 
 /**
  * Props for the decimal coordinate field component.
  */
 export interface CoordinateDecimalFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value" | "defaultValue"
+  "onChange" | "value" | "defaultValue" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<CoordinateDecimalFieldClasses>;
   /**
    * The coordinate direction.
    */
@@ -83,9 +90,12 @@ export const CoordinateDecimalField = forwardRef<
     onChange: onChangeProp,
     onBlur,
     className,
+    classes: classesProp,
     slotProps,
     ...textFieldProps
   } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(coordinateDecimalFieldClasses, classesProp);
 
   /** The value: `value` when controlled, else the field's own. */
   const [value, setValue] = useControlled<Decimal>({
@@ -191,9 +201,7 @@ export const CoordinateDecimalField = forwardRef<
   return (
     <CoordinateDecimalFieldRoot
       {...textFieldProps}
-      className={[coordinateDecimalFieldClasses.root, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       onBlur={handleBlur}
       onChange={handleChange}
       ref={ref}
@@ -201,10 +209,7 @@ export const CoordinateDecimalField = forwardRef<
         ...slotProps,
         htmlInput: {
           ...htmlInputProps,
-          className: [
-            coordinateDecimalFieldClasses.input,
-            htmlInputProps?.className,
-          ]
+          className: [classes.input, htmlInputProps?.className]
             .filter(Boolean)
             .join(" "),
           inputMode: "decimal",

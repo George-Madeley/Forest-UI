@@ -23,6 +23,7 @@ import {
   NavigationPageItem,
   NavigationPageItemVisibility,
 } from "../../types/navigation";
+import { mergeClasses } from "../../utils/classes";
 import {
   filterNavigation,
   getItemTitle,
@@ -35,6 +36,7 @@ import DashboardItem, {
   DashboardItemProps,
 } from "../DashboardItem/DashboardItem";
 import dashboardListClasses, {
+  DashboardListClasses,
   dashboardListName,
 } from "./dashboardListClasses";
 
@@ -61,6 +63,10 @@ export interface DashboardListSlots {
 export interface DashboardListProps<
   TRoute extends string = string,
 > extends Omit<HTMLAttributes<HTMLUListElement>, "children"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<DashboardListClasses>;
   /**
    * Navigation items rendered by this list level.
    */
@@ -259,8 +265,11 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
       navigation,
       onLinkClick,
       className,
+      classes: classesProp,
       ...rootProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(dashboardListClasses, classesProp);
 
     /**
      * Currently active page item resolved from navigation + current route.
@@ -438,19 +447,17 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
       <DashboardListRoot
         {...rootProps}
         className={[
-          dashboardListClasses.root,
-          ownerState.isPopover ? dashboardListClasses.popover : "",
+          classes.root,
+          ownerState.isPopover ? classes.popover : "",
           ownerState.depth === 0
-            ? dashboardListClasses.depth0
+            ? classes.depth0
             : ownerState.depth === 1
-              ? dashboardListClasses.depth1
+              ? classes.depth1
               : ownerState.depth === 2
-                ? dashboardListClasses.depth2
-                : dashboardListClasses.depth3,
-          ownerState.hideIcons ? dashboardListClasses.hiddenIcons : "",
-          ownerState.size === "small"
-            ? dashboardListClasses.sizeSmall
-            : dashboardListClasses.sizeMedium,
+                ? classes.depth2
+                : classes.depth3,
+          ownerState.hideIcons ? classes.hiddenIcons : "",
+          ownerState.size === "small" ? classes.sizeSmall : classes.sizeMedium,
           className,
         ]
           .filter(Boolean)
@@ -462,7 +469,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
           if (navigationItem.kind === "header") {
             return (
               <DashboardListHeader
-                className={dashboardListClasses.header}
+                className={classes.header}
                 key={`subheader-${ownerState.depth}-${navigationItemIndex}`}
                 ownerState={ownerState}
                 sx={{
@@ -486,7 +493,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
                 key={`divider-${ownerState.depth}-${navigationItemIndex}`}
               >
                 <DashboardListDivider
-                  className={dashboardListClasses.divider}
+                  className={classes.divider}
                   sx={{
                     ...(dashboard.hasTransitions
                       ? getDrawerSxTransitionMixin(

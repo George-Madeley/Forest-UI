@@ -11,7 +11,9 @@ import {
   useState,
 } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import fileButtonClasses, {
+  FileButtonClasses,
   FileButtonClassKey,
   fileButtonName,
 } from "./fileButtonClasses";
@@ -60,6 +62,10 @@ export interface FileButtonProps {
    * or a `ResponsiveButton`: a single element that takes `onClick`.
    */
   children: ReactElement<FileButtonChildProps>;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<FileButtonClasses>;
 }
 
 /**
@@ -86,10 +92,13 @@ export default function FileButton(inProps: FileButtonProps) {
     multiple = false,
     onFiles,
     children,
+    classes: classesProp,
   } = useThemeProps({
     props: inProps,
     name: fileButtonName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(fileButtonClasses, classesProp);
   /** The button. */
   const button = Children.only(children);
   /** The hidden file input. */
@@ -121,14 +130,14 @@ export default function FileButton(inProps: FileButtonProps) {
   return (
     <>
       {cloneElement(button, {
-        className: [fileButtonClasses.root, button.props.className]
+        className: [classes.root, button.props.className]
           .filter(Boolean)
           .join(" "),
         onClick: handleClick,
       })}
       <FileButtonInput
         accept={accept}
-        className={fileButtonClasses.input}
+        className={classes.input}
         disabled={button.props.disabled}
         hidden
         multiple={multiple}

@@ -259,6 +259,22 @@ describe("PasswordField", () => {
 
     expect(input()).toHaveAttribute("type", "text");
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <PasswordField
+        classes={{ root: "mine", input: "other" }}
+        label="Password"
+      />
+    );
+
+    expect(document.querySelector(`.${passwordFieldClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${passwordFieldClasses.input}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("PasswordField accessibility", () => {

@@ -2,6 +2,7 @@ import type { Route } from "next";
 
 import { NavigationItemExt } from "~/types/global";
 
+import { classesNavItem } from "./classes/item";
 import { collectionsNavItem } from "./collections/item";
 import { filesNavItem } from "./files/item";
 import UtilsIllustration from "./illustration";
@@ -22,6 +23,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
   description: "A collection of Forest-UI utilities.",
   illustration: UtilsIllustration,
   children: [
+    classesNavItem,
     collectionsNavItem,
     filesNavItem,
     isHtmlNavItem,

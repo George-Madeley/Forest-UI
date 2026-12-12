@@ -15,7 +15,9 @@ import { ReactNode, Ref, useContext, useId, useSyncExternalStore } from "react";
 
 import dialogsContext from "../../contexts/dialogsContext";
 import { DialogProps } from "../../types/dialogs";
+import { mergeClasses } from "../../utils/classes";
 import progressDialogClasses, {
+  ProgressDialogClasses,
   ProgressDialogClassKey,
   progressDialogName,
 } from "./progressDialogClasses";
@@ -70,6 +72,7 @@ export interface ProgressDialogProps
       | "container"
       | "children"
       | "ref"
+      | "classes"
       | "title"
       | "className"
       | "sx"
@@ -103,6 +106,10 @@ export interface ProgressDialogProps
    * Styles of the root of the dialog.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ProgressDialogClasses>;
   /**
    * Ref to the root of the dialog.
    */
@@ -232,9 +239,12 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
     cancelText = "Cancel",
     container,
     className,
+    classes: classesProp,
     sx,
     ...dialogProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(progressDialogClasses, classesProp);
   /** Id prefix of the title and message. */
   const id = useId();
   /** `value` rounded and kept within 0 to 100, for a determinate indicator. */
@@ -260,11 +270,7 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
       fullWidth
       maxWidth="xs"
       {...dialogProps}
-      className={[
-        progressDialogClasses.root,
-        progressDialogClasses[progress],
-        className,
-      ]
+      className={[classes.root, classes[progress], className]
         .filter(Boolean)
         .join(" ")}
       container={container}
@@ -274,41 +280,38 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
       open={open}
       sx={sx}
     >
-      <ProgressDialogTitle
-        className={progressDialogClasses.title}
-        id={`${id}-title`}
-      >
+      <ProgressDialogTitle className={classes.title} id={`${id}-title`}>
         {title}
       </ProgressDialogTitle>
-      <ProgressDialogContent className={progressDialogClasses.content}>
+      <ProgressDialogContent className={classes.content}>
         {msg !== undefined && (
           <ProgressDialogMessage
-            className={progressDialogClasses.message}
+            className={classes.message}
             id={`${id}-message`}
           >
             {msg}
           </ProgressDialogMessage>
         )}
         <ProgressDialogProgress
-          className={progressDialogClasses.progress}
+          className={classes.progress}
           ownerState={ownerState}
         >
           {progress === "circular" ? (
             <ProgressDialogCircular
-              className={progressDialogClasses.indicator}
+              className={classes.indicator}
               size={72}
               {...indicatorProps}
             />
           ) : (
             <ProgressDialogLinear
-              className={progressDialogClasses.indicator}
+              className={classes.indicator}
               {...indicatorProps}
             />
           )}
           {percent !== undefined && (
             <ProgressDialogLabel
               aria-hidden
-              className={progressDialogClasses.label}
+              className={classes.label}
               ownerState={ownerState}
               variant="body2"
             >
@@ -318,9 +321,9 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
         </ProgressDialogProgress>
       </ProgressDialogContent>
       {onCancel && (
-        <ProgressDialogActions className={progressDialogClasses.actions}>
+        <ProgressDialogActions className={classes.actions}>
           <ProgressDialogCancelButton
-            className={progressDialogClasses.cancelButton}
+            className={classes.cancelButton}
             disabled={!open}
             onClick={onCancel}
           >

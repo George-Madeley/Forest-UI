@@ -5,26 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import type { DashboardItemProps } from "./DashboardItem";
+import { DashboardItemClassKey } from "./dashboardItemClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestDashboardItem:
-      | "root"
-      | "button"
-      | "iconContainer"
-      | "icon"
-      | "avatar"
-      | "title"
-      | "chevron"
-      | "nestedPopover"
-      | "selected"
-      | "disabled"
-      | "popover"
-      | "hideIcons"
-      | "sizeSmall"
-      | "sizeMedium";
+    ForestDashboardItem: DashboardItemClassKey;
   }
 
   interface ComponentsPropsList {

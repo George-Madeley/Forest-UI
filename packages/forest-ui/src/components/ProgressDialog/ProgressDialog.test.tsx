@@ -100,6 +100,19 @@ describe("ProgressDialog", () => {
     expect(root).toHaveClass(progressDialogClasses.root, "mine");
     expect(ref.current).toBe(root);
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ProgressDialog classes={{ root: "mine", title: "other" }} open />
+    );
+
+    expect(
+      document.querySelector(`.${progressDialogClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${progressDialogClasses.title}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("ProgressTaskDialog", () => {

@@ -263,6 +263,21 @@ describe("NotiDrawer", () => {
       within(items()[0]).getByRole("button", { name: "Close" })
     ).toHaveAccessibleDescription("First");
   });
+
+  it("adds classes to its slots", () => {
+    render(
+      <NotiProvider disableNotiDrawer>
+        <NotiDrawer classes={{ root: "mine", title: "other" }} open />
+      </NotiProvider>
+    );
+
+    expect(document.querySelector(`.${notiDrawerClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${notiDrawerClasses.title}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("NotiDrawer dialog name", () => {

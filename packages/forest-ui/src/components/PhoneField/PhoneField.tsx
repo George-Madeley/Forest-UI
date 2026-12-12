@@ -21,7 +21,11 @@ import {
   usePhoneInput,
 } from "react-international-phone";
 
-import phoneFieldClasses, { phoneFieldName } from "./phoneFieldClasses";
+import { mergeClasses } from "../../utils/classes";
+import phoneFieldClasses, {
+  PhoneFieldClasses,
+  phoneFieldName,
+} from "./phoneFieldClasses";
 
 /**
  * Phone field props.
@@ -32,8 +36,12 @@ import phoneFieldClasses, { phoneFieldName } from "./phoneFieldClasses";
  */
 export interface PhoneFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value" | "defaultValue"
+  "onChange" | "value" | "defaultValue" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<PhoneFieldClasses>;
   /**
    * The on change callback.
    * @param value - The entered phone number, in E.164 format, or an empty
@@ -144,9 +152,12 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       disableDialCodePrefill = true,
       defaultCountry = "us",
       className,
+      classes: classesProp,
       slotProps,
       ...textFieldProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(phoneFieldClasses, classesProp);
 
     /**
      * Whether `value` controls the field, fixed at mount. A form library may
@@ -237,9 +248,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
     return (
       <PhoneFieldInput
         {...textFieldProps}
-        className={[phoneFieldClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         inputRef={inputRef}
         onChange={handleInputChange}
         slotProps={{
@@ -248,7 +257,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
             ...inputSlotProps,
             startAdornment: (
               <InputAdornment
-                className={phoneFieldClasses.adornment}
+                className={classes.adornment}
                 position="start"
                 style={{ marginRight: "2px", marginLeft: "-8px" }}
               >
@@ -265,7 +274,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
                       horizontal: "left",
                     },
                   }}
-                  className={phoneFieldClasses.countrySelect}
+                  className={classes.countrySelect}
                   disabled={textFieldProps.disabled}
                   inputProps={{ "aria-label": "Country" }}
                   onChange={handleChange}
@@ -277,7 +286,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
                     const optionCountry = parseCountry(c);
                     return (
                       <PhoneFieldCountryOption
-                        className={phoneFieldClasses.countryOption}
+                        className={classes.countryOption}
                         key={optionCountry.iso2}
                         value={optionCountry.iso2}
                       >

@@ -22,6 +22,12 @@ export interface CoordinateDecimalFieldClasses {
 }
 
 /**
+ * Valid slot keys for `CoordinateDecimalField` utility classes.
+ */
+export type CoordinateDecimalFieldClassKey =
+  keyof CoordinateDecimalFieldClasses;
+
+/**
  * Returns the generated utility class for the given slot.
  *
  * @param slot - The slot name.

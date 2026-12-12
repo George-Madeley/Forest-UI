@@ -109,6 +109,16 @@ describe("AwesomeIcon", () => {
 
     expect(muiIcon()).toHaveClass("MuiSvgIcon-fontSizeSmall");
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <AwesomeIcon classes={{ root: "mine" }} icon={square} />
+    );
+
+    expect(document.querySelector(`.${awesomeIconClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("AwesomeIcon accessibility", () => {

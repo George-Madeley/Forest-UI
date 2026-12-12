@@ -211,6 +211,25 @@ describe("CoordinateDecimalField", () => {
     expect(input()).toHaveValue("4");
     expect(onChange).toHaveBeenLastCalledWith({ degrees: 4, cardinal: "N" });
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <CoordinateDecimalField
+        classes={{ root: "mine", input: "other" }}
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 1, cardinal: "N" }}
+      />
+    );
+
+    expect(
+      document.querySelector(`.${coordinateDecimalFieldClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${coordinateDecimalFieldClasses.input}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("CoordinateDecimalField accessibility", () => {

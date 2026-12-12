@@ -5,16 +5,16 @@ import {
 } from "@mui/material/styles";
 
 import { PhoneFieldProps } from "./phone-field";
+import { PhoneFieldClassKey } from "./phoneFieldClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
     /**
-     * Registers `ForestPhoneField` slots for `theme.components` styling
-     * (`root`, `adornment`, `countrySelect`, `countryOption`).
+     * Registers `ForestPhoneField` slots for `theme.components` styling.
      */
-    ForestPhoneField: "root" | "adornment" | "countrySelect" | "countryOption";
+    ForestPhoneField: PhoneFieldClassKey;
   }
 
   interface ComponentsPropsList {

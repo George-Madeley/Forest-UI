@@ -241,6 +241,14 @@ describe("ErrorReport", () => {
     expect(root).toHaveClass(errorReportClasses.root, "mine");
     expect(ref.current).toBe(root);
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(<ErrorReport classes={{ root: "mine" }} code={404} />);
+
+    expect(document.querySelector(`.${errorReportClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("ErrorReport accessibility", () => {

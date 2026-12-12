@@ -10,7 +10,9 @@ import { ReactNode, Ref } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
+import { mergeClasses } from "../../utils/classes";
 import alertDialogClasses, {
+  AlertDialogClasses,
   AlertDialogClassKey,
   alertDialogName,
 } from "./alertDialogClasses";
@@ -55,8 +57,12 @@ export interface AlertDialogProps
     DialogProps<AlertDialogPayload, void>,
     Omit<
       MuiDialogProps,
-      "open" | "onClose" | "container" | "children" | "ref"
+      "open" | "onClose" | "container" | "children" | "ref" | "classes"
     > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<AlertDialogClasses>;
   /**
    * Ref to the root of the dialog.
    */
@@ -112,8 +118,17 @@ const AlertDialogOkButton = styled(Button, {
  */
 export default function AlertDialog(props: AlertDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container, payload, className, ...dialogProps } =
-    props;
+  const {
+    open,
+    onClose,
+    container,
+    payload,
+    className,
+    classes: classesProp,
+    ...dialogProps
+  } = props;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(alertDialogClasses, classesProp);
   /** The payload, with the theme's defaults. */
   const {
     msg,
@@ -128,20 +143,16 @@ export default function AlertDialog(props: AlertDialogProps) {
       fullWidth
       maxWidth="xs"
       {...dialogProps}
-      className={[alertDialogClasses.root, className].filter(Boolean).join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       container={container}
       onClose={() => onClose()}
       open={open}
     >
-      <AlertDialogTitle className={alertDialogClasses.title}>
-        {title}
-      </AlertDialogTitle>
-      <AlertDialogContent className={alertDialogClasses.content}>
-        {msg}
-      </AlertDialogContent>
-      <AlertDialogActions className={alertDialogClasses.actions}>
+      <AlertDialogTitle className={classes.title}>{title}</AlertDialogTitle>
+      <AlertDialogContent className={classes.content}>{msg}</AlertDialogContent>
+      <AlertDialogActions className={classes.actions}>
         <AlertDialogOkButton
-          className={alertDialogClasses.okButton}
+          className={classes.okButton}
           disabled={!open}
           loading={loading}
           onClick={handleClick}

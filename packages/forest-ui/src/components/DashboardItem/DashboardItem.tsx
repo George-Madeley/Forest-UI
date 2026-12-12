@@ -25,9 +25,11 @@ import {
 import { DrawerState } from "../../contexts/dashboardContext";
 import useDashboard from "../../hooks/useDashboard";
 import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
+import { mergeClasses } from "../../utils/classes";
 import { getItemPath, getItemTitle } from "../../utils/navigation";
 import Link from "../Link";
 import dashboardItemClasses, {
+  DashboardItemClasses,
   dashboardItemName,
 } from "./dashboardItemClasses";
 
@@ -41,8 +43,12 @@ export interface DashboardItemProps<
   TRoute extends string = string,
 > extends Omit<
   ListItemProps,
-  "id" | "onClick" | "children" | "ref" | "component"
+  "id" | "onClick" | "children" | "ref" | "component" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<DashboardItemClasses>;
   /**
    * Stable item id used for expansion and hover coordination.
    */
@@ -384,6 +390,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
       isPopover = false,
       depth,
       className,
+      classes: classesProp,
       onMouseEnter,
       onMouseLeave,
       onFocus,
@@ -391,6 +398,8 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
       onKeyDown,
       ...rootProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(dashboardItemClasses, classesProp);
 
     /**
      * Dashboard context for drawer mode and transition flags.
@@ -490,14 +499,12 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
         <DashboardItemRoot
           {...rootProps}
           className={[
-            dashboardItemClasses.root,
-            selected ? dashboardItemClasses.selected : "",
-            disabled ? dashboardItemClasses.disabled : "",
-            isPopover ? dashboardItemClasses.popover : "",
-            hideIcons ? dashboardItemClasses.hideIcons : "",
-            size === "small"
-              ? dashboardItemClasses.sizeSmall
-              : dashboardItemClasses.sizeMedium,
+            classes.root,
+            selected ? classes.selected : "",
+            disabled ? classes.disabled : "",
+            isPopover ? classes.popover : "",
+            hideIcons ? classes.hideIcons : "",
+            size === "small" ? classes.sizeSmall : classes.sizeMedium,
             className,
           ]
             .filter(Boolean)
@@ -527,7 +534,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
           ref={ref}
         >
           <DashboardItemButton
-            className={dashboardItemClasses.button}
+            className={classes.button}
             disabled={disabled}
             onClick={
               disabled
@@ -559,14 +566,14 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             {(item.icon && !hideIcons) || dashboard.drawerState === "mini" ? (
               <DashboardItemIconContainer ownerState={ownerState}>
                 {!hideIcons && (
-                  <DashboardItemIcon className={dashboardItemClasses.icon}>
+                  <DashboardItemIcon className={classes.icon}>
                     {item.icon ?? null}
                     {!item.icon &&
                     dashboard.drawerState === "mini" &&
                     !isPopover ? (
                       <DashboardItemAvatar
                         aria-hidden
-                        className={dashboardItemClasses.avatar}
+                        className={classes.avatar}
                         ownerState={ownerState}
                       >
                         {title
@@ -581,7 +588,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
                 )}
 
                 {dashboard.drawerState === "mini" && !isPopover ? (
-                  <DashboardItemTitle className={dashboardItemClasses.title}>
+                  <DashboardItemTitle className={classes.title}>
                     {title}
                   </DashboardItemTitle>
                 ) : null}
@@ -589,7 +596,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             ) : null}
 
             {dashboard.drawerState !== "mini" || isPopover ? (
-              <DashboardItemText className={dashboardItemClasses.text}>
+              <DashboardItemText className={classes.text}>
                 {title}
               </DashboardItemText>
             ) : null}
@@ -606,7 +613,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
 
             {item.children ? (
               <ExpandMoreIcon
-                className={dashboardItemClasses.chevron}
+                className={classes.chevron}
                 sx={nestedNavigationCollapseSx}
               />
             ) : null}
@@ -615,7 +622,7 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
           {item.children && dashboard.drawerState === "mini" ? (
             <Grow in={id === hoveredMiniSidebarItemId}>
               <DashboardItemPopover
-                className={dashboardItemClasses.nestedPopover}
+                className={classes.nestedPopover}
                 sx={{
                   marginTop: depth ? 0 : 5,
                   left:

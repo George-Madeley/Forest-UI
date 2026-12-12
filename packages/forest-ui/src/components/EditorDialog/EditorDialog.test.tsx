@@ -154,6 +154,25 @@ describe("EditorDialog", () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <EditorDialog
+        classes={{ root: "mine", title: "other" }}
+        container={undefined}
+        onClose={vi.fn(async () => {})}
+        open
+        payload={{ value: "text" }}
+      />
+    );
+
+    expect(document.querySelector(`.${editorDialogClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${editorDialogClasses.title}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("EditorDialog theming", () => {

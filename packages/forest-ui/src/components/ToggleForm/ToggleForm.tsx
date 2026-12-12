@@ -5,7 +5,11 @@ import Stack, { StackProps } from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { forwardRef, ReactNode } from "react";
 
-import toggleFormClasses, { toggleFormName } from "./toggleFormClasses";
+import { mergeClasses } from "../../utils/classes";
+import toggleFormClasses, {
+  ToggleFormClasses,
+  toggleFormName,
+} from "./toggleFormClasses";
 
 /**
  * The visual variant of `ToggleForm`.
@@ -43,6 +47,10 @@ export interface ToggleFormSlotProps {
  * Toggle Form props.
  */
 export interface ToggleFormProps extends StackProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ToggleFormClasses>;
   /**
    * If true, the sub-form will be open.
    */
@@ -170,8 +178,11 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
       children,
       spacing,
       className,
+      classes: classesProp,
       ...stackProps
     } = props;
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(toggleFormClasses, classesProp);
 
     /** Styling state passed to the styled slots, with `variant` defaulted. */
     const ownerState: ToggleFormOwnerState = { ...props, variant };
@@ -182,11 +193,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
     return (
       <ToggleFormRoot
         {...stackProps}
-        className={[
-          toggleFormClasses.root,
-          toggleFormClasses[variant],
-          className,
-        ]
+        className={[classes.root, classes[variant], className]
           .filter(Boolean)
           .join(" ")}
         ownerState={ownerState}
@@ -196,10 +203,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
         {header}
         <CollapseSlot
           {...slotProps?.collapse}
-          className={[
-            toggleFormClasses.collapse,
-            slotProps?.collapse?.className,
-          ]
+          className={[classes.collapse, slotProps?.collapse?.className]
             .filter(Boolean)
             .join(" ")}
           in={open}
@@ -208,7 +212,7 @@ export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
           unmountOnExit
         >
           <ToggleFormContent
-            className={toggleFormClasses.content}
+            className={classes.content}
             ownerState={ownerState}
             spacing={spacing}
           >

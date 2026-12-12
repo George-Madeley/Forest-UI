@@ -108,6 +108,17 @@ describe("RemoteIcon", () => {
     await vi.waitFor(() => expect(ref.current).not.toBeNull());
     expect(ref.current).toHaveClass(remoteIconClasses.root, "mine");
   });
+
+  it("adds classes to its slots", async () => {
+    mockFetch(svg);
+    renderWithProviders(<RemoteIcon classes={{ root: "mine" }} url={url} />);
+
+    await vi.waitFor(() =>
+      expect(document.querySelector(`.${remoteIconClasses.root}`)).toHaveClass(
+        "mine"
+      )
+    );
+  });
 });
 
 describe("RemoteIcon accessibility", () => {

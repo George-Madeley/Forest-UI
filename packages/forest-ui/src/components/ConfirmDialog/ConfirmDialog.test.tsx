@@ -141,6 +141,25 @@ describe("ConfirmDialog", () => {
     expect(ref.current).toBe(root);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ConfirmDialog
+        classes={{ root: "mine", title: "other" }}
+        container={undefined}
+        onClose={vi.fn(async () => {})}
+        open
+        payload={{ msg: "Delete?" }}
+      />
+    );
+
+    expect(document.querySelector(`.${confirmDialogClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${confirmDialogClasses.title}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("ConfirmDialog theming", () => {

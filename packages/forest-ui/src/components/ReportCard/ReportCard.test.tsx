@@ -190,6 +190,22 @@ describe("ReportCard", () => {
       expect(ref.current).toBe(root);
     }
   );
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <ReportCard
+        classes={{ root: "mine", title: "other" }}
+        title="Device offline"
+      />
+    );
+
+    expect(document.querySelector(`.${reportCardClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${reportCardClasses.title}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("ReportCard accessibility", () => {

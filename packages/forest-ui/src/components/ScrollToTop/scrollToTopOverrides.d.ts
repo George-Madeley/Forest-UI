@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ScrollToTopProps } from "./ScrollToTop";
+import { ScrollToTopClassKey } from "./scrollToTopClasses";
 
 /**
  * Internal theme type with the MUI component map removed, used to type
@@ -17,7 +18,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestScrollToTop: "root";
+    ForestScrollToTop: ScrollToTopClassKey;
   }
 
   interface ComponentsPropsList {

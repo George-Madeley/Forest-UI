@@ -412,6 +412,22 @@ describe("FileDropZone", () => {
     expect(onDrop).toHaveBeenCalledOnce();
     expect(onFiles).toHaveBeenCalledWith([config]);
   });
+
+  it("adds classes to its slots", () => {
+    renderWithProviders(
+      <FileDropZone
+        classes={{ root: "mine", label: "other" }}
+        onFiles={vi.fn()}
+      />
+    );
+
+    expect(document.querySelector(`.${fileDropZoneClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${fileDropZoneClasses.label}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("FileDropZone accessibility", () => {

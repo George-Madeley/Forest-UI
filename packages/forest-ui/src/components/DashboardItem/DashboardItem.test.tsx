@@ -399,6 +399,20 @@ describe("DashboardItem", () => {
 
     expect(root()).toHaveClass(dashboardItemClasses.sizeSmall);
   });
+
+  it("adds classes to its slots", () => {
+    renderItem(
+      { href: "/devices", title: "Devices" },
+      { props: { classes: { root: "mine", button: "other" } } }
+    );
+
+    expect(document.querySelector(`.${dashboardItemClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${dashboardItemClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("DashboardItem accessibility", () => {

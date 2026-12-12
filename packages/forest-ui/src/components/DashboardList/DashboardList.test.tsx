@@ -438,4 +438,17 @@ describe("DashboardList", () => {
       await expectNoA11yViolations();
     });
   });
+
+  it("adds classes to its slots", () => {
+    renderList(navigation, {
+      props: { classes: { root: "mine", header: "other" } },
+    });
+
+    expect(document.querySelector(`.${dashboardListClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(
+      document.querySelector(`.${dashboardListClasses.header}`)
+    ).toHaveClass("other");
+  });
 });

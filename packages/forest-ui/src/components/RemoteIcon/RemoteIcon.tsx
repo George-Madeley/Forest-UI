@@ -4,7 +4,9 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
 import { forwardRef, ReactNode, SVGProps, useEffect, useState } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import remoteIconClasses, {
+  RemoteIconClasses,
   RemoteIconClassKey,
   remoteIconName,
 } from "./remoteIconClasses";
@@ -42,7 +44,11 @@ export interface RemoteIconCache {
 /**
  * Props for the `RemoteIcon` component
  */
-export interface RemoteIconProps extends SvgIconProps {
+export interface RemoteIconProps extends Omit<SvgIconProps, "classes"> {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<RemoteIconClasses>;
   /**
    * URL of an SVG file whose `<path>` elements make up the icon. The SVG should
    * use a `0 0 24 24` view box, like Material icons.
@@ -119,8 +125,11 @@ const RemoteIcon = forwardRef<SVGSVGElement, RemoteIconProps>(
       fallback = null,
       loading = null,
       className,
+      classes: classesProp,
       ...svgProps
     } = useThemeProps({ props: inProps, name: remoteIconName });
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(remoteIconClasses, classesProp);
 
     /** Paths fetched by this instance, tagged with the URL they belong to. */
     const [fetched, setFetched] = useState<{
@@ -165,9 +174,7 @@ const RemoteIcon = forwardRef<SVGSVGElement, RemoteIconProps>(
 
     return (
       <RemoteIconRoot
-        className={[remoteIconClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         ref={ref}
         {...svgProps}
       >

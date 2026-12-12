@@ -17,9 +17,13 @@ import Button from "@mui/material/Button";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import { HTMLAttributes, ReactNode, Ref, useSyncExternalStore } from "react";
 
+import { mergeClasses } from "../../utils/classes";
 import Link from "../Link";
 import ReportCard, { ReportCardSeverity } from "../ReportCard";
-import errorReportClasses, { errorReportName } from "./errorReportClasses";
+import errorReportClasses, {
+  ErrorReportClasses,
+  errorReportName,
+} from "./errorReportClasses";
 
 /**
  * Node's `process`, untyped here as the library has no Node types. Consumers'
@@ -87,6 +91,10 @@ export interface ErrorReportProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "title"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<ErrorReportClasses>;
   /**
    * The HTTP-style status code shown large in the header. It also picks the
    * default icon, title and message (see `errorReportDefaults`). Without a code
@@ -299,12 +307,15 @@ export default function ErrorReport(inProps: ErrorReportProps) {
     children,
     seed = (code ?? 0) / 1000,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   }: ErrorReportProps = useThemeProps({
     props: inProps,
     name: errorReportName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(errorReportClasses, classesProp);
   /** The code's defaults; codes without any use those of 500. */
   const defaults =
     code === undefined
@@ -354,7 +365,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
     <ErrorReportRoot
       {...rootProps}
       actions={buttons}
-      className={[errorReportClasses.root, className].filter(Boolean).join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       fullPage={fullPage}
       headline={code}
       icon={icon ?? defaults?.icon}
@@ -366,7 +377,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
     >
       {error !== undefined && showDetails && (
         <ErrorReportDetails
-          className={errorReportClasses.details}
+          className={classes.details}
           disableGutters
           slotProps={{ heading: { component: "h2" } }}
           variant="outlined"

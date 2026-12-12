@@ -607,4 +607,15 @@ describe("DashboardLayout", () => {
       await expectNoA11yViolations();
     });
   });
+
+  it("adds classes to its slots", () => {
+    renderLayout(1200, { classes: { root: "mine", appBar: "other" } });
+
+    expect(
+      document.querySelector(`.${dashboardLayoutClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${dashboardLayoutClasses.appBar}`)
+    ).toHaveClass("other");
+  });
 });
