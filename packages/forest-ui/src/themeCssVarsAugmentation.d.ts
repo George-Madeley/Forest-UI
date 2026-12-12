@@ -34,3 +34,4 @@ import type {} from "./components/ResponsiveButton/responsiveButtonOverrides";
 import type {} from "./components/ScrollToTop/scrollToTopOverrides";
 import type {} from "./components/ThemeSwitcher/themeSwitcherOverrides";
 import type {} from "./components/ToggleForm/toggleFormOverrides";
+import type {} from "./components/WeekdayPicker/weekdayPickerOverrides";

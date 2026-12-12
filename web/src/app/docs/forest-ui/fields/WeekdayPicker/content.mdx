@@ -1,0 +1,83 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import BitmaskExample from "./_examples/WeekdayPicker-bitmask?example";
+import DayFormatExample from "./_examples/WeekdayPicker-dayFormat?example";
+import LocaleExample from "./_examples/WeekdayPicker-locale?example";
+import UsageExample from "./_examples/WeekdayPicker-usage?example";
+import VariantsExample from "./_examples/WeekdayPicker-variants?example";
+
+# WeekdayPicker
+
+<MuiEnhancedChip
+  componentName="WeekdayPicker"
+  overridePath="/components/WeekdayPicker/weekdayPickerOverrides"
+/>
+
+`WeekdayPicker` picks any number of days of the week from a row of toggle buttons, circles or checkboxes. Each day
+shows its letter, abbreviation or name, and has its full name as its accessible name and, unless it already shows it,
+its tooltip.
+
+## API
+
+### Usage
+
+Use it controlled, with `value` and `onChange`, or uncontrolled, with `defaultValue`. Days are the strings
+`"monday"` to `"sunday"` (the `Weekday` type), and `onChange` always gives them in week order from Monday.
+
+<UsageExample />
+
+#### Props
+
+- `value` / `defaultValue`: the selected days.
+- `onChange`: called with the event and the selected days, in week order from Monday.
+- `variant`: `"buttons"` (default), `"circles"` or `"checkboxes"`; see [Variants](#variants).
+- `dayFormat`: `"narrow"` (default), `"short"` or `"long"`; see [Day format](#day-format).
+- `firstDay`: `"monday"` (default) or `"sunday"`, the day the row starts with. It doesn't change the order of the value.
+- `locale`: the locale of the day names, such as `"fr-FR"`. Defaults to the browser's.
+- `size`, `color`, `disabled`, `fullWidth` and `orientation`: as on MUI's `ToggleButtonGroup`, for every variant.
+  `color="standard"` (the default) is grey for buttons and the primary colour for circles and checkboxes. With
+  `fullWidth`, buttons stretch and circles and checkboxes spread across the width.
+- `labels`: replaces the default text: `group`, the accessible name of the group (default `"Days of the week"`).
+
+Other props, such as `id` and `aria-label`, and a `ref` reach the root: the `ToggleButtonGroup` for buttons, otherwise
+a `div` with `role="group"`. Style the parts with `classes` or the theme: `root`, with `buttons`, `circles` or
+`checkboxes` for its variant; `day` (each toggle button or checkbox); `circle` (the circle around each day's text);
+and `label` (each day's text and checkbox, for checkboxes).
+
+### Variants
+
+`variant` changes how the days are drawn: joined toggle buttons, a circle per day filled when selected, or a checkbox
+per day with its text above. Circles and checkboxes are checkboxes to assistive technology, toggled with Tab and Space;
+buttons are toggle buttons, moved between with the arrow keys.
+
+<VariantsExample />
+
+### Day format
+
+`dayFormat` sets the text each day shows: `"narrow"` (`M`), `"short"` (`Mon`) or `"long"` (`Monday`), from
+`Intl.DateTimeFormat` in the `locale`. Circles widen into pills to fit longer text. With `"long"`, the days have no
+tooltip.
+
+<DayFormatExample />
+
+### Storing a number
+
+To store the days as one number, convert with `weekdaysToMask` and `maskToWeekdays`. Each day is a bit: Monday is 1,
+Tuesday 2, Wednesday 4, Thursday 8, Friday 16, Saturday 32 and Sunday 64, so Monday to Friday is 31 and every day 127.
+
+<BitmaskExample />
+
+### First day and locale
+
+Start the row on Sunday with `firstDay`, and name the days in another language with `locale`.
+
+<LocaleExample />
+
+<Alert severity="info">
+  The day names come from `Intl.DateTimeFormat`. Without `locale`, a page
+  rendered on the server can name the days in the server's locale, then switch
+  to the browser's: pass `locale` when you render on the server.
+</Alert>
+
+<SeeMore href="/docs/forest-ui/fields/WeekdayPicker" />

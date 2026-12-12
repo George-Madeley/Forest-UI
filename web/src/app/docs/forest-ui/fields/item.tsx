@@ -6,6 +6,7 @@ import { coordinateFieldNavItem } from "./CoordinateField/item";
 import FieldsIllustration from "./illustration";
 import { passwordFieldNavItem } from "./PasswordField/item";
 import { phoneFieldNavItem } from "./PhoneField/item";
+import { weekdayPickerNavItem } from "./WeekdayPicker/item";
 
 export const fieldsNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/fields",
@@ -17,5 +18,6 @@ export const fieldsNavItem: NavigationItemExt<Route> = {
     coordinateFieldNavItem,
     passwordFieldNavItem,
     phoneFieldNavItem,
+    weekdayPickerNavItem,
   ],
 };

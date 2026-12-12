@@ -58,3 +58,5 @@ export { default as ThemeSwitcher } from "./ThemeSwitcher";
 export * from "./ThemeSwitcher";
 export { default as ToggleForm } from "./ToggleForm";
 export * from "./ToggleForm";
+export { default as WeekdayPicker } from "./WeekdayPicker";
+export * from "./WeekdayPicker";
