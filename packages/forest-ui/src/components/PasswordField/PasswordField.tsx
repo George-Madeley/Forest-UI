@@ -89,7 +89,7 @@ const PasswordFieldInput = styled(TextField, {
   width: "100%",
   "& *:-webkit-autofill": {
     WebkitBoxShadow: `0 0 0 1000px ${(theme.vars ?? theme).palette.primary.dark} inset !important`,
-    color: "white !important",
+    color: `${(theme.vars ?? theme).palette.primary.contrastText} !important`,
   },
   // This prevents Microsoft Edge from adding their own password
   // visibility toggle.
