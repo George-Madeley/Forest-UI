@@ -44,7 +44,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   | `@forest/ui/modules/grpc`                                                                                           | `nice-grpc-web`, `nice-grpc-common`, `@tanstack/react-query`          |
 
 - Required peers: `react`, `react-dom`, `@mui/material`, `@mui/icons-material`, `@emotion/react`,
-  `@emotion/styled`. Check the versions in the `peerDependencies` of `@forest/ui`'s `package.json` (`packages/forest-ui/` in the
+  `@emotion/styled`, `@emotion/cache`. Check the versions in the `peerDependencies` of `@forest/ui`'s `package.json` (`packages/forest-ui/` in the
   submodule, or `node_modules/@forest/ui/`).
 - Prefer an existing @forest/ui component, hook or util over writing a new one; look it up before writing code.
 

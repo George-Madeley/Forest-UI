@@ -1509,6 +1509,7 @@ __metadata:
     zod: "npm:^4.6.5"
     zxcvbn: "npm:^4.4.2"
   peerDependencies:
+    "@emotion/cache": ^11.14.0
     "@emotion/react": ^11.14.0
     "@emotion/styled": ^11.14.1
     "@fortawesome/fontawesome-svg-core": 1.2.36
