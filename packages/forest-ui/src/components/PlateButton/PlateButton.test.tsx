@@ -65,6 +65,24 @@ describe("PlateButton", () => {
     });
   });
 
+  it("computes the shades of a colour outside the palette", () => {
+    /** The shades MUI derives from the colour. */
+    const shades = createTheme().palette.augmentColor({
+      color: { main: "#00838f" },
+    });
+    renderWithProviders(
+      <PlateButton color="#00838f" seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(mesh()).toMatch(/^radial-gradient/);
+    expect(button()).toHaveStyle({
+      backgroundColor: shades.light,
+      color: shades.contrastText,
+    });
+  });
+
   it("uses the primary colour by default", () => {
     renderWithProviders(<PlateButton seed={0.3}>Devices</PlateButton>);
 

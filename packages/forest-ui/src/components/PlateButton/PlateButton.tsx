@@ -2,12 +2,25 @@
 
 import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
-import { styled, useThemeProps } from "@mui/material/styles";
+import {
+  PaletteColor,
+  styled,
+  Theme,
+  useThemeProps,
+} from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
 import { forwardRef, useId, useState } from "react";
 
 import getMesh from "../../styles/getMesh";
 import plateButtonClasses, { plateButtonName } from "./plateButtonClasses";
+
+/**
+ * A palette colour of `Button`.
+ */
+type PlateButtonPaletteColor = Exclude<
+  NonNullable<ButtonProps["color"]>,
+  "inherit"
+>;
 
 /**
  * Plate button props.
@@ -26,11 +39,14 @@ export interface PlateButtonProps extends Omit<
    */
   seed?: number;
   /**
-   * The palette color used to generate the button's mesh background,
-   * content, and hover/disabled states.
+   * The colour of the button's mesh background, content, and hover state: a
+   * palette colour, or any hex, `rgb()`, `hsl()` or `color()` colour, whose
+   * shades and contrast text come from `theme.palette.augmentColor`. CSS
+   * colour names and variables can't be used, as their shades can't be
+   * computed.
    * @default "primary"
    */
-  color?: Exclude<ButtonProps["color"], "inherit">;
+  color?: PlateButtonPaletteColor | (string & {});
   /**
    * Icon rendered as a large, faded watermark in the bottom-right corner of
    * the button.
@@ -49,9 +65,29 @@ interface PlateButtonOwnerState extends PlateButtonProps {
    */
   resolvedSeed: number;
   /**
-   * Resolved palette color, always defined (`"primary"` by default).
+   * Resolved colour, always defined (`"primary"` by default).
    */
   resolvedColor: NonNullable<PlateButtonProps["color"]>;
+}
+
+/**
+ * Gets the shades of a palette colour, or computes them for any other colour.
+ *
+ * @param theme - The current theme.
+ * @param color - A palette colour, or a colour `augmentColor` can parse.
+ * @returns The colour's shades and contrast text.
+ */
+function getPlateColor(
+  theme: Theme,
+  color: NonNullable<PlateButtonProps["color"]>
+): Pick<PaletteColor, "light" | "main" | "dark" | "contrastText"> {
+  /** The palette entry of `color`, when it names one. */
+  const paletteColor: PaletteColor | undefined =
+    theme.palette[color as PlateButtonPaletteColor];
+  if (typeof paletteColor?.main === "string") {
+    return (theme.vars ?? theme).palette[color as PlateButtonPaletteColor];
+  }
+  return theme.palette.augmentColor({ color: { main: color } });
 }
 
 /**
@@ -71,24 +107,19 @@ const PlateButtonRoot = styled(Button, {
    */
   shouldForwardProp: (prop) => prop !== "ownerState",
 })<{ ownerState: PlateButtonOwnerState }>(({ theme, ownerState }) => {
-  /** Palette colour and mesh seed resolved by the component. */
-  const { resolvedColor: color, resolvedSeed: seed } = ownerState;
+  /** Mesh seed resolved by the component. */
+  const { resolvedSeed: seed } = ownerState;
+  /** Shades of the button's colour. */
+  const color = getPlateColor(theme, ownerState.resolvedColor);
 
   return {
     position: "relative",
     aspectRatio: 3 / 2,
     overflow: "hidden",
     maxWidth: "100%",
-    backgroundColor: (theme.vars ?? theme).palette[color].light,
-    ...getMesh(
-      theme,
-      [
-        (theme.vars ?? theme).palette[color].main,
-        (theme.vars ?? theme).palette[color].dark,
-      ],
-      seed
-    ),
-    color: (theme.vars ?? theme).palette[color].contrastText,
+    backgroundColor: color.light,
+    ...getMesh(theme, [color.main, color.dark], seed),
+    color: color.contrastText,
     justifyContent: "start",
     fontSize: "140%",
     transition: theme.transitions.create([
@@ -102,23 +133,16 @@ const PlateButtonRoot = styled(Button, {
       fontSize: "180%",
     },
     [`&:hover`]: {
-      ...getMesh(
-        theme,
-        [
-          (theme.vars ?? theme).palette[color].main,
-          (theme.vars ?? theme).palette[color].dark,
-        ],
-        seed
-      ),
-      color: (theme.vars ?? theme).palette[color].contrastText,
-      backgroundColor: (theme.vars ?? theme).palette[color].main,
+      ...getMesh(theme, [color.main, color.dark], seed),
+      color: color.contrastText,
+      backgroundColor: color.main,
     },
     [`& .${buttonClasses.icon}`]: {
       position: "absolute",
       bottom: "-50%",
       right: "-10%",
       opacity: 0.2,
-      color: (theme.vars ?? theme).palette[color].contrastText,
+      color: color.contrastText,
       width: "90%",
       [`& .${svgIconClasses.root}, .svg-inline--fa`]: {
         width: "100%",
