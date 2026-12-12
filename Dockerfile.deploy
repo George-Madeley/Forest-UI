@@ -17,6 +17,7 @@ COPY package.json yarn.lock ./
 COPY packages/forest-geomap/package.json ./packages/forest-geomap/
 COPY packages/forest-ui/package.json ./packages/forest-ui/
 COPY packages/forest-ui-claude/package.json ./packages/forest-ui-claude/
+COPY packages/forest-config/package.json ./packages/forest-config/
 COPY tests/package.json ./tests/
 COPY web/package.json ./web/
 

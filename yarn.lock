@@ -1306,6 +1306,71 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@forest/config@workspace:packages/forest-config":
+  version: 0.0.0-use.local
+  resolution: "@forest/config@workspace:packages/forest-config"
+  dependencies:
+    "@arethetypeswrong/cli": "catalog:"
+    "@types/node": "catalog:"
+    "@vitest/coverage-v8": "catalog:"
+    knip: "catalog:"
+    publint: "catalog:"
+    typescript: "catalog:"
+    vite: "catalog:"
+    vitest: "catalog:"
+  peerDependencies:
+    "@eslint/js": ^9.39.1
+    "@testing-library/jest-dom": ^6.6.0 || ^7.0.0 || ^8.0.0
+    "@testing-library/react": ^16.3.3
+    eslint: ^9.39.1
+    eslint-plugin-import: ^2.32.0
+    eslint-plugin-react: ^7.37.5
+    eslint-plugin-react-hooks: ^7.0.1
+    eslint-plugin-simple-import-sort: ^12.1.1
+    globals: ^14.0.0 || ^15.0.0 || ^16.0.0
+    jsdom: ^26.0.0 || ^27.0.0 || ^28.0.0 || ^29.0.0 || ^30.0.0 || ^31.0.0
+    knip: ^5.0.0 || ^6.0.0
+    prettier: ^3.6.2
+    typescript: ^5.9.3
+    typescript-eslint: ^8.47.0
+    vite: ^7.0.0 || ^8.0.0
+    vitest: ^4.0.0 || ^5.0.0
+  peerDependenciesMeta:
+    "@eslint/js":
+      optional: true
+    "@testing-library/jest-dom":
+      optional: true
+    "@testing-library/react":
+      optional: true
+    eslint:
+      optional: true
+    eslint-plugin-import:
+      optional: true
+    eslint-plugin-react:
+      optional: true
+    eslint-plugin-react-hooks:
+      optional: true
+    eslint-plugin-simple-import-sort:
+      optional: true
+    globals:
+      optional: true
+    jsdom:
+      optional: true
+    knip:
+      optional: true
+    prettier:
+      optional: true
+    typescript:
+      optional: true
+    typescript-eslint:
+      optional: true
+    vite:
+      optional: true
+    vitest:
+      optional: true
+  languageName: unknown
+  linkType: soft
+
 "@forest/geomap@workspace:^2.1.0, @forest/geomap@workspace:packages/forest-geomap":
   version: 0.0.0-use.local
   resolution: "@forest/geomap@workspace:packages/forest-geomap"
@@ -8665,7 +8730,7 @@ __metadata:
     globals: "npm:^14.0.0"
     husky: "npm:^9.1.7"
     jiti: "npm:^2.6.1"
-    knip: "npm:^6.38.0"
+    knip: "catalog:"
     lint-staged: "npm:^16.4.0"
     prettier: "npm:^3.6.2"
     rollup-preserve-directives: "npm:^1.1.3"

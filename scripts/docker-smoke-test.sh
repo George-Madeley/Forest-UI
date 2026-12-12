@@ -7,7 +7,7 @@ set -euo pipefail
 
 image="${1:?Usage: $0 <image>}"
 name="forest-ui-smoke-$$"
-paths=(/ /docs/forest-ui /docs/forest-ui/search.json)
+paths=(/ /docs/forest-ui /docs/forest-ui/search.json /docs/forest-config)
 
 cleanup() {
   docker rm -f "$name" >/dev/null 2>&1 || true

@@ -17,6 +17,7 @@ body:
       options:
         - Forest-UI
         - Forest-GeoMap
+        - Forest-Config
         - Website
     validations:
       required: true

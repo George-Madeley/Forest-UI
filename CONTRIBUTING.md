@@ -25,6 +25,7 @@ Create your branch off `release`, and open your pull request against `release`.
 | --------------------------- | ------------------------------------------------------------------------------- |
 | `packages/forest-ui`        | `@forest/ui`, the React and MUI component library                               |
 | `packages/forest-geomap`    | `@forest/geomap`, the Leaflet map library built on `@forest/ui`                 |
+| `packages/forest-config`    | `@forest/config`, shared config presets for apps                                |
 | `packages/forest-ui-claude` | `@forest/ui-claude`, the Claude Code plugin for apps that use the libraries     |
 | `web`                       | The Next.js docs site                                                           |
 | `tests`                     | A React Router playground that imports both libraries from source (not a suite) |
@@ -165,8 +166,8 @@ tests.
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary), checked by commitlint
 (`commitlint.config.ts`) when you commit.
 
-- **Scopes**: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly
-  about. Leave the scope out for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved
+- **Scopes**: `forest-ui`, `forest-geomap`, `forest-config`, `forest-ui-claude` or `web`, for the package the change
+  is mainly about. Leave the scope out for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved
   for semantic-release.
 - **Types**: `feat` makes a minor release and `ignore` makes none and is left out of the changelog. Every other type
   (`fix`, `docs`, `refactor`, `test`, ...) makes a patch release.
@@ -192,8 +193,8 @@ packages, so build the libraries and run `yarn bundle` first.
 ## Releases
 
 semantic-release versions the packages and writes `CHANGELOG.md` from the commits, so never bump a version or edit
-the changelog by hand. With the CI workflow's `publish` input set, it publishes `@forest/ui`, `@forest/geomap` and
-`@forest/ui-claude` to the npm registry. Keep a new workspace that mustn't be published `private`.
+the changelog by hand. With the CI workflow's `publish` input set, it publishes `@forest/ui`, `@forest/geomap`,
+`@forest/config` and `@forest/ui-claude` to the npm registry. Keep a new workspace that mustn't be published `private`.
 
 The docs site is deployed from the release tag, which already holds that release's changelog, so the site's changelog
 page always matches the deployed version.

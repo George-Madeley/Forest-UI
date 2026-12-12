@@ -1,0 +1,149 @@
+{
+  "author": "George Madeley",
+  "bugs": {
+    "url": "https://github.com/George-Madeley/Forest-UI/issues"
+  },
+  "description": "Shared ESLint, Prettier, knip, TypeScript, Vite and Vitest presets for apps that use @forest/ui.",
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "knip": "catalog:",
+    "publint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    "./eslint": {
+      "types": "./dist/eslint/index.d.ts",
+      "default": "./dist/eslint/index.js"
+    },
+    "./knip": {
+      "types": "./dist/knip/index.d.ts",
+      "default": "./dist/knip/index.js"
+    },
+    "./prettier": {
+      "types": "./dist/prettier/index.d.ts",
+      "default": "./dist/prettier/index.js"
+    },
+    "./tsconfig/*": "./src/tsconfig/*.json",
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
+    },
+    "./vite/client": {
+      "types": "./src/vite/client.d.ts"
+    },
+    "./vitest": {
+      "types": "./dist/vitest/index.d.ts",
+      "default": "./dist/vitest/index.js"
+    },
+    "./vitest/setup": {
+      "types": "./dist/vitest/setup.d.ts",
+      "default": "./dist/vitest/setup.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "homepage": "https://github.com/George-Madeley/Forest-UI",
+  "license": "ISC",
+  "name": "@forest/config",
+  "peerDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@testing-library/jest-dom": "^6.6.0 || ^7.0.0 || ^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "eslint": "^9.39.1",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "globals": "^14.0.0 || ^15.0.0 || ^16.0.0",
+    "jsdom": "^26.0.0 || ^27.0.0 || ^28.0.0 || ^29.0.0 || ^30.0.0 || ^31.0.0",
+    "knip": "^5.0.0 || ^6.0.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.47.0",
+    "vite": "^7.0.0 || ^8.0.0",
+    "vitest": "^4.0.0 || ^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@eslint/js": {
+      "optional": true
+    },
+    "@testing-library/jest-dom": {
+      "optional": true
+    },
+    "@testing-library/react": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "eslint-plugin-import": {
+      "optional": true
+    },
+    "eslint-plugin-react": {
+      "optional": true
+    },
+    "eslint-plugin-react-hooks": {
+      "optional": true
+    },
+    "eslint-plugin-simple-import-sort": {
+      "optional": true
+    },
+    "globals": {
+      "optional": true
+    },
+    "jsdom": {
+      "optional": true
+    },
+    "knip": {
+      "optional": true
+    },
+    "prettier": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "typescript-eslint": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/George-Madeley/Forest-UI.git",
+    "directory": "packages/forest-config"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && rm -rf dist && tsc -p tsconfig.build.json",
+    "bundle": "yarn pack -o package.tgz",
+    "clean": "rm -rf dist",
+    "lint:knip": "knip --directory ../.. --workspace packages/forest-config --dependencies",
+    "lint:package": "publint --strict && attw package.tgz --profile esm-only",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "type": "module",
+  "version": "2.1.0"
+}

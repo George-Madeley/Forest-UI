@@ -17,6 +17,7 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`). A dependency more than one wor
 - `yarn workspace @forest/ui build`: `tsc -b` typecheck + Vite library build to `packages/forest-ui/dist`
 - `yarn workspace @forest/ui dev`: Vite watch build
 - `yarn workspace @forest/geomap build` / `dev`: the same for the GeoMap library
+- `yarn workspace @forest/config build` / `test`: compile the config presets with `tsc`, and test them
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `lint:knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
@@ -57,6 +58,9 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
+- `packages/forest-config` (`@forest/config`): presets for consumers' configs (`eslint`, `prettier`, `knip`, `tsconfig/*`,
+  `vite`, `vitest`), each documented on the docs site with the reason for its options. Built with `tsc` to `dist/`,
+  ESM only; the presets' tools are optional peers. Submodule consumers have no build and import `src/` by path.
 - `packages/forest-ui-claude` (`@forest/ui-claude`): the `forest-ui` Claude Code plugin for consumers of `@forest/ui` and
   `@forest/geomap`, who get it with the libraries: from their forest-ui submodule, or as the `@forest/ui-claude` npm package.
   `scripts/connect.ts` (the package's `forest-ui-claude` bin) registers the plugin's folder as a local marketplace and
@@ -75,7 +79,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     the file they test; shared helpers are in `tests/utils/`.
   - `scripts/sync-versions.ts` keeps `.claude-plugin/plugin.json`'s version in step with the packages.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
-  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`. A switcher in the title moves between them (`~/constants/links.tsx`).
+  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`, `forest-config`. A switcher in the title moves between them (`~/constants/links.tsx`).
   - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, `content.mdx`,
     `_examples/`, and an `illustration.tsx` for the contents cards, drawn with `~/components/Illustration`'s frame and
     `ink` palette (theme variables only). Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
@@ -139,11 +143,11 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 - Add or update tests for every behaviour change to `packages/forest-ui` or `packages/forest-geomap` (see Testing). The
   `new-component` skill scaffolds a component's tests in either library.
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `ignore`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
-- Commit scopes: `forest-ui`, `forest-geomap`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
+- Commit scopes: `forest-ui`, `forest-geomap`, `forest-config`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Mark changes that break consumers of a published package with a `BREAKING CHANGE:` footer (or `!` after the type/scope, e.g. `feat(forest-ui)!:`); semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor) and `ignore`, which makes no release and is left out of the changelog.
 - semantic-release handles versioning and the changelog. Don't bump versions by hand. Before its release commit and
-  tag, it publishes `@forest/ui`, `@forest/geomap` and `@forest/ui-claude` (every non-private workspace) to the npm
-  registry (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`),
+  tag, it publishes `@forest/ui`, `@forest/geomap`, `@forest/config` and `@forest/ui-claude` (every non-private workspace) to
+  the npm registry (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`),
   with the token from the `NPM_TOKEN` secret; `develop` releases go out under the `develop` tag.
   It only publishes when `PUBLISH` is `true` (the CI workflow's `publish` input, off by default); unset or anything else
   releases without publishing. Keep any new workspace that mustn't be published `private`. The config is

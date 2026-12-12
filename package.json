@@ -29,7 +29,7 @@
     "globals": "^14.0.0",
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
-    "knip": "^6.38.0",
+    "knip": "catalog:",
     "lint-staged": "^16.4.0",
     "prettier": "^3.6.2",
     "rollup-preserve-directives": "^1.1.3",
