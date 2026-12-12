@@ -36,6 +36,31 @@ export interface PromptOptions extends OpenDialogOptions<string | null> {
    * @default "Cancel"
    */
   cancelText?: ReactNode;
+  /**
+   * The text the field starts with, e.g. the current name when renaming.
+   * @default ""
+   */
+  defaultValue?: string;
+  /**
+   * Shown while the field is empty.
+   */
+  placeholder?: string;
+  /**
+   * Checks the text as it's typed: return a message to show under the field,
+   * which blocks OK, or `null` when it is valid.
+   * @param value - The entered text.
+   * @returns The error message, or `null`.
+   */
+  validate?: (value: string) => string | null;
+  /**
+   * Runs when the user submits valid text, e.g. to save it, while the OK
+   * button shows a spinner. The dialog resolves with the text once it
+   * settles. Return or throw a message to show it under the field and keep the
+   * dialog open; a thrown `Error` shows its `message`.
+   * @param value - The submitted text.
+   * @returns Nothing, or the error message.
+   */
+  onSubmit?: (value: string) => Promise<string | null | void>;
 }
 
 /**
@@ -149,9 +174,17 @@ export default function PromptDialog(props: PromptDialogProps) {
     title = "Prompt",
     okText = "Ok",
     cancelText = "Cancel",
+    defaultValue = "",
+    placeholder,
+    validate,
+    onSubmit,
   } = useThemeProps({ props: props.payload, name: promptDialogName });
   /** Controlled value of the text field. */
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(defaultValue);
+  /** Whether the text has been edited or submitted, to show errors. */
+  const [touched, setTouched] = useState(false);
+  /** Why `onSubmit` refused the text, until it's edited. */
+  const [submitError, setSubmitError] = useState<string | null>(null);
   /** Loading state and click handler that resolves the dialog with `null`. */
   const [cancelBtnLoading, handleCancelBtn] = useLoading(() => onClose(null));
 
@@ -162,6 +195,8 @@ export default function PromptDialog(props: PromptDialogProps) {
   const name = "input";
   /** Id prefix of the message and text field. */
   const id = useId();
+  /** Why the text can't be submitted, or `null`. */
+  const error = submitError ?? validate?.(input) ?? null;
 
   /**
    * Resolves the dialog with the submitted text value.
@@ -170,10 +205,23 @@ export default function PromptDialog(props: PromptDialogProps) {
    */
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setTouched(true);
+    if (error !== null || loading) return;
+    /** Submitted text, or an empty string when missing. */
+    const value = String(new FormData(event.currentTarget).get(name) ?? "");
     try {
       setLoading(true);
-      /** Submitted text, or an empty string when missing. */
-      const value = String(new FormData(event.currentTarget).get(name) ?? "");
+      /** The message `onSubmit` refused the text with, if any. */
+      let refusal: string | null | void;
+      try {
+        refusal = await onSubmit?.(value);
+      } catch (cause) {
+        refusal = cause instanceof Error ? cause.message : String(cause);
+      }
+      if (typeof refusal === "string") {
+        setSubmitError(refusal);
+        return;
+      }
       await onClose(value);
     } finally {
       setLoading(false);
@@ -186,7 +234,9 @@ export default function PromptDialog(props: PromptDialogProps) {
       container={container}
       fullWidth
       maxWidth="xs"
-      onClose={() => onClose(null)}
+      onClose={() => {
+        if (!loading) void onClose(null);
+      }}
       open={open}
     >
       <PromptDialogForm
@@ -206,11 +256,18 @@ export default function PromptDialog(props: PromptDialogProps) {
           <PromptDialogField
             autoFocus
             className={promptDialogClasses.field}
+            error={touched && error !== null}
             fullWidth
+            helperText={touched ? error : null}
             id={`${id}-input`}
             margin="dense"
             name={name}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) => {
+              setInput(event.target.value);
+              setTouched(true);
+              setSubmitError(null);
+            }}
+            placeholder={placeholder}
             required
             slotProps={{ htmlInput: { "aria-labelledby": `${id}-message` } }}
             type="text"
@@ -221,7 +278,7 @@ export default function PromptDialog(props: PromptDialogProps) {
         <PromptDialogActions className={promptDialogClasses.actions}>
           <PromptDialogCancelButton
             className={promptDialogClasses.cancelButton}
-            disabled={!open}
+            disabled={!open || loading}
             loading={cancelBtnLoading}
             onClick={handleCancelBtn}
           >
@@ -229,7 +286,7 @@ export default function PromptDialog(props: PromptDialogProps) {
           </PromptDialogCancelButton>
           <PromptDialogOkButton
             className={promptDialogClasses.okButton}
-            disabled={!open}
+            disabled={!open || (touched && error !== null)}
             loading={loading}
             type="submit"
           >

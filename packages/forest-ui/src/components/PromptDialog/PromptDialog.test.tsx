@@ -174,8 +174,162 @@ describe("PromptDialog", () => {
     finish();
   });
 
+  it("starts from defaultValue and shows the placeholder", () => {
+    renderPrompt({
+      msg: "Name the device",
+      defaultValue: "Sensor 1",
+      placeholder: "Device name",
+    });
+
+    expect(screen.getByRole("textbox")).toHaveValue("Sensor 1");
+    expect(screen.getByRole("textbox")).toHaveAttribute(
+      "placeholder",
+      "Device name"
+    );
+  });
+
+  describe("validation", () => {
+    /**
+     * Refuses names with spaces.
+     *
+     * @param value - The entered name.
+     * @returns The error, or `null`.
+     */
+    const validate = (value: string) =>
+      value.includes(" ") ? "No spaces" : null;
+
+    it("shows the error once edited and blocks Ok", async () => {
+      /** Close callback. */
+      const onClose = vi.fn<(result: string | null) => Promise<void>>(
+        async () => {}
+      );
+      renderPrompt({ msg: "Name the device", validate }, onClose);
+
+      expect(screen.queryByText("No spaces")).toBeNull();
+      await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+      expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
+        "No spaces"
+      );
+      expect(screen.getByRole("textbox")).toBeInvalid();
+      expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("clears the error once the text is valid", async () => {
+      renderPrompt({ msg: "Name the device", validate });
+
+      await userEvent.type(
+        screen.getByRole("textbox"),
+        "a b{Backspace}{Backspace}"
+      );
+
+      expect(screen.queryByText("No spaces")).toBeNull();
+      expect(screen.getByRole("button", { name: "Ok" })).toBeEnabled();
+    });
+  });
+
+  describe("onSubmit", () => {
+    it("runs before closing with the text", async () => {
+      /** Order of the calls. */
+      const calls: string[] = [];
+      renderPrompt(
+        {
+          msg: "Name the device",
+          /**
+           * Records the submission.
+           *
+           * @param value - The submitted text.
+           */
+          onSubmit: async (value) => {
+            calls.push(`submit ${value}`);
+          },
+        },
+        vi.fn(async (value) => {
+          calls.push(`close ${value}`);
+        })
+      );
+
+      await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+      expect(calls).toEqual(["submit Sensor 1", "close Sensor 1"]);
+    });
+
+    it("shows a spinner on Ok and disables Cancel while pending", async () => {
+      /** Resolves the pending submission. */
+      let finish = () => {};
+      renderPrompt({
+        msg: "Name the device",
+        /**
+         * Stays pending until `finish` is called.
+         *
+         * @returns The pending submission.
+         */
+        onSubmit: () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      });
+
+      await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+      expect(screen.getByRole("button", { name: "Ok" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+      finish();
+    });
+
+    it.each([
+      ["returns", async () => "Name taken"],
+      [
+        "throws",
+        async () => {
+          throw new Error("Name taken");
+        },
+      ],
+    ])(
+      "stays open with the message when it %s one",
+      async (_, onSubmit: () => Promise<string | void>) => {
+        /** Close callback. */
+        const onClose = vi.fn<(result: string | null) => Promise<void>>(
+          async () => {}
+        );
+        renderPrompt({ msg: "Name the device", onSubmit }, onClose);
+
+        await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
+
+        expect(await screen.findByText("Name taken")).toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+
+        await userEvent.type(screen.getByRole("textbox"), "0");
+        expect(screen.queryByText("Name taken")).toBeNull();
+      }
+    );
+  });
+
   it("has no accessibility violations", async () => {
     renderPrompt({ msg: "Name the device", title: "Rename" });
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no accessibility violations while showing an error", async () => {
+    // jsdom has no layout, so axe takes the message labelling the field for
+    // clipped, failing label-title-only once the error describes the field.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ width: 100, height: 100 })
+    );
+    renderPrompt({
+      msg: "Name the device",
+      title: "Rename",
+      /**
+       * Rejects every text.
+       *
+       * @returns The error.
+       */
+      validate: () => "No spaces",
+    });
+
+    await userEvent.type(screen.getByRole("textbox"), "a");
 
     await expectNoA11yViolations();
   });

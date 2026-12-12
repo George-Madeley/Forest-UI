@@ -2,6 +2,7 @@ import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
 import UsageExample from "./_examples/prompt-usage?example";
+import ValidationExample from "./_examples/prompt-validation?example";
 
 # PromptDialog
 
@@ -20,18 +21,35 @@ field is required, and `msg` labels it for screen readers.
 
 <UsageExample />
 
+### Validation and saving
+
+`defaultValue` fills the field, e.g. with the current name when renaming. `validate(value)` returns a message to show
+under the field, or `null` when the text is valid; the message appears once the user types or presses OK, and OK stays
+disabled until it is fixed.
+
+`onSubmit(value)` runs when the user submits valid text, such as a request that saves it. OK shows a spinner and Cancel
+is disabled until it settles, then the dialog resolves with the text. If it returns a message, or throws (an `Error`
+shows its `message`), the dialog stays open with the message under the field, until the user edits the text. Try naming
+the device `gateway`:
+
+<ValidationExample />
+
 ### Options
 
-| Option       | Type                                        | Default    | Description                                             |
-| ------------ | ------------------------------------------- | ---------- | ------------------------------------------------------- |
-| `title`      | `ReactNode`                                 | `"Prompt"` | The dialog's title                                      |
-| `okText`     | `ReactNode`                                 | `"Ok"`     | The text of the OK button                               |
-| `cancelText` | `ReactNode`                                 | `"Cancel"` | The text of the Cancel button                           |
-| `onClose`    | `(result: string \| null) => Promise<void>` |            | Runs before the dialog's promise resolves and it closes |
+| Option         | Type                                                 | Default    | Description                                                                         |
+| -------------- | ---------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| `title`        | `ReactNode`                                          | `"Prompt"` | The dialog's title                                                                  |
+| `okText`       | `ReactNode`                                          | `"Ok"`     | The text of the OK button                                                           |
+| `cancelText`   | `ReactNode`                                          | `"Cancel"` | The text of the Cancel button                                                       |
+| `defaultValue` | `string`                                             | `""`       | The text the field starts with                                                      |
+| `placeholder`  | `string`                                             |            | Shown while the field is empty                                                      |
+| `validate`     | `(value: string) => string \| null`                  |            | Gives an error message that blocks OK, or `null`                                    |
+| `onSubmit`     | `(value: string) => Promise<string \| null \| void>` |            | Saves the text before the dialog closes; a returned or thrown message keeps it open |
+| `onClose`      | `(result: string \| null) => Promise<void>`          |            | Runs before the dialog's promise resolves and it closes                             |
 
 ### Theming
 
-Under `ForestPromptDialog`, the theme's `defaultProps` set the default options above (except `onClose`), and its
+Under `ForestPromptDialog`, the theme's `defaultProps` set the default options above (except `onClose`, `validate` and `onSubmit`), and its
 `styleOverrides` style these parts of `promptDialogClasses`:
 
 | Class          | Part                                            |
