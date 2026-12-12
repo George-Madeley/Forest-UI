@@ -3,6 +3,7 @@ import SeeMore from "~/components/SeeMore";
 
 import BrandingExample from "./_examples/DashboardLayout-branding?example";
 import CollapsibleExample from "./_examples/DashboardLayout-collapsible?example";
+import FooterExample from "./_examples/DashboardLayout-footer?example";
 import NestedExample from "./_examples/DashboardLayout-nested?example";
 import ToolbarExample from "./_examples/DashboardLayout-toolbar?example";
 import UsageExample from "./_examples/DashboardLayout-usage?example";
@@ -45,6 +46,28 @@ with `aria-expanded`, and points at the navigation with `aria-controls`. The chi
 which theme overrides can style.
 
 <CollapsibleExample />
+
+### Controlled sidebar, header and footer
+
+Pass `sidebarCollapsed` to control the sidebar, e.g. to remember it between visits, and update it from
+`onSidebarCollapsedChange`, which the menu button, a click on the mobile backdrop and a navigation on mobile call with the
+state they ask for. It is also called while uncontrolled. Collapsed means the mini rail on desktop, and hidden on smaller
+screens.
+
+`slots.footer` renders a `<footer>` at the bottom, such as the app's version, which stays in view while the content
+scrolls.
+
+By default the app bar and the footer span the whole layout, and the sidebar sits between them. Set `headerUnderlap` to
+run the sidebar up to the top, with the app bar beside it, and `footerUnderlap` to run it down to the bottom, with the
+footer beside it. Both apply on tablets and desktops, to the expanded sidebar and the mini rail; the mobile drawer always
+opens under the app bar. The root then has the `ForestDashboardLayout-headerUnderlap` or `ForestDashboardLayout-footerUnderlap`
+class.
+
+The root sets `--ForestDashboardLayout-toolbarHeight` to the app bar's height at each breakpoint, from the theme's
+`mixins.toolbar`, for content that fills the rest of the screen: `calc(100vh - var(--ForestDashboardLayout-toolbarHeight))`.
+It is exported as `dashboardLayoutToolbarHeightVar`.
+
+<FooterExample />
 
 ### Branding
 
@@ -114,25 +137,30 @@ translate it.
 
 ### `DashboardLayout` props
 
-| Prop                        | Type                                | Default             | Description                                                                                   |
-| --------------------------- | ----------------------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
-| `navigation`                | `LayoutNavigation<TRoute>`          | —                   | Navigation tree rendered in the drawer.                                                       |
-| `branding`                  | `Branding \| null`                  | —                   | App title, logo, and home link configuration. Pass `null` to hide the default branding block. |
-| `defaultSidebarCollapsed`   | `boolean`                           | `false`             | Starts the desktop drawer in its mini (collapsed) state.                                      |
-| `disableCollapsibleSidebar` | `boolean`                           | `false`             | Disables mini-collapse behavior, keeping the drawer fully expanded on desktop and tablet.     |
-| `hideNavigation`            | `boolean`                           | `false`             | Hides the navigation drawer and the menu toggle button entirely.                              |
-| `hideIcons`                 | `boolean`                           | `false`             | Hides navigation item icons throughout the drawer.                                            |
-| `drawerExpandedWidth`       | `number`                            | `280`               | Width of the drawer when fully expanded.                                                      |
-| `drawerMiniWidth`           | `number`                            | `84`                | Width of the drawer in its mini (icon-only) state.                                            |
-| `slots.appTitle`            | `ReactNode`                         | —                   | Replaces the default title/logo block entirely.                                               |
-| `slots.toolbarActions`      | `ReactNode`                         | —                   | Content rendered on the right side of the top app bar.                                        |
-| `slots.sidebarHeader`       | `ReactNode`                         | `null`              | Content rendered above the navigation list inside the drawer.                                 |
-| `slots.sidebarFooter`       | `ReactNode`                         | `null`              | Content rendered below the navigation list inside the drawer.                                 |
-| `slots.dashboardItem`       | `ComponentType<DashboardItemProps>` | `DashboardItem`     | Overrides the component used to render each page item.                                        |
-| `slotProps.appBar`          | `AppBarProps`                       | —                   | Props forwarded to the top app bar element.                                                   |
-| `size`                      | `"small" \| "medium"`               | `"medium"`          | Adjusts the height/density of each navigation item.                                           |
-| `skipLinkText`              | `string`                            | `"Skip to content"` | Text of the link that skips to the main content.                                              |
-| `sx`                        | `SxProps`                           | —                   | System styles applied to the layout root.                                                     |
+| Prop                        | Type                                | Default             | Description                                                                                                                                        |
+| --------------------------- | ----------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation`                | `LayoutNavigation<TRoute>`          | —                   | Navigation tree rendered in the drawer.                                                                                                            |
+| `branding`                  | `Branding \| null`                  | —                   | App title, logo, and home link configuration. Pass `null` to hide the default branding block.                                                      |
+| `defaultSidebarCollapsed`   | `boolean`                           | `false`             | Starts the desktop drawer in its mini (collapsed) state.                                                                                           |
+| `headerUnderlap`            | `boolean`                           | `false`             | Runs the sidebar up beside the app bar instead of under it, on tablets and desktops.                                                               |
+| `footerUnderlap`            | `boolean`                           | `false`             | Runs the sidebar down beside the footer instead of above it, on tablets and desktops.                                                              |
+| `sidebarCollapsed`          | `boolean`                           | —                   | Controls whether the sidebar is collapsed; `defaultSidebarCollapsed` is then ignored.                                                              |
+| `onSidebarCollapsedChange`  | `(collapsed: boolean) => void`      | —                   | Called when the user collapses or expands the sidebar.                                                                                             |
+| `disableCollapsibleSidebar` | `boolean`                           | `false`             | Disables mini-collapse behavior, keeping the drawer fully expanded on desktop and tablet.                                                          |
+| `hideNavigation`            | `boolean`                           | `false`             | Hides the navigation drawer and the menu toggle button entirely.                                                                                   |
+| `hideIcons`                 | `boolean`                           | `false`             | Hides navigation item icons throughout the drawer.                                                                                                 |
+| `sidebarExpandedWidth`      | `number`                            | `280`               | Width of the drawer when fully expanded. Replaces the deprecated `drawerExpandedWidth`.                                                            |
+| `sidebarMiniWidth`          | `number`                            | `84`                | Width of the drawer in its mini (icon-only) state; items stay centred in what a scrollbar leaves of it. Replaces the deprecated `drawerMiniWidth`. |
+| `slots.appTitle`            | `ReactNode`                         | —                   | Replaces the default title/logo block entirely.                                                                                                    |
+| `slots.toolbarActions`      | `ReactNode`                         | —                   | Content rendered on the right side of the top app bar.                                                                                             |
+| `slots.sidebarHeader`       | `ReactNode`                         | `null`              | Content rendered above the navigation list inside the drawer.                                                                                      |
+| `slots.sidebarFooter`       | `ReactNode`                         | `null`              | Content rendered below the navigation list inside the drawer.                                                                                      |
+| `slots.dashboardItem`       | `ComponentType<DashboardItemProps>` | `DashboardItem`     | Overrides the component used to render each page item.                                                                                             |
+| `slots.footer`              | `ReactNode`                         | `null`              | Content of a `<footer>` at the bottom, across the layout unless `footerUnderlap` is set.                                                           |
+| `slotProps.appBar`          | `AppBarProps`                       | —                   | Props forwarded to the top app bar element.                                                                                                        |
+| `size`                      | `"small" \| "medium"`               | `"medium"`          | Adjusts the height/density of each navigation item.                                                                                                |
+| `skipLinkText`              | `string`                            | `"Skip to content"` | Text of the link that skips to the main content.                                                                                                   |
+| `sx`                        | `SxProps`                           | —                   | System styles applied to the layout root.                                                                                                          |
 
 ### Advanced usage
 

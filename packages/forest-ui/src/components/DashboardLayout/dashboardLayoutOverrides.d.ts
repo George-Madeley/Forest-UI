@@ -24,6 +24,7 @@ declare module "@mui/material/styles" {
       | "skipLink"
       | "main"
       | "content"
+      | "footer"
       | "menuButton"
       | "drawerOpen"
       | "drawerClosed"

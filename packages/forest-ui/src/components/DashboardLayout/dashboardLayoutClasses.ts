@@ -57,6 +57,11 @@ export interface DashboardLayoutClasses {
    */
   skipLink: string;
   /**
+   * Holds the sidebar and the main content area, above a footer that spans
+   * the layout.
+   */
+  body: string;
+  /**
    * Main content area class.
    */
   main: string;
@@ -64,6 +69,20 @@ export interface DashboardLayoutClasses {
    * Scrolling wrapper around the children, inside the main content area.
    */
   content: string;
+  /**
+   * The footer under the content, from `slots.footer`.
+   */
+  footer: string;
+  /**
+   * Root class while the sidebar runs up beside the app bar, with
+   * `headerUnderlap` on a tablet or desktop.
+   */
+  headerUnderlap: string;
+  /**
+   * Root class while the sidebar runs down beside the footer, with
+   * `footerUnderlap` on a tablet or desktop.
+   */
+  footerUnderlap: string;
   /**
    * Menu toggle button class.
    */
@@ -122,8 +141,12 @@ const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
     "navigationDrawer",
     "navigationNav",
     "skipLink",
+    "body",
     "main",
     "content",
+    "footer",
+    "headerUnderlap",
+    "footerUnderlap",
     "menuButton",
     "drawerOpen",
     "drawerClosed",

@@ -11,7 +11,10 @@ import {
 } from "../../../tests/utils/render";
 import useDashboard from "../../hooks/useDashboard";
 import { LayoutNavigation } from "../../types/navigation";
-import DashboardLayout, { DashboardLayoutProps } from "./DashboardLayout";
+import DashboardLayout, {
+  DashboardLayoutProps,
+  dashboardLayoutToolbarHeightVar,
+} from "./DashboardLayout";
 import dashboardLayoutClasses, {
   dashboardLayoutName,
 } from "./dashboardLayoutClasses";
@@ -324,6 +327,190 @@ describe("DashboardLayout", () => {
     await waitFor(() => expect(state()).toBe("desktop:mini"));
   });
 
+  describe("footer", () => {
+    it("renders slots.footer in a footer landmark across the layout", () => {
+      renderLayout(1200, { slots: { footer: "Version 2.1.0" } });
+
+      /** The footer. */
+      const footer = screen.getByRole("contentinfo");
+      expect(footer).toHaveTextContent("Version 2.1.0");
+      expect(footer).toHaveClass(dashboardLayoutClasses.footer);
+      expect(footer.previousElementSibling).toHaveClass(
+        dashboardLayoutClasses.body
+      );
+      expect(footer.previousElementSibling).toContainElement(
+        screen.getByRole("navigation", { name: "Main navigation" })
+      );
+    });
+
+    it("puts the footer beside the sidebar with footerUnderlap", () => {
+      renderLayout(1200, {
+        footerUnderlap: true,
+        slots: { footer: "Version 2.1.0" },
+      });
+
+      expect(screen.getByRole("main").nextElementSibling).toBe(
+        screen.getByRole("contentinfo")
+      );
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.footerUnderlap);
+    });
+
+    it("renders no footer without the slot", () => {
+      renderLayout(1200);
+
+      expect(screen.queryByRole("contentinfo")).toBeNull();
+    });
+  });
+
+  describe("headerUnderlap", () => {
+    /**
+     * Gets the app bar.
+     *
+     * @returns The app bar.
+     */
+    const appBar = () =>
+      document.querySelector(`.${dashboardLayoutClasses.appBar}`);
+
+    it("spans the app bar across the sidebar by default", () => {
+      renderLayout(1200);
+
+      expect(appBar()?.parentElement).toHaveClass(dashboardLayoutClasses.root);
+      expect(appBar()).toHaveClass("MuiAppBar-positionAbsolute");
+    });
+
+    it("puts the app bar beside the sidebar on a desktop", () => {
+      renderLayout(1200, { headerUnderlap: true });
+
+      expect(appBar()?.parentElement).toHaveClass(dashboardLayoutClasses.main);
+      expect(appBar()).toHaveClass("MuiAppBar-positionStatic");
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.headerUnderlap);
+    });
+
+    it("keeps the app bar across the mobile drawer", () => {
+      renderLayout(500, { headerUnderlap: true, footerUnderlap: true });
+
+      expect(appBar()?.parentElement).toHaveClass(dashboardLayoutClasses.root);
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).not.toHaveClass(
+        dashboardLayoutClasses.headerUnderlap,
+        dashboardLayoutClasses.footerUnderlap
+      );
+    });
+  });
+
+  it("sets the toolbar height variable from the theme's toolbar mixin", () => {
+    /** A theme with taller toolbars. */
+    const theme = createTheme({
+      mixins: {
+        toolbar: {
+          minHeight: 70,
+          "@media (min-width:600px)": { minHeight: 80 },
+        },
+      },
+    });
+    setViewportWidth(1200);
+    /** The rendered layout. */
+    const { container } = renderWithProviders(
+      <DashboardLayout navigation={navigation}>Content</DashboardLayout>,
+      { theme }
+    );
+
+    expect(
+      getComputedStyle(
+        container.querySelector(`.${dashboardLayoutClasses.root}`)!
+      ).getPropertyValue(dashboardLayoutToolbarHeightVar)
+      // jsdom's window is 1024px wide, so the min-width:600px query applies.
+    ).toBe("80px");
+  });
+
+  it("uses sidebarMiniWidth and sidebarExpandedWidth over the drawer names", async () => {
+    /**
+     * Shows the widths from the dashboard context.
+     *
+     * @returns The widths as text.
+     */
+    function Widths() {
+      /** The dashboard state. */
+      const { drawerMiniWidth, drawerExpandedWidth } = useDashboard();
+      return (
+        <p>
+          {drawerMiniWidth}/{drawerExpandedWidth}
+        </p>
+      );
+    }
+    setViewportWidth(1200);
+    renderWithProviders(
+      <DashboardLayout
+        drawerMiniWidth={91}
+        navigation={navigation}
+        sidebarExpandedWidth={300}
+        sidebarMiniWidth={72}
+      >
+        <Widths />
+      </DashboardLayout>
+    );
+
+    expect(screen.getByText("72/300")).toBeInTheDocument();
+  });
+
+  describe("sidebarCollapsed", () => {
+    it("follows the prop and reports the menu button", async () => {
+      /** Receives the requested state. */
+      const onSidebarCollapsedChange = vi.fn();
+      setViewportWidth(1200);
+      /** The rendered layout. */
+      const { rerender } = renderWithProviders(
+        <DashboardLayout
+          navigation={navigation}
+          onSidebarCollapsedChange={onSidebarCollapsedChange}
+          sidebarCollapsed
+        >
+          <DrawerState />
+        </DashboardLayout>
+      );
+      expect(state()).toBe("desktop:mini");
+
+      await userEvent.click(menuButton());
+
+      expect(onSidebarCollapsedChange).toHaveBeenCalledExactlyOnceWith(false);
+      expect(state()).toBe("desktop:mini");
+
+      rerender(
+        <DashboardLayout
+          navigation={navigation}
+          onSidebarCollapsedChange={onSidebarCollapsedChange}
+          sidebarCollapsed={false}
+        >
+          <DrawerState />
+        </DashboardLayout>
+      );
+      expect(state()).toBe("desktop:expanded");
+    });
+
+    it("hides the collapsed sidebar on a tablet", () => {
+      renderLayout(800, { sidebarCollapsed: true });
+
+      expect(state()).toBe("tablet:collapsed");
+    });
+
+    it("reports changes while uncontrolled too", async () => {
+      /** Receives the new state. */
+      const onSidebarCollapsedChange = vi.fn();
+      renderLayout(1200, { onSidebarCollapsedChange });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      await userEvent.click(menuButton());
+
+      expect(onSidebarCollapsedChange).toHaveBeenCalledExactlyOnceWith(true);
+      expect(state()).toBe("desktop:mini");
+    });
+  });
+
   describe("accessibility", () => {
     it("has no violations with the desktop drawer expanded", async () => {
       renderLayout(1200, {
@@ -337,6 +524,24 @@ describe("DashboardLayout", () => {
     it("has no violations as the mini rail", async () => {
       renderLayout(1200, { defaultSidebarCollapsed: true });
       await waitFor(() => expect(state()).toBe("desktop:mini"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with a footer", async () => {
+      renderLayout(1200, { slots: { footer: "Version 2.1.0" } });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with the header and footer underlapped", async () => {
+      renderLayout(1200, {
+        headerUnderlap: true,
+        footerUnderlap: true,
+        slots: { footer: "Version 2.1.0" },
+      });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
 
       await expectNoA11yViolations();
     });
