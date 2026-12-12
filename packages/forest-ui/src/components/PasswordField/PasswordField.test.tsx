@@ -5,10 +5,12 @@ import zxcvbn from "zxcvbn";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
+  act,
   fireEvent,
   renderWithProviders,
   screen,
   userEvent,
+  waitFor,
 } from "../../../tests/utils/render";
 import PasswordField from "./PasswordField";
 import passwordFieldClasses, {
@@ -112,22 +114,96 @@ describe("PasswordField", () => {
     }
   });
 
-  it("fills more segments for a stronger password", () => {
+  it("fills more segments for a stronger password", async () => {
     renderWithProviders(<PasswordField label="Password" showStrength />);
     expect(filledSegments()).toBe(0);
 
     fireEvent.change(input(), { target: { value: "password" } });
-    /** Segments filled for a weak password. */
-    const weak = filledSegments();
+    await waitFor(() => expect(filledSegments()).toBe(1));
 
     fireEvent.change(input(), {
       target: { value: "correct horse battery staple 9!" },
     });
-
-    expect(weak).toBeGreaterThan(0);
-    expect(filledSegments()).toBe(5);
+    await waitFor(() => expect(filledSegments()).toBe(5));
 
     fireEvent.change(input(), { target: { value: "" } });
+    expect(filledSegments()).toBe(0);
+  });
+
+  it("rates the password with estimateStrength", async () => {
+    /** Rates every password 2. */
+    const estimateStrength = vi.fn(() => 2 as const);
+    renderWithProviders(
+      <PasswordField
+        estimateStrength={estimateStrength}
+        label="Password"
+        showStrength
+      />
+    );
+
+    fireEvent.change(input(), { target: { value: "secret" } });
+
+    await waitFor(() => expect(filledSegments()).toBe(3));
+    expect(estimateStrength).toHaveBeenLastCalledWith("secret");
+  });
+
+  it("doesn't estimate the strength without showStrength", () => {
+    /** Never expected to run. */
+    const estimateStrength = vi.fn(() => 4 as const);
+    renderWithProviders(
+      <PasswordField estimateStrength={estimateStrength} label="Password" />
+    );
+
+    fireEvent.change(input(), { target: { value: "secret" } });
+
+    expect(estimateStrength).not.toHaveBeenCalled();
+  });
+
+  it("ignores an estimate that arrives after the value changed", async () => {
+    /** Resolvers of the pending estimates, by password. */
+    const pending = new Map<string, (score: 0 | 4) => void>();
+    renderWithProviders(
+      <PasswordField
+        estimateStrength={(password) =>
+          new Promise((resolve) => pending.set(password, resolve))
+        }
+        label="Password"
+        showStrength
+      />
+    );
+
+    fireEvent.change(input(), { target: { value: "first" } });
+    fireEvent.change(input(), { target: { value: "second" } });
+    await act(async () => pending.get("first")?.(4));
+    expect(filledSegments()).toBe(0);
+
+    await act(async () => pending.get("second")?.(0));
+    expect(filledSegments()).toBe(1);
+  });
+
+  it("follows a controlled value", async () => {
+    /** The rendered field. */
+    const { rerender } = renderWithProviders(
+      <PasswordField
+        estimateStrength={(password) => (password.length > 3 ? 4 : 0)}
+        label="Password"
+        onChange={() => {}}
+        showStrength
+        value="long password"
+      />
+    );
+    await waitFor(() => expect(filledSegments()).toBe(5));
+
+    rerender(
+      <PasswordField
+        estimateStrength={(password) => (password.length > 3 ? 4 : 0)}
+        label="Password"
+        onChange={() => {}}
+        showStrength
+        value=""
+      />
+    );
+
     expect(filledSegments()).toBe(0);
   });
 
@@ -137,26 +213,33 @@ describe("PasswordField", () => {
     "tiger2007x",
     "kittens12",
     "password1",
-  ])("applies the score's class to the filled segments for %j", (value) => {
-    renderWithProviders(<PasswordField label="Password" showStrength />);
-    fireEvent.change(input(), { target: { value } });
-    /** Class of each score from 1 to 4, as documented. */
-    const scoreClasses = [
-      undefined,
-      passwordFieldClasses.colorError_,
-      passwordFieldClasses.colorWarning,
-      passwordFieldClasses.colorSuccess,
-      passwordFieldClasses.colorSuccess_,
-    ];
-    /** The class for this value's score. */
-    const scoreClass = scoreClasses[zxcvbn(value).score];
-    /** Segments carrying the score's class. */
-    const classed = scoreClass
-      ? document.querySelectorAll(`.${scoreClass}`).length
-      : 0;
-
-    expect(classed).toBe(scoreClass ? filledSegments() : 0);
-  });
+  ])(
+    "applies the score's class to the filled segments for %j",
+    async (value) => {
+      renderWithProviders(<PasswordField label="Password" showStrength />);
+      fireEvent.change(input(), { target: { value } });
+      /** Class of each score from 1 to 4, as documented. */
+      const scoreClasses = [
+        undefined,
+        passwordFieldClasses.colorError_,
+        passwordFieldClasses.colorWarning,
+        passwordFieldClasses.colorSuccess,
+        passwordFieldClasses.colorSuccess_,
+      ];
+      /** The class for this value's score. */
+      const scoreClass = scoreClasses[zxcvbn(value).score];
+      if (scoreClass) {
+        await waitFor(() =>
+          expect(document.querySelectorAll(`.${scoreClass}`)).toHaveLength(
+            filledSegments()
+          )
+        );
+        expect(filledSegments()).toBeGreaterThan(0);
+      } else {
+        expect(filledSegments()).toBe(0);
+      }
+    }
+  );
 
   it("applies the disabled class to the root", () => {
     renderWithProviders(<PasswordField disabled label="Password" />);
@@ -200,7 +283,7 @@ describe("PasswordField", () => {
     expect(input()).toHaveAccessibleDescription("At least 8 characters");
   });
 
-  it("scores an initial value", () => {
+  it("scores an initial value", async () => {
     renderWithProviders(
       <PasswordField
         label="Password"
@@ -210,7 +293,7 @@ describe("PasswordField", () => {
       />
     );
 
-    expect(filledSegments()).toBe(5);
+    await waitFor(() => expect(filledSegments()).toBe(5));
   });
 
   it("renders the helper text with an id derived from the field's id", () => {

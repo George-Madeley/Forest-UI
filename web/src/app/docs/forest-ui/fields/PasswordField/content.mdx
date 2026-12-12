@@ -30,16 +30,29 @@ password visibility toggle may be visible. This will not interfere with the `Pas
 
 ### Show Strength
 
-The `PasswordField` contains a a `showStrength` prop which when set, the component will render a password strength
-measurement. This is calculated using `zxcvbn` library. The filled segments get a class for the score, from
-`colorError_` (1) through `colorWarning` and `colorSuccess` to `colorSuccess_` (4), for styling overrides.
+With `showStrength`, the field shows the password's strength below it, as a score from 0 to 4. The filled segments get a
+class for the score, from `colorError_` (1) through `colorWarning` and `colorSuccess` to `colorSuccess_` (4), for styling
+overrides.
 
 <StrengthExample />
 
+By default the score comes from `zxcvbn`, which is about 800 KB, so the field only loads it the first time it rates a
+password, and never without `showStrength`. To use another estimator, such as a lighter library or your server's
+password policy, pass `estimateStrength`; it can return the score or a promise of it, and `zxcvbn` then never loads:
+
+```tsx
+<PasswordField
+  estimateStrength={(password) =>
+    Math.min(4, Math.floor(password.length / 4)) as PasswordStrength
+  }
+  showStrength
+/>
+```
+
 ### Validate Strength
 
-`zxcvbn` provides a function that can be used to check the strength of the entered password. This can be combined with a
-form validation library such as `react-hook-form` to ensure a user enters a password of s given strength.
+`estimatePasswordStrength` is the default estimator on its own, so a form can require the same score the field shows,
+here with an asynchronous `react-hook-form` rule.
 
 <ValidationExample />
 

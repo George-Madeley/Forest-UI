@@ -1,9 +1,10 @@
 "use client";
-import PasswordField from "@forest/ui/components/PasswordField";
+import PasswordField, {
+  estimatePasswordStrength,
+} from "@forest/ui/components/PasswordField";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import zxcvbn from "zxcvbn";
 
 interface PasswordForm {
   password: string;
@@ -39,8 +40,9 @@ export default function App() {
             />
           )}
           rules={{
-            validate: (value) =>
-              zxcvbn(value).score >= 3 || "Password must be stronger",
+            validate: async (value) =>
+              (await estimatePasswordStrength(value)) >= 3 ||
+              "Password must be stronger",
           }}
         />
         <Button

@@ -8,8 +8,14 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { ChangeEvent, forwardRef, ReactNode, useId, useState } from "react";
-import zxcvbn, { ZXCVBNScore } from "zxcvbn";
+import {
+  ChangeEvent,
+  forwardRef,
+  ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import passwordFieldClasses, {
@@ -18,10 +24,32 @@ import passwordFieldClasses, {
 } from "./passwordFieldClasses";
 
 /**
+ * A password's strength, from 0 (weakest) to 4 (strongest), as `zxcvbn`
+ * scores it.
+ */
+export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
+
+/**
+ * Estimates a password's strength with `zxcvbn`, which is only loaded the
+ * first time this is called. The default `estimateStrength` of
+ * `PasswordField`.
+ *
+ * @param password - The password to rate.
+ * @returns The password's strength.
+ */
+export async function estimatePasswordStrength(
+  password: string
+): Promise<PasswordStrength> {
+  /** The `zxcvbn` module, loaded on demand: it is about 800 KB. */
+  const { default: zxcvbn } = await import("zxcvbn");
+  return zxcvbn(password).score;
+}
+
+/**
  * Password field props.
  *
  * Extends {@link TextFieldProps} with password-specific behaviour: visibility
- * toggling and `zxcvbn`-powered strength estimation.
+ * toggling and strength estimation.
  */
 export interface PasswordFieldProps extends Omit<TextFieldProps, "classes"> {
   /**
@@ -30,10 +58,19 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, "classes"> {
   classes?: Partial<PasswordFieldClasses>;
   /**
    * Show the password strength segments below the field. Useful for new
-   * passwords. Strength rating is provided by `zxcvbn`.
+   * passwords. Strength is only estimated while this is set.
    * @default false
    */
   showStrength?: boolean;
+  /**
+   * Rates the password for the strength segments, from 0 to 4, at once or
+   * asynchronously. Replace it to use a lighter estimator, or a server's
+   * password policy; the default never loads then.
+   * @default estimatePasswordStrength, which loads `zxcvbn` on first use
+   */
+  estimateStrength?: (
+    password: string
+  ) => PasswordStrength | Promise<PasswordStrength>;
   /**
    * The initial visibility of the password. If true, the password is
    * rendered as plain text on first render.
@@ -61,9 +98,9 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, "classes"> {
  */
 interface PasswordFieldOwnerState extends PasswordFieldProps {
   /**
-   * Current `zxcvbn` strength score (0-4) for the field's value.
+   * Current strength score (0-4) of the field's value.
    */
-  passwordStrength: ZXCVBNScore | null;
+  passwordStrength: PasswordStrength | null;
   /**
    * Whether the password is currently rendered as plain text.
    */
@@ -123,7 +160,7 @@ const PasswordFieldStrength = styled("div", {
 
 /**
  * A single strength segment bar. Colour is resolved from the current
- * `zxcvbn` score relative to the segment's threshold `value`.
+ * strength score relative to the segment's threshold `value`.
  */
 const PasswordFieldSegment = styled("div", {
   name: passwordFieldName,
@@ -136,7 +173,7 @@ const PasswordFieldSegment = styled("div", {
    * @returns `false` for `value` and `ownerState`, `true` otherwise.
    */
   shouldForwardProp: (prop) => prop !== "value" && prop !== "ownerState",
-})<{ ownerState: PasswordFieldOwnerState; value: ZXCVBNScore }>(({
+})<{ ownerState: PasswordFieldOwnerState; value: PasswordStrength }>(({
   theme,
   ownerState,
   value,
@@ -187,6 +224,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     /** PasswordField-only props; `textFieldProps` is forwarded to the `TextField`. */
     const {
       showStrength,
+      estimateStrength = estimatePasswordStrength,
       helperText,
       initialVisibility,
       onVisibilityChange,
@@ -205,13 +243,42 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       initialVisibility ?? false
     );
 
-    /**
-     * The current `zxcvbn` strength score (0-4) for the field's value.
-     */
-    const [passwordStrength, setPasswordStrength] =
-      useState<ZXCVBNScore | null>(
-        textFieldProps.value ? zxcvbn(String(textFieldProps.value)).score : null
+    /** The text typed, followed while the field is uncontrolled. */
+    const [typed, setTyped] = useState(
+      String(textFieldProps.defaultValue ?? "")
+    );
+    /** The field's value, controlled or typed. */
+    const password =
+      textFieldProps.value === undefined
+        ? typed
+        : String(textFieldProps.value ?? "");
+    /** The last estimate, with the password it rates. */
+    const [estimate, setEstimate] = useState<{
+      password: string;
+      score: PasswordStrength | null;
+    } | null>(null);
+    /** The strength of the current value, once estimated. */
+    const passwordStrength =
+      showStrength && password && estimate?.password === password
+        ? estimate.score
+        : null;
+
+    useEffect(() => {
+      if (!showStrength || !password) return;
+      /** Whether a newer value has replaced this one. */
+      let stale = false;
+      Promise.resolve(estimateStrength(password)).then(
+        (score) => {
+          if (!stale) setEstimate({ password, score });
+        },
+        () => {
+          if (!stale) setEstimate({ password, score: null });
+        }
       );
+      return () => {
+        stale = true;
+      };
+    }, [showStrength, password, estimateStrength]);
 
     /** Styling state passed to the styled slots. */
     const ownerState: PasswordFieldOwnerState = {
@@ -221,18 +288,14 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
     };
 
     /**
-     * Handles password value changes: updates the strength score and
-     * forwards the event to the consumer's `onChange` handler, if any.
+     * Follows the typed value and forwards the event to the consumer's
+     * `onChange` handler, if any.
      * @param event - The change event from the underlying input.
      */
     const handleChange = (
       event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => {
-      if (event.target.value) {
-        setPasswordStrength(zxcvbn(event.target.value).score);
-      } else {
-        setPasswordStrength(null);
-      }
+      setTyped(event.target.value);
       props.onChange?.(event);
     };
 
@@ -328,7 +391,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             className={classes.strength}
             ownerState={ownerState}
           >
-            {([0, 1, 2, 3, 4] as ZXCVBNScore[]).map((value) => (
+            {([0, 1, 2, 3, 4] as const).map((value) => (
               <PasswordFieldSegment
                 className={[
                   classes.segment,
