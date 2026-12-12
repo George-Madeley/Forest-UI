@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { ForestAwesomeIconProps } from "./AwesomeIcon";
+import { AwesomeIconProps } from "./AwesomeIcon";
 import { AwesomeIconClassKey } from "./awesomeIconClasses";
 
 type Theme = Omit<MuiTheme, "components">;
@@ -15,7 +15,7 @@ declare module "@mui/material/styles" {
   }
 
   interface ComponentsPropsList {
-    ForestAwesomeIcon: Partial<ForestAwesomeIconProps>;
+    ForestAwesomeIcon: Partial<AwesomeIconProps>;
   }
 
   interface Components {

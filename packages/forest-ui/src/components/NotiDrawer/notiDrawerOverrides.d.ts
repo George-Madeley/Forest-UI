@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { NotiDrawerProps } from "./noti-drawer";
+import { NotiDrawerProps } from "./NotiDrawer";
 import { NotiDrawerClassKey } from "./notiDrawerClasses";
 
 type Theme = Omit<MuiTheme, "components">;

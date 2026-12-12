@@ -138,7 +138,7 @@
     "clean": "rm -rf dist",
     "dev": "vite build --watch",
     "test": "vitest run",
-    "typecheck": "tsc -b --noEmit",
+    "typecheck": "tsc -b --noEmit && node ../../scripts/check-declarations.ts",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },

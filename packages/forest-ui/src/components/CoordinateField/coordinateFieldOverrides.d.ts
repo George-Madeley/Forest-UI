@@ -4,6 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
+import type { CoordinateFormat } from "../../utils/coordinates";
 import { CoordinateFieldProps } from "./CoordinateField";
 import { CoordinateFieldClassKey } from "./coordinateFieldClasses";
 
@@ -21,7 +22,7 @@ declare module "@mui/material/styles" {
   }
 
   interface ComponentsPropsList {
-    ForestCoordinateField: Partial<CoordinateFieldProps>;
+    ForestCoordinateField: Partial<CoordinateFieldProps<CoordinateFormat>>;
   }
 
   interface Components {

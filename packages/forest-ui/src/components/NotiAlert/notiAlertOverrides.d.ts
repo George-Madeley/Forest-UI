@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { NotiAlertProps } from "./noti-alert";
+import { NotiAlertProps } from "./NotiAlert";
 import { NotiAlertClassKey } from "./notiAlertClasses";
 
 type Theme = Omit<MuiTheme, "components">;

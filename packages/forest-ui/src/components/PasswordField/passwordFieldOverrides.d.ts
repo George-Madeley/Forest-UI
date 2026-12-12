@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { PasswordFieldProps } from "./password-field";
+import { PasswordFieldProps } from "./PasswordField";
 import { PasswordFieldClassKey } from "./passwordFieldClasses";
 
 type Theme = Omit<MuiTheme, "components">;
