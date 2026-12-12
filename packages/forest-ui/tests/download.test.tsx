@@ -1,10 +1,11 @@
 import { PropsWithChildren } from "react";
 import { MemoryRouter, useLocation } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { DownloadAdapter, DownloadFile } from "../src/contexts/downloadContext";
 import useDownload from "../src/hooks/useDownload";
 import DownloadProvider from "../src/providers/DownloadProvider";
-import { renderHook } from "./utils/render";
+import { renderHook, waitFor } from "./utils/render";
 
 /**
  * Provides a memory router and the download provider.
@@ -120,5 +121,142 @@ describe("useDownload with DownloadProvider", () => {
     rerender();
 
     expect(result.current).toBe(first);
+  });
+
+  describe("with a Blob or bytes", () => {
+    /** Object URLs created and revoked, in order. */
+    let objectUrls: string[];
+
+    /**
+     * Stubs the object URL functions to record their calls.
+     *
+     * @returns The stubbed `revokeObjectURL`.
+     */
+    const stubObjectUrls = () => {
+      objectUrls = [];
+      /** Revokes nothing, but records the URL. */
+      const revoke = vi.fn();
+      Object.assign(URL, {
+        /**
+         * Gives each blob a numbered URL.
+         *
+         * @param blob - The blob.
+         * @returns Its URL.
+         */
+        createObjectURL: (blob: Blob) => {
+          objectUrls.push(`blob:${blob.type}`);
+          return `blob:${objectUrls.length}`;
+        },
+        revokeObjectURL: revoke,
+      });
+      return revoke;
+    };
+
+    /** The environment's object URL functions, restored after each test. */
+    const { createObjectURL, revokeObjectURL } = URL;
+
+    afterEach(() => {
+      vi.useRealTimers();
+      Object.assign(URL, { createObjectURL, revokeObjectURL });
+    });
+
+    it("downloads a Blob through an object URL, revoked later", () => {
+      vi.useFakeTimers();
+      /** The recorded clicks. */
+      const clicks = spyOnClicks();
+      /** The stubbed revoke. */
+      const revoke = stubObjectUrls();
+      /** The rendered hook. */
+      const { result } = renderHook(() => useDownload(), { wrapper });
+
+      result.current(new Blob(["a,b"], { type: "text/csv" }), "data.csv");
+
+      expect(clicks).toEqual([
+        { href: "blob:1", download: "data.csv", hidden: true },
+      ]);
+      expect(objectUrls).toEqual(["blob:text/csv"]);
+      expect(revoke).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(40_000);
+      expect(revoke).toHaveBeenCalledWith("blob:1");
+    });
+
+    it("turns bytes into a Blob of the given type", () => {
+      spyOnClicks();
+      stubObjectUrls();
+      /** The rendered hook. */
+      const { result } = renderHook(() => useDownload(), { wrapper });
+
+      result.current(new Uint8Array([1, 2]), "firmware.bin", {
+        type: "application/octet-stream",
+      });
+
+      expect(objectUrls).toEqual(["blob:application/octet-stream"]);
+    });
+  });
+
+  describe("with an adapter", () => {
+    /**
+     * Renders the hook inside a provider with the adapter.
+     *
+     * @param adapter - The adapter.
+     * @returns The rendered hook.
+     */
+    const renderWithAdapter = (adapter: DownloadAdapter) =>
+      renderHook(() => useDownload(), {
+        /**
+         * Provides a memory router and the download provider.
+         *
+         * @param props - The children.
+         * @returns The children inside both providers.
+         */
+        wrapper: (props: PropsWithChildren) => (
+          <MemoryRouter>
+            <DownloadProvider adapter={adapter}>
+              {props.children}
+            </DownloadProvider>
+          </MemoryRouter>
+        ),
+      });
+
+    it("hands the file to the adapter instead of the link", async () => {
+      /** The recorded clicks. */
+      const clicks = spyOnClicks();
+      /** Receives the files. */
+      const adapter = vi.fn<(file: DownloadFile) => Promise<void>>(
+        async () => {}
+      );
+      /** The rendered hook. */
+      const { result } = renderWithAdapter(adapter);
+
+      expect(
+        result.current(new Uint8Array([1]), "a.bin", { type: "x/y" })
+      ).toBe(true);
+
+      await waitFor(() => expect(adapter).toHaveBeenCalledOnce());
+      /** The file the adapter received. */
+      const [file] = adapter.mock.calls[0];
+      expect(file.filename).toBe("a.bin");
+      expect(file.source).toBeInstanceOf(Blob);
+      expect((file.source as Blob).type).toBe("x/y");
+      expect(clicks).toEqual([]);
+    });
+
+    it("logs the adapter's errors", async () => {
+      /** Silences and records the error. */
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      /** The rendered hook. */
+      const { result } = renderWithAdapter(async () => {
+        throw new Error("No storage permission");
+      });
+
+      result.current("/files/a.csv", "a.csv");
+
+      await waitFor(() =>
+        expect(error).toHaveBeenCalledWith(
+          "DownloadProvider: adapter failed",
+          new Error("No storage permission")
+        )
+      );
+    });
   });
 });

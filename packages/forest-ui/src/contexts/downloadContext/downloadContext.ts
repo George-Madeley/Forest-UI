@@ -3,16 +3,61 @@
 import { createContext } from "react";
 
 /**
+ * What can be downloaded: a URL, a `Blob` (or `File`), or bytes.
+ */
+export type DownloadSource = string | Blob | BufferSource;
+
+/**
+ * Options of a download.
+ */
+export interface DownloadOptions {
+  /**
+   * The MIME type given to bytes, e.g. `"text/csv"`. Ignored for URLs and
+   * blobs, which carry their own.
+   */
+  type?: string;
+}
+
+/**
+ * A download handed to a {@link DownloadAdapter}: bytes have already become
+ * a `Blob`.
+ */
+export interface DownloadFile {
+  /**
+   * The file's URL, or its contents.
+   */
+  source: string | Blob;
+  /**
+   * The name to save the file as.
+   */
+  filename: string;
+}
+
+/**
+ * Saves a file in place of the browser's download, e.g. through Capacitor,
+ * Electron or Tauri. Errors it throws are logged to the console.
+ *
+ * @param file - The file to save.
+ */
+export type DownloadAdapter = (file: DownloadFile) => void | Promise<void>;
+
+/**
  * Download context
  */
 export interface DownloadContext {
   /**
-   * Handles downloading files in Rect Router framework mode
-   * @param link - The link to download the file from
+   * Downloads a file without leaving the page.
+   * @param source - The file's URL, a `Blob`, or bytes
    * @param filename - The name of the file to download
-   * @returns - True if the `<Link />` component is mounted, false otherwise
+   * @param options - See {@link DownloadOptions}
+   * @returns True once the download has started, false when the provider has
+   * unmounted
    */
-  handleDownload: (link: string, filename: string) => boolean;
+  handleDownload: (
+    source: DownloadSource,
+    filename: string,
+    options?: DownloadOptions
+  ) => boolean;
 }
 
 /**

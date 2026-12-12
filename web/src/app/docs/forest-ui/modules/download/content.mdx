@@ -25,11 +25,56 @@ download the given BLOB with the given filename to the computer without causing 
 </Alert>
 
 Before you can download files, ensure the `<DownloadProvider />` is placed in a HOC or at the root of your React Router
-app. The `useDownload()` hook returns a `handleDownload()` function which takes in two arguments:
+app. The `useDownload()` hook returns a `handleDownload()` function which takes three arguments:
 
-- `link` is the generated link for the BLOB,
-- `filename` is the filename to save the blob as.,
+- `source` is the file: its URL, a `Blob` (or `File`), or bytes (an `ArrayBuffer` or typed array such as `Uint8Array`),
+- `filename` is the name to save the file as,
+- `options.type` is the MIME type given to bytes, e.g. `"text/csv"`.
 
-The `handleDownload()` function will return false if the provider fails to download the file from the given link.
+A `Blob` or bytes is downloaded through an object URL, which is revoked 40 seconds later. `handleDownload()` returns
+`true` once the download has started, or `false` when the provider has unmounted.
+
+```tsx
+const download = useDownload();
+
+download("/api/reports/42.pdf", "report.pdf");
+download(new Blob([csv], { type: "text/csv" }), "devices.csv");
+download(firmwareBytes, "firmware.bin", { type: "application/octet-stream" });
+```
+
+### Adapters
+
+Inside a Capacitor, Electron or Tauri app, the browser's download doesn't reach the device's files. Pass an `adapter` to
+`DownloadProvider` to save them another way. It receives `{ source, filename }`, with bytes already turned into a
+`Blob`; whatever it throws is logged to the console. Choose it per platform, and leave it `undefined` in a browser:
+
+```tsx
+import { readFile } from "@forest/ui/utils/files";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
+
+const capacitorAdapter: DownloadAdapter = async ({ source, filename }) => {
+  const blob =
+    typeof source === "string" ? await (await fetch(source)).blob() : source;
+  const dataUrl = await readFile(blob, "dataUrl");
+  const { uri } = await Filesystem.writeFile({
+    path: filename,
+    data: dataUrl.slice(dataUrl.indexOf(",") + 1),
+    directory: Directory.Cache,
+  });
+  await Share.share({ url: uri });
+};
+
+// Electron: a preload script exposes window.files.save(name, bytes) over IPC.
+const electronAdapter: DownloadAdapter = async ({ source, filename }) => {
+  const blob =
+    typeof source === "string" ? await (await fetch(source)).blob() : source;
+  await window.files.save(filename, new Uint8Array(await blob.arrayBuffer()));
+};
+
+<DownloadProvider adapter={isNativePlatform ? capacitorAdapter : undefined}>
+  {children}
+</DownloadProvider>;
+```
 
 <SeeMore href="/docs/forest-ui/modules/download" />

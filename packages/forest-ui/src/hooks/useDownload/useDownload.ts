@@ -5,7 +5,8 @@ import { useContext } from "react";
 import downloadContext from "../../contexts/downloadContext";
 
 /**
- * Hook to access the `handleDownload` callback to handle file downloads
+ * Hook to access the `handleDownload` callback, which downloads a URL, a
+ * `Blob` or bytes as a named file without leaving the page.
  * @returns The `handleDownload()` callback
  */
 export default function useDownload() {
