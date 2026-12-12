@@ -84,6 +84,45 @@ describe("GeoMap", () => {
     expect(map().getZoom()).toBe(10);
   });
 
+  it("moves to a new centre and keeps the user's zoom", async () => {
+    /** The rendered map. */
+    const { map, rerender } = await renderReady({
+      mapProps: { center: [10, 20], zoom: 4 },
+    });
+    map().setZoom(6, { animate: false });
+
+    rerender(<GeoMap center={[51.5, -0.12]} zoom={4} />);
+
+    await waitFor(() =>
+      expect(map().getCenter()).toEqual({ lat: 51.5, lng: -0.12 })
+    );
+    expect(map().getZoom()).toBe(6);
+  });
+
+  it("zooms to a new zoom level", async () => {
+    /** The rendered map. */
+    const { map, rerender } = await renderReady({
+      mapProps: { center: [10, 20], zoom: 4 },
+    });
+
+    rerender(<GeoMap center={[10, 20]} zoom={8} />);
+
+    await waitFor(() => expect(map().getZoom()).toBe(8));
+  });
+
+  it("stays where the user moved it while the centre is unchanged", async () => {
+    /** The rendered map. */
+    const { map, rerender } = await renderReady({
+      mapProps: { center: [10, 20], zoom: 4 },
+    });
+    map().setView([30, 40], 4, { animate: false });
+
+    rerender(<GeoMap center={[10, 20]} zoom={4} />);
+    rerender(<GeoMap center={{ lat: 10, lng: 20 }} zoom={4} />);
+
+    expect(map().getCenter()).toEqual({ lat: 30, lng: 40 });
+  });
+
   it("starts at the centre of the world at zoom 2 by default", async () => {
     /** The rendered map. */
     const { map } = await renderReady({

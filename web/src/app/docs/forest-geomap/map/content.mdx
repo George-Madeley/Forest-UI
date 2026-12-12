@@ -21,9 +21,10 @@ with the rest of your app through `GeoMapProvider`.
 
 ### Usage
 
-A map needs at least one layer. `center` and `zoom` set the initial view only; move the map later through
-`useGeoMap().map`. With `scrollWheelZoom="focus"`, the scroll wheel only zooms once the map has been clicked, so the
-page can scroll past it. Unlike `center` and `zoom`, `scrollWheelZoom` can be changed after the map is created.
+A map needs at least one layer. When `center` changes, the map moves there and keeps the user's zoom; when `zoom`
+changes, it zooms. Both are compared by value, so the map stays where the user moved it until they change. For anything
+else, such as fitting bounds, use `useGeoMap().map`. With `scrollWheelZoom="focus"`, the scroll wheel only zooms once the
+map has been clicked, so the page can scroll past it.
 
 <CodePreview code={usageExample} language="tsx">
   <UsageExample />

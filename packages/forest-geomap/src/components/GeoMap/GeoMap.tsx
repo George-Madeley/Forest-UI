@@ -8,10 +8,11 @@ import {
   Theme,
   useThemeProps,
 } from "@mui/material/styles";
-import type {
-  LatLngBoundsExpression,
-  LatLngExpression,
-  MapOptions,
+import {
+  latLng,
+  type LatLngBoundsExpression,
+  type LatLngExpression,
+  type MapOptions,
 } from "leaflet";
 import {
   FocusEvent,
@@ -41,13 +42,14 @@ export interface GeoMapProps {
    */
   classes?: Partial<Pick<GeoMapClasses, "root" | "map" | "focused">>;
   /**
-   * Initial centre of the map. Later changes are ignored; move the map through
-   * `useGeoMap().map` instead.
+   * Centre of the map. When it changes, the map moves there and keeps the
+   * user's zoom; the user can still pan away. Compared by value, so a new
+   * array with the same coordinates doesn't move the map.
    * @default [0, 0]
    */
   center?: LatLngExpression;
   /**
-   * Initial zoom level. Later changes are ignored.
+   * Zoom level of the map. When it changes, the map zooms to it.
    * @default 2
    */
   zoom?: number;
@@ -85,8 +87,7 @@ export interface GeoMapProps {
    */
   attributionPrefix?: string | false;
   /**
-   * Further Leaflet map options. Like `center` and `zoom`, these are only read
-   * when the map is created.
+   * Further Leaflet map options, only read when the map is created.
    */
   mapOptions?: Omit<
     MapOptions,
@@ -259,6 +260,35 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
       props.attributionPrefix ??
       '<a href="https://leafletjs.com" target="_blank">Leaflet</a>';
 
+    /** The `center` prop as a LatLng, compared by its coordinates. */
+    const center = latLng(props.center ?? [0, 0]);
+    /** The `zoom` prop with its default applied. */
+    const zoom = props.zoom ?? 2;
+    /** The view last set from the props, starting with the one the map was created with. */
+    const view = useRef<{ lat: number; lng: number; zoom: number } | null>(
+      null
+    );
+
+    // MapContainer only reads `center` and `zoom` when the map is created.
+    useEffect(() => {
+      if (!map) return;
+      /** The view the props ask for. */
+      const next = { lat: center.lat, lng: center.lng, zoom };
+      /** The view set before this change. */
+      const previous = view.current;
+      view.current = next;
+      if (!previous) return;
+      /** Whether the zoom prop changed, rather than only the centre. */
+      const zoomChanged = previous.zoom !== zoom;
+      if (
+        !zoomChanged &&
+        previous.lat === next.lat &&
+        previous.lng === next.lng
+      )
+        return;
+      map.setView([next.lat, next.lng], zoomChanged ? zoom : map.getZoom());
+    }, [map, center.lat, center.lng, zoom]);
+
     // MapContainer only reads `scrollWheelZoom` when the map is created.
     useEffect(() => {
       if (!map) return;
@@ -322,7 +352,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
       >
         <MapContainer
           {...props.mapOptions}
-          center={props.center ?? [0, 0]}
+          center={center}
           className={classes.map}
           maxBounds={
             props.maxBounds === false
@@ -334,7 +364,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
           minZoom={props.minZoom ?? 2}
           ref={setMap}
           scrollWheelZoom={scrollWheelZoom === true}
-          zoom={props.zoom ?? 2}
+          zoom={zoom}
           zoomControl={props.zoomControl ?? false}
         >
           {props.children}
