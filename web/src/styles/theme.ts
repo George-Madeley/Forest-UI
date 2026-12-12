@@ -1,5 +1,6 @@
 "use client";
 
+import type {} from "@forest/ui/components/PageContainer/pageContainerOverrides";
 import { alertClasses } from "@mui/material/Alert";
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
 import { typographyClasses } from "@mui/material/Typography";
@@ -113,6 +114,11 @@ const theme = createTheme(initialTheme, {
         paper: {
           backgroundImage: "unset",
         },
+      },
+    },
+    ForestPageContainer: {
+      defaultProps: {
+        hideTitleIcon: true,
       },
     },
   },

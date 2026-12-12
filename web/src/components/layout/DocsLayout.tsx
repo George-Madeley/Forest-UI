@@ -57,6 +57,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
       <DocumentContainer
         editablePages={getEditablePages()}
         hideIcons
+        hideLastBreadcrumb
         navigation={props.docs.breadcrumbNavigation}
         routeNavigationMap={props.docs.flatNavigation}
       >
