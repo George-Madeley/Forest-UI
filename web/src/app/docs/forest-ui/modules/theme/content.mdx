@@ -1,0 +1,84 @@
+import CodeBlock from "~/components/code/CodeBlock";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import AppThemeContextExample from "./_examples/appThemeContext-optional?example";
+import usageExample from "./_examples/AppThemeProvider-usage?raw";
+import ThemeSwitcherExample from "./_examples/ThemeSwitcher-usage?example";
+import themeSwitcherThemeExample from "./_examples/ThemeSwitcher-theme?raw";
+import UseAppThemeExample from "./_examples/useAppTheme-usage?example";
+
+# Theme
+
+The theme module applies your MUI theme and keeps track of the light or dark mode the user picked. `AppThemeProvider`
+provides the theme, `useAppTheme` reads and sets the mode, and `ThemeSwitcher` is a ready-made button that toggles it.
+To customise the theme itself, see [Theming](/docs/forest-ui/getting-started/Theming).
+
+## API
+
+### AppThemeProvider
+
+[`AppProvider`](/docs/forest-ui/modules/app) and its router adapters render `AppThemeProvider` for you, so most apps never
+use it directly. Render it yourself for a tree that needs the theme but not the rest of `AppProvider`. It:
+
+- wraps the tree in MUI's `ThemeProvider` and `CssBaseline`, with `enableColorScheme` so native controls and scrollbars
+  follow the mode;
+- persists the mode and the colour scheme in local storage under `modeStorageKey` and `colorSchemeStorageKey`
+  (required here; `AppProvider` defaults them to `toolpad-mode` and `data-toolpad-color-scheme`);
+- with a CSS variables theme whose `cssVariables.colorSchemeSelector` is a `class` or `data-*` attribute, renders MUI's
+  `InitColorSchemeScript`, which applies the stored scheme before hydration so server-rendered pages don't flash. With
+  the default `media` selector, the page follows the system preference and needs no script;
+- creates an Emotion cache that puts `nonce` on every `<style>` tag and on the script, for a strict Content Security
+  Policy;
+- with `appWindow`, evaluates media queries in that window, sets the colour scheme on its document, and inserts styles
+  into its `<head>`, for apps rendered into an `iframe` or a pop-up window.
+
+<CodeBlock language="tsx">{usageExample}</CodeBlock>
+
+It ignores any outer `ThemeProvider` and acts as a root (`disableNestedContext`), so render one `AppThemeProvider`, near
+the root.
+
+### useAppTheme
+
+`useAppTheme()` returns the current MUI theme together with the mode state:
+
+| Field          | Type                                             | Description                                                                                                         |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `themeMode`    | `AppThemeMode`                                   | The mode on screen, always `"light"` or `"dark"`: a stored `"system"` mode is resolved from `prefers-color-scheme`. |
+| `setThemeMode` | `Dispatch<SetStateAction<AppThemeMode \| null>>` | Sets `"light"`, `"dark"` or `"system"`; `null` resets it to `"system"`.                                             |
+| `isDualTheme`  | `boolean`                                        | Whether the theme has more than one colour scheme.                                                                  |
+
+Every field of the theme (`palette`, `shape`, `spacing`, ...) is there too; pass your own theme type as
+`useAppTheme<MyTheme>()`. It throws outside an `AppThemeProvider`. The stored mode is only known on the client, so
+until the page has hydrated `themeMode` is the default; render mode-dependent text after hydration, as this example does
+with `useSsr`, or style with `theme.applyStyles("dark", ...)` instead.
+
+<UseAppThemeExample />
+
+### appThemeContext
+
+`appThemeContext` holds the same `themeMode`, `setThemeMode` and `isDualTheme`, without the theme. It is `undefined`
+outside an `AppThemeProvider`, so read it with `useContext` in components that must also work without one.
+
+<AppThemeContextExample />
+
+### ThemeSwitcher
+
+<MuiEnhancedChip
+  componentName="ThemeSwitcher"
+  overridePath="/components/ThemeSwitcher/themeSwitcherOverrides"
+/>
+
+`ThemeSwitcher` is an `IconButton` that switches to the opposite of the mode on screen, with a tooltip and an
+`aria-label` naming the mode it switches to ("Dark mode" or "Light mode"; "Switch mode" until hydrated). Both icons are
+rendered and the theme's dark styles pick one, so with a CSS variables theme it shows the right icon from the first
+paint. It renders nothing when the theme has a single colour scheme.
+
+<ThemeSwitcherExample />
+
+It takes every `IconButton` prop, `color="primary"` by default. Your `onClick` runs first; call
+`event.preventDefault()` in it to keep the mode. Set its defaults and styles under `ForestThemeSwitcher` in the theme:
+
+<CodeBlock language="tsx">{themeSwitcherThemeExample}</CodeBlock>
+
+<SeeMore href="/docs/forest-ui/modules/theme" />

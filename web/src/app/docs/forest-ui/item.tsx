@@ -6,6 +6,7 @@ import { fieldsNavItem } from "./fields/item";
 import { claudePluginNavItem } from "./getting-started/ClaudePlugin/item";
 import { installationNavItem } from "./getting-started/Installation/item";
 import { overviewNavItem } from "./getting-started/Overview/item";
+import { themingNavItem } from "./getting-started/Theming/item";
 import { usageNavItem } from "./getting-started/Usage/item";
 import { hooksNavItem } from "./hooks/item";
 import { modulesNavItem } from "./modules/item";
@@ -22,6 +23,7 @@ export const uiDocs = createDocsLibrary(
     overviewNavItem,
     installationNavItem,
     usageNavItem,
+    themingNavItem,
     claudePluginNavItem,
     { kind: "divider" },
     { kind: "header", title: "Forest UI" },

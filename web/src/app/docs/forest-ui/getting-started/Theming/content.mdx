@@ -1,0 +1,82 @@
+import CodeBlock from "~/components/code/CodeBlock";
+
+import ThemeBuilder from "./_components/ThemeBuilder";
+import classesExample from "./_examples/Theming-classes?raw";
+import colorSchemesExample from "./_examples/Theming-colorSchemes?raw";
+import componentsExample from "./_examples/Theming-components?raw";
+
+# Theming
+
+Forest-UI components are built on Material UI and take their colours, shape, spacing and typography from your MUI theme,
+so a theme made with `createTheme` styles them along with MUI's own. Pass it to
+[`AppProvider`](/docs/forest-ui/modules/app) (or a router adapter) as `theme`; the [Theme](/docs/forest-ui/modules/theme)
+module covers the provider, the light and dark mode state, and `ThemeSwitcher`.
+
+## Theme builder
+
+<SiteOnly>
+  Pick a few values to preview them on MUI and Forest-UI components, then copy the
+  theme.
+
+<ThemeBuilder />
+
+</SiteOnly>
+
+## Component theme keys
+
+Each themeable component registers itself in the theme under `Atl` followed by its name, where MUI uses `Mui`:
+`PlateButton` is `ForestPlateButton`, `ThemeSwitcher` is `ForestThemeSwitcher`. The name is exported from the component's
+module as `<component>Name`, e.g. `plateButtonName`, and prefixes its utility classes (`ForestPlateButton-root`).
+
+Under its key, as for MUI components, a component takes the following; its `*Overrides.d.ts` file lists which.
+Components without styled slots, such as `ErrorBoundary` and most GeoMap layers and shapes, take only `defaultProps`:
+
+- `defaultProps`: props applied when the component doesn't set them;
+- `styleOverrides`: styles per slot, keyed like its `*Classes` object (e.g. `root`, or `title` and `content` for
+  `PageContainer`). Each is a style object or a function of `{ theme, ownerState }`;
+- `variants`: styles applied when the component's props match `props`.
+
+### Typing the theme
+
+The keys are added to MUI's `Components` type by declaration files, which TypeScript only reads once they are imported.
+Import them, type-only, in the file that creates your theme:
+
+```ts
+// Every Forest-UI component.
+import type {} from "@forest/ui/themeCssVarsAugmentation";
+// Every GeoMap component.
+import type {} from "@forest/geomap/themeCssVarsAugmentation";
+// Or just one.
+import type {} from "@forest/ui/components/PlateButton/plateButtonOverrides";
+```
+
+Then `createTheme` checks the keys, the props in `defaultProps` and the slots in `styleOverrides`:
+
+<CodeBlock language="ts">{componentsExample}</CodeBlock>
+
+Components with the "Supports MUI Theme" chip on their page support this.
+
+## Classes
+
+Every slot has a utility class, listed in the component's `*Classes` object (e.g. `plateButtonClasses.root` is
+`ForestPlateButton-root`). Use them to style a component from a parent's `sx` or a stylesheet. The `classes` prop adds your
+own class to a slot, next to its utility class, as in MUI; `className` goes on the root.
+
+<CodeBlock language="tsx">{classesExample}</CodeBlock>
+
+## Colour schemes and dark mode
+
+`AppProvider` uses MUI's CSS variables theme: give the theme `colorSchemes` with a `light` and a `dark` palette, and
+`cssVariables.colorSchemeSelector` set to a `class` or `data-*` attribute such as `data-forest-color-scheme`. The user's
+choice is stored in local storage, and applied before hydration so server-rendered pages don't flash; with the default
+`media` selector, the page follows the system preference. A theme with one colour scheme has no mode to switch, and
+`ThemeSwitcher` renders nothing.
+
+Colours then come from CSS variables, so styles stay the same in both modes. Read them from `theme.vars` (with
+`(theme.vars ?? theme)` where the theme may not use CSS variables) and put dark-only styles in
+`theme.applyStyles("dark", ...)`, which works before the mode is known in JavaScript:
+
+<CodeBlock language="ts">{colorSchemesExample}</CodeBlock>
+
+Set `defaultColorScheme: "dark"` for a theme that starts dark. To read or set the mode in a component, use
+[`useAppTheme`](/docs/forest-ui/modules/theme).

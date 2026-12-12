@@ -115,6 +115,12 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/NotiAlert",
           "components/NotiDrawer",
         ],
+        "/docs/forest-ui/modules/theme": [
+          "providers/AppThemeProvider",
+          "contexts/appThemeContext",
+          "hooks/useAppTheme",
+          "components/ThemeSwitcher",
+        ],
         "/docs/forest-ui/report-cards/ErrorReport": ["components/ErrorReport"],
         "/docs/forest-ui/report-cards/LoadingReport": [
           "components/LoadingReport",

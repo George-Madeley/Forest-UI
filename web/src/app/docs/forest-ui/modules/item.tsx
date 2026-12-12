@@ -9,6 +9,7 @@ import { grpcNavItem } from "./grpc/item";
 import ModulesIllustration from "./illustration";
 import { labelsNavItem } from "./labels/item";
 import { notiNavItem } from "./noti/item";
+import { themeNavItem } from "./theme/item";
 
 export const modulesNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/modules",
@@ -22,6 +23,7 @@ export const modulesNavItem: NavigationItemExt<Route> = {
     notiNavItem,
     labelsNavItem,
     appNavItem,
+    themeNavItem,
   ].toSorted((a, b) =>
     (a.title?.toLowerCase() ?? "") > (b.title?.toLowerCase() ?? "") ? 1 : -1
   ),
