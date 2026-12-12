@@ -48,8 +48,10 @@ navigates client-side and keeps the link's query string and hash.
 ### Session and authentication
 
 Pass the signed-in user as `session` and your sign-in and sign-out functions as `authentication`. Every router adapter
-accepts them too. `session` holds an optional `user` with `id`, `name`, `email`, and `image`; pass `null` while signed
-out. Memoise both values so components using them only re-render when they change.
+accepts them too. `session` holds an optional `user` with `id`, `name`, `email`, `image`, and `roles`; pass `null` while
+signed out. Every field is optional: leave `email` out when users have none, and `Account` shows just the name. Check
+`roles` for role-based UI, e.g. `session?.user?.roles?.includes("admin")`. Memoise both values so components using them
+only re-render when they change.
 
 - `useSession()` returns the session, or `null` when none is provided. Extend `Session` with your own fields and read
   them with `useSession<MySession>()`.

@@ -113,6 +113,19 @@ describe("Account", () => {
       expect(screen.getByText("ada@example.com")).toBeInTheDocument();
     });
 
+    it("leaves the email out when the user has none", async () => {
+      renderAccount(<Account />, {
+        session: { user: { name: "Ada Lovelace", roles: ["admin"] } },
+      });
+
+      await userEvent.click(avatarButton());
+
+      expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+      expect(
+        document.querySelector(`.${accountClasses.email}`)
+      ).not.toBeInTheDocument();
+    });
+
     it("signs out from the popover and closes it", async () => {
       /** The sign-in actions. */
       const authentication = renderAccount(<Account />, { session });

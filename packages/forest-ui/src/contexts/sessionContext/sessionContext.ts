@@ -12,8 +12,13 @@ export interface SessionUser {
   name?: string | null;
   /** URL of the user's avatar image. */
   image?: string | null;
-  /** Email address. */
+  /** Email address. `Account` leaves it out when it isn't set. */
   email?: string | null;
+  /**
+   * The user's roles, such as `"admin"`, for the app to check with
+   * `session?.user?.roles?.includes("admin")`.
+   */
+  roles?: readonly string[] | null;
 }
 
 /**
