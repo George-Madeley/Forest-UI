@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -106,6 +107,23 @@ describe("ErrorBoundary", () => {
     await userEvent.click(screen.getByRole("button", { name: "boom" }));
 
     expect(screen.getByText("content")).toBeInTheDocument();
+  });
+
+  it("reads default props from the theme", () => {
+    renderWithProviders(
+      <ErrorBoundary>
+        <Child fail />
+      </ErrorBoundary>,
+      {
+        theme: createTheme({
+          components: {
+            ForestErrorBoundary: { defaultProps: { fallback: <p>Themed</p> } },
+          },
+        }),
+      }
+    );
+
+    expect(screen.getByText("Themed")).toBeInTheDocument();
   });
 
   it("resets when a reset key changes", () => {

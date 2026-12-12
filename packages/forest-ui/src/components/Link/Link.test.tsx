@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -10,6 +11,7 @@ import {
   screen,
 } from "../../../tests/utils/render";
 import Link from "./Link";
+import linkClasses from "./linkClasses";
 
 /**
  * Gets the link.
@@ -64,6 +66,33 @@ const renderRouted = (props: Partial<Parameters<typeof Link>[0]> = {}) => {
 };
 
 describe("Link", () => {
+  it("has the root class and keeps the consumer's className", () => {
+    renderWithProviders(
+      <Link className="mine" href="/devices">
+        Devices
+      </Link>
+    );
+
+    expect(link()).toHaveClass(linkClasses.root, "mine");
+  });
+
+  it("reads default props from the theme", () => {
+    /** The stub router. */
+    const router = createTestRouter();
+    renderWithProviders(<Link href="/devices">Devices</Link>, {
+      router,
+      theme: createTheme({
+        components: { ForestLink: { defaultProps: { history: "replace" } } },
+      }),
+    });
+
+    fireEvent.click(link());
+
+    expect(router.navigate).toHaveBeenCalledWith("/devices", {
+      history: "replace",
+    });
+  });
+
   it("renders an anchor with the href and other attributes", () => {
     render(
       <Link className="nav" href="/devices" title="All devices">

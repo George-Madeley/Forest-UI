@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeProps } from "@mui/material/styles";
 import { Component, ErrorInfo, Fragment, ReactNode } from "react";
 
 import ErrorReport, { getErrorStatus } from "../ErrorReport";
@@ -74,11 +75,14 @@ interface ErrorBoundaryState {
 }
 
 /**
- * Catches errors thrown while rendering its children and shows an `ErrorReport`
- * (or `fallback`) instead, for apps without a router error boundary. "Try
- * again" mounts the children afresh.
+ * The component name used for theming and registering default props.
  */
-export default class ErrorBoundary extends Component<
+export const errorBoundaryName = "ForestErrorBoundary" as const;
+
+/**
+ * The error boundary itself, which has to be a class.
+ */
+class ErrorBoundaryInner extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
 > {
@@ -159,4 +163,19 @@ export default class ErrorBoundary extends Component<
       )
     );
   }
+}
+
+/**
+ * Catches errors thrown while rendering its children and shows an `ErrorReport`
+ * (or `fallback`) instead, for apps without a router error boundary. "Try
+ * again" mounts the children afresh. Its default props can be set in the
+ * theme, under `ForestErrorBoundary`.
+ *
+ * @param inProps - The boundary's props.
+ * @returns The children, or the fallback after an error.
+ */
+export default function ErrorBoundary(inProps: ErrorBoundaryProps) {
+  /** Props merged with the theme's default props for `ForestErrorBoundary`. */
+  const props = useThemeProps({ props: inProps, name: errorBoundaryName });
+  return <ErrorBoundaryInner {...props} />;
 }

@@ -1,10 +1,16 @@
 import CodeBlock from "~/components/code/CodeBlock";
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
 import rootExample from "./_examples/ErrorBoundary-root?raw";
 import UsageExample from "./_examples/ErrorBoundary-usage?example";
 
 # ErrorBoundary
+
+<MuiEnhancedChip
+  componentName="ErrorBoundary"
+  overridePath="/components/ErrorBoundary/errorBoundaryOverrides"
+/>
 
 `ErrorBoundary` catches errors thrown while rendering its children and shows an
 [`ErrorReport`](/docs/forest-ui/report-cards/ErrorReport) instead, with a **Try again** button that mounts the children afresh.
@@ -35,6 +41,11 @@ const { pathname } = useRouter();
 
 <ErrorBoundary resetKeys={[pathname]}>{children}</ErrorBoundary>;
 ```
+
+### Theming
+
+The theme can set default props under `ForestErrorBoundary`, such as an app-wide `fallback` or `onError`. It renders no
+element of its own, so it has no classes or style overrides.
 
 Like every React error boundary, it catches errors thrown while rendering, not those in event handlers or promises.
 

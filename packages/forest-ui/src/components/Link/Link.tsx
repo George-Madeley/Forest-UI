@@ -1,5 +1,6 @@
 "use client";
 
+import { styled, useThemeProps } from "@mui/material/styles";
 import {
   AnchorHTMLAttributes,
   forwardRef,
@@ -9,6 +10,7 @@ import {
 } from "react";
 
 import routerContext from "../../contexts/routerContext";
+import linkClasses, { linkName } from "./linkClasses";
 
 /**
  * Props of {@link Link}.
@@ -28,13 +30,20 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 /**
+ * The themed `<a>` element.
+ */
+const LinkRoot = styled("a", { name: linkName, slot: "root" })({});
+
+/**
  * Anchor element that navigates through the app's router when one is
  * provided, falling back to a native link otherwise.
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  function Link(props, ref) {
+  function Link(inProps, ref) {
+    /** Props merged with the theme's default props for `ForestLink`. */
+    const props = useThemeProps({ props: inProps, name: linkName });
     /** Link-specific props; `rest` is forwarded to the `<a>` element. */
-    const { children, href, onClick, history, ...rest } = props;
+    const { children, href, onClick, history, className, ...rest } = props;
     /** Router adapter from `RouterProvider`, or falsy when no router is provided. */
     const router = useContext(routerContext);
 
@@ -75,9 +84,15 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
     }, [router, onClick, history]);
 
     return (
-      <a href={href} ref={ref} {...rest} onClick={handleLinkClick}>
+      <LinkRoot
+        href={href}
+        ref={ref}
+        {...rest}
+        className={[linkClasses.root, className].filter(Boolean).join(" ")}
+        onClick={handleLinkClick}
+      >
         {children}
-      </a>
+      </LinkRoot>
     );
   }
 );

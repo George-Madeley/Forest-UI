@@ -1,4 +1,5 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, Theme } from "@mui/material/styles";
+import { createRef } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -11,15 +12,22 @@ import {
 import appThemeContext, {
   AppThemeContext,
 } from "../../contexts/appThemeContext";
-import ThemeSwitcher from "./ThemeSwitcher";
+import ThemeSwitcher, { ThemeSwitcherProps } from "./ThemeSwitcher";
+import themeSwitcherClasses from "./themeSwitcherClasses";
 
 /**
  * Renders the switcher with the given theme-mode controls.
  *
  * @param controls - Overrides for the theme-mode controls.
+ * @param props - Props of the switcher.
+ * @param theme - The theme to render in.
  * @returns The mode setter.
  */
-const renderSwitcher = (controls: Partial<AppThemeContext> = {}) => {
+const renderSwitcher = (
+  controls: Partial<AppThemeContext> = {},
+  props: ThemeSwitcherProps = {},
+  theme?: Theme
+) => {
   /** The theme-mode controls. */
   const value = {
     themeMode: "light",
@@ -29,8 +37,9 @@ const renderSwitcher = (controls: Partial<AppThemeContext> = {}) => {
   } satisfies AppThemeContext;
   renderWithProviders(
     <appThemeContext.Provider value={value}>
-      <ThemeSwitcher />
-    </appThemeContext.Provider>
+      <ThemeSwitcher {...props} />
+    </appThemeContext.Provider>,
+    { theme }
   );
   return value.setThemeMode;
 };
@@ -50,6 +59,53 @@ describe("ThemeSwitcher", () => {
       expect(setThemeMode).toHaveBeenCalledExactlyOnceWith(next);
     }
   );
+
+  it("passes props to the button, with the root class", () => {
+    /** Ref to the button. */
+    const ref = createRef<HTMLButtonElement>();
+    renderSwitcher({}, { className: "mine", "aria-label": "Theme", ref });
+
+    /** The button. */
+    const button = screen.getByRole("button", { name: "Theme" });
+    expect(button).toHaveClass(themeSwitcherClasses.root, "mine");
+    expect(ref.current).toBe(button);
+  });
+
+  it("runs onClick first, which can cancel the switch", async () => {
+    /** The mode setter. */
+    const setThemeMode = renderSwitcher(
+      {},
+      {
+        /**
+         * Cancels the switch.
+         *
+         * @param event - The click event.
+         * @returns Nothing.
+         */
+        onClick: (event) => event.preventDefault(),
+      }
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Dark mode" }));
+
+    expect(setThemeMode).not.toHaveBeenCalled();
+  });
+
+  it("reads default props from the theme", () => {
+    renderSwitcher(
+      {},
+      {},
+      createTheme({
+        components: {
+          ForestThemeSwitcher: { defaultProps: { color: "secondary" } },
+        },
+      })
+    );
+
+    expect(screen.getByRole("button")).toHaveClass(
+      "MuiIconButton-colorSecondary"
+    );
+  });
 
   it("shows the label in a tooltip", async () => {
     renderSwitcher({ themeMode: "dark" });
