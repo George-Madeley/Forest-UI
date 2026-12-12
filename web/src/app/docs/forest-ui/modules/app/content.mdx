@@ -60,6 +60,24 @@ only re-render when they change.
 
 <CodePreview code={sessionExample} language="tsx" />
 
+### Window scoping
+
+`AppProvider` puts `appWindow` in `windowContext`, which is `undefined` when no window was passed, meaning the global
+`window`. `DashboardLayout` reads it to run its media queries against that window and to render its mobile drawer into
+that window's document. Components of your own that render into an iframe can read it the same way:
+
+```tsx
+import windowContext from "@forest/ui/contexts/windowContext";
+import { useContext, useEffect, useState } from "react";
+
+function FrameWidth() {
+  const appWindow = useContext(windowContext);
+  const [width, setWidth] = useState<number>();
+  useEffect(() => setWidth((appWindow ?? window).innerWidth), [appWindow]);
+  return <span>{width}px</span>;
+}
+```
+
 ### Router wrappers
 
 Each supported routing framework has a dedicated wrapper around `AppProvider`. Every wrapper implements the same

@@ -8,12 +8,14 @@ import { useArrayNavItem } from "./useArray/item";
 import { useClipboardNavItem } from "./useClipboard/item";
 import { useDebounceNavItem } from "./useDebounce/item";
 import { useEventListenerNavItem } from "./useEventListener/item";
+import { useLoadingNavItem } from "./useLoading/item";
 import { useLocalStorageNavItem } from "./useLocalStorage/item";
 import { useOnMountNavItem } from "./useOnMount/item";
 import { usePreviousNavItem } from "./usePrevious/item";
 import { useSelectorContextNavItem } from "./useSelectorContext/item";
 import { useSessionStorageNavItem } from "./useSessionStorage/item";
 import { useSizeNavItem } from "./useSize/item";
+import { useSsrNavItem } from "./useSsr/item";
 import { useStableValueNavItem } from "./useStableValue/item";
 import { useStateWithHistoryNavItem } from "./useStateWithHistory/item";
 import { useTimeoutNavItem } from "./useTimeout/item";
@@ -32,12 +34,14 @@ export const hooksNavItem: NavigationItemExt<Route> = {
     useClipboardNavItem,
     useDebounceNavItem,
     useEventListenerNavItem,
+    useLoadingNavItem,
     useLocalStorageNavItem,
     useOnMountNavItem,
     usePreviousNavItem,
     useSelectorContextNavItem,
     useSessionStorageNavItem,
     useSizeNavItem,
+    useSsrNavItem,
     useStableValueNavItem,
     useStateWithHistoryNavItem,
     useTimeoutNavItem,

@@ -1,0 +1,24 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/useLoading-usage?example";
+
+# useLoading
+
+`useLoading` wraps an async function with a loading flag, for a button that shows a spinner while its action runs.
+
+## API
+
+### Usage
+
+`useLoading(fn)` takes a function that returns a promise and returns a `[loading, handler]` tuple:
+
+- `loading` is `true` while `handler` runs, and `false` otherwise.
+- `handler` calls `fn`, setting `loading` to `true` first and back to `false` once `fn` settles, even when it rejects.
+  Its promise rejects when `fn`'s does, so the caller can still handle the error.
+
+<UsageExample />
+
+Each call of `handler` sets `loading` independently, so overlapping calls end it when the first settles. Disable the
+control while `loading` is `true` to avoid them.
+
+<SeeMore href="/docs/forest-ui/hooks/useLoading" />

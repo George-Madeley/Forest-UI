@@ -92,6 +92,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "contexts/routerContext",
           "contexts/sessionContext",
           "contexts/authenticationContext",
+          "contexts/windowContext",
           "hooks/useRouter",
           "hooks/useSession",
           "hooks/useAuthentication",

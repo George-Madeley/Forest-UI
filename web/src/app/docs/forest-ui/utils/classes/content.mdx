@@ -1,10 +1,14 @@
 import SeeMore from "~/components/SeeMore";
 
+import UsageExample from "./_examples/classes-usage?example";
+
 # Classes
 
 `mergeClasses()` adds a component's `classes` prop to its utility classes, slot by slot, the way MUI components handle
 their own `classes` prop. Each slot keeps its utility class, followed by the consumer's class for that slot, if any.
 The components of `@forest/ui` and `@forest/geomap` use it, and it suits components of your own that follow the same pattern.
+
+<UsageExample />
 
 ## API
 

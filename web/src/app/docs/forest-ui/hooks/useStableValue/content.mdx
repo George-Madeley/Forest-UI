@@ -1,10 +1,14 @@
 import SeeMore from "~/components/SeeMore";
 
+import UsageExample from "./_examples/useStableValue-usage?example";
+
 # useStableValue
 
 `useStableValue` returns the first of a run of values with the same contents. An object written inline, such as
 `{ cameraId }`, is a new object every render, so an effect that depends on it runs every render. Passed through
 `useStableValue`, it only changes when its contents do.
+
+<UsageExample />
 
 ## API
 

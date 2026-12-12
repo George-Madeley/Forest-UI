@@ -1,10 +1,14 @@
 import SeeMore from "~/components/SeeMore";
 
+import UsageExample from "./_examples/result-usage?example";
+
 # Result
 
 `Result<T, E>` is the outcome of an operation that can fail: either `{ ok: true, value }` or `{ ok: false, error }`.
 Unlike a thrown error, the failure is part of the type, so callers must handle it, and it is a plain object, so it
 survives serialisation, e.g. as the data a route loader returns.
+
+<UsageExample />
 
 ## API
 

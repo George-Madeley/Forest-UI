@@ -1,5 +1,7 @@
 import SeeMore from "~/components/SeeMore";
 
+import UsageExample from "./_examples/network-usage?example";
+
 # Network
 
 Checks whether a host is this machine or on the local network, e.g. to tell a device's web interface opened on the LAN
@@ -10,6 +12,8 @@ addresses, CIDR blocks and MAC addresses.
 (`window.location.hostname`). IPv6 addresses may be given with or without brackets, and case doesn't matter. On the
 server, with no hostname given, both return `false`. They only look at the hostname; they don't resolve names through
 DNS.
+
+<UsageExample />
 
 ## API
 
