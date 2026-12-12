@@ -41,6 +41,7 @@ these parts of `alertDialogClasses`:
 | `okButton` | The OK button               |
 
 Replace the dialog with the `Alert` slot of `DialogsProvider`; `AlertDialog` is exported from
-`@forest/ui/components/AlertDialog` to build on.
+`@forest/ui/components/AlertDialog` to build on. Rendered directly, it passes other props of MUI's `Dialog`, and a `ref`,
+to its root `Dialog`.
 
 <SeeMore href="/docs/forest-ui/dialogs/AlertDialog" />

@@ -2,7 +2,7 @@
 
 import CircularProgress from "@mui/material/CircularProgress";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { HTMLAttributes, ReactNode, Ref } from "react";
 
 import ReportCard, { ReportCardSeverity } from "../ReportCard";
 import loadingReportClasses, {
@@ -10,9 +10,13 @@ import loadingReportClasses, {
 } from "./loadingReportClasses";
 
 /**
- * Props for the `LoadingReport` component.
+ * Props for the `LoadingReport` component. Other props and the ref go to the
+ * root element, as in `ReportCard`.
  */
-export interface LoadingReportProps {
+export interface LoadingReportProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title" | "children"
+> {
   /**
    * The heading, which also labels the progress indicator.
    * @default "Loading"
@@ -51,6 +55,10 @@ export interface LoadingReportProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -99,6 +107,7 @@ export default function LoadingReport(inProps: LoadingReportProps) {
     seed = 0,
     className,
     sx,
+    ...rootProps
   }: LoadingReportProps = useThemeProps({
     props: inProps,
     name: loadingReportName,
@@ -111,6 +120,7 @@ export default function LoadingReport(inProps: LoadingReportProps) {
 
   return (
     <LoadingReportRoot
+      {...rootProps}
       className={[loadingReportClasses.root, className]
         .filter(Boolean)
         .join(" ")}

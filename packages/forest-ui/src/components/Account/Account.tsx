@@ -10,7 +10,15 @@ import Popover, { PopoverProps } from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
-import { PropsWithChildren, useContext, useId, useState } from "react";
+import {
+  ButtonHTMLAttributes,
+  MouseEvent,
+  PropsWithChildren,
+  Ref,
+  useContext,
+  useId,
+  useState,
+} from "react";
 
 import authenticationContext from "../../contexts/authenticationContext";
 import useSession from "../../hooks/useSession";
@@ -48,9 +56,13 @@ export interface AccountSlotProps {
 }
 
 /**
- * Account props.
+ * Account props. Other props and the ref go to the root element: the avatar
+ * button, or the sign-in button while signed out.
  */
-export interface AccountProps extends PropsWithChildren {
+export interface AccountProps
+  extends
+    PropsWithChildren,
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "color"> {
   /** Replaces the default text. */
   labels?: Partial<AccountLabels>;
   /** Props forwarded to each part of the component. */
@@ -59,6 +71,8 @@ export interface AccountProps extends PropsWithChildren {
   className?: string;
   /** Styles applied to the root element. */
   sx?: SxProps<Theme>;
+  /** Ref to the root element. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** Default text of `Account`. */
@@ -149,10 +163,18 @@ export default function Account(inProps: AccountProps) {
     props: inProps,
     name: accountName,
   });
-  /** Props forwarded to the parts, and the root's class name and styles. */
-  const { children, slotProps, className, sx } = themedProps;
+  /** Props forwarded to the parts; `rootProps` go to the root button. */
+  const {
+    children,
+    slotProps,
+    className,
+    sx,
+    labels: labelsProp,
+    onClick,
+    ...rootProps
+  } = themedProps;
   /** Text of the component. */
-  const labels = { ...defaultLabels, ...themedProps.labels };
+  const labels = { ...defaultLabels, ...labelsProp };
   /** The current session. */
   const session = useSession();
   /** Sign-in and sign-out actions, if provided. */
@@ -172,6 +194,20 @@ export default function Account(inProps: AccountProps) {
     classNames.filter(Boolean).join(" ");
 
   /**
+   * Runs the consumer's `onClick` on the root button, then `action` unless
+   * the event's default was prevented.
+   *
+   * @param action - What the root button does.
+   * @returns The click handler.
+   */
+  const handleClick =
+    (action: (event: MouseEvent<HTMLButtonElement>) => void) =>
+    (event: MouseEvent<HTMLButtonElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) action(event);
+    };
+
+  /**
    * Class names of the root element.
    *
    * @param slot - The class of the slot rendered as the root.
@@ -188,10 +224,11 @@ export default function Account(inProps: AccountProps) {
     return (
       <AccountSignInButton
         disableElevation
-        onClick={() => authentication.signIn()}
         size="small"
-        sx={sx}
         variant="contained"
+        {...rootProps}
+        onClick={handleClick(() => authentication.signIn())}
+        sx={sx}
         {...slotProps?.signInButton}
         className={rootClassName(
           accountClasses.signInButton,
@@ -210,11 +247,12 @@ export default function Account(inProps: AccountProps) {
     <>
       <Tooltip title={labels.account}>
         <AccountAvatarButton
+          aria-label={labels.account}
+          {...rootProps}
           aria-controls={open ? popoverId : undefined}
           aria-expanded={open}
           aria-haspopup="true"
-          aria-label={labels.account}
-          onClick={(event) => setAnchorEl(event.currentTarget)}
+          onClick={handleClick((event) => setAnchorEl(event.currentTarget))}
           sx={sx}
           {...slotProps?.avatarButton}
           className={rootClassName(

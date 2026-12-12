@@ -33,7 +33,8 @@ Pass a `code`. 401, 403, 404, 500, 502 and 503 come with an icon, a title and a 
 ### Full page
 
 With `fullPage`, the card is centred in a wrapper that fills the viewport, for routes of their own such as the
-not-found page. The wrapper then takes `className`, `sx` and the theme's `root` overrides.
+not-found page. The wrapper then takes `className`, `sx` and the theme's `root` overrides. Other props and a `ref`
+reach the root element too.
 
 <CodeBlock language="tsx">{notFoundExample}</CodeBlock>
 

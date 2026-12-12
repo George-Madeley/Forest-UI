@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -226,6 +227,19 @@ describe("ErrorReport", () => {
       "href",
       "/start"
     );
+  });
+
+  it("passes other props and the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    renderWithProviders(
+      <ErrorReport className="mine" code={404} id="report" ref={ref} />
+    );
+
+    /** The root. */
+    const root = document.getElementById("report");
+    expect(root).toHaveClass(errorReportClasses.root, "mine");
+    expect(ref.current).toBe(root);
   });
 });
 

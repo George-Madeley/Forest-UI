@@ -1,14 +1,14 @@
 "use client";
 
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
+import Dialog, { DialogProps as MuiDialogProps } from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
-import { FormEvent, ReactNode, useId, useRef, useState } from "react";
+import { FormEvent, ReactNode, Ref, useId, useRef, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -80,9 +80,20 @@ export interface PromptDialogPayload extends PromptOptions {
 }
 
 /**
- * Prompt dialog props
+ * Prompt dialog props. Other props and the ref go to the root `Dialog`.
  */
-export type PromptDialogProps = DialogProps<PromptDialogPayload, string | null>;
+export interface PromptDialogProps
+  extends
+    DialogProps<PromptDialogPayload, string | null>,
+    Omit<
+      MuiDialogProps,
+      "open" | "onClose" | "container" | "children" | "ref"
+    > {
+  /**
+   * Ref to the root of the dialog.
+   */
+  ref?: Ref<HTMLDivElement>;
+}
 
 /**
  * The dialog root
@@ -167,7 +178,8 @@ const PromptDialogOkButton = styled(Button, {
  */
 export default function PromptDialog(props: PromptDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container } = props;
+  const { open, onClose, container, payload, className, ...dialogProps } =
+    props;
   /** The payload, with the theme's defaults. */
   const {
     msg,
@@ -178,7 +190,7 @@ export default function PromptDialog(props: PromptDialogProps) {
     placeholder,
     validate,
     onSubmit,
-  } = useThemeProps({ props: props.payload, name: promptDialogName });
+  } = useThemeProps({ props: payload, name: promptDialogName });
   /** Controlled value of the text field. */
   const [input, setInput] = useState(defaultValue);
   /** Whether the text has been edited or submitted, to show errors. */
@@ -234,10 +246,13 @@ export default function PromptDialog(props: PromptDialogProps) {
 
   return (
     <PromptDialogRoot
-      className={promptDialogClasses.root}
-      container={container}
       fullWidth
       maxWidth="xs"
+      {...dialogProps}
+      className={[promptDialogClasses.root, className]
+        .filter(Boolean)
+        .join(" ")}
+      container={container}
       onClose={() => {
         if (!loading) void onClose(null);
       }}

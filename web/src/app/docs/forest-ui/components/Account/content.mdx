@@ -43,4 +43,7 @@ and pass props to each part with `slotProps`: `signInButton`, `avatarButton`, `a
 sign-out button, and clicking one closes the menu, so open dialogs from them with `useDialogs`. `AccountPreview` is
 also exported to show a user elsewhere, for example in the sidebar.
 
+Other props, such as `id` and `data-*`, and a `ref` reach the root element: the avatar button, or the sign-in button
+while signed out. An `onClick` there runs first, and `event.preventDefault()` stops the menu opening or the sign-in.
+
 <SeeMore href="/docs/forest-ui/components/Account" />

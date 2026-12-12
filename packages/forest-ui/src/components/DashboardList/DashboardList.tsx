@@ -1,12 +1,13 @@
 "use client";
 
 import Divider from "@mui/material/Divider";
-import { styled, Theme, useThemeProps } from "@mui/material/styles";
+import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import {
   ComponentType,
   ForwardedRef,
   forwardRef,
+  HTMLAttributes,
   useCallback,
   useContext,
   useMemo,
@@ -52,11 +53,14 @@ export interface DashboardListSlots {
 }
 
 /**
- * Props for {@link DashboardList}.
+ * Props for {@link DashboardList}. Other props go to the root `<ul>`, as does
+ * the ref.
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  */
-export interface DashboardListProps<TRoute extends string = string> {
+export interface DashboardListProps<
+  TRoute extends string = string,
+> extends Omit<HTMLAttributes<HTMLUListElement>, "children"> {
   /**
    * Navigation items rendered by this list level.
    */
@@ -94,6 +98,10 @@ export interface DashboardListProps<TRoute extends string = string> {
    * @defaultValue "medium"
    */
   size?: "small" | "medium";
+  /**
+   * Styles of the root `<ul>`.
+   */
+  sx?: SxProps<Theme>;
 }
 
 /**
@@ -250,6 +258,8 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
       slots = {},
       navigation,
       onLinkClick,
+      className,
+      ...rootProps
     } = props;
 
     /**
@@ -426,6 +436,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
 
     return (
       <DashboardListRoot
+        {...rootProps}
         className={[
           dashboardListClasses.root,
           ownerState.isPopover ? dashboardListClasses.popover : "",
@@ -440,7 +451,10 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
           ownerState.size === "small"
             ? dashboardListClasses.sizeSmall
             : dashboardListClasses.sizeMedium,
-        ].join(" ")}
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={ownerState}
         ref={ref}
       >

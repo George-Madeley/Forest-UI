@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -85,6 +86,19 @@ describe("ProgressDialog", () => {
     await userEvent.keyboard("{Escape}");
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("passes other props and the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    renderWithProviders(
+      <ProgressDialog className="mine" id="dialog" open ref={ref} />
+    );
+
+    /** The root of the dialog. */
+    const root = document.getElementById("dialog");
+    expect(root).toHaveClass(progressDialogClasses.root, "mine");
+    expect(ref.current).toBe(root);
   });
 });
 

@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -115,6 +116,30 @@ describe("ConfirmDialog", () => {
     renderConfirm({ msg: "Delete the device?", title: "Delete" });
 
     await expectNoA11yViolations();
+  });
+
+  it("passes other props and the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    /** Close callback. */
+    const onClose = vi.fn(async () => {});
+    renderWithProviders(
+      <ConfirmDialog
+        className="mine"
+        container={undefined}
+        id="dialog"
+        onClose={onClose}
+        open
+        payload={{ msg: "Delete?" }}
+        ref={ref}
+      />
+    );
+
+    /** The root of the dialog. */
+    const root = document.getElementById("dialog");
+    expect(root).toHaveClass(confirmDialogClasses.root, "mine");
+    expect(ref.current).toBe(root);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 

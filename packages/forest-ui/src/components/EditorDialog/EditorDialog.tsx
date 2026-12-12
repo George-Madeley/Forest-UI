@@ -1,7 +1,10 @@
 "use client";
 
 import Button from "@mui/material/Button";
-import Dialog, { dialogClasses } from "@mui/material/Dialog";
+import Dialog, {
+  dialogClasses,
+  DialogProps as MuiDialogProps,
+} from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -10,7 +13,7 @@ import { inputBaseClasses } from "@mui/material/InputBase";
 import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { FormEvent, ReactNode, useId, useState } from "react";
+import { FormEvent, ReactNode, Ref, useId, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -77,9 +80,21 @@ export interface EditorDialogPayload extends EditorOptions {
 }
 
 /**
- * Editor dialog props.
+ * Editor dialog props. Other props and the ref go to the root `Dialog`;
+ * `fullScreen` is set through the payload.
  */
-export type EditorDialogProps = DialogProps<EditorDialogPayload, string | null>;
+export interface EditorDialogProps
+  extends
+    DialogProps<EditorDialogPayload, string | null>,
+    Omit<
+      MuiDialogProps,
+      "open" | "onClose" | "container" | "children" | "ref" | "fullScreen"
+    > {
+  /**
+   * Ref to the root of the dialog.
+   */
+  ref?: Ref<HTMLDivElement>;
+}
 
 /**
  * The dialog root
@@ -185,7 +200,8 @@ const EditorDialogOkButton = styled(Button, {
  */
 export default function EditorDialog(props: EditorDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container } = props;
+  const { open, onClose, container, payload, className, ...dialogProps } =
+    props;
   /** The payload, with the theme's defaults. */
   const {
     value: initial,
@@ -196,7 +212,7 @@ export default function EditorDialog(props: EditorDialogProps) {
     okText = "Ok",
     cancelText = "Cancel",
     fullScreen: fullScreenOption,
-  } = useThemeProps({ props: props.payload, name: editorDialogName });
+  } = useThemeProps({ props: payload, name: editorDialogName });
   /** Whether the screen is extra small. */
   const small = useMediaQuery(useTheme().breakpoints.down("sm"));
   /** Whether the dialog fills the screen. */
@@ -234,14 +250,18 @@ export default function EditorDialog(props: EditorDialogProps) {
   return (
     <EditorDialogRoot
       aria-labelledby={`${id}-title`}
+      fullWidth
+      maxWidth="md"
+      {...dialogProps}
       className={[
         editorDialogClasses.root,
         fullScreen ? editorDialogClasses.fullScreen : "",
-      ].join(" ")}
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       container={container}
       fullScreen={fullScreen}
-      fullWidth
-      maxWidth="md"
       onClose={(_, reason) => {
         if (reason === "escapeKeyDown") void onClose(null);
       }}

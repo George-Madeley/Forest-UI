@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -128,6 +129,30 @@ describe("EditorDialog", () => {
     renderEditor({ value: "" });
 
     expect(document.querySelector(".MuiDialog-paperFullScreen")).toBeNull();
+  });
+
+  it("passes other props and the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    /** Close callback. */
+    const onClose = vi.fn(async () => {});
+    renderWithProviders(
+      <EditorDialog
+        className="mine"
+        container={undefined}
+        id="dialog"
+        onClose={onClose}
+        open
+        payload={{ value: "text" }}
+        ref={ref}
+      />
+    );
+
+    /** The root of the dialog. */
+    const root = document.getElementById("dialog");
+    expect(root).toHaveClass(editorDialogClasses.root, "mine");
+    expect(ref.current).toBe(root);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 

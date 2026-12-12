@@ -359,7 +359,7 @@ describe("DashboardItem", () => {
     });
   });
 
-  it("forwards the ref to the list item", () => {
+  it("passes other props and the ref to the root", () => {
     /** Ref for the list item. */
     const ref = createRef<HTMLLIElement>();
 
@@ -367,6 +367,8 @@ describe("DashboardItem", () => {
       <dashboardContext.Provider value={dashboard("expanded")}>
         <ul>
           <DashboardItem
+            className="mine"
+            data-testid="row"
             depth={0}
             id="item"
             item={{ href: "/devices", title: "Devices" }}
@@ -379,6 +381,8 @@ describe("DashboardItem", () => {
     );
 
     expect(ref.current).toBe(root());
+    expect(screen.getByTestId("row")).toBe(root());
+    expect(root()).toHaveClass(dashboardItemClasses.root, "mine");
   });
 
   it("reads default props from the theme", () => {

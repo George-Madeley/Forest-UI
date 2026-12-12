@@ -1,12 +1,12 @@
 "use client";
 
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
+import Dialog, { DialogProps as MuiDialogProps } from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import { styled, useThemeProps } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -48,9 +48,20 @@ export interface AlertDialogPayload extends AlertOptions {
 }
 
 /**
- * Alert Dialog props
+ * Alert Dialog props. Other props and the ref go to the root `Dialog`.
  */
-export type AlertDialogProps = DialogProps<AlertDialogPayload, void>;
+export interface AlertDialogProps
+  extends
+    DialogProps<AlertDialogPayload, void>,
+    Omit<
+      MuiDialogProps,
+      "open" | "onClose" | "container" | "children" | "ref"
+    > {
+  /**
+   * Ref to the root of the dialog.
+   */
+  ref?: Ref<HTMLDivElement>;
+}
 
 /**
  * The dialog root
@@ -101,22 +112,24 @@ const AlertDialogOkButton = styled(Button, {
  */
 export default function AlertDialog(props: AlertDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container } = props;
+  const { open, onClose, container, payload, className, ...dialogProps } =
+    props;
   /** The payload, with the theme's defaults. */
   const {
     msg,
     title = "Alert",
     okText = "Ok",
-  } = useThemeProps({ props: props.payload, name: alertDialogName });
+  } = useThemeProps({ props: payload, name: alertDialogName });
   /** Loading state and click handler that closes the dialog. */
   const [loading, handleClick] = useLoading(() => onClose());
 
   return (
     <AlertDialogRoot
-      className={alertDialogClasses.root}
-      container={container}
       fullWidth
       maxWidth="xs"
+      {...dialogProps}
+      className={[alertDialogClasses.root, className].filter(Boolean).join(" ")}
+      container={container}
       onClose={() => onClose()}
       open={open}
     >

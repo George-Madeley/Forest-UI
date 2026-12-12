@@ -196,7 +196,8 @@ Renders one level of a navigation tree, including headers, dividers, and page it
 `hidden` and `disabled` predicates, and manages expansion state for nested groups.
 
 Headers (`{ kind: "header" }`) are drawn in the theme's secondary text colour, so they stand apart from the pages
-below them. Restyle them through the `header` slot of the `ForestDashboardList` theme overrides.
+below them. Restyle them through the `header` slot of the `ForestDashboardList` theme overrides. Other props and a `ref`
+reach its root `<ul>`.
 
 #### `DashboardItem`
 
@@ -205,6 +206,7 @@ adapts its rendering for mini-drawer mode (centered icon with condensed label, o
 no icon is provided) and for popover/flyout rendering of nested items.
 
 Override the item renderer for all levels via `DashboardLayout`'s `slots.dashboardItem` prop, which is passed down
-through `DashboardList` to every nested level automatically.
+through `DashboardList` to every nested level automatically. Other props and a `ref` reach its root `ListItem`, except
+`id` and `onClick`, which are the item's own.
 
 <SeeMore href="/docs/forest-ui/components/DashboardLayout" />

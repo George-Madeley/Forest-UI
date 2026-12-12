@@ -65,6 +65,7 @@ Under `ForestPromptDialog`, the theme's `defaultProps` set the default options a
 | `okButton`     | The OK button                                   |
 
 Replace the dialog with the `Prompt` slot of `DialogsProvider`; `PromptDialog` is exported from
-`@forest/ui/components/PromptDialog` to build on.
+`@forest/ui/components/PromptDialog` to build on. Rendered directly, it passes other props of MUI's `Dialog`, and a `ref`,
+to its root `Dialog`.
 
 <SeeMore href="/docs/forest-ui/dialogs/PromptDialog" />

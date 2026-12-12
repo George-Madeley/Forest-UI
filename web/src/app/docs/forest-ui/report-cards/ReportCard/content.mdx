@@ -41,6 +41,9 @@ class, such as `colorError`, for styling each severity.
 With `fullPage`, the card is centred in a wrapper that fills the viewport. The wrapper then takes `className`, `sx` and
 the theme's `root` overrides.
 
+Other props, such as `id`, `data-*` and event handlers, and a `ref` reach the root element: the card, or the wrapper
+with `fullPage`. The same goes for `ErrorReport` and `LoadingReport`.
+
 ### Theming
 
 `ForestReportCard` styles every report card, including `ErrorReport` and `LoadingReport`. To style one kind only, use its

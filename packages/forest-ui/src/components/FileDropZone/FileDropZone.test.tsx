@@ -1,5 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -383,6 +384,33 @@ describe("FileDropZone", () => {
     });
 
     expect(screen.getByRole("button", { name: "Browse" })).toBeInTheDocument();
+  });
+
+  it("passes other props and the ref to the root", () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    /** The consumer's drop handler. */
+    const onDrop = vi.fn();
+    /** Called with the accepted files. */
+    const onFiles = vi.fn();
+    renderWithProviders(
+      <FileDropZone
+        className="mine"
+        id="zone"
+        onDrop={onDrop}
+        onFiles={onFiles}
+        ref={ref}
+      />
+    );
+
+    expect(zone()).toHaveClass(fileDropZoneClasses.root, "mine");
+    expect(zone()).toHaveAttribute("id", "zone");
+    expect(ref.current).toBe(zone());
+
+    drop([config]);
+
+    expect(onDrop).toHaveBeenCalledOnce();
+    expect(onFiles).toHaveBeenCalledWith([config]);
   });
 });
 

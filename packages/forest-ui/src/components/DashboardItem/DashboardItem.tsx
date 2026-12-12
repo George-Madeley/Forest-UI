@@ -4,7 +4,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Card from "@mui/material/Card";
 import Collapse from "@mui/material/Collapse";
 import Grow from "@mui/material/Grow";
-import ListItem from "@mui/material/ListItem";
+import ListItem, { ListItemProps } from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import {
   alpha,
@@ -16,10 +16,8 @@ import {
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import {
   ElementType,
-  FocusEvent,
   ForwardedRef,
   forwardRef,
-  KeyboardEvent,
   ReactNode,
   useState,
 } from "react";
@@ -34,11 +32,17 @@ import dashboardItemClasses, {
 } from "./dashboardItemClasses";
 
 /**
- * Props for {@link DashboardItem}.
+ * Props for {@link DashboardItem}. Other props go to the root `ListItem`, as
+ * does the ref; `id` and `onClick` are the item's own.
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  */
-export interface DashboardItemProps<TRoute extends string = string> {
+export interface DashboardItemProps<
+  TRoute extends string = string,
+> extends Omit<
+  ListItemProps,
+  "id" | "onClick" | "children" | "ref" | "component"
+> {
   /**
    * Stable item id used for expansion and hover coordination.
    */
@@ -379,6 +383,13 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
       size = "medium",
       isPopover = false,
       depth,
+      className,
+      onMouseEnter,
+      onMouseLeave,
+      onFocus,
+      onBlur,
+      onKeyDown,
+      ...rootProps
     } = props;
 
     /**
@@ -470,9 +481,14 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
       drawerState: dashboard.drawerState,
     };
 
+    /** Whether the item opens a flyout on hover, focus or click. */
+    const hasFlyout =
+      Boolean(item.children) && dashboard.drawerState === "mini";
+
     return (
       <>
         <DashboardItemRoot
+          {...rootProps}
           className={[
             dashboardItemClasses.root,
             selected ? dashboardItemClasses.selected : "",
@@ -482,36 +498,33 @@ const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
             size === "small"
               ? dashboardItemClasses.sizeSmall
               : dashboardItemClasses.sizeMedium,
-          ].join(" ")}
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          onBlur={(event) => {
+            onBlur?.(event);
+            if (hasFlyout && !event.currentTarget.contains(event.relatedTarget))
+              setHoveredMiniSidebarItemId(null);
+          }}
+          onFocus={(event) => {
+            onFocus?.(event);
+            if (hasFlyout) setHoveredMiniSidebarItemId(id);
+          }}
+          onKeyDown={(event) => {
+            onKeyDown?.(event);
+            if (hasFlyout && event.key === "Escape")
+              setHoveredMiniSidebarItemId(null);
+          }}
+          onMouseEnter={(event) => {
+            onMouseEnter?.(event);
+            if (hasFlyout) setHoveredMiniSidebarItemId(id);
+          }}
+          onMouseLeave={(event) => {
+            onMouseLeave?.(event);
+            if (hasFlyout) setHoveredMiniSidebarItemId(null);
+          }}
           ref={ref}
-          {...(item.children && dashboard.drawerState === "mini"
-            ? {
-                /** Opens this item's mini-drawer flyout. */
-                onMouseEnter: () => setHoveredMiniSidebarItemId(id),
-                /** Closes the mini-drawer flyout. */
-                onMouseLeave: () => setHoveredMiniSidebarItemId(null),
-                /** Opens this item's mini-drawer flyout. */
-                onFocus: () => setHoveredMiniSidebarItemId(id),
-                /**
-                 * Closes the mini-drawer flyout once focus leaves the item
-                 * and its flyout.
-                 *
-                 * @param event - The blur event.
-                 */
-                onBlur: (event: FocusEvent<HTMLElement>) => {
-                  if (!event.currentTarget.contains(event.relatedTarget))
-                    setHoveredMiniSidebarItemId(null);
-                },
-                /**
-                 * Closes the mini-drawer flyout on Escape.
-                 *
-                 * @param event - The key event.
-                 */
-                onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-                  if (event.key === "Escape") setHoveredMiniSidebarItemId(null);
-                },
-              }
-            : {})}
         >
           <DashboardItemButton
             className={dashboardItemClasses.button}

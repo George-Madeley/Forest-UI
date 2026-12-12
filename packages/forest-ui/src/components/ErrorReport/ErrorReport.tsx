@@ -15,7 +15,7 @@ import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Button from "@mui/material/Button";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ReactNode, useSyncExternalStore } from "react";
+import { HTMLAttributes, ReactNode, Ref, useSyncExternalStore } from "react";
 
 import Link from "../Link";
 import ReportCard, { ReportCardSeverity } from "../ReportCard";
@@ -80,9 +80,13 @@ export const errorReportDefaults: Readonly<
 };
 
 /**
- * Props for the `ErrorReport` component.
+ * Props for the `ErrorReport` component. Other props and the ref go to the root
+ * element, as in `ReportCard`.
  */
-export interface ErrorReportProps {
+export interface ErrorReportProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   /**
    * The HTTP-style status code shown large in the header. It also picks the
    * default icon, title and message (see `errorReportDefaults`). Without a code
@@ -170,6 +174,10 @@ export interface ErrorReportProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -292,6 +300,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
     seed = (code ?? 0) / 1000,
     className,
     sx,
+    ...rootProps
   }: ErrorReportProps = useThemeProps({
     props: inProps,
     name: errorReportName,
@@ -343,6 +352,7 @@ export default function ErrorReport(inProps: ErrorReportProps) {
 
   return (
     <ErrorReportRoot
+      {...rootProps}
       actions={buttons}
       className={[errorReportClasses.root, className].filter(Boolean).join(" ")}
       fullPage={fullPage}

@@ -54,7 +54,7 @@ Here, dropping a text file onto the field reads it with `read="text"` and puts i
 | `slotProps`   | `{ button?: Partial<ButtonProps> }`    |                          | Props of the tile's `Button`, which a `FileButton` wraps                                          |
 
 The default texts say "files" when `multiple` is set. Drags that carry no files, such as selected text, are left to the
-children.
+children. Other props and a `ref` reach the root element; its drag and drop handlers run before the drop zone's own.
 
 `acceptsFile(file, accept)` is exported too, to check a file against an `accept` list the same way.
 

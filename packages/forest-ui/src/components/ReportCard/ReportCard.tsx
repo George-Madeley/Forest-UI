@@ -13,7 +13,7 @@ import {
   Theme,
   useThemeProps,
 } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { HTMLAttributes, ReactNode, Ref } from "react";
 
 import getMesh from "../../styles/getMesh";
 import reportCardClasses, {
@@ -27,9 +27,13 @@ import reportCardClasses, {
 export type ReportCardSeverity = "success" | "info" | "warning" | "error";
 
 /**
- * Props for the `ReportCard` component.
+ * Props for the `ReportCard` component. Other props and the ref go to the root
+ * element: the card, or the full-page wrapper with `fullPage`.
  */
-export interface ReportCardProps {
+export interface ReportCardProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "title"
+> {
   /**
    * The icon in the header's avatar.
    */
@@ -79,6 +83,10 @@ export interface ReportCardProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -260,6 +268,7 @@ export default function ReportCard(inProps: ReportCardProps) {
     seed = 0,
     className,
     sx,
+    ...rootProps
   }: ReportCardProps = useThemeProps({
     props: inProps,
     name: reportCardName,
@@ -276,6 +285,7 @@ export default function ReportCard(inProps: ReportCardProps) {
   /** The card, the root element unless `fullPage` wraps it. */
   const card = (
     <ReportCardCard
+      {...(fullPage ? {} : rootProps)}
       className={
         fullPage
           ? reportCardClasses.card
@@ -328,6 +338,7 @@ export default function ReportCard(inProps: ReportCardProps) {
 
   return fullPage ? (
     <ReportCardFullPage
+      {...rootProps}
       className={`${reportCardClasses.fullPage} ${rootClassName}`}
       sx={sx}
     >

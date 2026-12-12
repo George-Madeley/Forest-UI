@@ -383,13 +383,15 @@ describe("DashboardList", () => {
     expectTypeOf<DashboardListSlots>().toHaveProperty("dashboardItem");
   });
 
-  it("forwards the ref to the list", () => {
+  it("passes other props and the ref to the root", () => {
     /** Ref for the list. */
     const ref = createRef<HTMLUListElement>();
 
     renderWithProviders(
       <dashboardContext.Provider value={dashboard("expanded")}>
         <DashboardList
+          className="mine"
+          id="nav"
           navigation={navigation}
           onLinkClick={() => {}}
           ref={ref}
@@ -398,6 +400,8 @@ describe("DashboardList", () => {
     );
 
     expect(ref.current).toBe(rootList());
+    expect(rootList()).toHaveAttribute("id", "nav");
+    expect(rootList()).toHaveClass(dashboardListClasses.root, "mine");
   });
 
   it("reads default props from the theme", () => {

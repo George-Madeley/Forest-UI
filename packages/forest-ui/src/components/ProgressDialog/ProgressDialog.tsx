@@ -2,7 +2,7 @@
 
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
-import Dialog from "@mui/material/Dialog";
+import Dialog, { DialogProps as MuiDialogProps } from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -11,7 +11,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { PortalProps } from "@mui/material/Portal";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { ReactNode, useContext, useId, useSyncExternalStore } from "react";
+import { ReactNode, Ref, useContext, useId, useSyncExternalStore } from "react";
 
 import dialogsContext from "../../contexts/dialogsContext";
 import { DialogProps } from "../../types/dialogs";
@@ -57,12 +57,23 @@ export interface ProgressOptions {
 }
 
 /**
- * Props for the controlled `ProgressDialog`.
+ * Props for the controlled `ProgressDialog`. Other props and the ref go to the
+ * root `Dialog`.
  */
-export interface ProgressDialogProps extends Omit<
-  ProgressOptions,
-  "cancellable" | "variant"
-> {
+export interface ProgressDialogProps
+  extends
+    Omit<ProgressOptions, "cancellable" | "variant">,
+    Omit<
+      MuiDialogProps,
+      | "open"
+      | "onClose"
+      | "container"
+      | "children"
+      | "ref"
+      | "title"
+      | "className"
+      | "sx"
+    > {
   /**
    * Whether the dialog is open.
    */
@@ -92,6 +103,10 @@ export interface ProgressDialogProps extends Omit<
    * Styles of the root of the dialog.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root of the dialog.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -218,6 +233,7 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
     container,
     className,
     sx,
+    ...dialogProps
   } = themedProps;
   /** Id prefix of the title and message. */
   const id = useId();
@@ -241,6 +257,9 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
   return (
     <ProgressDialogRoot
       aria-labelledby={`${id}-title`}
+      fullWidth
+      maxWidth="xs"
+      {...dialogProps}
       className={[
         progressDialogClasses.root,
         progressDialogClasses[progress],
@@ -249,8 +268,6 @@ export default function ProgressDialog(inProps: ProgressDialogProps) {
         .filter(Boolean)
         .join(" ")}
       container={container}
-      fullWidth
-      maxWidth="xs"
       onClose={(_, reason) => {
         if (reason === "escapeKeyDown") onCancel?.();
       }}

@@ -4,7 +4,14 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import Button, { ButtonProps } from "@mui/material/Button";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { DragEvent, forwardRef, ReactNode, useRef, useState } from "react";
+import {
+  DragEvent,
+  forwardRef,
+  HTMLAttributes,
+  ReactNode,
+  useRef,
+  useState,
+} from "react";
 
 import FileButton from "../FileButton";
 import fileDropZoneClasses, {
@@ -75,81 +82,83 @@ export interface FileDropZoneSlotProps {
 }
 
 /**
- * FileDropZone props.
+ * FileDropZone props. Other props go to the root element, as does the ref;
+ * its drag and drop handlers run before the zone's own.
  */
-export type FileDropZoneProps = FileDropZoneReadProps & {
-  /**
-   * The file types it accepts, as for `<input accept>`: extensions (`.json`),
-   * MIME types (`application/json`) or wildcards (`image/*`), separated by
-   * commas. Other files go to `onReject`.
-   */
-  accept?: string;
-  /**
-   * Whether it takes more than one file at a time. Without it, only the
-   * first accepted file of a drop is kept and the rest are rejected.
-   * @default false
-   */
-  multiple?: boolean;
-  /**
-   * Ignores drops, and disables the tile's button.
-   * @default false
-   */
-  disabled?: boolean;
-  /**
-   * Called with the accepted files, dropped or picked with the tile's button.
-   * @param files - The accepted files.
-   */
-  onFiles?: (files: File[]) => void;
-  /**
-   * Called with the files that don't match `accept`, or that are beyond the
-   * first when `multiple` is off.
-   * @param files - The rejected files.
-   */
-  onReject?: (files: File[]) => void;
-  /**
-   * Called when reading the files for `read` fails; `onRead` isn't called.
-   * @param error - Why reading failed.
-   */
-  onReadError?: (error: unknown) => void;
-  /**
-   * The element to drop files onto, which keeps its own focus and keyboard
-   * use. Without it, a tile with an icon, `label` and a `FileButton` is
-   * rendered.
-   */
-  children?: ReactNode;
-  /**
-   * The tile's icon.
-   * @default <UploadFileIcon />
-   */
-  icon?: ReactNode;
-  /**
-   * The tile's text, before its button.
-   * @default "Drag a file here, or" ("files" when `multiple`)
-   */
-  label?: ReactNode;
-  /**
-   * The text of the tile's button.
-   * @default "Choose a file" ("files" when `multiple`)
-   */
-  buttonText?: ReactNode;
-  /**
-   * The text over the children while files are dragged over them.
-   * @default "Drop the file here" ("files" when `multiple`)
-   */
-  overlayText?: ReactNode;
-  /**
-   * Props of the internal parts.
-   */
-  slotProps?: FileDropZoneSlotProps;
-  /**
-   * Class names added to the root.
-   */
-  className?: string;
-  /**
-   * Styles of the root.
-   */
-  sx?: SxProps<Theme>;
-};
+export type FileDropZoneProps = FileDropZoneReadProps &
+  Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+    /**
+     * The file types it accepts, as for `<input accept>`: extensions (`.json`),
+     * MIME types (`application/json`) or wildcards (`image/*`), separated by
+     * commas. Other files go to `onReject`.
+     */
+    accept?: string;
+    /**
+     * Whether it takes more than one file at a time. Without it, only the
+     * first accepted file of a drop is kept and the rest are rejected.
+     * @default false
+     */
+    multiple?: boolean;
+    /**
+     * Ignores drops, and disables the tile's button.
+     * @default false
+     */
+    disabled?: boolean;
+    /**
+     * Called with the accepted files, dropped or picked with the tile's button.
+     * @param files - The accepted files.
+     */
+    onFiles?: (files: File[]) => void;
+    /**
+     * Called with the files that don't match `accept`, or that are beyond the
+     * first when `multiple` is off.
+     * @param files - The rejected files.
+     */
+    onReject?: (files: File[]) => void;
+    /**
+     * Called when reading the files for `read` fails; `onRead` isn't called.
+     * @param error - Why reading failed.
+     */
+    onReadError?: (error: unknown) => void;
+    /**
+     * The element to drop files onto, which keeps its own focus and keyboard
+     * use. Without it, a tile with an icon, `label` and a `FileButton` is
+     * rendered.
+     */
+    children?: ReactNode;
+    /**
+     * The tile's icon.
+     * @default <UploadFileIcon />
+     */
+    icon?: ReactNode;
+    /**
+     * The tile's text, before its button.
+     * @default "Drag a file here, or" ("files" when `multiple`)
+     */
+    label?: ReactNode;
+    /**
+     * The text of the tile's button.
+     * @default "Choose a file" ("files" when `multiple`)
+     */
+    buttonText?: ReactNode;
+    /**
+     * The text over the children while files are dragged over them.
+     * @default "Drop the file here" ("files" when `multiple`)
+     */
+    overlayText?: ReactNode;
+    /**
+     * Props of the internal parts.
+     */
+    slotProps?: FileDropZoneSlotProps;
+    /**
+     * Class names added to the root.
+     */
+    className?: string;
+    /**
+     * Styles of the root.
+     */
+    sx?: SxProps<Theme>;
+  };
 
 /**
  * Checks a file against an `accept` list, the way the file picker does.
@@ -371,6 +380,13 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
       slotProps,
       className,
       sx,
+      read,
+      onRead,
+      onDragEnter,
+      onDragLeave,
+      onDragOver,
+      onDrop,
+      ...rootProps
     } = themedProps;
     /** Whether files are dragged over it. */
     const [dragOver, setDragOver] = useState(false);
@@ -396,8 +412,8 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
       if (rejected.length > 0) onReject?.(rejected);
       if (accepted.length === 0) return;
       onFiles?.(accepted);
-      readFiles(accepted, themedProps).catch((error: unknown) =>
-        onReadError?.(error)
+      readFiles(accepted, { read, onRead } as FileDropZoneReadProps).catch(
+        (error: unknown) => onReadError?.(error)
       );
     };
 
@@ -407,6 +423,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
      * @param event - The drag entering it or one of its children.
      */
     const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+      onDragEnter?.(event);
       if (!hasFiles(event)) return;
       event.preventDefault();
       depth.current += 1;
@@ -419,6 +436,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
      * @param event - The drag over it.
      */
     const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+      onDragOver?.(event);
       if (!hasFiles(event)) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = disabled ? "none" : "copy";
@@ -430,6 +448,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
      * @param event - The drag leaving it or one of its children.
      */
     const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+      onDragLeave?.(event);
       if (!hasFiles(event)) return;
       depth.current = Math.max(0, depth.current - 1);
       if (depth.current === 0) setDragOver(false);
@@ -441,6 +460,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
      * @param event - The drop.
      */
     const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+      onDrop?.(event);
       if (!hasFiles(event)) return;
       event.preventDefault();
       depth.current = 0;
@@ -450,6 +470,7 @@ const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
 
     return (
       <FileDropZoneRoot
+        {...rootProps}
         aria-disabled={disabled || undefined}
         className={[
           fileDropZoneClasses.root,

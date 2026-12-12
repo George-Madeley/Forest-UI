@@ -39,7 +39,8 @@ the user edits the text or presses OK, and OK stays disabled until it is fixed.
 | `onClose`     | `(result: string \| null) => Promise<void>` |                               | Runs before the dialog's promise resolves, as for `prompt` |
 
 Replace the dialog with the `Editor` slot of `DialogsProvider`; `EditorDialog` is exported from
-`@forest/ui/components/EditorDialog` to build on.
+`@forest/ui/components/EditorDialog` to build on. Rendered directly, it passes other props of MUI's `Dialog`, and a `ref`,
+to its root `Dialog`; `fullScreen` stays in the payload.
 
 ### Theming
 

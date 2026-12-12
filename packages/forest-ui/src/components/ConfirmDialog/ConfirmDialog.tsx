@@ -1,12 +1,12 @@
 "use client";
 
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
+import Dialog, { DialogProps as MuiDialogProps } from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import { styled, useThemeProps } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -58,9 +58,20 @@ export interface ConfirmDialogPayload extends ConfirmOptions {
 }
 
 /**
- * Confirm Dialog Props
+ * Confirm Dialog Props. Other props and the ref go to the root `Dialog`.
  */
-export type ConfirmDialogProps = DialogProps<ConfirmDialogPayload, boolean>;
+export interface ConfirmDialogProps
+  extends
+    DialogProps<ConfirmDialogPayload, boolean>,
+    Omit<
+      MuiDialogProps,
+      "open" | "onClose" | "container" | "children" | "ref"
+    > {
+  /**
+   * Ref to the root of the dialog.
+   */
+  ref?: Ref<HTMLDivElement>;
+}
 
 /**
  * The dialog root
@@ -120,7 +131,8 @@ const ConfirmDialogOkButton = styled(Button, {
  */
 export default function ConfirmDialog(props: ConfirmDialogProps) {
   /** The dialog state and its payload. */
-  const { open, onClose, container } = props;
+  const { open, onClose, container, payload, className, ...dialogProps } =
+    props;
   /** The payload, with the theme's defaults. */
   const {
     msg,
@@ -128,7 +140,7 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
     okText = "Ok",
     cancelText = "Cancel",
     severity,
-  } = useThemeProps({ props: props.payload, name: confirmDialogName });
+  } = useThemeProps({ props: payload, name: confirmDialogName });
   /** Loading state and click handler that resolves the dialog with `false`. */
   const [cancelBtnLoading, handleCancelBtn] = useLoading(() => onClose(false));
   /** Loading state and click handler that resolves the dialog with `true`. */
@@ -136,10 +148,13 @@ export default function ConfirmDialog(props: ConfirmDialogProps) {
 
   return (
     <ConfirmDialogRoot
-      className={confirmDialogClasses.root}
-      container={container}
       fullWidth
       maxWidth="xs"
+      {...dialogProps}
+      className={[confirmDialogClasses.root, className]
+        .filter(Boolean)
+        .join(" ")}
+      container={container}
       onClose={() => onClose(false)}
       open={open}
     >

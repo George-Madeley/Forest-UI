@@ -59,6 +59,7 @@ Under `ForestConfirmDialog`, the theme's `defaultProps` set the default options 
 
 Replace the dialog with the `Confirm` slot of `DialogsProvider`; `ConfirmDialog` is exported from
 `@forest/ui/components/ConfirmDialog` to build on. With a function message, the slot receives a `ConfirmDialogState`
-element as `msg`, so a replacement needs no changes to support it.
+element as `msg`, so a replacement needs no changes to support it. Rendered directly, `ConfirmDialog` passes other props
+of MUI's `Dialog`, and a `ref`, to its root `Dialog`.
 
 <SeeMore href="/docs/forest-ui/dialogs/ConfirmDialog" />

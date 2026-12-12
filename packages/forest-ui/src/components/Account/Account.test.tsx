@@ -1,6 +1,6 @@
 import MenuItem from "@mui/material/MenuItem";
 import { createTheme } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { createRef, MouseEvent, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -267,6 +267,34 @@ describe("Account", () => {
     });
 
     expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["signed in", session],
+    ["signed out", null],
+  ])("passes other props and the ref to the root, %s", (_, signedIn) => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLButtonElement>();
+    renderAccount(<Account className="mine" id="account" ref={ref} />, {
+      session: signedIn,
+    });
+
+    /** The root. */
+    const root = document.getElementById("account");
+    expect(root).toHaveClass(accountClasses.root, "mine");
+    expect(ref.current).toBe(root);
+  });
+
+  it("runs onClick first, which can stop the sign-in", async () => {
+    /** Prevents the default action. */
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    /** The sign-in actions. */
+    const authentication = renderAccount(<Account onClick={onClick} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(authentication?.signIn).not.toHaveBeenCalled();
   });
 });
 
