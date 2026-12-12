@@ -40,6 +40,25 @@ export interface ErrorBoundaryProps {
    * @param info - The component stack.
    */
   onError?: (error: unknown, info: ErrorInfo) => void;
+  /**
+   * Values that reset the boundary when any of them changes after an error,
+   * compared with `Object.is`, e.g. `[pathname]` to recover on navigation.
+   */
+  resetKeys?: readonly unknown[];
+}
+
+/**
+ * Whether two `resetKeys` lists differ.
+ *
+ * @param a - The previous keys.
+ * @param b - The current keys.
+ * @returns `true` when their lengths or any pair of values differ.
+ */
+function keysChanged(
+  a: readonly unknown[] = [],
+  b: readonly unknown[] = []
+): boolean {
+  return a.length !== b.length || a.some((key, i) => !Object.is(key, b[i]));
 }
 
 /**
@@ -84,6 +103,25 @@ export default class ErrorBoundary extends Component<
    */
   componentDidCatch(error: unknown, info: ErrorInfo) {
     this.props.onError?.(error, info);
+  }
+
+  /**
+   * Resets after an error when `resetKeys` changes.
+   *
+   * @param prevProps - The props of the previous render.
+   * @param prevState - The state of the previous render.
+   */
+  componentDidUpdate(
+    prevProps: ErrorBoundaryProps,
+    prevState: ErrorBoundaryState
+  ) {
+    if (
+      prevState.failed &&
+      this.state.failed &&
+      keysChanged(prevProps.resetKeys, this.props.resetKeys)
+    ) {
+      this.reset();
+    }
   }
 
   /** Clears the error and remounts the children. */

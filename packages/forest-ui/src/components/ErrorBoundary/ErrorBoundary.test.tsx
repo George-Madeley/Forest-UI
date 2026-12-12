@@ -108,6 +108,30 @@ describe("ErrorBoundary", () => {
     expect(screen.getByText("content")).toBeInTheDocument();
   });
 
+  it("resets when a reset key changes", () => {
+    /** The rendered boundary. */
+    const { rerender } = renderWithProviders(
+      <ErrorBoundary fallback={<p>Oops</p>} resetKeys={["/a"]}>
+        <Child fail />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText("Oops")).toBeInTheDocument();
+
+    rerender(
+      <ErrorBoundary fallback={<p>Oops</p>} resetKeys={["/a"]}>
+        <Child fail={false} />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText("Oops")).toBeInTheDocument();
+
+    rerender(
+      <ErrorBoundary fallback={<p>Oops</p>} resetKeys={["/b"]}>
+        <Child fail={false} />
+      </ErrorBoundary>
+    );
+    expect(screen.getByText("content")).toBeInTheDocument();
+  });
+
   it("Try again remounts the children", async () => {
     /** Throws on demand. */
     const state = { fail: false };

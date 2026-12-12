@@ -25,6 +25,17 @@ Wrap the app, or the part to guard. `onError` receives each error and its compon
 
 <UsageExample />
 
+### Resetting on change
+
+`resetKeys` resets the boundary after an error when any of its values changes, compared with `Object.is`. Pass the
+pathname to recover when the user navigates away from a broken page:
+
+```tsx
+const { pathname } = useRouter();
+
+<ErrorBoundary resetKeys={[pathname]}>{children}</ErrorBoundary>;
+```
+
 Like every React error boundary, it catches errors thrown while rendering, not those in event handlers or promises.
 
 <SeeMore href="/docs/forest-ui/components/ErrorBoundary" />
