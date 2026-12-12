@@ -1,4 +1,5 @@
 import DashboardLayout from "@forest/ui/components/DashboardLayout";
+import { dashboardListClasses } from "@forest/ui/components/DashboardList";
 import ThemeSwitcher from "@forest/ui/components/ThemeSwitcher";
 import Stack from "@mui/material/Stack";
 import { PropsWithChildren } from "react";
@@ -52,6 +53,11 @@ export default function DocsLayout(props: DocsLayoutProps) {
             <ThemeSwitcher />
           </Stack>
         ),
+      }}
+      sx={{
+        [`& .${dashboardListClasses.header}`]: {
+          pt: 2,
+        },
       }}
     >
       <DocumentContainer
