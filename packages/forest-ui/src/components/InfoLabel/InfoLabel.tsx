@@ -14,7 +14,7 @@ import Stack from "@mui/material/Stack";
 import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { ProviderContext } from "notistack";
+import type { ProviderContext } from "notistack";
 import {
   forwardRef,
   PropsWithChildren,
