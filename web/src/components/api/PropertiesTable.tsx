@@ -84,17 +84,20 @@ export default function PropertiesTable(props: PropertiesTableProps) {
         <Typography>No additional members.</Typography>
       ) : (
         <>
-          <Typography variant="body2">
-            Required members are marked with <Code>*</Code>.
-          </Typography>
-          <TableContainer sx={{ width: "100%" }}>
+          <TableContainer
+            aria-label={`${props.title} of ${props.membersOf}`}
+            role="region"
+            sx={{ width: "100%" }}
+            tabIndex={0}
+          >
             <Table>
               <TableHead>
                 <TableRow>
                   <TableCell>Name</TableCell>
+                  <TableCell>Required</TableCell>
                   <TableCell>Type</TableCell>
                   <TableCell>Default</TableCell>
-                  <TableCell>Description</TableCell>
+                  <TableCell sx={{ minWidth: 240 }}>Description</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -111,11 +114,9 @@ export default function PropertiesTable(props: PropertiesTableProps) {
                             : undefined,
                       }}
                     >
-                      <Code>
-                        {member.name}
-                        {member.required && "*"}
-                      </Code>
+                      <Code>{member.name}</Code>
                     </TableCell>
+                    <TableCell>{member.required ? "Yes" : "No"}</TableCell>
                     <TableCell>
                       <LinkedType>{member.type}</LinkedType>
                     </TableCell>

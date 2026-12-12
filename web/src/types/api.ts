@@ -134,4 +134,13 @@ export interface ApiDoc {
   members?: ApiMember[];
   extends?: ApiExtends[];
   cssClasses?: { prefix: string; classes: ApiCssClass[] };
+  /**
+   * The component's key in the theme's `components`, e.g. `ForestPlateButton`.
+   */
+  themeName?: string;
+  /**
+   * Whether the component's theme key takes `styleOverrides`, besides
+   * `defaultProps`.
+   */
+  themeStyleOverrides?: boolean;
 }

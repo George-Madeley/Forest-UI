@@ -159,6 +159,11 @@ function symbolSection(symbol: ApiSymbol, doc: ApiDoc): string[] {
       ""
     );
   }
+  if (doc.themeName)
+    lines.push(
+      `Theme key: ${code(doc.themeName)} (\`components.${doc.themeName}.defaultProps\`${doc.themeStyleOverrides ? " and `styleOverrides`" : ""} in the theme).`,
+      ""
+    );
   if (doc.cssClasses?.classes.length) {
     const { prefix, classes } = doc.cssClasses;
     lines.push(

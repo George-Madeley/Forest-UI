@@ -10,6 +10,7 @@ import CssClassesTable from "./CssClassesTable";
 import DocComment from "./DocComment";
 import FunctionSignature from "./FunctionSignature";
 import PropertiesTable from "./PropertiesTable";
+import ThemeSection from "./ThemeSection";
 
 interface ExportSectionProps {
   symbol: ApiSymbol;
@@ -66,6 +67,19 @@ export default function ExportSection({ symbol }: ExportSectionProps) {
           members={doc.members}
           membersOf={doc.membersOf}
           title={symbol.kind === "component" ? "Props" : "Properties"}
+        />
+      )}
+
+      {doc.themeName && (
+        <ThemeSection
+          id={`${id}-theme`}
+          level={1}
+          slots={
+            doc.themeStyleOverrides
+              ? (doc.cssClasses?.classes.map((cssClass) => cssClass.name) ?? [])
+              : []
+          }
+          themeName={doc.themeName}
         />
       )}
 

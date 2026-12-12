@@ -251,7 +251,8 @@ function describeMember(
 }
 
 /**
- * Documents the library-declared properties of a type.
+ * Documents the library-declared properties of a type, required ones first,
+ * then by name.
  */
 function getMembers(
   type: ts.Type,
@@ -271,7 +272,10 @@ function getMembers(
         )
     )
     .map((property) => describeMember(property, owner, context))
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+    .toSorted(
+      (a, b) =>
+        Number(b.required) - Number(a.required) || a.name.localeCompare(b.name)
+    );
 }
 
 /**
@@ -357,6 +361,80 @@ function findPropsSymbol(
   return isLibSymbol(symbol, context) ? symbol : null;
 }
 
+/** Theme keys found per program, with whether each takes `styleOverrides`. */
+const themeKeysCache = new WeakMap<ts.Program, Map<string, boolean>>();
+
+/**
+ * Reads the keys the library adds to MUI's `Components` theme type, from its
+ * `declare module "@mui/material/styles"` augmentations.
+ *
+ * @returns Whether each key takes `styleOverrides`, by key.
+ */
+function getThemeKeys(context: LibraryContext): Map<string, boolean> {
+  const cached = themeKeysCache.get(context.program);
+  if (cached) return cached;
+  const keys = new Map<string, boolean>();
+  for (const file of context.program.getSourceFiles()) {
+    if (context.toSource(file.fileName) === null) continue;
+    for (const statement of file.statements) {
+      if (
+        !ts.isModuleDeclaration(statement) ||
+        statement.name.text !== "@mui/material/styles" ||
+        !statement.body ||
+        !ts.isModuleBlock(statement.body)
+      )
+        continue;
+      for (const declaration of statement.body.statements) {
+        if (
+          !ts.isInterfaceDeclaration(declaration) ||
+          declaration.name.text !== "Components"
+        )
+          continue;
+        for (const member of declaration.members) {
+          if (!ts.isPropertySignature(member) || !ts.isIdentifier(member.name))
+            continue;
+          const type = member.type;
+          keys.set(
+            member.name.text,
+            !!type &&
+              ts.isTypeLiteralNode(type) &&
+              type.members.some(
+                (property) =>
+                  !!property.name &&
+                  ts.isIdentifier(property.name) &&
+                  property.name.text === "styleOverrides"
+              )
+          );
+        }
+      }
+    }
+  }
+  themeKeysCache.set(context.program, keys);
+  return keys;
+}
+
+/**
+ * Finds a component's theme name, the key of its `defaultProps` (and
+ * `styleOverrides`, if it takes them) in the theme: the `<name>Name` constant
+ * in the same module (matched case-insensitively), else `Atl<Name>` when the
+ * library's theme augmentation declares it.
+ */
+function findThemeName(
+  component: LibraryExport,
+  moduleExports: LibraryExport[],
+  context: LibraryContext
+): { name: string; styleOverrides: boolean } | undefined {
+  const keys = getThemeKeys(context);
+  const nameType = moduleExports.find(
+    (entry) =>
+      entry.name.toLowerCase() === `${component.name}name`.toLowerCase()
+  )?.symbol;
+  const type = nameType && context.checker.getTypeOfSymbol(nameType);
+  const name = type?.isStringLiteral() ? type.value : `Atl${component.name}`;
+  const styleOverrides = keys.get(name);
+  return styleOverrides === undefined ? undefined : { name, styleOverrides };
+}
+
 /**
  * Finds a component's CSS classes from the `<Name>Classes` interface and
  * `<name>Name` theme name in the same module (matched case-insensitively).
@@ -424,6 +502,9 @@ function describeSymbol(
         doc.extends = getExtends(props, context);
       }
       doc.cssClasses = findCssClasses(entry, moduleExports, context);
+      const theme = findThemeName(entry, moduleExports, context);
+      doc.themeName = theme?.name;
+      doc.themeStyleOverrides = theme?.styleOverrides;
       break;
     }
     case "hook":
