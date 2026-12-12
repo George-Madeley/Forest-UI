@@ -268,6 +268,12 @@ describe("DashboardList", () => {
     ).toHaveClass(dashboardListClasses.depth1);
   });
 
+  it("fills the rail in the mini drawer, so a scrollbar can't clip it", () => {
+    renderList(navigation, { pathname: "/", drawerState: "mini" });
+
+    expect(screen.getAllByRole("list")[0]).toHaveStyle({ width: "100%" });
+  });
+
   it("selects a parent in the mini drawer when a child is active", () => {
     renderList(navigation, { pathname: "/devices/list", drawerState: "mini" });
 

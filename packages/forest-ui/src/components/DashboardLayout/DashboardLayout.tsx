@@ -396,7 +396,7 @@ const DashboardLayoutDrawer = styled(Drawer, {
 const DashboardLayoutNav = styled("nav", {
   name: dashboardLayoutName,
   slot: "navigationNav",
-})<{ ownerState: DashboardLayoutOwnerState }>(({ ownerState }) => ({
+})<{ ownerState: DashboardLayoutOwnerState }>({
   height: "100%",
   display: "flex",
   flexDirection: "column",
@@ -404,12 +404,7 @@ const DashboardLayoutNav = styled("nav", {
   overflow: "auto",
   overflowX: "hidden",
   paddingTop: 8,
-  scrollbarGutter: ownerState.drawerExpanded
-    ? "auto"
-    : ownerState.viewport !== "mobile"
-      ? "stable"
-      : "auto",
-}));
+});
 
 /**
  * Main content area slot (to the right of the drawer).

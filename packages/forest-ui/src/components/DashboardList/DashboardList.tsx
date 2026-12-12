@@ -173,8 +173,8 @@ const DashboardListRoot = styled("ul", {
     ownerState.isPopover && ownerState.depth >= 0
       ? ownerState.drawerExpandedWidth
       : "auto",
-  width:
-    ownerState.drawerState === "mini" ? ownerState.drawerMiniWidth : "auto",
+  // The rail's own width, less any scrollbar, so items stay centred in it.
+  width: ownerState.drawerState === "mini" ? "100%" : "auto",
 }));
 
 /**
@@ -190,9 +190,7 @@ const DashboardListHeader = styled("li", {
   height: "auto",
   padding: "8px 16px 0px 16px",
   minWidth:
-    ownerState.drawerState === "mini"
-      ? ownerState.drawerMiniWidth
-      : ownerState.drawerExpandedWidth,
+    ownerState.drawerState === "mini" ? 0 : ownerState.drawerExpandedWidth,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
