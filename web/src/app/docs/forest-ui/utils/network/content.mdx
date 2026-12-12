@@ -3,11 +3,13 @@ import SeeMore from "~/components/SeeMore";
 # Network
 
 Checks whether a host is this machine or on the local network, e.g. to tell a device's web interface opened on the LAN
-from one reached through a remote proxy, and show or hide features that only work locally.
+from one reached through a remote proxy, and show or hide features that only work locally. Also validates IPv4 and IPv6
+addresses, CIDR blocks and MAC addresses.
 
-Both functions take a hostname, as in `URL.hostname`, and default to the page's (`window.location.hostname`). IPv6
-addresses may be given with or without brackets, and case doesn't matter. On the server, with no hostname given, both
-return `false`. They only look at the hostname; they don't resolve names through DNS.
+`isLocalhost` and `isPrivateNetwork` take a hostname, as in `URL.hostname`, and default to the page's
+(`window.location.hostname`). IPv6 addresses may be given with or without brackets, and case doesn't matter. On the
+server, with no hostname given, both return `false`. They only look at the hostname; they don't resolve names through
+DNS.
 
 ## API
 
@@ -42,6 +44,71 @@ import { isPrivateNetwork } from "@forest/ui";
 const showLocalTools = isPrivateNetwork(); // false through a public proxy
 isPrivateNetwork("camera.local"); // true
 isPrivateNetwork("8.8.8.8"); // false
+```
+
+### isIpv4
+
+`isIpv4()` is `true` for an IPv4 address in dotted-decimal form: four numbers from 0 to 255, separated by dots. Leading
+zeros (other than a lone `0`) and whitespace make it invalid, so trim user input first. `IpAddressField` uses it to
+validate what is typed (see [IpAddressField](/docs/forest-ui/fields/IpAddressField)).
+
+```tsx
+import { isIpv4 } from "@forest/ui";
+
+isIpv4("192.168.0.1"); // true
+isIpv4("192.168.0.01"); // false: leading zero
+isIpv4("256.0.0.1"); // false: out of range
+isIpv4("192.168.0.1/24"); // false: use isCidr
+```
+
+### isIpv6
+
+`isIpv6()` is `true` for an IPv6 address in one of the text forms of RFC 4291: eight groups of 1 to 4 hex digits in
+either case, separated by colons; `::` once in place of one or more groups of zeros; and an optional IPv4 address for
+the last 32 bits. Zone IDs (`fe80::1%eth0`), brackets, prefixes and whitespace make it invalid. `IpAddressField` uses it
+with `ipv6`.
+
+```tsx
+import { isIpv6 } from "@forest/ui";
+
+isIpv6("2001:db8::1"); // true
+isIpv6("2001:0DB8:0:0:0:0:0:1"); // true
+isIpv6("::ffff:192.0.2.1"); // true: embedded IPv4
+isIpv6("2001:db8::1::2"); // false: `::` twice
+isIpv6("fe80::1%eth0"); // false: zone ID
+```
+
+### isCidr
+
+`isCidr()` is `true` for an IP block in CIDR notation: an address, a `/` and a prefix length without leading zeros. The
+second argument is the IP version, `4` by default: an address that passes `isIpv4` and a prefix from 0 to 32, or with
+`6`, an address that passes `isIpv6` and a prefix from 0 to 128.
+
+```tsx
+import { isCidr } from "@forest/ui";
+
+isCidr("192.168.0.0/24"); // true
+isCidr("0.0.0.0/0"); // true
+isCidr("10.0.0.0/33"); // false: prefix out of range
+isCidr("10.0.0.0"); // false: no prefix
+isCidr("2001:db8::/32", 6); // true
+isCidr("2001:db8::/129", 6); // false: prefix out of range
+```
+
+### isMacAddress
+
+`isMacAddress()` is `true` for a MAC address: six pairs of hex digits in either case, separated by `:` or `-`, the same
+one throughout. Pass a separator as the second argument to accept only that one. Other notations, such as
+`aabb.ccdd.eeff`, are invalid: format them first with `formatMacAddress` (see [Strings](/docs/forest-ui/utils/strings)).
+`MacAddressField` uses it to validate what is typed (see [MacAddressField](/docs/forest-ui/fields/MacAddressField)).
+
+```tsx
+import { isMacAddress } from "@forest/ui";
+
+isMacAddress("00:1A:2B:3C:4D:5E"); // true
+isMacAddress("00-1a-2b-3c-4d-5e"); // true
+isMacAddress("00-1A-2B-3C-4D-5E", ":"); // false: wrong separator
+isMacAddress("00:1A-2B:3C:4D:5E"); // false: mixed separators
 ```
 
 <SeeMore href="/docs/forest-ui/utils/network" />

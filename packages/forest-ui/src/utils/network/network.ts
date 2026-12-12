@@ -72,3 +72,140 @@ export function isPrivateNetwork(hostname?: string): boolean {
   }
   return host.includes(":") && /^(f[cd]|fe[89ab])[0-9a-f]{0,2}:/.test(host);
 }
+
+/** One IPv4 octet, 0-255, without leading zeros. */
+const octetPattern = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+
+/** A whole dotted-decimal IPv4 address. */
+const ipv4Pattern = new RegExp(`^${octetPattern}(?:\\.${octetPattern}){3}$`);
+
+/**
+ * Checks whether a string is an IPv4 address in dotted-decimal form: four
+ * numbers from 0 to 255, separated by dots, without leading zeros (other than
+ * a lone `0`) or whitespace.
+ *
+ * @param value - The string to check.
+ * @returns `true` for an IPv4 address such as `192.168.0.1`.
+ *
+ * @example
+ * ```ts
+ * isIpv4("192.168.0.1"); // true
+ * isIpv4("192.168.0.01"); // false
+ * isIpv4("256.0.0.1"); // false
+ * ```
+ */
+export function isIpv4(value: string): boolean {
+  return ipv4Pattern.test(value);
+}
+
+/** One IPv6 group: 1-4 hex digits. */
+const ipv6GroupPattern = /^[0-9a-f]{1,4}$/i;
+
+/**
+ * Counts the 16-bit groups in one side of an IPv6 address, split at `::`.
+ *
+ * @param part - The groups, separated by single colons; may be empty.
+ * @param allowIpv4Tail - Whether the last group may be an IPv4 address, worth two groups.
+ * @returns The number of groups, or `undefined` if one isn't valid.
+ */
+function countIpv6Groups(
+  part: string,
+  allowIpv4Tail: boolean
+): number | undefined {
+  if (part === "") return 0;
+  /** The groups of this side. */
+  const groups = part.split(":");
+  /** The last group, which may be an IPv4 address. */
+  const last = groups[groups.length - 1];
+  if (allowIpv4Tail && isIpv4(last)) {
+    return groups.slice(0, -1).every((group) => ipv6GroupPattern.test(group))
+      ? groups.length + 1
+      : undefined;
+  }
+  return groups.every((group) => ipv6GroupPattern.test(group))
+    ? groups.length
+    : undefined;
+}
+
+/**
+ * Checks whether a string is an IPv6 address in one of the text forms of RFC 4291: eight groups of 1 to 4 hex digits
+ * in either case, separated by colons; `::` once in place of one or more groups of zeros; and an optional IPv4
+ * address for the last 32 bits, as in `::ffff:192.0.2.1`. Zone IDs (`fe80::1%eth0`), brackets, prefixes and
+ * whitespace make it invalid.
+ *
+ * @param value - The string to check.
+ * @returns `true` for an IPv6 address such as `2001:db8::1`.
+ *
+ * @example
+ * ```ts
+ * isIpv6("2001:db8::1"); // true
+ * isIpv6("::ffff:192.0.2.1"); // true
+ * isIpv6("2001:db8::1::2"); // false: `::` twice
+ * ```
+ */
+export function isIpv6(value: string): boolean {
+  /** The groups before and after `::`, if any. */
+  const halves = value.split("::");
+  if (halves.length > 2) return false;
+  if (halves.length === 1) return countIpv6Groups(value, true) === 8;
+  /** The groups before `::`. */
+  const head = countIpv6Groups(halves[0], false);
+  /** The groups after `::`. */
+  const tail = countIpv6Groups(halves[1], true);
+  return head !== undefined && tail !== undefined && head + tail <= 7;
+}
+
+/** The IP version a CIDR block's address is checked against. */
+export type IpVersion = 4 | 6;
+
+/**
+ * Checks whether a string is an IP block in CIDR notation: an address (see {@link isIpv4}, or {@link isIpv6} with
+ * `version` 6), a `/` and a prefix length, without leading zeros, from 0 to 32 for IPv4 or 0 to 128 for IPv6.
+ *
+ * @param value - The string to check.
+ * @param version - The IP version of the address.
+ * @returns `true` for a CIDR block such as `192.168.0.0/24`, or `2001:db8::/32` with `version` 6.
+ *
+ * @example
+ * ```ts
+ * isCidr("10.0.0.0/8"); // true
+ * isCidr("10.0.0.0"); // false
+ * isCidr("10.0.0.0/33"); // false
+ * isCidr("2001:db8::/32", 6); // true
+ * isCidr("2001:db8::/129", 6); // false
+ * ```
+ */
+export function isCidr(value: string, version: IpVersion = 4): boolean {
+  if (version === 6) {
+    /** The address and the prefix length. */
+    const match = /^(.*)\/(12[0-8]|1[01]\d|[1-9]?\d)$/.exec(value);
+    return match !== null && isIpv6(match[1]);
+  }
+  /** The address and the prefix length. */
+  const match = /^(.*)\/(3[0-2]|[12]?\d)$/.exec(value);
+  return match !== null && isIpv4(match[1]);
+}
+
+/** A MAC address: six pairs of hex digits and the same separator throughout. */
+const macAddressPattern = /^[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}$/i;
+
+/**
+ * Checks whether a string is a MAC address: six pairs of hex digits in either case, separated by `:` or `-`, the
+ * same one throughout. Pass `separator` to accept only that one.
+ *
+ * @param value - The string to check.
+ * @param separator - The only separator accepted. Defaults to either.
+ * @returns `true` for a MAC address such as `00:1A:2B:3C:4D:5E`.
+ *
+ * @example
+ * ```ts
+ * isMacAddress("00:1a:2b:3c:4d:5e"); // true
+ * isMacAddress("00-1A-2B-3C-4D-5E", ":"); // false: wrong separator
+ * isMacAddress("00:1A-2B:3C:4D:5E"); // false: mixed separators
+ * ```
+ */
+export function isMacAddress(value: string, separator?: ":" | "-"): boolean {
+  /** The first separator, if the value matches. */
+  const match = macAddressPattern.exec(value);
+  return match !== null && (separator === undefined || match[1] === separator);
+}

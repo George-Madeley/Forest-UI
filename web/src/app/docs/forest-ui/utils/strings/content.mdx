@@ -6,9 +6,10 @@ Helpers for formatting strings, serial numbers and MAC addresses.
 
 ### formatMacAddress
 
-`formatMacAddress()` formats a value as an upper-case MAC address. Characters that aren't hex digits are removed and only
-the first 12 digits are kept, so any common notation formats the same way; shorter values are grouped as far as they go.
-The second argument sets the separator (default `":"`).
+`formatMacAddress()` formats a value as an upper-case MAC address. Characters that aren't hex digits are removed and
+only the first 12 digits are kept, so any common notation formats the same way; shorter values are grouped as far as
+they go. The second argument sets the separator (default `":"`). `MacAddressField` formats what the user types with it
+(see [MacAddressField](/docs/forest-ui/fields/MacAddressField)).
 
 ```tsx
 import { formatMacAddress } from "@forest/ui";
