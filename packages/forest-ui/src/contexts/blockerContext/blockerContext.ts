@@ -20,6 +20,15 @@ export interface BlockerItem {
    * - `"proceed"` to allow navigation to continue
    */
   onBlock: (location: Location<unknown>) => Promise<"reset" | "proceed">;
+
+  /**
+   * Whether closing, reloading or leaving the page for another site should
+   * show the browser's "Leave site?" prompt. The router never sees those, so
+   * `condition` and `onBlock` aren't called. A function is called when the
+   * page is about to unload.
+   * @default false
+   */
+  beforeUnload?: boolean | (() => boolean);
 }
 
 /**

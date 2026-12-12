@@ -62,14 +62,18 @@ const renderRouter = (page: ReactNode) => {
  * @param props.tag - The blocker's tag.
  * @param props.condition - Whether to block a navigation.
  * @param props.onBlock - Decides what to do with a blocked navigation.
+ * @param props.beforeUnload - Whether to block unloading the page.
  * @returns Nothing.
  */
 function Block(props: {
   tag: string;
   condition: BlockerItem["condition"];
   onBlock: BlockerItem["onBlock"];
+  beforeUnload?: BlockerItem["beforeUnload"];
 }) {
-  useBlocker(props.tag, props.condition, props.onBlock);
+  useBlocker(props.tag, props.condition, props.onBlock, {
+    beforeUnload: props.beforeUnload,
+  });
   return null;
 }
 
@@ -339,5 +343,108 @@ describe("useBlocker with BlockerProvider", () => {
     expect(
       await screen.findByText('A blocker with tag "same" already exists.')
     ).toBeInTheDocument();
+  });
+
+  describe("beforeUnload", () => {
+    /**
+     * Fires `beforeunload` on the window.
+     *
+     * @returns Whether a listener cancelled it, which shows the prompt.
+     */
+    const unload = () => {
+      /** The event, cancelable like the browser's. */
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+
+    it.each([
+      ["true", true, true],
+      ["a function returning true", () => true, true],
+      ["a function returning false", () => false, false],
+      ["false", false, false],
+      ["unset", undefined, false],
+    ])("blocks unloading when it is %s: %s", (_, beforeUnload, blocked) => {
+      renderRouter(
+        <Block
+          beforeUnload={beforeUnload}
+          condition={always}
+          onBlock={resetAlways}
+          tag="form"
+        />
+      );
+
+      expect(unload()).toBe(blocked);
+    });
+
+    it("blocks when any registered blocker asks to", () => {
+      renderRouter(
+        <>
+          <Block condition={always} onBlock={resetAlways} tag="a" />
+          <Block
+            beforeUnload
+            condition={always}
+            onBlock={resetAlways}
+            tag="b"
+          />
+        </>
+      );
+
+      expect(unload()).toBe(true);
+    });
+
+    it("uses the latest beforeUnload", async () => {
+      /**
+       * Blocks unloading once its button is clicked.
+       *
+       * @returns The button.
+       */
+      function Dirty() {
+        /** Whether the button was clicked. */
+        const [dirty, setDirty] = useState(false);
+        /**
+         * Blocks while edited.
+         *
+         * @returns Whether the button was clicked.
+         */
+        const beforeUnload = () => dirty;
+        useBlocker("form", always, resetAlways, { beforeUnload });
+        return (
+          <button onClick={() => setDirty(true)} type="button">
+            Edit
+          </button>
+        );
+      }
+      renderRouter(<Dirty />);
+
+      expect(unload()).toBe(false);
+      await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+      expect(unload()).toBe(true);
+    });
+
+    it("stops listening once the last blocker unmounts", async () => {
+      /** Spies on the listeners added to the window. */
+      const add = vi.spyOn(window, "addEventListener");
+      /** Spies on the listeners removed from the window. */
+      const remove = vi.spyOn(window, "removeEventListener");
+      renderRouter(
+        <Block
+          beforeUnload
+          condition={() => false}
+          onBlock={resetAlways}
+          tag="form"
+        />
+      );
+
+      await navigate();
+
+      expect(unload()).toBe(false);
+      /** The `beforeunload` listener the provider added. */
+      const listener = add.mock.calls.find(
+        ([type]) => type === "beforeunload"
+      )?.[1];
+      expect(listener).toBeDefined();
+      expect(remove).toHaveBeenCalledWith("beforeunload", listener);
+    });
   });
 });

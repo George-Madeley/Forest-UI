@@ -12,9 +12,25 @@ import { useBlocker } from "react-router";
 import blockerContext, { BlockerItem } from "../../contexts/blockerContext";
 
 /**
+ * Whether any registered blocker asks to block unloading the page.
+ *
+ * @param blockers - The registered blockers.
+ * @returns True when one's `beforeUnload` is true or returns true.
+ */
+function blocksUnload(blockers: Map<string, BlockerItem>): boolean {
+  for (const { beforeUnload } of blockers.values()) {
+    if (typeof beforeUnload === "function" ? beforeUnload() : beforeUnload) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Provides a single, centralized React Router blocker instance
  * while allowing many child components to register their own
- * block conditions via context.
+ * block conditions via context. Blockers registered with `beforeUnload`
+ * also guard closing and reloading the page.
  */
 export default function BlockerProvider({ children }: PropsWithChildren) {
   /**
@@ -32,6 +48,9 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
    */
   const handlingRef = useRef(false);
 
+  /** The `beforeunload` listener while any blocker is registered. */
+  const unloadListenerRef = useRef<((event: Event) => void) | null>(null);
+
   /**
    * Registers a blocker under a unique tag.
    * Throws if a duplicate tag is supplied.
@@ -41,6 +60,19 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
       throw new Error(`A blocker with tag "${tag}" already exists.`);
     }
     blockersRef.current.set(tag, item);
+    // Only listen while something is registered: a `beforeunload` listener
+    // keeps some browsers from putting the page in the back/forward cache.
+    if (!unloadListenerRef.current) {
+      /**
+       * Shows the browser's "Leave site?" prompt when a blocker asks for it.
+       *
+       * @param event - The page's `beforeunload` event.
+       */
+      unloadListenerRef.current = function onBeforeUnload(event) {
+        if (blocksUnload(blockersRef.current)) event.preventDefault();
+      };
+      window.addEventListener("beforeunload", unloadListenerRef.current);
+    }
   }, []);
 
   /**
@@ -48,6 +80,10 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
    */
   const remove = useCallback((tag: string) => {
     blockersRef.current.delete(tag);
+    if (blockersRef.current.size === 0 && unloadListenerRef.current) {
+      window.removeEventListener("beforeunload", unloadListenerRef.current);
+      unloadListenerRef.current = null;
+    }
   }, []);
 
   /**

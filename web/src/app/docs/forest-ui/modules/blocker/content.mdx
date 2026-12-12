@@ -43,6 +43,19 @@ arguments:
 The latest `condition` and `handler` are always used, so they can be inline functions. Calling the returned
 `unsubscribe` removes the blocker until the component remounts or the `tag` changes.
 
+### Closing and reloading the page
+
+The router never sees the tab being closed or reloaded, or the user typing another address, so `condition` and
+`handler` don't run for those. Pass `beforeUnload` in the fourth argument to have the browser ask "Leave site?" instead:
+
+```tsx
+useBlocker(tag, () => isDirty, confirmDiscard, { beforeUnload: () => isDirty });
+```
+
+`beforeUnload` is a boolean, or a function called when the page is about to unload. The browser shows its own prompt;
+its wording can't be changed. `BlockerProvider` only listens for `beforeunload` while a blocker is registered, so pages
+without one keep the browser's back/forward cache.
+
 <Alert severity="warning" title="Can only be using in CSR apps">
   This module can only be used in client-side render application as per the
   condition laid out by [React Routers
