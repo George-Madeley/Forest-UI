@@ -285,6 +285,19 @@ describe("DashboardItem", () => {
       );
     });
 
+    it("draws the initials in a colour that contrasts with their circle", () => {
+      renderItem(
+        { href: "/devices", title: "Device settings" },
+        { drawerState: "mini" }
+      );
+      /** The initials' computed style. */
+      const style = getComputedStyle(screen.getByText("DS"));
+
+      expect(style.color).not.toBe("");
+      expect(style.color).not.toBe(style.backgroundColor);
+      expect(style.backgroundColor).not.toBe("currentcolor");
+    });
+
     it("leaves the initials out of the accessible name", () => {
       renderItem(
         { href: "/devices", title: "Device settings" },

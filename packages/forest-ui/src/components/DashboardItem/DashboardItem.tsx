@@ -274,7 +274,7 @@ const DashboardItemIcon = styled("div", {
 const DashboardItemAvatar = styled("div", {
   name: dashboardItemName,
   slot: "avatar",
-})<{ ownerState: DashboardItemOwnerState }>(() => ({
+})<{ ownerState: DashboardItemOwnerState }>(({ ownerState, theme }) => ({
   width: 27,
   height: 27,
   borderRadius: "50%",
@@ -283,8 +283,12 @@ const DashboardItemAvatar = styled("div", {
   justifyContent: "center",
   fontSize: 12,
   fontWeight: 500,
-  color: "white",
-  backgroundColor: "currentColor",
+  color: ownerState.selected
+    ? (theme.vars ?? theme).palette.primary.contrastText
+    : (theme.vars ?? theme).palette.background.paper,
+  backgroundColor: ownerState.selected
+    ? (theme.vars ?? theme).palette.primary.main
+    : (theme.vars ?? theme).palette.action.active,
 }));
 
 /**
