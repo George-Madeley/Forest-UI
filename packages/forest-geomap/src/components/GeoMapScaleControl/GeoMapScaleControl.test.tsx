@@ -129,6 +129,17 @@ describe("GeoMapScaleControl", () => {
       ).bars()
     ).toEqual([["5 mi", 85]]);
   });
+
+  it("adds classes to its slots", async () => {
+    await renderScale({ classes: { root: "mine", bar: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapScaleControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapScaleControlClasses.bar}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapScaleControl accessibility", () => {

@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapFitBoundsControlProps } from "./GeoMapFitBoundsControl";
+import { GeoMapFitBoundsControlClassKey } from "./geoMapFitBoundsControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapFitBoundsControl: "root" | "button";
+    ForestGeoMapFitBoundsControl: GeoMapFitBoundsControlClassKey;
   }
 
   interface ComponentsPropsList {

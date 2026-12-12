@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapLayerControlProps } from "./GeoMapLayerControl";
+import { GeoMapLayerControlClassKey } from "./geoMapLayerControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapLayerControl: "root" | "button" | "menu";
+    ForestGeoMapLayerControl: GeoMapLayerControlClassKey;
   }
 
   interface ComponentsPropsList {

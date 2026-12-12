@@ -222,6 +222,19 @@ describe("GeoMapLoadingIndicator", () => {
       "Chargement"
     );
   });
+
+  it("adds classes to its slots", async () => {
+    await renderIndicator({ classes: { root: "mine", positionTop: "other" } });
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(`.${geoMapLoadingIndicatorClasses.root}`)
+      ).toHaveClass("mine")
+    );
+    expect(
+      document.querySelector(`.${geoMapLoadingIndicatorClasses.positionTop}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapLoadingIndicator accessibility", () => {

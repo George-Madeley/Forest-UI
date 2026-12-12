@@ -249,6 +249,17 @@ describe("GeoMapDrawControl", () => {
       screen.getAllByRole("button").map((element) => element.ariaLabel)
     ).toEqual(["Draw rectangle"]);
   });
+
+  it("adds classes to its slots", async () => {
+    await renderDraw({ classes: { root: "mine", button: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapDrawControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapDrawControlClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapDrawControl accessibility", () => {

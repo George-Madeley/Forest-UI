@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import {
   alpha,
   styled,
@@ -12,6 +13,7 @@ import { HTMLAttributes, Ref, useEffect, useState } from "react";
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
 import geoMapScaleControlClasses, {
+  GeoMapScaleControlClasses,
   geoMapScaleControlName,
 } from "./geoMapScaleControlClasses";
 
@@ -27,6 +29,10 @@ export interface GeoMapScaleControlProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "children"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapScaleControlClasses>;
   /**
    * Where the control is placed.
    * @default "bottomleft"
@@ -171,9 +177,12 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
     unit = "metric",
     maxWidth = 100,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapScaleControlClasses, classesProp);
   /** Shared map state. */
   const { map } = useGeoMap();
   /** Bars to draw. */
@@ -229,14 +238,12 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
     <GeoMapControl position={position}>
       <GeoMapScaleControlRoot
         {...rootProps}
-        className={[geoMapScaleControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         sx={sx}
       >
         {bars.map((bar) => (
           <GeoMapScaleControlBar
-            className={geoMapScaleControlClasses.bar}
+            className={classes.bar}
             key={bar.label.split(" ")[1]}
             style={{ width: bar.width }}
           >

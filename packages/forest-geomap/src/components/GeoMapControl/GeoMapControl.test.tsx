@@ -208,6 +208,19 @@ describe("GeoMapControl", () => {
       screen.getByRole("region", { name: "Toolbar" })
     );
   });
+
+  it("adds classes to its slots", async () => {
+    renderMap(
+      <GeoMapControl classes={{ root: "mine" }}>
+        <button type="button">Locate</button>
+      </GeoMapControl>
+    );
+    await screen.findByRole("button", { name: "Locate" });
+
+    expect(document.querySelector(`.${geoMapControlClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("getControlTooltipPlacement", () => {

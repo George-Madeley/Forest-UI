@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapDownloadControlProps } from "./GeoMapDownloadControl";
+import { GeoMapDownloadControlClassKey } from "./geoMapDownloadControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapDownloadControl: "root" | "button" | "panel";
+    ForestGeoMapDownloadControl: GeoMapDownloadControlClassKey;
   }
 
   interface ComponentsPropsList {

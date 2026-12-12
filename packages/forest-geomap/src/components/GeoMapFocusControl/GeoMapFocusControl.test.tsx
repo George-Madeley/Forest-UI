@@ -153,6 +153,17 @@ describe("GeoMapFocusControl", () => {
 
     expect(button.closest(".leaflet-top.leaflet-right")).not.toBeNull();
   });
+
+  it("adds classes to its slots", async () => {
+    await renderFocus({ classes: { root: "mine", button: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapFocusControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapFocusControlClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapFocusControl accessibility", () => {

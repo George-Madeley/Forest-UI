@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import { useThemeProps } from "@mui/material/styles";
 import {
   divIcon,
@@ -14,7 +15,10 @@ import { Marker } from "react-leaflet";
 import useGeoMap from "../../hooks/useGeoMap";
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
-import geoMapHandleClasses, { geoMapHandleName } from "./geoMapHandleClasses";
+import geoMapHandleClasses, {
+  GeoMapHandleClasses,
+  geoMapHandleName,
+} from "./geoMapHandleClasses";
 
 /**
  * GeoMap Handle Props
@@ -24,6 +28,10 @@ export interface GeoMapHandleProps {
    * Position of the handle.
    */
   position: GeoMapPosition;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapHandleClasses>;
   /**
    * CSS colour of the handle's border.
    */
@@ -93,6 +101,19 @@ export default function GeoMapHandle(inProps: GeoMapHandleProps) {
     themedProps;
   /** Whether the handle inserts a vertex. */
   const midpoint = themedProps.variant === "midpoint";
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapHandleClasses, themedProps.classes);
+  /** Classes of the handle element. */
+  const className = [
+    geoMapClasses.handle,
+    classes.root,
+    midpoint ? geoMapClasses.handleMidpoint : "",
+    midpoint ? classes.midpoint : "",
+    selected ? geoMapClasses.handleSelected : "",
+    selected ? classes.selected : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   /** Marker position, stable while the coordinates are unchanged. */
   const position = useMemo(() => latLng(lat, lng), [lat, lng]);
@@ -114,17 +135,6 @@ export default function GeoMapHandle(inProps: GeoMapHandleProps) {
   const icon = useMemo(() => {
     /** Diameter in pixels. */
     const size = midpoint ? 10 : 14;
-    /** Classes of the handle element. */
-    const className = [
-      geoMapClasses.handle,
-      geoMapHandleClasses.root,
-      midpoint ? geoMapClasses.handleMidpoint : "",
-      midpoint ? geoMapHandleClasses.midpoint : "",
-      selected ? geoMapClasses.handleSelected : "",
-      selected ? geoMapHandleClasses.selected : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
     /** Handle element. */
     const element = document.createElement("div");
     element.className = className;
@@ -134,7 +144,7 @@ export default function GeoMapHandle(inProps: GeoMapHandleProps) {
       html: element,
       iconSize: [size, size],
     });
-  }, [midpoint, selected, color]);
+  }, [midpoint, className, color]);
 
   /** Marker event handlers. */
   const eventHandlers = useMemo(

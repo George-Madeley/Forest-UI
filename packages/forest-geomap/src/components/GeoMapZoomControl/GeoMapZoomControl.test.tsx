@@ -202,6 +202,17 @@ describe("GeoMapZoomControl", () => {
       )
     ).not.toBeNull();
   });
+
+  it("adds classes to its slots", async () => {
+    await renderZoom({ classes: { root: "mine", button: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapZoomControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapZoomControlClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapZoomControl accessibility", () => {

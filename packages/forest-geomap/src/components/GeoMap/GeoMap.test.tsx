@@ -330,6 +330,19 @@ describe("GeoMap", () => {
 
     expect(map().getZoom()).toBe(5);
   });
+
+  it("adds classes to its slots", async () => {
+    await renderReady({
+      mapProps: { classes: { root: "mine", map: "other" } },
+    });
+
+    expect(document.querySelector(`.${geoMapClasses.root}`)).toHaveClass(
+      "mine"
+    );
+    expect(document.querySelector(`.${geoMapClasses.map}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("GeoMap accessibility", () => {

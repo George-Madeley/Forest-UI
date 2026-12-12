@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import { useThemeProps } from "@mui/material/styles";
 import {
   Control,
@@ -13,6 +14,7 @@ import { createPortal } from "react-dom";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import geoMapControlClasses, {
+  GeoMapControlClasses,
   geoMapControlName,
 } from "./geoMapControlClasses";
 
@@ -83,6 +85,10 @@ export interface GeoMapControlProps {
    * Content of the control.
    */
   children?: ReactNode;
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapControlClasses>;
 }
 
 /**
@@ -101,6 +107,11 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   /** Position with its default applied. */
   const position = themedProps.position ?? "topright";
+  /** Class names of the control's container. */
+  const rootClassName = mergeClasses(
+    geoMapControlClasses,
+    themedProps.classes
+  ).root;
 
   useEffect(() => {
     if (!map || position === "none") return;
@@ -113,7 +124,7 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
      */
     control.onAdd = () => {
       /** The container element. */
-      const element = DomUtil.create("div", geoMapControlClasses.root);
+      const element = DomUtil.create("div", rootClassName);
       DomEvent.disableClickPropagation(element);
       DomEvent.disableScrollPropagation(element);
       return element;
@@ -126,7 +137,7 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
       control.remove();
       setContainer(null);
     };
-  }, [map, position]);
+  }, [map, position, rootClassName]);
 
   if (position === "none") return themedProps.children;
   return container ? createPortal(themedProps.children, container) : null;

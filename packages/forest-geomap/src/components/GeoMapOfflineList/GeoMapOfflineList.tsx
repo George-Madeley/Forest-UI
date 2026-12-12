@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import { formatBytes } from "@forest/ui/utils/numbers";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import IconButton from "@mui/material/IconButton";
@@ -19,6 +20,7 @@ import {
   subscribeTiles,
 } from "../../utils/geoMapTileStore";
 import geoMapOfflineListClasses, {
+  GeoMapOfflineListClasses,
   geoMapOfflineListName,
 } from "./geoMapOfflineListClasses";
 
@@ -43,6 +45,10 @@ export interface GeoMapOfflineListProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "children"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapOfflineListClasses>;
   /**
    * Whether to show how much browser storage is used.
    * @default true
@@ -103,9 +109,12 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
     showStorage = true,
     labels: labelOverrides,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapOfflineListClasses, classesProp);
   /** Text of the list. */
   const labels = { ...defaultLabels, ...labelOverrides };
   /** Registered layers, for their titles. */
@@ -179,14 +188,12 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
   return (
     <GeoMapOfflineListRoot
       {...rootProps}
-      className={[geoMapOfflineListClasses.root, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[classes.root, className].filter(Boolean).join(" ")}
       sx={sx}
     >
       {stored?.length === 0 && (
         <Typography
-          className={geoMapOfflineListClasses.empty}
+          className={classes.empty}
           color="text.secondary"
           variant="body2"
         >
@@ -202,7 +209,7 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
               layer.layer;
             return (
               <ListItem
-                className={geoMapOfflineListClasses.item}
+                className={classes.item}
                 disableGutters
                 key={layer.layer}
                 secondaryAction={
@@ -229,7 +236,7 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
       )}
       {showStorage && storage && (
         <Typography
-          className={geoMapOfflineListClasses.storage}
+          className={classes.storage}
           color="text.secondary"
           variant="caption"
         >

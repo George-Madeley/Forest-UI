@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapOfflineListProps } from "./GeoMapOfflineList";
+import { GeoMapOfflineListClassKey } from "./geoMapOfflineListClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapOfflineList: "root" | "item" | "empty" | "storage";
+    ForestGeoMapOfflineList: GeoMapOfflineListClassKey;
   }
 
   interface ComponentsPropsList {

@@ -217,6 +217,17 @@ describe("GeoMapCoordinates", () => {
 
     expect(screen.getByText("Niveau 10")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", async () => {
+    await renderReadout({ classes: { root: "mine", position: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapCoordinatesClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapCoordinatesClasses.position}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapCoordinates accessibility", () => {

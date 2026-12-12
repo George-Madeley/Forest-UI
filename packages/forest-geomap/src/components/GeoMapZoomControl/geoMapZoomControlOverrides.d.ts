@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapZoomControlProps } from "./GeoMapZoomControl";
+import { GeoMapZoomControlClassKey } from "./geoMapZoomControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapZoomControl: "root" | "button";
+    ForestGeoMapZoomControl: GeoMapZoomControlClassKey;
   }
 
   interface ComponentsPropsList {

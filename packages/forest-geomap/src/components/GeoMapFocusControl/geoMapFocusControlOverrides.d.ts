@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapFocusControlProps } from "./GeoMapFocusControl";
+import { GeoMapFocusControlClassKey } from "./geoMapFocusControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapFocusControl: "root" | "button" | "focused";
+    ForestGeoMapFocusControl: GeoMapFocusControlClassKey;
   }
 
   interface ComponentsPropsList {

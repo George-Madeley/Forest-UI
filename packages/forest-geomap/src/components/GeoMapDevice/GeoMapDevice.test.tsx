@@ -415,6 +415,19 @@ describe("GeoMapDevice", () => {
 
     await waitFor(() => expect(root()).toHaveClass(geoMapDeviceClasses.puck));
   });
+
+  it("adds classes to its slots", async () => {
+    await renderDevice({ classes: { root: "mine", icon: "other" } });
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(`.${geoMapDeviceClasses.root}`)
+      ).toHaveClass("mine")
+    );
+    expect(document.querySelector(`.${geoMapDeviceClasses.icon}`)).toHaveClass(
+      "other"
+    );
+  });
 });
 
 describe("GeoMapDevice accessibility", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import LayersIcon from "@mui/icons-material/Layers";
 import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
@@ -16,6 +17,7 @@ import { ReactNode, Ref, useId, useState } from "react";
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
 import geoMapLayerControlClasses, {
+  GeoMapLayerControlClasses,
   geoMapLayerControlName,
 } from "./geoMapLayerControlClasses";
 
@@ -25,8 +27,12 @@ import geoMapLayerControlClasses, {
  */
 export interface GeoMapLayerControlProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref" | "aria-label"
+  "children" | "component" | "ref" | "aria-label" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapLayerControlClasses>;
   /**
    * Where the control is placed.
    * @default "topright"
@@ -94,9 +100,12 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
     overlaysLabel = "Overlays",
     "aria-label": ariaLabel = "Layers",
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapLayerControlClasses, classesProp);
   /** Shared map state. */
   const { layers, baseLayer, setBaseLayer } = useGeoMap();
   /** Element the menu is anchored to while open. */
@@ -114,9 +123,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
       <GeoMapLayerControlRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapLayerControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         sx={sx}
       >
         <IconButton
@@ -124,7 +131,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
           aria-expanded={Boolean(anchor)}
           aria-haspopup="menu"
           aria-label={ariaLabel}
-          className={geoMapLayerControlClasses.button}
+          className={classes.button}
           onClick={(event) => setAnchor(event.currentTarget)}
         >
           {icon ?? <LayersIcon />}
@@ -132,7 +139,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
       </GeoMapLayerControlRoot>
       <Menu
         anchorEl={anchor}
-        className={geoMapLayerControlClasses.menu}
+        className={classes.menu}
         onClose={() => setAnchor(null)}
         open={Boolean(anchor)}
         slotProps={{ list: { id: menuId } }}

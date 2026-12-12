@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import NavigationIcon from "@mui/icons-material/Navigation";
 import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import {
@@ -15,7 +16,10 @@ import { Circle, Marker, Polyline, Popup, Tooltip } from "react-leaflet";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import useGeoMapColor, { GeoMapColor } from "../../hooks/useGeoMapColor";
-import geoMapDeviceClasses, { geoMapDeviceName } from "./geoMapDeviceClasses";
+import geoMapDeviceClasses, {
+  GeoMapDeviceClasses,
+  geoMapDeviceName,
+} from "./geoMapDeviceClasses";
 
 /**
  * Marker styles of a `GeoMapDevice`.
@@ -29,6 +33,10 @@ export type GeoMapDeviceVariant = "pin" | "puck" | "none";
  * GeoMap Device Props
  */
 export interface GeoMapDeviceProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapDeviceClasses>;
   /**
    * Unique id of the device, used to focus it.
    */
@@ -270,6 +278,8 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
     onClick,
     autoFocus,
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapDeviceClasses, themedProps.classes);
   /** Accessible name of the marker, so it is never an unnamed button. */
   const name = title ?? (typeof tooltip === "string" ? tooltip : id);
   /** Shared map state. */
@@ -441,7 +451,7 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
         <Polyline
           interactive={false}
           pathOptions={{
-            className: geoMapDeviceClasses.trail,
+            className: classes.trail,
             color,
             opacity: 0.6,
             weight: 3,
@@ -454,7 +464,7 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
           center={markerPosition}
           interactive={false}
           pathOptions={{
-            className: geoMapDeviceClasses.accuracy,
+            className: classes.accuracy,
             color,
             dashArray: "4 4",
             fillOpacity: 0.1,
@@ -481,9 +491,9 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
       {createPortal(
         <GeoMapDeviceRoot
           className={[
-            geoMapDeviceClasses.root,
-            geoMapDeviceClasses[variant],
-            focused ? geoMapDeviceClasses.focused : "",
+            classes.root,
+            classes[variant],
+            focused ? classes.focused : "",
           ].join(" ")}
           ownerState={ownerState}
         >
@@ -496,10 +506,7 @@ export default function GeoMapDevice(inProps: GeoMapDeviceProps) {
               <path d={pinPath} />
             </svg>
           )}
-          <GeoMapDeviceIcon
-            className={geoMapDeviceClasses.icon}
-            ownerState={ownerState}
-          >
+          <GeoMapDeviceIcon className={classes.icon} ownerState={ownerState}>
             {content}
           </GeoMapDeviceIcon>
         </GeoMapDeviceRoot>,

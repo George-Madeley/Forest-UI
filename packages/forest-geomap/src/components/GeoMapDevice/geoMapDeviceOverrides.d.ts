@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapDeviceProps } from "./GeoMapDevice";
+import { GeoMapDeviceClassKey } from "./geoMapDeviceClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapDevice: "root" | "icon";
+    ForestGeoMapDevice: GeoMapDeviceClassKey;
   }
 
   interface ComponentsPropsList {

@@ -274,6 +274,17 @@ describe("GeoMapOfflineList", () => {
 
     expect(container).toHaveTextContent("Nichts gespeichert.");
   });
+
+  it("adds classes to its slots", async () => {
+    await renderList({ classes: { root: "mine", empty: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapOfflineListClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapOfflineListClasses.empty}`)
+    ).toHaveClass("other");
+  });
 });
 
 /**

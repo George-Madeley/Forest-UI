@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import DownloadForOfflineOutlinedIcon from "@mui/icons-material/DownloadForOfflineOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -20,6 +21,7 @@ import { GeoMapDownloadProgress } from "../../utils/geoMapOffline";
 import { GeoMapBounds } from "../../utils/geoMapTiles";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
 import geoMapDownloadControlClasses, {
+  GeoMapDownloadControlClasses,
   geoMapDownloadControlName,
 } from "./geoMapDownloadControlClasses";
 
@@ -67,8 +69,12 @@ export interface GeoMapDownloadControlLabels {
  */
 export interface GeoMapDownloadControlProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref"
+  "children" | "component" | "ref" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapDownloadControlClasses>;
   /**
    * Name of the layer to save.
    * @default the active base layer
@@ -188,9 +194,12 @@ export default function GeoMapDownloadControl(
     icon,
     labels: labelOverrides,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapDownloadControlClasses, classesProp);
   /** Text of the control. */
   const labels = { ...defaultLabels, ...labelOverrides };
   /** Shared map state. */
@@ -265,16 +274,14 @@ export default function GeoMapDownloadControl(
       <GeoMapDownloadControlRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapDownloadControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         sx={sx}
       >
         <IconButton
           aria-expanded={Boolean(anchor)}
           aria-haspopup="dialog"
           aria-label={labels.button}
-          className={geoMapDownloadControlClasses.button}
+          className={classes.button}
           onClick={(event) => {
             setView(viewBounds());
             setAnchor(event.currentTarget);
@@ -307,9 +314,7 @@ export default function GeoMapDownloadControl(
           horizontal: position.endsWith("right") ? "right" : "left",
         }}
       >
-        <GeoMapDownloadControlPanel
-          className={geoMapDownloadControlClasses.panel}
-        >
+        <GeoMapDownloadControlPanel className={classes.panel}>
           <Typography gutterBottom id={titleId} variant="subtitle2">
             {labels.title}
             {offline.layer ? `: ${offline.layer.title}` : ""}

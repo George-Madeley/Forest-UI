@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import LinearProgress, {
   LinearProgressProps,
 } from "@mui/material/LinearProgress";
@@ -10,6 +11,7 @@ import { createPortal } from "react-dom";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import geoMapLoadingIndicatorClasses, {
+  GeoMapLoadingIndicatorClasses,
   geoMapLoadingIndicatorName,
 } from "./geoMapLoadingIndicatorClasses";
 
@@ -17,6 +19,10 @@ import geoMapLoadingIndicatorClasses, {
  * GeoMap Loading Indicator Props
  */
 export interface GeoMapLoadingIndicatorProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapLoadingIndicatorClasses>;
   /**
    * Edge of the map to show the bar along, or `"none"` to render it in place.
    * @default "top"
@@ -71,6 +77,11 @@ export default function GeoMapLoadingIndicator(
     props: inProps,
     name: geoMapLoadingIndicatorName,
   });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(
+    geoMapLoadingIndicatorClasses,
+    themedProps.classes
+  );
   /** Shared map state. */
   const { map, layers } = useGeoMap();
   /** Whether any layer is loading. */
@@ -119,11 +130,9 @@ export default function GeoMapLoadingIndicator(
     <GeoMapLoadingIndicatorRoot
       aria-label={themedProps["aria-label"] ?? "Loading map tiles"}
       className={[
-        geoMapLoadingIndicatorClasses.root,
-        position === "top" ? geoMapLoadingIndicatorClasses.positionTop : "",
-        position === "bottom"
-          ? geoMapLoadingIndicatorClasses.positionBottom
-          : "",
+        classes.root,
+        position === "top" ? classes.positionTop : "",
+        position === "bottom" ? classes.positionBottom : "",
         themedProps.className ?? "",
       ].join(" ")}
       color={themedProps.color ?? "primary"}

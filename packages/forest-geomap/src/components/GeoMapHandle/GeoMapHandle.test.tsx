@@ -255,6 +255,14 @@ describe("GeoMapHandle", () => {
 
     expect(onClick).toHaveBeenCalledOnce();
   });
+
+  it("adds classes to its slots", async () => {
+    await renderHandle({ classes: { root: "mine" } });
+
+    expect(document.querySelector(`.${geoMapHandleClasses.root}`)).toHaveClass(
+      "mine"
+    );
+  });
 });
 
 describe("GeoMapHandle accessibility", () => {

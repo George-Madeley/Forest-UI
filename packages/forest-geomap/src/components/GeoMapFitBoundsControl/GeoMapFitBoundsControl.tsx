@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import FitScreenIcon from "@mui/icons-material/FitScreen";
 import IconButton from "@mui/material/IconButton";
 import Paper, { PaperProps } from "@mui/material/Paper";
@@ -14,6 +15,7 @@ import GeoMapControl, {
   getControlTooltipPlacement,
 } from "../GeoMapControl";
 import geoMapFitBoundsControlClasses, {
+  GeoMapFitBoundsControlClasses,
   geoMapFitBoundsControlName,
 } from "./geoMapFitBoundsControlClasses";
 
@@ -24,7 +26,14 @@ import geoMapFitBoundsControlClasses, {
 export interface GeoMapFitBoundsControlProps
   extends
     GeoMapFitOptions,
-    Omit<PaperProps, "children" | "component" | "ref" | "aria-label"> {
+    Omit<
+      PaperProps,
+      "children" | "component" | "ref" | "aria-label" | "classes"
+    > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapFitBoundsControlClasses>;
   /**
    * Where the control is placed.
    * @default "topleft"
@@ -86,18 +95,19 @@ export default function GeoMapFitBoundsControl(
     icon,
     "aria-label": label = "Fit to view",
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapFitBoundsControlClasses, classesProp);
 
   return (
     <GeoMapControl position={position}>
       <GeoMapFitBoundsControlRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapFitBoundsControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         sx={sx}
       >
         <Tooltip
@@ -106,7 +116,7 @@ export default function GeoMapFitBoundsControl(
         >
           <IconButton
             aria-label={label}
-            className={geoMapFitBoundsControlClasses.button}
+            className={classes.button}
             onClick={() => fitFeatures({ kinds, padding, maxZoom })}
           >
             {icon ?? <FitScreenIcon />}

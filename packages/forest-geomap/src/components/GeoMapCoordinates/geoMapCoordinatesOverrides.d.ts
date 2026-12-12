@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapCoordinatesProps } from "./GeoMapCoordinates";
+import { GeoMapCoordinatesClassKey } from "./geoMapCoordinatesClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapCoordinates: "root" | "position" | "zoom";
+    ForestGeoMapCoordinates: GeoMapCoordinatesClassKey;
   }
 
   interface ComponentsPropsList {

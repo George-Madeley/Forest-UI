@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import {
   alpha,
   styled,
@@ -27,12 +28,16 @@ import { MapContainer } from "react-leaflet";
 import geoMapContext from "../../contexts/geoMapContext";
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapProvider from "../../providers/GeoMapProvider";
-import geoMapClasses, { geoMapName } from "./geoMapClasses";
+import geoMapClasses, { GeoMapClasses, geoMapName } from "./geoMapClasses";
 
 /**
  * GeoMap Props
  */
 export interface GeoMapProps {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapClasses>;
   /**
    * Initial centre of the map. Later changes are ignored; move the map through
    * `useGeoMap().map` instead.
@@ -236,6 +241,8 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
   function GeoMapInner(inProps, ref) {
     /** Props merged with theme default props for `ForestGeoMap`. */
     const props = useThemeProps({ props: inProps, name: geoMapName });
+    /** The utility classes, with the consumer's `classes` added. */
+    const classes = mergeClasses(geoMapClasses, props.classes);
     /** Shared map state. */
     const { map, setMap } = useGeoMap();
     /** Root element, observed for size changes. */
@@ -301,8 +308,8 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
     return (
       <GeoMapRoot
         className={[
-          geoMapClasses.root,
-          showFocus ? geoMapClasses.focused : "",
+          classes.root,
+          showFocus ? classes.focused : "",
           props.className ?? "",
         ].join(" ")}
         onBlur={onBlur}
@@ -314,7 +321,7 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
         <MapContainer
           {...props.mapOptions}
           center={props.center ?? [0, 0]}
-          className={geoMapClasses.map}
+          className={classes.map}
           maxBounds={
             props.maxBounds === false
               ? undefined

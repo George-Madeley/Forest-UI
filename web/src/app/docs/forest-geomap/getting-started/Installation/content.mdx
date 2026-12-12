@@ -83,6 +83,10 @@ To type a single component instead, import its overrides, for example:
 import type {} from "@forest/geomap/components/GeoMap/geoMapOverrides";
 ```
 
+As in MUI, every component with a `*Classes` object (e.g. `geoMapClasses`) also takes a `classes` prop, keyed like that
+object, whose classes are added next to the utility classes of their slots. See
+[`mergeClasses`](/docs/forest-ui/utils/classes).
+
 ## Server-side rendering
 
 Leaflet reads `window` as soon as it is imported, so maps must only render in the browser. Single-page apps need nothing

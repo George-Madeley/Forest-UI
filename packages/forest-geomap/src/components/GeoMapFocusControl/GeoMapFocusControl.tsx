@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import GpsFixedIcon from "@mui/icons-material/GpsFixed";
 import GpsNotFixedIcon from "@mui/icons-material/GpsNotFixed";
 import IconButton from "@mui/material/IconButton";
@@ -10,6 +11,7 @@ import { ReactNode, Ref } from "react";
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
 import geoMapFocusControlClasses, {
+  GeoMapFocusControlClasses,
   geoMapFocusControlName,
 } from "./geoMapFocusControlClasses";
 
@@ -19,8 +21,12 @@ import geoMapFocusControlClasses, {
  */
 export interface GeoMapFocusControlProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref" | "aria-label"
+  "children" | "component" | "ref" | "aria-label" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapFocusControlClasses>;
   /**
    * Id of the `GeoMapDevice` to follow.
    */
@@ -91,9 +97,12 @@ export default function GeoMapFocusControl(inProps: GeoMapFocusControlProps) {
     "aria-label": ariaLabel = "Follow device",
     disabled,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapFocusControlClasses, classesProp);
   /** Shared map state. */
   const { focus, setFocus } = useGeoMap();
   /** Whether the device is followed. */
@@ -104,11 +113,7 @@ export default function GeoMapFocusControl(inProps: GeoMapFocusControlProps) {
       <GeoMapFocusControlRoot
         elevation={2}
         {...rootProps}
-        className={[
-          geoMapFocusControlClasses.root,
-          focused && geoMapFocusControlClasses.focused,
-          className,
-        ]
+        className={[classes.root, focused && classes.focused, className]
           .filter(Boolean)
           .join(" ")}
         sx={sx}
@@ -116,7 +121,7 @@ export default function GeoMapFocusControl(inProps: GeoMapFocusControlProps) {
         <IconButton
           aria-label={ariaLabel}
           aria-pressed={focused}
-          className={geoMapFocusControlClasses.button}
+          className={classes.button}
           color={focused ? "primary" : "default"}
           disabled={disabled}
           onClick={() => setFocus(focused ? null : deviceId)}

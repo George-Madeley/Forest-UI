@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapDrawControlProps } from "./GeoMapDrawControl";
+import { GeoMapDrawControlClassKey } from "./geoMapDrawControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapDrawControl: "root" | "button" | "deleteVertex" | "clear";
+    ForestGeoMapDrawControl: GeoMapDrawControlClassKey;
   }
 
   interface ComponentsPropsList {

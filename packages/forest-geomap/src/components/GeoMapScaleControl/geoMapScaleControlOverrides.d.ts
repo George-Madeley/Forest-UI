@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapScaleControlProps } from "./GeoMapScaleControl";
+import { GeoMapScaleControlClassKey } from "./geoMapScaleControlClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapScaleControl: "root" | "bar";
+    ForestGeoMapScaleControl: GeoMapScaleControlClassKey;
   }
 
   interface ComponentsPropsList {

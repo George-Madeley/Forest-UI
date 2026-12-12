@@ -223,6 +223,18 @@ describe("GeoMapFitBoundsControl", () => {
 
     expect(fitBounds.mock.calls[0][1]).toMatchObject({ maxZoom: 9 });
   });
+
+  it("adds classes to its slots", async () => {
+    await renderFit({ classes: { root: "mine", button: "other" } });
+    await screen.findByRole("button", { name: "Fit to view" });
+
+    expect(
+      document.querySelector(`.${geoMapFitBoundsControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapFitBoundsControlClasses.button}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapFitBoundsControl accessibility", () => {

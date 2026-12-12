@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import CircleOutlinedIcon from "@mui/icons-material/CircleOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import PentagonOutlinedIcon from "@mui/icons-material/PentagonOutlined";
@@ -23,6 +24,7 @@ import GeoMapControl, {
   getControlTooltipPlacement,
 } from "../GeoMapControl";
 import geoMapDrawControlClasses, {
+  GeoMapDrawControlClasses,
   geoMapDrawControlName,
 } from "./geoMapDrawControlClasses";
 
@@ -49,8 +51,12 @@ export interface GeoMapDrawControlLabels {
  */
 export interface GeoMapDrawControlProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref"
+  "children" | "component" | "ref" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapDrawControlClasses>;
   /**
    * Drawing tools to offer, in order.
    * @default ["circle", "polygon"]
@@ -160,9 +166,12 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
     labels: labelOverrides,
     icons: iconOverrides,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapDrawControlClasses, classesProp);
   /** Button labels. */
   const labels = { ...defaultLabels, ...labelOverrides };
   /** Tool icons. */
@@ -180,9 +189,7 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
       <GeoMapDrawControlRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapDrawControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         ownerState={{ orientation }}
         sx={sx}
       >
@@ -201,7 +208,7 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
           {modes.map((mode) => (
             <ToggleButton
               aria-label={labels[mode]}
-              className={geoMapDrawControlClasses.button}
+              className={classes.button}
               key={mode}
               value={mode}
             >
@@ -224,7 +231,7 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
             <span>
               <IconButton
                 aria-label={labels.deleteVertex}
-                className={geoMapDrawControlClasses.deleteVertex}
+                className={classes.deleteVertex}
                 disabled={disabled || !selectedVertex}
                 onClick={deleteSelectedVertex}
                 size="small"
@@ -240,7 +247,7 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
             <span>
               <IconButton
                 aria-label={labels.clear}
-                className={geoMapDrawControlClasses.clear}
+                className={classes.clear}
                 disabled={disabled}
                 onClick={onClear}
                 size="small"

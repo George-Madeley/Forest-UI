@@ -5,19 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapProps } from "./GeoMap";
+import { GeoMapClassKey } from "./geoMapClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMap:
-      | "root"
-      | "map"
-      | "focused"
-      | "drawing"
-      | "handle"
-      | "handleMidpoint"
-      | "handleSelected";
+    ForestGeoMap: GeoMapClassKey;
   }
 
   interface ComponentsPropsList {

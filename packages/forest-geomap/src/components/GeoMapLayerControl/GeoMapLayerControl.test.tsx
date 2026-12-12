@@ -278,6 +278,17 @@ describe("GeoMapLayerControl", () => {
 
     expect(within(menu).getByText("Maps")).toBeInTheDocument();
   });
+
+  it("adds classes to its slots", async () => {
+    await openMenu({ classes: { root: "mine", menu: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapLayerControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapLayerControlClasses.menu}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapLayerControl accessibility", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import {
   CoordinateFormat,
   format as formatCoordinate,
@@ -13,6 +14,7 @@ import { ReactNode, Ref, useEffect, useState } from "react";
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
 import geoMapCoordinatesClasses, {
+  GeoMapCoordinatesClasses,
   geoMapCoordinatesName,
 } from "./geoMapCoordinatesClasses";
 
@@ -21,8 +23,12 @@ import geoMapCoordinatesClasses, {
  */
 export interface GeoMapCoordinatesProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref"
+  "children" | "component" | "ref" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapCoordinatesClasses>;
   /**
    * Where the readout is placed. `"none"` renders it in place, e.g. below the
    * map.
@@ -109,9 +115,12 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
     zoomLabel = "Zoom",
     formatter,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapCoordinatesClasses, classesProp);
   /** Shared map state. */
   const { map } = useGeoMap();
   /** Shown position and zoom level. */
@@ -190,14 +199,12 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
       <GeoMapCoordinatesRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapCoordinatesClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         sx={sx}
       >
         {view && (
           <>
-            <span className={geoMapCoordinatesClasses.position}>
+            <span className={classes.position}>
               {formatter
                 ? formatter(view.lat, lng)
                 : `${serialize(
@@ -209,7 +216,7 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
                   )}`}
             </span>
             {showZoom && (
-              <span className={geoMapCoordinatesClasses.zoom}>
+              <span className={classes.zoom}>
                 {zoomLabel} {Math.round(view.zoom)}
               </span>
             )}

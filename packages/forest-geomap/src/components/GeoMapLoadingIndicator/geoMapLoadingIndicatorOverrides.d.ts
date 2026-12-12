@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { GeoMapLoadingIndicatorProps } from "./GeoMapLoadingIndicator";
+import { GeoMapLoadingIndicatorClassKey } from "./geoMapLoadingIndicatorClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestGeoMapLoadingIndicator: "root" | "positionTop" | "positionBottom";
+    ForestGeoMapLoadingIndicator: GeoMapLoadingIndicatorClassKey;
   }
 
   interface ComponentsPropsList {

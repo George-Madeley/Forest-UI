@@ -467,6 +467,17 @@ describe("GeoMapDownloadControl", () => {
       ).panel
     ).toHaveTextContent("Zoom levels: 5–6");
   });
+
+  it("adds classes to its slots", async () => {
+    await openPanel({ classes: { root: "mine", panel: "other" } });
+
+    expect(
+      document.querySelector(`.${geoMapDownloadControlClasses.root}`)
+    ).toHaveClass("mine");
+    expect(
+      document.querySelector(`.${geoMapDownloadControlClasses.panel}`)
+    ).toHaveClass("other");
+  });
 });
 
 describe("GeoMapDownloadControl accessibility", () => {

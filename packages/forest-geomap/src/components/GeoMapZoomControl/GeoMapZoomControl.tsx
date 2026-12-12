@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeClasses } from "@forest/ui/utils/classes";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import Divider from "@mui/material/Divider";
@@ -16,6 +17,7 @@ import GeoMapControl, {
   getControlTooltipPlacement,
 } from "../GeoMapControl";
 import geoMapZoomControlClasses, {
+  GeoMapZoomControlClasses,
   geoMapZoomControlName,
 } from "./geoMapZoomControlClasses";
 
@@ -24,8 +26,12 @@ import geoMapZoomControlClasses, {
  */
 export interface GeoMapZoomControlProps extends Omit<
   PaperProps,
-  "children" | "component" | "ref"
+  "children" | "component" | "ref" | "classes"
 > {
+  /**
+   * Classes added to the component's slots, next to their utility classes.
+   */
+  classes?: Partial<GeoMapZoomControlClasses>;
   /**
    * Where the control is placed.
    * @default "topleft"
@@ -100,9 +106,12 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
     zoomInIcon,
     zoomOutIcon,
     className,
+    classes: classesProp,
     sx,
     ...rootProps
   } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapZoomControlClasses, classesProp);
   /** Shared map state. */
   const { map } = useGeoMap();
   /** Side the tooltips open on. */
@@ -131,9 +140,7 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
       <GeoMapZoomControlRoot
         elevation={2}
         {...rootProps}
-        className={[geoMapZoomControlClasses.root, className]
-          .filter(Boolean)
-          .join(" ")}
+        className={[classes.root, className].filter(Boolean).join(" ")}
         ownerState={{ orientation }}
         sx={sx}
       >
@@ -141,7 +148,7 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
           <span>
             <IconButton
               aria-label={zoomInLabel}
-              className={geoMapZoomControlClasses.button}
+              className={classes.button}
               disabled={!map || zoom.value >= zoom.max}
               onClick={() => map?.zoomIn()}
             >
@@ -157,7 +164,7 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
           <span>
             <IconButton
               aria-label={zoomOutLabel}
-              className={geoMapZoomControlClasses.button}
+              className={classes.button}
               disabled={!map || zoom.value <= zoom.min}
               onClick={() => map?.zoomOut()}
             >
