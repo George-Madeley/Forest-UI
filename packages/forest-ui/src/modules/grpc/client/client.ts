@@ -8,7 +8,10 @@ import {
   DefaultCallOptions,
   NormalizedServiceDefinition,
 } from "nice-grpc-web";
-import { Frame, TransportParams } from "nice-grpc-web/lib/client/Transport";
+import type {
+  Frame,
+  TransportParams,
+} from "nice-grpc-web/lib/client/Transport.js";
 
 /**
  * Options for `createGrpcClient`, and the client options of `GrpcProvider`.

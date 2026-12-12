@@ -2,10 +2,10 @@
 
 import { Metadata } from "nice-grpc-common";
 import { CallOptions, Client, ServiceDefinition } from "nice-grpc-web";
-import {
+import type {
   MethodRequestOut,
   MethodResponseOut,
-} from "nice-grpc-web/lib/utils/methodTypes";
+} from "nice-grpc-web/lib/utils/methodTypes.js";
 import {
   useCallback,
   useEffect,

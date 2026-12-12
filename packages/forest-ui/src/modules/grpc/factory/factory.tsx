@@ -11,15 +11,15 @@ import {
 import {
   fromGrpcWebServiceDefinition,
   isGrpcWebServiceDefinition,
-} from "nice-grpc-web/lib/service-definitions/grpc-web";
+} from "nice-grpc-web/lib/service-definitions/grpc-web.js";
 import {
   fromTsProtoServiceDefinition,
   isTsProtoServiceDefinition,
-} from "nice-grpc-web/lib/service-definitions/ts-proto";
-import {
+} from "nice-grpc-web/lib/service-definitions/ts-proto.js";
+import type {
   MethodRequestOut,
   MethodResponseOut,
-} from "nice-grpc-web/lib/utils/methodTypes";
+} from "nice-grpc-web/lib/utils/methodTypes.js";
 import {
   createContext,
   PropsWithChildren,

@@ -14,11 +14,11 @@ import {
   NormalizedServiceDefinition,
   ServiceDefinition,
 } from "nice-grpc-web";
-import {
+import type {
   MethodRequestIn,
   MethodRequestOut,
   MethodResponseOut,
-} from "nice-grpc-web/lib/utils/methodTypes";
+} from "nice-grpc-web/lib/utils/methodTypes.js";
 
 import { ExplicitOmit } from "../../../types/utility";
 import { mergeDefined } from "../../../utils/collections";

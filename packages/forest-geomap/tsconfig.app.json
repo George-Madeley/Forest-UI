@@ -4,6 +4,7 @@
     "dist",
     "scripts",
     "tests/accessibility.test.ts",
+    "tests/deepImports.test.ts",
     "tests/themeAugmentation.test.ts"
   ],
   "compilerOptions": {
