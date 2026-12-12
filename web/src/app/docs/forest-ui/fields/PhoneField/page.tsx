@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
+
 import { docsPage, pageMetadata } from "~/utils/docsLibrary";
 
 import Content from "./content.mdx";
 import { phoneFieldNavItem } from "./item";
 
-export const metadata = pageMetadata(phoneFieldNavItem);
+export const metadata: Metadata = pageMetadata(phoneFieldNavItem);
 
 export default docsPage(Content);

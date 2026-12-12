@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
+
 import { docsPage, pageMetadata } from "~/utils/docsLibrary";
 
 import Content from "./content.mdx";
 import { plateButtonNavItem } from "./item";
 
-export const metadata = pageMetadata(plateButtonNavItem);
+export const metadata: Metadata = pageMetadata(plateButtonNavItem);
 
 export default docsPage(Content);
