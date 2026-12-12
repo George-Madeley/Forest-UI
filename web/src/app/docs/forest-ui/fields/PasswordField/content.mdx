@@ -61,4 +61,17 @@ here with an asynchronous `react-hook-form` rule.
 
 <ValidationExample />
 
+## Accessibility
+
+- **Keyboard:** Tab moves from the input to the visibility toggle, a native button that Enter or Space activates.
+- **Toggle name:** the toggle's `aria-label` switches between "Show password" and "Hide password" with the state. The
+  text is fixed English.
+- **Helper text:** `helperText` is rendered below the strength meter and linked to the input with `aria-describedby`,
+  alongside any `aria-describedby` you pass in `slotProps.htmlInput`. `error` sets `aria-invalid` on the input.
+- **Your responsibility:** give the field a `label` (or `aria-label`), and an error message in `helperText` when it is
+  invalid.
+- **Known gaps:** the strength meter is colour only, with no text or ARIA, so screen reader users don't hear the score;
+  say it in `helperText` if it matters. The input always gets `autocomplete="new-password"`, overriding the
+  `autoComplete` prop; on a sign-in form set `slotProps.htmlInput.autoComplete` to `"current-password"` instead.
+
 <SeeMore href="/docs/forest-ui/fields/PasswordField" />

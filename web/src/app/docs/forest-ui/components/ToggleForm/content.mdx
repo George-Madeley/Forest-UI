@@ -61,4 +61,12 @@ the `slots` and `slotProps` props.
 For example, `slotProps.collapse` can be used to pass additional `Collapse` props, such as `timeout` or `easing`,
 without needing a dedicated top-level prop for each option.
 
+## Accessibility
+
+- **Keyboard**: `ToggleForm` adds no focusable element; the keys are those of the control in your `header`. The
+  children are unmounted while closed, so they leave the tab order.
+- **ARIA**: the content has no role or name of its own, and nothing ties it to the `header`.
+- **Your responsibility**: use a labelled control as the `header` (for example a `Switch` in a `FormControlLabel`). Its
+  label should say what opening it reveals. Opening doesn't move focus; the new fields follow the header in tab order.
+
 <SeeMore href="/docs/forest-ui/components/ToggleForm" />

@@ -44,4 +44,16 @@ Replace the dialog with the `Alert` slot of `DialogsProvider`; `AlertDialog` is 
 `@forest/ui/components/AlertDialog` to build on. Rendered directly, it passes other props of MUI's `Dialog`, and a `ref`,
 to its root `Dialog`.
 
+## Accessibility
+
+- **Focus:** it is an MUI `Dialog`, so focus moves into it on opening, stays trapped in it while it is open, and
+  returns to the element that had it when it closes. No button is focused on opening: the dialog itself is, and Tab
+  reaches the OK button.
+- **Keyboard:** Escape, a click on the backdrop, and the OK button (Enter or Space once focused) all close it.
+- **Semantics:** the dialog has `role="dialog"` and `aria-modal`, and is named by its title through `aria-labelledby`.
+  The page behind it is hidden from screen readers while it is open.
+- **Your responsibility:** keep the title and `msg` short and specific; `msg` is not linked as the dialog's
+  description, so screen readers may only read the title on opening.
+- **Known gaps:** the role is `dialog`, not `alertdialog`, and there is no option to change it.
+
 <SeeMore href="/docs/forest-ui/dialogs/AlertDialog" />

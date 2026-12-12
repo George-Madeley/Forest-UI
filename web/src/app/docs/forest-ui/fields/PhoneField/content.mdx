@@ -64,4 +64,18 @@ ts-node downloadFlags.ts -o %PUBLIC%/images
 In the example above, the svg maps are then downloaded to the `%PUBLIC%/images` directory. In this case, you would set
 the `src` prop to `/images`.
 
+## Accessibility
+
+- **Keyboard:** Tab reaches the country select, then the number input. The select is MUI's `Select`: Enter, Space or
+  ArrowDown opens the list, the arrow keys move through the countries, typing a country's name jumps to it, Enter picks
+  it and Escape closes the list, returning focus to the select.
+- **Number input:** the number is formatted for the chosen country as you type, and a number typed without `+` gets
+  the country's dial code.
+- **Semantics:** the select is a `combobox` named "Country", and the countries are `option`s named by the country and
+  dial code. The flags are decorative (`alt=""`). The number input is named by `label`, with `helperText` linked by
+  `aria-describedby`.
+- **Your responsibility:** give the field a `label`, and an error message in `helperText` when it is invalid.
+- **Known gaps:** the select shows only a flag, so screen readers announce "Country" without the chosen country; the
+  dial code in the number is the only cue. The "Country" name is fixed English.
+
 <SeeMore href="/docs/forest-ui/fields/PhoneField" />

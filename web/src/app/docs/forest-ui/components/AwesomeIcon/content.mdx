@@ -31,4 +31,14 @@ prop.
 
 The `AwesomeIcon` exposes the rest of the `FontAwesomeIcon` props via the `slotProps` prop.
 
+## Accessibility
+
+- **Keyboard**: an icon isn't focusable.
+- **ARIA**: it's a Material UI `SvgIcon`, hidden from assistive technology (`aria-hidden`) by default, as is the inner
+  Font Awesome `svg`.
+- **Meaningful icons**: pass `titleAccess` to give the icon `role="img"` and a `<title>`, so screen readers announce
+  it.
+- **Your responsibility**: an icon-only button or link needs its own `aria-label`; a hidden icon gives it no name. Check
+  the contrast of any custom `color` against its background.
+
 <SeeMore href="/docs/forest-ui/components/AwesomeIcon" />

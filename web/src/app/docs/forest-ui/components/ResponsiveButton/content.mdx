@@ -39,4 +39,13 @@ theme's selected-action fill, in light and dark mode alike. It adds the `ForestR
 
 <NeutralExample />
 
+## Accessibility
+
+- **Keyboard**: a Material UI `Button`: a tab stop, activated with Enter or Space, at every size.
+- **Name**: from the breakpoint up, the visible `title` names it. Below it, the button shows only the `icon`, gets
+  `aria-label={title}` (unless you pass an `aria-label`), and shows `title` in a tooltip on hover and focus.
+- **Your responsibility**: write a `title` that makes sense on its own, as it's the icon-only button's name. Keep the
+  `icon` decorative (Material UI icons are by default). For `neutral` buttons on a custom background, check the
+  contrast of the text colour.
+
 <SeeMore href="/docs/forest-ui/components/ResponsiveButton" />

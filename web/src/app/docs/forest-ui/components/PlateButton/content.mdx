@@ -49,4 +49,13 @@ The color placement is randomized causing differences each mount. To ensure the 
 each mount, the `PlateButton` provides a `seed` prop. The color placement of the colors is dependent on this `seed`,
 therefore changing it changes the color placement.
 
+## Accessibility
+
+- **Keyboard**: a Material UI `Button`: a tab stop, activated with Enter or Space.
+- **Name**: the button's text (`children`) names it; the `icon` is decorative. An empty button needs an `aria-label`.
+- **Loading**: with `loading`, the button is disabled and its spinner is labelled by the button (`aria-labelledby`); it
+  uses your `id`, or a generated one.
+- **Your responsibility**: the text sits on a mesh gradient of the colour's `main` and `dark` shades in its
+  `contrastText`. For a custom CSS `color`, check that contrast against every shade.
+
 <SeeMore href="/docs/forest-ui/components/PlateButton" />

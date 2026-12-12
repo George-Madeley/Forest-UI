@@ -93,4 +93,16 @@ In an `error.tsx`, pass the `error` and `reset` props on.
 With TanStack Router, render it as the route's `errorComponent`, passing its `error` and `reset`. Apps without a router
 error boundary can use [`ErrorBoundary`](/docs/forest-ui/components/ErrorBoundary).
 
+## Accessibility
+
+- **Keyboard:** Tab reaches Home (a link, followed with Enter), then Go back and Try again (buttons, Enter or Space),
+  then your `actions`. The details section's summary is a button that Enter or Space expands, with `aria-expanded`.
+- **Semantics:** the title is an `<h1>`, the status code and message are paragraphs, and the details summary sits in an
+  `<h2>`. The buttons' icons are decorative.
+- **Announcing:** the card has no `role="alert"` or live region, so an error that replaces the page isn't announced.
+  On a route of its own, your router's focus and title handling applies; elsewhere, move focus to the card or a button.
+- **Your responsibility:** translate the default titles, messages and button text (the buttons' text is fixed English;
+  hide them with `showHome` and `showBack` and pass your own `actions` instead).
+- **Known gaps:** like `ReportCard`, its title is always an `<h1>`, so a report inside a page adds a second one.
+
 <SeeMore href="/docs/forest-ui/report-cards/ErrorReport" />

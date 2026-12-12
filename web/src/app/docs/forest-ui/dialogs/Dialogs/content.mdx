@@ -107,4 +107,16 @@ To replace a premade dialog entirely, pass your own component in the `slots` pro
 
 <CodeBlock language="tsx">{overrideExample}</CodeBlock>
 
+## Accessibility
+
+- **Focus:** every premade dialog is an MUI `Dialog`, which moves focus into the dialog on opening, traps it there and
+  returns it to the element that had it on closing. `DialogsProvider` renders each opened dialog as its own `Dialog`,
+  so a dialog opened from another stacks on top and gives focus back to it when it closes.
+- **Semantics:** each premade dialog has `role="dialog"` and `aria-modal`, is named by its title, and hides the page
+  behind it from screen readers while open. Each dialog's page lists its keyboard behaviour and initial focus.
+- **Custom dialogs:** build them on MUI's `Dialog` with a `DialogTitle` (which names the dialog) to get the same
+  behaviour; `DialogsProvider` itself adds no focus handling or ARIA.
+- **Your responsibility:** word titles, messages and button text so they make sense read aloud, and translate them
+  through the options or the theme's `defaultProps`; the defaults are English.
+
 <SeeMore href="/docs/forest-ui/dialogs/Dialogs" />

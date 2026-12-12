@@ -74,4 +74,15 @@ of `fileDropZoneClasses`:
 | `dragOver` | The root while files are dragged over it               |
 | `disabled` | The root when disabled (`Mui-disabled`)                |
 
+## Accessibility
+
+- **Keyboard**: dragging and dropping needs a pointer. In the tile, the "Choose a file" button is the keyboard
+  alternative: Tab to it and press Enter or Space to open the file picker.
+- **Semantics**: the root is a plain `div` (with `aria-disabled` when disabled). The tile's icon and the drag overlay
+  are `aria-hidden`; the label and button text (`label`, `buttonText`) are read as normal text.
+- **Wrapper mode**: with `children`, nothing is rendered for the keyboard. Put a [`FileButton`](/docs/forest-ui/components/FileButton)
+  or another file input inside, so files can be chosen without dragging.
+- **Your responsibility**: drops and rejections aren't announced. Report accepted files, `onReject` and `onReadError`
+  in visible text or a live region. Translate `label`, `buttonText` and `overlayText`.
+
 <SeeMore href="/docs/forest-ui/components/FileDropZone" />

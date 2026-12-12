@@ -60,4 +60,16 @@ Under `ForestEditorDialog`, the theme's `defaultProps` set the default options a
 | `okButton`     | The OK button                                   |
 | `fullScreen`   | The root of the dialog when it fills the screen |
 
+## Accessibility
+
+- **Focus:** it is an MUI `Dialog`, so focus is trapped in it while it is open and returns to the element that had it
+  when it closes. The text area is focused on opening.
+- **Keyboard:** Enter adds a new line in the text area, and Tab leaves it for the buttons; OK submits. Escape cancels
+  (resolving `null`). A click on the backdrop does nothing, so a stray click can't discard the edit.
+- **Semantics:** the dialog and the text area are both named by the title through `aria-labelledby`. The text area is
+  described by `msg`, and by the `validate` error once shown, through `aria-describedby`; the error also sets
+  `aria-invalid`. Spellcheck is off.
+- **Your responsibility:** give a `title` that names what is being edited, and put any instructions in `msg`. The error
+  isn't a live region, so it isn't announced as it appears.
+
 <SeeMore href="/docs/forest-ui/dialogs/EditorDialog" />

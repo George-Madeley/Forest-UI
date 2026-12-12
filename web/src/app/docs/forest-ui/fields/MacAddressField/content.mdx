@@ -62,4 +62,16 @@ the field's own error display, as in this `react-hook-form` example:
 | `ForestMacAddressField-root`    | The root `TextField`.                          |
 | `ForestMacAddressField-invalid` | The root, while the field shows its own error. |
 
+## Accessibility
+
+- **Keyboard:** a single text input. Characters other than hex digits are dropped, and the separator is inserted
+  between byte pairs as you type. Backspace or Delete next to a separator removes the digit beyond it instead. Screen
+  readers aren't told when a character is dropped or a separator added.
+- **Mobile keyboards:** `inputMode` is `text`, autocapitalise is `characters`, and autocomplete and spellcheck are off.
+- **Errors:** once the field has been left with an invalid address, it sets `error` (so `aria-invalid`) and shows
+  `labels.invalid` as the helper text, linked to the input with `aria-describedby`. It isn't a live region, so the
+  message isn't announced as it appears.
+- **Your responsibility:** give the field a `label`, and translate `labels.invalid` for other languages. Your own
+  `error` and `helperText` replace the field's.
+
 <SeeMore href="/docs/forest-ui/fields/MacAddressField" />

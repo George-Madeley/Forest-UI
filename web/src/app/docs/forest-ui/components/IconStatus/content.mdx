@@ -88,4 +88,15 @@ You can also modify the amount of space that is taken up by the icon by using th
 
 <IconSizeExample />
 
+## Accessibility
+
+- **Keyboard**: nothing is focusable unless your `heading`, `caption` or `icon` is.
+- **Semantics**: a string `heading` and each `caption` line render as paragraphs, not heading elements, so it adds no
+  document outline. The `icon` is passed through as given.
+- **Your responsibility**: Material UI icons are hidden from screen readers, so make the status readable from the
+  `heading` and `caption` text; if only the icon or `color` conveys it, add `titleAccess` to the icon. Check the
+  contrast of a custom `color`.
+- **Live updates**: it isn't a live region; wrap it in one (`role="status"`) if its status changes and should be
+  announced.
+
 <SeeMore href="/docs/forest-ui/components/IconStatus" />

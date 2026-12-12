@@ -87,4 +87,17 @@ passes `error` and `helperText` takes over the field's own error display, as in 
 | `ForestIpAddressField-root`    | The root `TextField`.                          |
 | `ForestIpAddressField-invalid` | The root, while the field shows its own error. |
 
+## Accessibility
+
+- **Keyboard:** a single text input. Characters that can't be in an address are dropped as you type, and, unless
+  `disableAutoFormat` is set, a `.` is added after a full IPv4 octet when you type at the end. Screen readers aren't
+  told when a character is dropped or added.
+- **Mobile keyboards:** `inputMode` is `decimal` for IPv4 and `text` for IPv6; autocomplete, autocapitalise and
+  spellcheck are off.
+- **Errors:** once the field has been left with an invalid address, it sets `error` (so `aria-invalid`) and shows the
+  message from `labels` as the helper text, linked to the input with `aria-describedby`. It isn't a live region, so
+  the message isn't announced as it appears.
+- **Your responsibility:** give the field a `label`, and translate `labels` for other languages. Your own `error` and
+  `helperText` replace the field's.
+
 <SeeMore href="/docs/forest-ui/fields/IpAddressField" />

@@ -63,4 +63,18 @@ offer codes they received.
 
 <PasteExample />
 
+## Accessibility
+
+- **Keyboard:** every box is a Tab stop. Typing an accepted character fills the box and moves focus to the next one;
+  rejected characters are dropped. Backspace clears the character and moves back one box, Delete clears it in place,
+  ArrowLeft and ArrowRight move between boxes (flipped in right-to-left themes), and Home and End jump to the first and
+  last. Focusing a box selects its character, so typing replaces it.
+- **Paste and autofill:** pasting into any box spreads the code across the boxes from there. The first box has
+  `autocomplete="one-time-code"`, and `inputMode` is `numeric` unless you pass `validateChar`.
+- **Semantics:** the boxes sit in a `role="group"` named by `label`, or by `labels.group` ("One-time code") without
+  one. Each box is named by `labels.character`, "Character 1 of 6" by default, and `helperText` is linked to every box
+  with `aria-describedby`.
+- **Your responsibility:** translate `labels` for other languages, and put the reason in `helperText` when you set
+  `error`; the error isn't announced as it appears.
+
 <SeeMore href="/docs/forest-ui/fields/OtpField" />

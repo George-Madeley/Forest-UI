@@ -69,4 +69,11 @@ More information about this command can be found on the [Tauri Website](https://
   image is an .ico used by the web to render a tab icon.
 </Alert>
 
+## Accessibility
+
+- **ARIA**: every icon is a Material UI `SvgIcon`, hidden from screen readers (`aria-hidden`) by default.
+- **Meaningful icons**: pass `titleAccess` to give an icon `role="img"` and a `<title>` that screen readers announce.
+- **Your responsibility**: an icon-only `IconButton` or link needs its own `aria-label`. When you create an icon, keep
+  its default hidden state and check that it stays visible against the background in light and dark mode.
+
 <SeeMore href="/docs/forest-ui/components/Icons" />

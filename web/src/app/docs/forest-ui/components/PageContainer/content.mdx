@@ -118,4 +118,16 @@ alongside the page title and is commonly used for buttons, filters, or page-leve
 `PageContainerSlotProps` also declares `slotProps.content` for the content wrapper. In the current implementation, only
 `slotProps.body` is forwarded to its corresponding slot.
 
+## Accessibility
+
+- **Keyboard**: breadcrumb links, the "..." button that shows collapsed breadcrumbs, and the back button are ordinary
+  tab stops, activated with Enter (and Space for the buttons).
+- **Breadcrumbs**: a Material UI `Breadcrumbs`, a `nav` named "Breadcrumb" with an ordered list. The last breadcrumb
+  has `aria-current="page"`, unless `hideLastBreadcrumb` is set. The "..." button is named "Show all breadcrumbs" and
+  has `aria-expanded`.
+- **Heading**: the title is an `h1`; set `titleComponent` when the page already has one. Its icon is `aria-hidden`.
+- **Back button**: an icon-only link named "Back to" and the parent page's title.
+- **Your responsibility**: the "Breadcrumb", "Show all breadcrumbs" and "Back to" names are fixed English. Label any
+  icon-only buttons in `slots.toolbar`.
+
 <SeeMore href="/docs/forest-ui/components/PageContainer" />

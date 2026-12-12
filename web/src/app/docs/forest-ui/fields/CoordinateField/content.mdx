@@ -104,4 +104,19 @@ values. These helpers are exported from the coordinate utilities module.
 | `isDMS`             | `Function`                                                                   | A type guard for `DMS` values.                                                                                                                                             |
 | `geographicCenter`  | `Function`                                                                   | The centre of a set of points, given as arrays of latitudes and longitudes. Handles points either side of the antimeridian. Returns `null` for empty or mismatched arrays. |
 
+## Accessibility
+
+- **Keyboard:** each input is a plain text field and a Tab stop: one for `decimal`, two for `DDM` (degrees, decimal
+  minutes) and three for `DMS` (degrees, minutes, seconds). Characters that can't be part of the value are dropped as
+  you type, a leading `-` sets south or west, and leaving an input restores the last valid value.
+- **Mobile keyboards:** `inputMode` is `decimal` for the decimal field and decimal minutes, and `numeric` for whole
+  degrees, minutes and seconds.
+- **Decimal format:** a single MUI `TextField`, so `label`, `helperText` and `error` work as usual: the label names the
+  input, and the helper text is linked with `aria-describedby`.
+- **Your responsibility:** with `decimal`, give each field a `label` that says whether it is the latitude or the
+  longitude, and explain an `error` in `helperText`.
+- **Known gaps:** the `DDM` and `DMS` subfields are always labelled "Degrees", "Decimal Minutes", "Minutes" and
+  "Seconds" in English, replacing `label`, so a latitude and a longitude field read the same. They aren't grouped, and
+  their `helperText` isn't linked to any input. Put a visible heading or text that names the coordinate next to them.
+
 <SeeMore href="/docs/forest-ui/fields/CoordinateField" />

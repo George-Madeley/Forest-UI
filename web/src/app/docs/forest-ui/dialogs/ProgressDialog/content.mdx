@@ -81,4 +81,17 @@ Under `ForestProgressDialog`, the theme's `defaultProps` set the props of `Progr
 | `circular`     | The root of the dialog with a circular indicator  |
 | `linear`       | The root of the dialog with a linear indicator    |
 
+## Accessibility
+
+- **Focus:** it is an MUI `Dialog`, so focus is trapped in it while it is open and returns to the element that had it
+  when it closes.
+- **Keyboard:** with `onCancel` (or `cancellable` with `progress(task)`), Escape and the Cancel button cancel. Without
+  it, Escape does nothing and there is nothing to focus but the dialog, so the user waits until it closes. A click on
+  the backdrop never closes it.
+- **Semantics:** the dialog is named by its title through `aria-labelledby`. The indicator is a `progressbar` named by
+  the title and described by `msg`; when determinate it has `aria-valuenow` from 0 to 100, and the visible percentage
+  is hidden from screen readers to avoid reading it twice.
+- **Your responsibility:** make the title say what is happening. The indicator isn't a live region, so screen readers
+  don't announce progress as it changes; keep `msg` short and don't rely on it for updates.
+
 <SeeMore href="/docs/forest-ui/dialogs/ProgressDialog" />

@@ -68,4 +68,17 @@ Replace the dialog with the `Prompt` slot of `DialogsProvider`; `PromptDialog` i
 `@forest/ui/components/PromptDialog` to build on. Rendered directly, it passes other props of MUI's `Dialog`, and a `ref`,
 to its root `Dialog`.
 
+## Accessibility
+
+- **Focus:** it is an MUI `Dialog`, so focus is trapped in it while it is open and returns to the element that had it
+  when it closes. The text input is focused on opening.
+- **Keyboard:** the input and buttons sit in a form, so Enter in the input submits it, as OK does. Escape and a click on
+  the backdrop cancel (resolving `null`), except while `onSubmit` is running.
+- **Semantics:** the dialog is named by its title through `aria-labelledby`, and the input is named by `msg` through
+  its own `aria-labelledby`. The input is `required`.
+- **Errors:** the message from `validate` or `onSubmit` is the input's helper text, linked with `aria-describedby`,
+  and sets `aria-invalid`. It isn't a live region, so a refusal from `onSubmit` isn't announced as it appears.
+- **Your responsibility:** make `msg` a clear label for the input (e.g. "Name of the new folder"), and keep error
+  messages specific.
+
 <SeeMore href="/docs/forest-ui/dialogs/PromptDialog" />

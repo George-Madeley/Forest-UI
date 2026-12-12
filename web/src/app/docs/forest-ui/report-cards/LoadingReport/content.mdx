@@ -38,4 +38,14 @@ while the whole app starts.
 It is built on `ReportCard`, so the theme's `ForestReportCard` overrides style it too. `ForestLoadingReport` styles its
 `root`, `progress` and `value`.
 
+## Accessibility
+
+- **Keyboard:** nothing in it is focusable.
+- **Semantics:** the ring is a `progressbar` named by `title`. With a `value` it has `aria-valuenow` from 0 to 100, and
+  the visible percentage is hidden from screen readers so it isn't read twice; without one it has no value, as an
+  indeterminate bar. `title` is also the card's `<h1>`.
+- **Your responsibility:** make `title` say what is loading when there is more than one thing, and translate it; the
+  default is "Loading". The ring isn't a live region, so progress isn't announced as it changes.
+- **Known gaps:** like `ReportCard`, its title is always an `<h1>`, so a report inside a page adds a second one.
+
 <SeeMore href="/docs/forest-ui/report-cards/LoadingReport" />

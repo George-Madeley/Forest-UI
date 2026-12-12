@@ -53,4 +53,13 @@ Under `ForestFileButton`, the theme's `defaultProps` set its default props, and 
 hidden input). The button gets the `root` class of `fileButtonClasses` for your CSS; style it through its own
 component's props and theme entry.
 
+## Accessibility
+
+- **Keyboard**: the child button is the only tab stop; Enter or Space opens the browser's file picker. The file input
+  is `hidden`, so it's out of the tab order and the accessibility tree.
+- **Names**: the child's own text or `aria-label` names it. An icon-only child (an `IconButton`) needs an `aria-label`.
+- **Disabled**: the child's `disabled` also disables the input.
+- **Your responsibility**: the picker's result isn't announced. Show or announce the chosen files, and any you reject,
+  for example in a live region.
+
 <SeeMore href="/docs/forest-ui/components/FileButton" />

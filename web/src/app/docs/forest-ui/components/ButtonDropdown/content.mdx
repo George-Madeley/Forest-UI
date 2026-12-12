@@ -67,4 +67,17 @@ room.
 - `variant`, `color`, `disabled` and `fullWidth`: as for a Material UI button group.
 - `loading`: shows a loading indicator on the main button.
 
+## Accessibility
+
+- **Keyboard**: the main button and the toggle are separate tab stops, activated with Enter or Space. Opening the menu
+  focuses the selected option; the arrow keys, Home and End move between options, Enter selects one, and Escape closes
+  the menu and returns focus to the toggle.
+- **ARIA**: the menu is a `MenuList` (`role="menu"`). The toggle is named "More options" and has
+  `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`. The main button is named by the current option's
+  `label`, also shown as a tooltip when `size` makes it icon-only.
+- **Your responsibility**: give every option a meaningful `label`, since it names the icon-only button. Mark `icon`s
+  decorative (Material UI icons are by default).
+- **Known gaps**: the toggle's "More options" name is fixed English. Choosing an option closes the menu without
+  returning focus to the toggle, so focus falls back to the page; Tab moves out of the open menu without closing it.
+
 <SeeMore href="/docs/forest-ui/components/ButtonDropdown" />

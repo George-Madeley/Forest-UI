@@ -80,4 +80,16 @@ Start the row on Sunday with `firstDay`, and name the days in another language w
   to the browser's: pass `locale` when you render on the server.
 </Alert>
 
+## Accessibility
+
+- **Keyboard:** each day is its own Tab stop. In the `buttons` variant they are toggle buttons that Enter or Space
+  toggles; in `circles` and `checkboxes` they are native checkboxes that Space toggles.
+- **Semantics:** the days sit in a `role="group"` named by `labels.group` ("Days of the week"); pass `aria-label` or
+  `aria-labelledby` to replace it. Buttons expose their state with `aria-pressed`, checkboxes with `checked`.
+- **Day names:** every day is named by its full name in `locale` (e.g. "Monday"), even when `dayFormat` shows a narrow
+  or short one, and, unless `dayFormat` is `long` or the picker is disabled, a tooltip shows the full name on hover and
+  focus. The circles' visible letters are hidden from screen readers.
+- **Your responsibility:** translate `labels.group`, or label the picker yourself, and describe any error next to it;
+  the picker has no `error` or `helperText`.
+
 <SeeMore href="/docs/forest-ui/fields/WeekdayPicker" />

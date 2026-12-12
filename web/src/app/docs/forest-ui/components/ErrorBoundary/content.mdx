@@ -50,4 +50,15 @@ element of its own, so it has no classes or style overrides.
 
 Like every React error boundary, it catches errors thrown while rendering, not those in event handlers or promises.
 
+## Accessibility
+
+- **Keyboard**: the boundary adds nothing focusable. The default fallback's buttons (Home, Go back, Try again) and its
+  Details accordion are ordinary buttons, reached with Tab.
+- **Semantics**: see [`ErrorReport`](/docs/forest-ui/report-cards/ErrorReport) for the default fallback's headings and
+  content.
+- **Focus**: the fallback replaces the failed subtree without moving focus or announcing the error, so focus inside it is
+  lost to the page. After **Try again** the children mount afresh, also without restoring focus.
+- **Your responsibility**: a custom `fallback` needs its own heading and text. To announce the error, render it in a
+  live region (`role="alert"`) or move focus to it.
+
 <SeeMore href="/docs/forest-ui/components/ErrorBoundary" />

@@ -74,4 +74,17 @@ changes. Entries past `maxChips` are kept in the input the same way, with `label
 
 <ValidateExample />
 
+## Accessibility
+
+- **Keyboard:** the field is MUI's `Autocomplete` in `multiple` and `freeSolo` mode. Enter, a separator, or leaving
+  the field (with `addOnBlur`) adds the typed entry; with `options`, ArrowDown and ArrowUp move through the suggestions
+  and Enter picks the highlighted one. Escape closes the list.
+- **Chips:** with the caret at the start of the input, ArrowLeft and ArrowRight move focus through the chips, and
+  Backspace or Delete removes the focused one. Backspace in an empty input removes the last chip.
+- **Semantics:** the input is a `combobox`, named by `label`, with the suggestions in a `listbox`. The clear button
+  is named by `labels.clear` ("Clear").
+- **Errors:** a rejected entry stays in the input, sets `aria-invalid`, and shows its message as the helper text,
+  linked with `aria-describedby`. It isn't a live region, so the message isn't announced as it appears.
+- **Your responsibility:** give the field a `label`, and translate `labels` and the messages `validate` returns.
+
 <SeeMore href="/docs/forest-ui/fields/ChipsField" />

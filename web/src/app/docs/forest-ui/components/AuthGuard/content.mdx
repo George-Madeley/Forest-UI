@@ -70,4 +70,12 @@ Guard a pathless layout route.
 Under `ForestAuthGuard`, the theme's `defaultProps` set its default props, such as `redirectTo`, and its `styleOverrides`
 style the default fallback's `fallback` (the full-height container) and `progress` (the spinner) of `authGuardClasses`.
 
+## Accessibility
+
+- **Keyboard**: the guard itself renders nothing focusable.
+- **ARIA**: the default fallback is a `CircularProgress` (`role="progressbar"`) labelled "Checking sign-in". It isn't
+  a live region, so the check isn't announced.
+- **Your responsibility**: the label is fixed English; pass your own `fallback` to translate it or to announce the
+  check. After the redirect, the sign-in page needs its own heading and focus handling, as for any route change.
+
 <SeeMore href="/docs/forest-ui/components/AuthGuard" />

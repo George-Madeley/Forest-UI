@@ -65,4 +65,13 @@ Failed requests are not cached, so they are retried the next time the icon mount
 
 <CacheExample />
 
+## Accessibility
+
+- **Keyboard**: an icon isn't focusable.
+- **ARIA**: the loaded icon is a Material UI `SvgIcon`, hidden from screen readers (`aria-hidden`) by default. Pass
+  `titleAccess` to give it `role="img"` and an announced `<title>`.
+- **Your responsibility**: `loading` and `fallback` render as given, so give them the same treatment (hidden, or with
+  text). A failed fetch is only logged to the console, so don't rely on the icon alone to convey meaning, and label any
+  icon-only button that uses it.
+
 <SeeMore href="/docs/forest-ui/components/RemoteIcon" />

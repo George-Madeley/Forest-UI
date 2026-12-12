@@ -134,13 +134,6 @@ A parent whose children are all hidden is rendered as a plain link to its own `h
 Set `hideIcons` to hide navigation icons across the drawer, and `size` (`"small"` or `"medium"`) to control the vertical
 density of each navigation row.
 
-### Accessibility
-
-The drawer's navigation is a landmark named "Main navigation", and on mobile, where the drawer opens over the page, the
-drawer is a modal dialog with the same name. The children render inside a `<main>` landmark. The first element in the tab order is a "Skip to content" link, hidden
-until it has keyboard focus, that moves focus past the app bar and navigation to the main content. Set `skipLinkText` to
-translate it.
-
 ### `DashboardLayout` props
 
 | Prop                        | Type                                | Default             | Description                                                                                                                                        |
@@ -208,5 +201,23 @@ no icon is provided) and for popover/flyout rendering of nested items.
 Override the item renderer for all levels via `DashboardLayout`'s `slots.dashboardItem` prop, which is passed down
 through `DashboardList` to every nested level automatically. Other props and a `ref` reach its root `ListItem`, except
 `id` and `onClick`, which are the item's own.
+
+## Accessibility
+
+- **Skip link**: the first tab stop is a link, hidden until focused, that jumps to the content; its text is
+  `skipLinkText` ("Skip to content").
+- **Landmarks**: the app bar is a `header`, the sidebar a `nav` named "Main navigation", the content a `main`
+  (focusable by the skip link), and `slots.footer` a `footer`.
+- **Menu button**: an icon button named "Expand navigation menu" or "Collapse navigation menu", with `aria-expanded` and
+  `aria-controls` pointing at the navigation.
+- **Mobile drawer**: a modal dialog named "Main navigation": focus is trapped in it, Escape closes it, and focus returns
+  to the menu button. Following a link also closes it.
+- **Mini sidebar**: an item with children opens its flyout on focus or hover, has `aria-haspopup` and `aria-expanded`,
+  and Escape closes the flyout.
+- **Your responsibility**: give the page a heading (`PageContainer` renders an `h1`), label icon-only `toolbarActions`,
+  and mark a `branding.logo` image decorative, since the title text names the home link. The menu button and navigation
+  names are fixed English.
+- **Known gaps**: the selected navigation item has no `aria-current="page"`, so only its styling marks it. On a tablet,
+  the collapsed sidebar is zero-width but its links stay in the tab order.
 
 <SeeMore href="/docs/forest-ui/components/DashboardLayout" />

@@ -62,4 +62,16 @@ Replace the dialog with the `Confirm` slot of `DialogsProvider`; `ConfirmDialog`
 element as `msg`, so a replacement needs no changes to support it. Rendered directly, `ConfirmDialog` passes other props
 of MUI's `Dialog`, and a `ref`, to its root `Dialog`.
 
+## Accessibility
+
+- **Focus:** it is an MUI `Dialog`, so focus is trapped in it while it is open and returns to the element that had it
+  when it closes. Cancel is focused on opening, so pressing Enter straight away doesn't confirm.
+- **Keyboard:** Tab moves between Cancel and OK; Enter or Space activates the focused one. Escape and a click on the
+  backdrop cancel (resolving `false`).
+- **Semantics:** the dialog has `role="dialog"` and `aria-modal`, and is named by its title through `aria-labelledby`.
+  While `options.onClose` runs, the clicked button shows as loading and is disabled.
+- **Your responsibility:** word `okText` as the action (e.g. "Delete") rather than "Ok", and don't rely on `severity`'s
+  colour alone to signal a destructive action.
+- **Known gaps:** `msg` isn't linked as the dialog's description, and the role is `dialog`, not `alertdialog`.
+
 <SeeMore href="/docs/forest-ui/dialogs/ConfirmDialog" />
