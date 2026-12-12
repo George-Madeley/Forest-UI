@@ -6,7 +6,7 @@ import { Router } from "../../types/router";
 /** Props for {@link RouterProvider}. */
 interface RouterProviderProps extends PropsWithChildren {
   /**
-   * Router implementation used inside Toolpad components.
+   * Router used by the library's components to read and change the URL.
    * @default null
    */
   router?: Router;

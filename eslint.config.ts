@@ -77,11 +77,7 @@ export default defineConfig([
       "no-restricted-imports": [
         "error",
         {
-          patterns: [
-            { regex: "^@mui/[^/]+$" },
-            { regex: "^@toolpad/[^/]+$" },
-            { regex: "^@forest-ui/[^/]+$" },
-          ],
+          patterns: [{ regex: "^@mui/[^/]+$" }],
         },
       ],
       "react/boolean-prop-naming": "error",
@@ -118,11 +114,7 @@ export default defineConfig([
                 'Import from "~/components/NextLink" so it can be passed to client components from server components.',
             },
           ],
-          patterns: [
-            { regex: "^@mui/[^/]+$" },
-            { regex: "^@toolpad/[^/]+$" },
-            { regex: "^@forest-ui/[^/]+$" },
-          ],
+          patterns: [{ regex: "^@mui/[^/]+$" }],
         },
       ],
     },

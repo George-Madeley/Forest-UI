@@ -23,7 +23,8 @@ export interface NavigateOptions {
 export type Navigate = (url: string | URL, options?: NavigateOptions) => void;
 
 /**
- * Abstract router used by Toolpad components.
+ * Abstract router used by the library's components, so they work with any
+ * routing library.
  */
 export interface Router {
   /**

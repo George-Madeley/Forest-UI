@@ -17,12 +17,12 @@ import RouterProvider from "../../RouterProvider";
  */
 export interface AppProviderProps extends PropsWithChildren {
   /**
-   * [Theme or themes](https://mui.com/toolpad/core/react-app-provider/#theming) to be used by the app in light/dark mode. A [CSS variables theme](https://mui.com/material-ui/customization/css-theme-variables/overview/) is recommended.
+   * Theme used by the app in light and dark mode. A [CSS variables theme](https://mui.com/material-ui/customization/css-theme-variables/overview/) with both color schemes is recommended.
    * @default createDefaultTheme()
    */
   theme: Theme;
   /**
-   * Router implementation used inside Toolpad components.
+   * Router used by the library's components to read and change the URL.
    * @default null
    */
   router?: Router;

@@ -18,7 +18,6 @@ const peerDeps = [
   "react/jsx-dev-runtime",
   "@emotion",
   "@mui",
-  "@toolpad",
 ];
 
 const dtsPluginOptions: DtsPluginOptions = {

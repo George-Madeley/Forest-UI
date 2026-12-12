@@ -8,9 +8,8 @@ import { Navigate, Router } from "../../../types/router";
 import AppProvider, { AppProviderProps } from "../AppProvider";
 
 /**
- * A custom MUI toolpad/core App Provider for the React Router Framework application.
- * This should not be confused with the React Router Data Provider that MUI
- * toolpad/core provides.
+ * {@link AppProvider} for React Router framework (Remix) apps, which reads
+ * and changes the URL through React Router.
  * @extends AppProvider
  */
 export default function RemixAppProvider(props: AppProviderProps) {
@@ -22,7 +21,7 @@ export default function RemixAppProvider(props: AppProviderProps) {
   const navigate = useNavigate();
 
   /**
-   * Navigate implementation for the toolpad/cire `Navigate` interface
+   * Navigate implementation for the library's `Navigate` interface.
    */
   const navigateImpl = useCallback<Navigate>(
     (url, { history = "auto" } = {}) => {
@@ -38,7 +37,7 @@ export default function RemixAppProvider(props: AppProviderProps) {
   );
 
   /**
-   * Router implementation for the toolpad/core `Router` interface
+   * Router implementation for the library's `Router` interface.
    */
   const routerImpl = useMemo<Router>(
     () => ({
