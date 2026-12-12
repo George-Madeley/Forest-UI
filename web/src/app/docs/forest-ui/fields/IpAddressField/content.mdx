@@ -1,0 +1,90 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import CidrExample from "./_examples/IpAddressField-cidr?example";
+import Ipv6Example from "./_examples/IpAddressField-ipv6?example";
+import UsageExample from "./_examples/IpAddressField-usage?example";
+import ValidationExample from "./_examples/IpAddressField-validation?example";
+
+# IpAddressField
+
+<MuiEnhancedChip
+  componentName="IpAddressField"
+  overridePath="/components/IpAddressField/ipAddressFieldOverrides"
+/>
+
+`IpAddressField` is a Material UI `TextField` for an IPv4 address, such as `192.168.0.1`, or an IPv6 address, such as
+`2001:db8::1`. It takes every `TextField` prop except `multiline`; other props and the `ref` go to the root `TextField`.
+
+## Why not a TextField?
+
+A plain `TextField` takes any text. `IpAddressField` adds:
+
+- Typing and pasting limited to the characters an address can hold.
+- Auto-formatting as the user types: dots between IPv4 octets, lower-case IPv6.
+- Validation with `isIpv4`, `isIpv6` and `isCidr`, shown only once the user has left the field.
+- The right touch keyboard, and no browser autocomplete, spellcheck or capitalisation.
+
+## API
+
+### Usage
+
+Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value. `onChange` is called
+with the input's change event and the new text, as MUI's inputs are.
+
+Typing is limited to digits and dots, and characters that can't be part of an address are removed from pasted text. The
+input asks for a numeric keyboard on touch devices (`inputMode="decimal"`), and browser autocomplete, spellcheck and
+capitalisation are off.
+
+<UsageExample />
+
+Once the field loses focus with text that isn't a valid address, it shows an error and the message "Enter a valid IPv4
+address", and keeps them up to date as the user types from then on. An empty field is never shown as invalid: add
+`required` for that. Pass your own `helperText` or `error` to replace them; `error={false}` turns the field's own error
+off. Replace the messages with `labels`:
+
+```tsx
+<IpAddressField labels={{ invalid: "Not an IP address" }} />
+```
+
+### Auto-formatting
+
+When the user types a digit at the end of the text that makes the last octet three digits long, and there are fewer than
+three dots, the field adds the `.`, so `192168` becomes `192.168.`. A `.` typed straight after a `.` is ignored, so
+typing the dot out of habit doesn't double it. This only happens when typing at the end: editing in the middle,
+deleting and pasting leave the text as it is, and the caret stays where it was. Set `disableAutoFormat` to turn it off.
+
+### IPv6
+
+With `ipv6`, the field takes an IPv6 address instead, in any form of RFC 4291: groups of 1 to 4 hex digits, `::` once in
+place of groups of zeros, and an IPv4 address for the last 32 bits, as in `::ffff:192.0.2.1`. Typing then allows hex
+digits, `:` and `.`, and the input asks for a text keyboard (`inputMode="text"`). The hex digits are lower-cased as the
+user types, the canonical form of RFC 5952, unless `disableAutoFormat` is set; no colons are added, as groups vary in
+length. The message is "Enter a valid IPv6 address" (`labels.invalidIpv6`).
+
+<Ipv6Example />
+
+### CIDR blocks
+
+With `allowCidr`, the field takes a block in CIDR notation instead: an address, a `/` and a prefix length, from 0 to 32
+for IPv4, such as `192.168.0.0/24`, or with `ipv6`, from 0 to 128, such as `2001:db8::/32`. Typing then also allows one
+`/`. The messages are `labels.invalidCidr` and `labels.invalidIpv6Cidr`.
+
+<CidrExample />
+
+### Validation
+
+`onChange` reports incomplete and invalid text too, so check the value before using it. Validate it in a form with the
+same functions the field uses, `isIpv4`, `isIpv6` and `isCidr` (see [Network](/docs/forest-ui/utils/network)). A form that
+passes `error` and `helperText` takes over the field's own error display, as in this `react-hook-form` example:
+
+<ValidationExample />
+
+### Classes
+
+| Class                          | Applied to                                     |
+| ------------------------------ | ---------------------------------------------- |
+| `ForestIpAddressField-root`    | The root `TextField`.                          |
+| `ForestIpAddressField-invalid` | The root, while the field shows its own error. |
+
+<SeeMore href="/docs/forest-ui/fields/IpAddressField" />

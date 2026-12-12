@@ -34,6 +34,8 @@ export { default as FileDropZone } from "./FileDropZone";
 export * from "./FileDropZone";
 export { default as IconStatus } from "./IconStatus";
 export * from "./IconStatus";
+export { default as IpAddressField } from "./IpAddressField";
+export * from "./IpAddressField";
 export { default as Link } from "./Link";
 export * from "./Link";
 export { default as LoadingReport } from "./LoadingReport";

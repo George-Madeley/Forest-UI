@@ -70,6 +70,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/CoordinateDmsField",
           "utils/coordinates",
         ],
+        "/docs/forest-ui/fields/IpAddressField": ["components/IpAddressField"],
         "/docs/forest-ui/fields/PasswordField": ["components/PasswordField"],
         "/docs/forest-ui/fields/PhoneField": ["components/PhoneField"],
         "/docs/forest-ui/fields/WeekdayPicker": ["components/WeekdayPicker"],
