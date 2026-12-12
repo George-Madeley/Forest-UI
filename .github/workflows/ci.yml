@@ -35,11 +35,6 @@ jobs:
       - name: Install dependencies
         run: yarn
 
-      - name: Lint
-        run: |
-          yarn lint
-          yarn workspace web knip
-
       - name: Test
         run: yarn test --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml --coverage
 
@@ -58,12 +53,16 @@ jobs:
           # The docs site is built by the Dockerize stage.
           yarn workspaces foreach -Ap --topological-dev --exclude web run build
 
+      - name: Bundle
+        run: yarn bundle
+
+      # After Bundle: lint:packages checks the packed packages.
+      - name: Lint
+        run: yarn lint
+
       # After Build: the docs site type-checks against the built libraries.
       - name: Typecheck
         run: yarn typecheck
-
-      - name: Check packages
-        run: yarn check:packages
 
       - name: Version
         run: |

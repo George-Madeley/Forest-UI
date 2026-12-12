@@ -44,7 +44,6 @@
     "@types/react-syntax-highlighter": "^15.5.13",
     "@types/zxcvbn": "^4.4.5",
     "babel-plugin-react-compiler": "1.0.0",
-    "knip": "^6.38.0",
     "next-devtools-mcp": "^0.4.0",
     "notistack": "^3.0.2",
     "precinct": "^12.2.0",
@@ -75,9 +74,9 @@
     "dev": "next dev --webpack -p 4000",
     "gen:types": "next typegen",
     "lint": "eslint",
-    "knip": "knip",
     "start": "next start",
-    "typecheck": "next typegen && tsc -p ./tsconfig.json --noEmit"
+    "typecheck": "next typegen && tsc -p ./tsconfig.json --noEmit",
+    "lint:knip": "knip --directory .. --workspace web"
   },
   "type": "module",
   "version": "2.1.0"

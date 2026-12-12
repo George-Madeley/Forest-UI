@@ -1,0 +1,42 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": ["**/dist/**"],
+  "rules": {
+    "optionalPeerDependencies": "off"
+  },
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.ts", "*.config.ts"],
+      "project": ["scripts/**/*.ts", "*.config.ts"],
+      "ignoreDependencies": [
+        "@playwright/mcp",
+        "@semantic-release/commit-analyzer",
+        "@semantic-release/npm",
+        "@semantic-release/release-notes-generator",
+        "conventional-changelog-conventionalcommits",
+        "husky",
+        "ts-node"
+      ]
+    },
+    "packages/forest-ui": {
+      "entry": ["src/**/*.{ts,tsx}", "scripts/*.ts"],
+      "project": ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.{ts,tsx}"]
+    },
+    "packages/forest-geomap": {
+      "entry": ["src/**/*.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
+    },
+    "packages/forest-ui-claude": {
+      "entry": ["hooks/*.ts", "scripts/*.ts"],
+      "project": ["hooks/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts"]
+    },
+    "web": {
+      "entry": ["src/app/**/_examples/*.{ts,tsx}", "loaders/*.ts"],
+      "ignoreDependencies": ["next-devtools-mcp"],
+      "ignoreUnresolved": ["./App", "./Dashboard"]
+    },
+    "tests": {
+      "ignoreDependencies": ["notistack", "protomaps-leaflet", "react-leaflet"]
+    }
+  }
+}

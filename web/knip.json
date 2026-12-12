@@ -1,7 +1,0 @@
-{
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/app/**/_examples/*.{ts,tsx}", "loaders/*.ts"],
-  "ignoreBinaries": ["eslint"],
-  "ignoreDependencies": ["next-devtools-mcp", "prettier"],
-  "ignoreUnresolved": ["./App", "./Dashboard"]
-}

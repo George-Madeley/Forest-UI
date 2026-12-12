@@ -38,13 +38,17 @@ yarn workspace @forest/geomap build  # the same for @forest/geomap
 yarn workspace web dev            # docs site on http://localhost:4000
 yarn workspace tests dev          # playground on http://localhost:5173
 yarn typecheck                    # typecheck every workspace
-yarn check:packages               # publint, attw and size-limit, after a build
-yarn lint                         # ESLint and Prettier; yarn lint:fix to fix
+yarn bundle                       # pack every published package, after a build
+yarn lint                         # every lint below, after a bundle; yarn lint:fix to fix
+yarn lint:es                      # ESLint
+yarn lint:prettier                # Prettier
+yarn lint:knip                    # unused and unlisted dependencies, with knip
+yarn lint:packages                # publint, attw and size-limit on the packed packages
 yarn test                         # every library's tests
 ```
 
 Both libraries build with the shared `scripts/vite.library.ts`: ESM and CJS, each with its own declarations
-(`.d.mts` / `.d.cts`). `yarn check:packages` checks the packages as published: `publint`, `attw` for Node 16 resolution,
+(`.d.mts` / `.d.cts`). `yarn lint:packages` checks the packages as published: `publint`, `attw` for Node 16 resolution,
 and `size-limit` against each library's `.size-limit.json`. Raise a budget only for growth you meant.
 
 The docs site generates its API reference and dependency tables (`web/src/gen/`) every time it starts or builds, so
@@ -172,7 +176,8 @@ command line to see why.
 ## Linting and formatting
 
 When you commit, Husky runs commitlint on the message and lint-staged (Prettier, then ESLint with `--fix`) on the
-staged files. A commit that fails either is rejected. Run `yarn lint` to check the whole repo.
+staged files. A commit that fails either is rejected. Run `yarn lint` to check the whole repo; it also lints the packed
+packages, so build the libraries and run `yarn bundle` first.
 
 ## Pull requests
 

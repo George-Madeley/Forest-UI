@@ -1,11 +1,5 @@
 {
   "author": "George Madeley",
-  "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.4.0",
-    "@mui/material": "^9.4.0"
-  },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based products",
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
@@ -13,7 +7,6 @@
     "@commitlint/config-conventional": "^20.5.0",
     "@commitlint/format": "^20.5.0",
     "@commitlint/types": "^20.5.0",
-    "@eslint/compat": "^1.3.1",
     "@eslint/js": "^9.39.1",
     "@next/eslint-plugin-next": "^16.4.5",
     "@playwright/mcp": "^0.0.85",
@@ -26,20 +19,19 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^25.1.0",
     "@types/react": "^19.1.8",
-    "@typescript-eslint/parser": "^8.35.0",
     "@vitejs/plugin-react": "^6.0.2",
     "conventional-changelog-conventionalcommits": "^9.0.0",
     "eslint": "^9.39.1",
-    "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsdoc": "^65.4.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "glob": "^13.0.6",
+    "globals": "^14.0.0",
     "husky": "^9.1.7",
     "jiti": "^2.6.1",
-    "jsdom": "^31.0.1",
+    "knip": "^6.38.0",
     "lint-staged": "^16.4.0",
     "prettier": "^3.6.2",
     "publint": "^0.3.25",
@@ -82,13 +74,17 @@
     "yaml": "^2.8.3"
   },
   "scripts": {
-    "lint": "eslint . && prettier --check .",
+    "lint": "yarn lint:es && yarn lint:prettier && yarn lint:knip && yarn lint:packages",
     "lint:fix": "eslint --fix . && prettier --write .",
     "publish:tag": "node scripts/publish-tag.ts",
     "release": "semantic-release",
     "test": "yarn workspaces foreach -A --exclude web --exclude tests run test",
     "typecheck": "yarn workspaces foreach -Apt --exclude forest-ui run typecheck",
-    "check:packages": "yarn workspaces foreach -A --no-private run check:package"
+    "lint:knip": "knip --dependencies && yarn workspace web lint:knip",
+    "lint:packages": "yarn workspaces foreach -A --no-private run lint:package",
+    "bundle": "yarn workspaces foreach -A --no-private run bundle",
+    "lint:es": "eslint .",
+    "lint:prettier": "prettier --check ."
   },
   "type": "module",
   "version": "2.1.0",

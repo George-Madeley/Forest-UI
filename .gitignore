@@ -45,5 +45,5 @@ next-env.d.ts
 
 # review
 .review/
-# Packed by check:package
+# Packed by bundle
 package.tgz

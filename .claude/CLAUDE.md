@@ -6,17 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 
-- `yarn lint` / `yarn lint:fix`: ESLint + Prettier for the whole repo
+- `yarn lint`: `lint:es` (ESLint), `lint:prettier`, `lint:knip` and `lint:packages`; build and bundle first.
+  `yarn lint:fix` fixes ESLint and Prettier issues
+- `yarn lint:knip`: knip (root `knip.json`) for unused or unlisted dependencies in every workspace, plus unused files
+  and exports in `web`; each workspace's `lint:knip` checks just itself
+- `yarn bundle`: `yarn pack` every published package to its `package.tgz`
+- `yarn lint:packages`: each published package's `lint:package`: publint, and for the libraries attw
+  (`--profile node16`, on `package.tgz`) and size-limit (`.size-limit.json`)
 - `yarn workspace @forest/ui build`: `tsc -b` typecheck + Vite library build to `packages/forest-ui/dist`
 - `yarn workspace @forest/ui dev`: Vite watch build
 - `yarn workspace @forest/geomap build` / `dev`: the same for the GeoMap library
 - `yarn workspace web dev`: docs site on port 4000
-- `yarn workspace web build` / `start` / `typecheck` / `knip`
+- `yarn workspace web build` / `start` / `typecheck` / `lint:knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
 - `yarn typecheck`: typecheck every workspace that has a `typecheck` script; the libraries' also check the
   hand-written `src/**/*.d.ts` (`scripts/check-declarations.ts`), which `skipLibCheck` would hide
-- `yarn check:packages`: publint, attw (`--profile node16`, on a `yarn pack` tarball) and size-limit
-  (`.size-limit.json`) for every published package; build the libraries first
 - `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
   / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
 
