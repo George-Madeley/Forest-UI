@@ -2,8 +2,14 @@ import CodePreview from "~/components/code/CodePreview";
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import { ServicesExample, UsageExample, VectorExample } from "./_examples";
+import {
+  ServicesExample,
+  UrlsExample,
+  UsageExample,
+  VectorExample,
+} from "./_examples";
 import servicesExample from "./_examples/GeoMapLayers-services?raw";
+import urlsExample from "./_examples/GeoMapLayers-urls?raw";
 import usageExample from "./_examples/GeoMapLayers-usage?raw";
 import vectorExample from "./_examples/GeoMapLayers-vector?raw";
 
@@ -70,6 +76,38 @@ Protomaps basemap schema. It switches between the light and dark `flavor` with t
 <Alert severity="info">
   `paintRules`, `labelRules`, and WMTS `tileMatrix` recreate the layer when they
   change, so memoise them.
+</Alert>
+
+### Layers from URLs
+
+`GeoMapLayers` shows layers given as a `type` (`"raster"`, `"vector"`, `"wms"`, or `"wmts"`) and a `url`, such as layers
+users configure, each as a base layer. With no `layers` it shows OpenStreetMap (`osmLayerSource`). A layer's `title`
+defaults to its type and host, e.g. "Raster · tile.openstreetmap.org" (`layerSourceTitle`; pass `typeLabels` to
+translate it), and URLs on openstreetmap.org get `osmAttribution` unless the layer has an `attribution`. It adds a layer
+control when it shows more than one layer, unless `hideLayerControl` is set.
+
+WMS and WMTS URLs carry the layer's parameters in their query: `layers` (and optionally `styles`, `format`,
+`transparent`, and `version`) for WMS, and `layer` and `tilematrixset` (and optionally `style` and `format`) for WMTS,
+in any case. A WMTS URL containing `{TileMatrix}` is a REST template; any other is a KVP endpoint. Parameters the layer
+sends itself, such as `bbox`, are dropped, and others, such as API keys, are kept. `parseLayerUrl` does this and returns
+the matching layer component's props.
+
+Each layer is named `namePrefix` followed by `hashLayerSource` of its type and URL, so tiles saved for offline use (with
+`offline`) stay with their layer when layers are added, removed, or reordered. Repeated layers are shown once.
+
+<CodePreview code={urlsExample} language="tsx">
+  <UrlsExample />
+</CodePreview>
+
+Layers whose URL is invalid are skipped. To check URLs in a form, `checkLayerUrl(type, url)` returns a problem code,
+such as `"missingTileParams"`, or `undefined` when the layer can be shown. `defaultLayerUrlProblemMessages` has an
+English message for each code; replace it to translate them.
+
+<Alert severity="info">
+  `GeoMapLayers` doesn't import `GeoMapVectorLayer`, which needs the optional
+  protomaps-leaflet peer, so it skips vector layers with a console warning. Pass
+  `slots={{ vector: GeoMapVectorLayer }}` to show them. The `raster`, `wms`, and
+  `wmts` slots replace the other layer components.
 </Alert>
 
 ### Custom layers

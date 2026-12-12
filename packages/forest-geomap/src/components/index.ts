@@ -22,6 +22,8 @@ export { default as GeoMapHandle } from "./GeoMapHandle";
 export * from "./GeoMapHandle";
 export { default as GeoMapLayerControl } from "./GeoMapLayerControl";
 export * from "./GeoMapLayerControl";
+export { default as GeoMapLayers } from "./GeoMapLayers";
+export * from "./GeoMapLayers";
 export { default as GeoMapLoadingIndicator } from "./GeoMapLoadingIndicator";
 export * from "./GeoMapLoadingIndicator";
 export { default as GeoMapOfflineList } from "./GeoMapOfflineList";

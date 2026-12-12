@@ -157,12 +157,14 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         ],
         "/docs/forest-geomap/layers": [
           "components/GeoMapLayerControl",
+          "components/GeoMapLayers",
           "components/GeoMapLoadingIndicator",
           "components/GeoMapRasterLayer",
           "components/GeoMapVectorLayer",
           "components/GeoMapWmsLayer",
           "components/GeoMapWmtsLayer",
           "hooks/useGeoMapLayer",
+          "utils/geoMapLayerUrl",
         ],
         "/docs/forest-geomap/offline": [
           "components/GeoMapDownloadControl",

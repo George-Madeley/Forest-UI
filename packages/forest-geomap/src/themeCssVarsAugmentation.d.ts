@@ -10,6 +10,7 @@ import type {} from "./components/GeoMapFitBoundsControl/geoMapFitBoundsControlO
 import type {} from "./components/GeoMapFocusControl/geoMapFocusControlOverrides";
 import type {} from "./components/GeoMapHandle/geoMapHandleOverrides";
 import type {} from "./components/GeoMapLayerControl/geoMapLayerControlOverrides";
+import type {} from "./components/GeoMapLayers/geoMapLayersOverrides";
 import type {} from "./components/GeoMapLoadingIndicator/geoMapLoadingIndicatorOverrides";
 import type {} from "./components/GeoMapOfflineList/geoMapOfflineListOverrides";
 import type {} from "./components/GeoMapPolygon/geoMapPolygonOverrides";

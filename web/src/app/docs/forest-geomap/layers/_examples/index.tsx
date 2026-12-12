@@ -13,3 +13,6 @@ export const ServicesExample = dynamic(
 export const VectorExample = dynamic(() => import("./GeoMapLayers-vector"), {
   ssr: false,
 });
+export const UrlsExample = dynamic(() => import("./GeoMapLayers-urls"), {
+  ssr: false,
+});
