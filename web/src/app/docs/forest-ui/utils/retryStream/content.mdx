@@ -11,7 +11,7 @@ aborted. When it fails, it is opened again after a delay. It is what keeps
 ### Usage
 
 ```ts
-import { retryStream } from "@forest/ui";
+import { exponentialBackoff, retryStream } from "@forest/ui";
 
 const controller = new AbortController();
 
@@ -20,7 +20,7 @@ void retryStream({
   signal: controller.signal,
   onItem: (alert) => console.log(alert.message),
   onStatus: (status, error, attempt) => console.log(status, attempt, error),
-  retryDelay: (attempt) => Math.min(1000 * 2 ** (attempt - 1), 30_000),
+  retryDelay: exponentialBackoff({ initial: 1000 }),
 });
 
 // Later: stops the stream and any pending retry
