@@ -4,6 +4,7 @@ import { NavigationItemExt } from "~/types/global";
 
 import { classesNavItem } from "./classes/item";
 import { collectionsNavItem } from "./collections/item";
+import { createTauriBridgeNavItem } from "./createTauriBridge/item";
 import { filesNavItem } from "./files/item";
 import UtilsIllustration from "./illustration";
 import { isHtmlNavItem } from "./isHtml/item";
@@ -26,6 +27,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
   children: [
     classesNavItem,
     collectionsNavItem,
+    createTauriBridgeNavItem,
     filesNavItem,
     isHtmlNavItem,
     retryAsyncNavItem,

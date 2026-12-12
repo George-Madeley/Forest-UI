@@ -1,6 +1,8 @@
 export * from "./classes";
 export * from "./collections";
 export * from "./coordinates";
+export { default as createTauriBridge } from "./createTauriBridge";
+export * from "./createTauriBridge";
 export * from "./files";
 export { default as isHtml } from "./isHtml";
 export * from "./isHtml";

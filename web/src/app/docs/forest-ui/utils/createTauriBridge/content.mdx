@@ -1,0 +1,51 @@
+import SeeMore from "~/components/SeeMore";
+
+# Tauri Bridge
+
+`createTauriBridge()` gives a [Tauri](https://tauri.app) app's frontend typed calls to its Rust commands. Outside Tauri,
+e.g. in a plain browser during development, or when a command throws, each call resolves a fallback you choose per
+command instead.
+
+## API
+
+### Usage
+
+Describe the commands with their `args`, if they take any, and their `result`. Forest-UI doesn't depend on
+`@tauri-apps/api`: pass its `invoke` and `isTauri`.
+
+```ts
+import { createTauriBridge } from "@forest/ui/utils/createTauriBridge";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+
+interface Commands {
+  usb_connected: { result: boolean };
+  web_gui_ready: { args: { ip: string }; result: boolean };
+  find_device: { result: string | null };
+}
+
+export const tauri = createTauriBridge<Commands>({
+  invoke,
+  isTauri,
+  fallbacks: { usb_connected: true, web_gui_ready: true },
+  onError: (command, error) => console.error(command, error),
+});
+
+await tauri.call("usb_connected"); // true outside Tauri
+await tauri.call("web_gui_ready", { ip }); // args are required, and typed
+await tauri.call("find_device"); // no fallback: rejects outside Tauri
+```
+
+| Option      | Type                          | Default | Description                                                                                    |
+| ----------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
+| `invoke`    | `(command, args?) => Promise` |         | Calls a Rust command: `invoke` from `@tauri-apps/api/core`                                     |
+| `isTauri`   | `() => boolean`               |         | Whether the page runs inside Tauri: `isTauri` from `@tauri-apps/api/core`                      |
+| `fallbacks` | `{ [command]?: result }`      | `{}`    | What each command resolves outside Tauri or when it throws; a command left out rejects instead |
+| `onError`   | `(command, error) => void`    |         | Called when a command throws, before its fallback is returned or the error is rethrown         |
+
+`tauri.call(command, args)` takes the command's `args` only when its type has them, and lets you leave them out when
+they are optional (`args?: { ... }`). `tauri.available` reads `isTauri()`.
+
+Fallbacks are optional so that a command whose result matters, such as one that writes, can fail loudly; give one to
+every command the app should be able to run without the backend.
+
+<SeeMore href="/docs/forest-ui/utils/createTauriBridge" />
