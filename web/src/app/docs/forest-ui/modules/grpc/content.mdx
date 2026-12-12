@@ -165,14 +165,22 @@ props allowing you to overwrite the default values provided and fully use the `u
 
 From the `grpcQueries` expansion.
 
-`useGrpcQuery` is very similar to the `useGrpcMutation` hook but instead of he request eing wrapped around TanStack Queries
-`useMutation` hook, it is instead wrapped around TanStack Queries `useQuery` hook. This means that you can call your
-specified gRPC method when the component mounts. However, the `useQuery` does not allow you to pass in request
-arguments, therefore, `useGrpcQuery` limits what RPC methods you can call. **You may only call RPC methods that use
-`Empty` as their request message type.**
+`useGrpcQuery` is very similar to the `useGrpcMutation` hook, but it wraps TanStack Query's `useQuery` hook instead of
+`useMutation`, so it calls the gRPC method when the component mounts and caches the response. It calls any unary
+method. Pass the request message as `request` in the options; it is required unless the method's request is `Empty`:
 
-Just like with `useGrpcMutation`, `useGrpcQuery` provides a second optional options object that extends the `useQuery` args and
-the `GrpcProvider` props.
+```tsx
+const { data: status } = useGrpcQuery("GetStatus");
+const { data: device } = useGrpcQuery("GetDevice", {
+  request: { id: deviceId },
+});
+```
+
+The query key is the method name, then the request's contents (as a string, so 64-bit `bigint` fields work), then any
+`queryKey` you pass. A new request with different contents is a different query, so the hook fetches again when it
+changes, and `queryClient.invalidateQueries({ queryKey: ["GetDevice"] })` invalidates every request to the method.
+
+Just like with `useGrpcMutation`, `useGrpcQuery`'s options extend the `useQuery` args and the `GrpcProvider` props.
 
 <Alert severity="info" title="useQuery API">
   To learn more about the `useQuery` API from TanStack Query, please use the

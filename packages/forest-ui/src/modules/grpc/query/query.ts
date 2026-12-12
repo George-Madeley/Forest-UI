@@ -20,6 +20,7 @@ import type {
   MethodResponseOut,
 } from "nice-grpc-web/lib/utils/methodTypes.js";
 
+import { stableKey } from "../../../hooks/useStableValue";
 import { ExplicitOmit } from "../../../types/utility";
 import { mergeDefined } from "../../../utils/collections";
 import {
@@ -83,6 +84,30 @@ export interface UseGrpcQueryOptions<
    */
   onError: (error: unknown) => void;
 }
+
+/**
+ * The request option of `useGrpcQuery`: optional for methods whose request
+ * is empty, and required for the others.
+ */
+export type GrpcQueryRequest<
+  Service extends ServiceDefinition,
+  Method extends keyof Service,
+> =
+  Method extends EmptyServiceMethods<Service>
+    ? {
+        /**
+         * The request message. The method's request is empty, so it can be left
+         * out.
+         */
+        request?: MethodRequestIn<Service[Method]>;
+      }
+    : {
+        /**
+         * The request message. Its contents are part of the query key, so the
+         * query refetches when they change.
+         */
+        request: MethodRequestIn<Service[Method]>;
+      };
 
 /**
  * Builds the TanStack Query hooks for a service.
@@ -172,22 +197,44 @@ function createQueryHooks<
   /**
    * gRPC Query hook to make gRPC on component mount.
    *
-   * @note Only allows requests to RPCs where the request type is Empty
+   * Methods whose request is empty need no `request`; any other unary method
+   * takes it in the options. The query key is `[methodName]`, then the
+   * request's contents when one is given, then `options.queryKey`.
+   *
    * @param methodName - The name of the RPC to create the query for
-   * @param options - Options to pass to the query
+   * @param args - Options to pass to the query, with `request` for methods
+   * whose request isn't empty
    * @returns An instance of the `useQuery` hook designed to call the
    * specified RPC method via the gRPC Web Proxy
+   *
+   * @example
+   * const { data: device } = useGrpcQuery("GetDevice", { request: { id } });
    */
   function useGrpcQuery<
-    Method extends Extract<
-      UnaryServiceMethods<Service>,
-      EmptyServiceMethods<Service>
-    >,
+    Method extends UnaryServiceMethods<Service>,
     Response extends MethodResponseOut<Service[Method]>,
   >(
     methodName: Method,
-    options?: Partial<UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>>
+    ...args: Method extends EmptyServiceMethods<Service>
+      ? [
+          options?: Partial<
+            UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>
+          > &
+            GrpcQueryRequest<Service, Method>,
+        ]
+      : [
+          options: Partial<
+            UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>
+          > &
+            GrpcQueryRequest<Service, Method>,
+        ]
   ) {
+    /** The options, which hold the request when one is needed. */
+    const options:
+      | (Partial<UseGrpcQueryOptions<Service, UseGrpcMetadata, Response>> & {
+          request?: MethodRequestIn<Service[Method]>;
+        })
+      | undefined = args[0];
     /** The nearest provider value. */
     const context = useGrpcContext("useGrpcQuery");
     /** The client created by the provider. */
@@ -200,14 +247,21 @@ function createQueryHooks<
       metadata: defaultMetadata,
       onSuccess,
       onError,
+      request,
       ...useQueryOptions
     } = mergeDefined({ metadata: context.metadata }, options ?? {});
 
     return useQuery({
       ...useQueryOptions,
-      queryKey: [methodName, ...(useQueryOptions.queryKey ?? [])],
+      queryKey: [
+        methodName,
+        // A string, as query keys can't hash the bigints of 64-bit fields.
+        ...(request === undefined ? [] : [stableKey(request)]),
+        ...(useQueryOptions.queryKey ?? []),
+      ],
       /**
-       * Calls the RPC with an empty request, notifying `onSuccess`/`onError`.
+       * Calls the RPC with the request, or an empty one, notifying
+       * `onSuccess`/`onError`.
        *
        * @returns The response message.
        */
@@ -221,9 +275,9 @@ function createQueryHooks<
           const metadata = new Metadata({
             ...defaultMetadata,
           } as Record<string, string>);
-          /** The response message to the empty request. */
+          /** The response message to the request. */
           const response = (await method(
-            {} as MethodRequestIn<
+            (request ?? {}) as MethodRequestIn<
               NormalizedServiceDefinition<Service>[keyof NormalizedServiceDefinition<Service>]
             >,
             { metadata }
@@ -262,8 +316,8 @@ declare module "../factory" {
 
 /**
  * Adds the TanStack Query hooks to `createGrpc`: `useGrpcMutation`, which calls a
- * unary method as a mutation, and `useGrpcQuery`, which calls a method with an
- * empty request as a query. Needs `@tanstack/react-query` and a
+ * unary method as a mutation, and `useGrpcQuery`, which calls a unary method as a
+ * query. Needs `@tanstack/react-query` and a
  * `QueryClientProvider`.
  *
  * @example
