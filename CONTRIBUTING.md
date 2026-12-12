@@ -73,7 +73,7 @@ there is no separate generate step.
 - One React component per file. A component's styled parts (`styled(...)`) can sit in its file; any other component,
   however small, gets its own file. Tests and docs examples are exempt.
 - Every script lives in its own folder with an `index.ts`, next to its tests, and is exported from its category's
-  `index.ts` (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`).
+  `index.ts` (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`, and `testing` in `@forest/ui`).
 - A component follows the MUI pattern: `Component.tsx`, `index.ts`, `componentClasses.ts` and
   `componentOverrides.d.ts`. It reads its theme props with `useThemeProps` under its `Atl<Name>` name, and lists the
   same slots in its classes interface, its `generateUtilityClasses` array and `ComponentNameToClassKey`.
@@ -149,7 +149,8 @@ The same scripts exist for `@forest/geomap`.
 - **Unit tests** sit next to the file they test, as `Name.test.ts(x)`.
 - **Integration tests** live in the library's `tests/` folder (e.g. `packages/forest-ui/tests/`) and import only from
   `../src`, as a consumer of the library would.
-- **Helpers** live in the library's `tests/utils/`, outside `src`, because every file in `src` is a build entry. Use
+- **Helpers** live in the library's `tests/utils/`, outside `src`, because every file in `src` is a build entry. The
+  exception is `@forest/ui`'s `src/testing/`, helpers published for apps' tests, which `tests/utils/render.tsx` wraps. Use
   `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In
   `@forest/geomap`, `renderMap` renders inside a `GeoMap`.
 - **Accessibility**: every component's test calls `expectNoA11yViolations` for each state that renders different

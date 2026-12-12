@@ -100,7 +100,8 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
   `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.
-- Every category of both libraries (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`) has a
+- Every category of both libraries (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`, and
+  `testing` in `@forest/ui`) has a
   `./<category>/*` export to `*/index`, so a deep import such as `@forest/ui/utils/coordinates` survives the move into a
   folder, and every script is already in its own folder. `*` can span folders: the `AppProvider` adapters each have a
   folder under `providers/AppProvider/`, so `@forest/ui/providers/AppProvider/NextAppProvider` resolves. A new category
@@ -117,8 +118,9 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
   under `../src`, matching the consumer's deep import. Use them for
   behaviour that spans several units, such as a provider with its hooks and components.
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
-  `setup.ts` loads jest-dom and stubs `matchMedia` and `ResizeObserver`; `render.tsx` has
-  `renderWithProviders` (MUI theme and a stub router) and `createTestRouter`. `axe.ts` (in both libraries) has
+  `setup.ts` loads jest-dom and stubs `matchMedia` and `ResizeObserver`; `render.tsx` wraps
+  `renderWithProviders` (MUI theme and a stub router) and `createTestRouter` from `src/testing/`, the published
+  helpers for consumers' tests, which need the optional `@testing-library/react` peer and stay out of the barrel. `axe.ts` (in both libraries) has
   `expectNoA11yViolations`, which runs axe (`vitest-axe`) over the whole body, portals included, without the rules
   jsdom can't evaluate (`color-contrast`) or an isolated render can't meet (landmarks, page heading).
 - GeoMap's `setup.ts` also loads `fake-indexeddb` for the offline tile store, and stubs `createSVGRect` so Leaflet draws

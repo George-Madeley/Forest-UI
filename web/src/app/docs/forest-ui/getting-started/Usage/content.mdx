@@ -53,23 +53,24 @@ Forest-UI doesn't change built-in objects. Its string, number and object helpers
 Modules that need an optional peer dependency are not exported from `@forest/ui`. Import them from their own path, and
 install the package they need:
 
-| Import from                             | Needs                                                               |
-| --------------------------------------- | ------------------------------------------------------------------- |
-| `@forest/ui/components/AwesomeIcon`     | `@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome` |
-| `@forest/ui/components/InfoLabel`       | `notistack`                                                         |
-| `@forest/ui/components/NotiAlert`       | `notistack`                                                         |
-| `@forest/ui/components/PasswordField`   | `zxcvbn`                                                            |
-| `@forest/ui/components/PhoneField`      | `react-international-phone`                                         |
-| `@forest/ui/contexts/blockerContext`    | `react-router`                                                      |
-| `@forest/ui/contexts/notiContext`       | `notistack`                                                         |
-| `@forest/ui/hooks/useBlocker`           | `react-router`                                                      |
-| `@forest/ui/hooks/useNoti`              | `notistack`                                                         |
-| `@forest/ui/modules/grpc`               | `nice-grpc-web, nice-grpc-common, @tanstack/react-query`            |
-| `@forest/ui/providers/BlockerProvider`  | `react-router`                                                      |
-| `@forest/ui/providers/DownloadProvider` | `react-router`                                                      |
-| `@forest/ui/providers/NotiProvider`     | `notistack`                                                         |
-| `@forest/ui/styles/fonts`               | `@fontsource/roboto`                                                |
-| `@forest/ui/utils/zod`                  | `zod`                                                               |
+| Import from                              | Needs                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| `@forest/ui/components/AwesomeIcon`      | `@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome` |
+| `@forest/ui/components/InfoLabel`        | `notistack`                                                         |
+| `@forest/ui/components/NotiAlert`        | `notistack`                                                         |
+| `@forest/ui/components/PasswordField`    | `zxcvbn`                                                            |
+| `@forest/ui/components/PhoneField`       | `react-international-phone`                                         |
+| `@forest/ui/contexts/blockerContext`     | `react-router`                                                      |
+| `@forest/ui/contexts/notiContext`        | `notistack`                                                         |
+| `@forest/ui/hooks/useBlocker`            | `react-router`                                                      |
+| `@forest/ui/hooks/useNoti`               | `notistack`                                                         |
+| `@forest/ui/modules/grpc`                | `nice-grpc-web, nice-grpc-common, @tanstack/react-query`            |
+| `@forest/ui/providers/BlockerProvider`   | `react-router`                                                      |
+| `@forest/ui/providers/DownloadProvider`  | `react-router`                                                      |
+| `@forest/ui/providers/NotiProvider`      | `notistack`                                                         |
+| `@forest/ui/styles/fonts`                | `@fontsource/roboto`                                                |
+| `@forest/ui/testing/renderWithProviders` | `@testing-library/react`                                            |
+| `@forest/ui/utils/zod`                   | `zod`                                                               |
 
 Direct imports are recommended for everything else too, i.e.:
 

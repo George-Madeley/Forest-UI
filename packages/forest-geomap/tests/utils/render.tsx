@@ -1,6 +1,8 @@
-import { createTheme, Theme, ThemeProvider } from "@mui/material/styles";
-import { render, RenderOptions } from "@testing-library/react";
-import { PropsWithChildren, ReactElement, ReactNode, useEffect } from "react";
+import {
+  renderWithProviders,
+  RenderWithProvidersOptions,
+} from "@forest/ui/testing/renderWithProviders";
+import { ReactNode, useEffect } from "react";
 
 import GeoMap, { GeoMapProps } from "../../src/components/GeoMap";
 import { GeoMapContextValue } from "../../src/contexts/geoMapContext";
@@ -8,42 +10,7 @@ import useGeoMap from "../../src/hooks/useGeoMap";
 
 export * from "@testing-library/react";
 export { default as userEvent } from "@testing-library/user-event";
-
-/** Options for {@link renderWithProviders}. */
-export interface RenderWithProvidersOptions extends Omit<
-  RenderOptions,
-  "wrapper"
-> {
-  /** Theme to render in; the default MUI theme otherwise. */
-  theme?: Theme;
-}
-
-/**
- * Renders `ui` inside an MUI theme.
- *
- * @param ui - The element to render.
- * @param options - {@link RenderWithProvidersOptions}
- * @returns The Testing Library render result.
- */
-export function renderWithProviders(
-  ui: ReactElement,
-  options: RenderWithProvidersOptions = {}
-) {
-  /** The theme, and the options passed through to `render`. */
-  const { theme = createTheme(), ...renderOptions } = options;
-
-  /**
-   * Wraps the rendered tree in the theme.
-   *
-   * @param props - The children to wrap.
-   * @returns The wrapped children.
-   */
-  function Wrapper(props: PropsWithChildren) {
-    return <ThemeProvider theme={theme}>{props.children}</ThemeProvider>;
-  }
-
-  return render(ui, { wrapper: Wrapper, ...renderOptions });
-}
+export { renderWithProviders };
 
 /** Options for {@link renderMap}. */
 export interface RenderMapOptions extends RenderWithProvidersOptions {

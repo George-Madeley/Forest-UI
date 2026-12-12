@@ -1,0 +1,56 @@
+import SeeMore from "~/components/SeeMore";
+
+# Render With Providers
+
+`renderWithProviders()` renders a component with [Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+inside an MUI theme and a stub router, the providers Forest-UI's components such as `Link` and `AuthGuard` need. It is the
+helper Forest-UI's own tests use, and works with any test runner, e.g. Vitest or Jest.
+
+## API
+
+### Install
+
+It needs the optional peer `@testing-library/react`, so it isn't exported from `@forest/ui`. Install it, and import the
+helper from its own path:
+
+```bash
+yarn add -D @testing-library/react @testing-library/dom
+```
+
+```ts
+import { renderWithProviders } from "@forest/ui/testing/renderWithProviders";
+```
+
+### Usage
+
+```tsx
+import Link from "@forest/ui/components/Link";
+import { renderWithProviders } from "@forest/ui/testing/renderWithProviders";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+
+it("navigates to the devices", async () => {
+  const navigate = vi.fn();
+  renderWithProviders(<Link href="/devices">Devices</Link>, {
+    router: { pathname: "/", navigate },
+  });
+
+  await userEvent.click(screen.getByRole("link", { name: "Devices" }));
+
+  expect(navigate).toHaveBeenCalledWith("/devices", expect.anything());
+});
+```
+
+It takes the options of Testing Library's `render`, plus:
+
+| Option    | Type                               | Default         | Description                                                                           |
+| --------- | ---------------------------------- | --------------- | ------------------------------------------------------------------------------------- |
+| `router`  | `Partial<Router>`                  | Router at `/`   | Fields to replace on the stub router; its `navigate` does nothing unless you pass one |
+| `theme`   | `Theme`                            | `createTheme()` | The MUI theme to render in                                                            |
+| `wrapper` | `ComponentType<PropsWithChildren>` |                 | The app's own providers, rendered inside the theme and the router                     |
+
+`createTestRouter(overrides)` returns the same stub router, for components that take a router directly, such as
+`RouterProvider`.
+
+<SeeMore href="/docs/forest-ui/utils/renderWithProviders" />

@@ -30,7 +30,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
 - Import from the most specific path, e.g. `@forest/ui/components/Account` or `@forest/ui/hooks/useToggle`, not from
   `@forest/ui`. Category paths (`@forest/ui/hooks`, `@forest/ui/utils`, `@forest/ui/styles`, `@forest/ui/contexts`,
-  `@forest/ui/providers`) also work.
+  `@forest/ui/providers`, `@forest/ui/testing`) also work.
 - Modules that need an optional peer dependency are only exported from their own path, and the project must
   install that peer:
 
@@ -42,6 +42,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   | `@forest/ui/components/PhoneField`                                                                                  | `react-international-phone`                                           |
   | `@forest/ui/contexts/blockerContext`, `hooks/useBlocker`, `providers/BlockerProvider`, `providers/DownloadProvider` | `react-router`                                                        |
   | `@forest/ui/modules/grpc`                                                                                           | `nice-grpc-web`, `nice-grpc-common`, `@tanstack/react-query`          |
+  | `@forest/ui/testing/renderWithProviders`                                                                            | `@testing-library/react`                                              |
 
 - Required peers: `react`, `react-dom`, `@mui/material`, `@mui/icons-material`, `@emotion/react`,
   `@emotion/styled`, `@emotion/cache`. Check the versions in the `peerDependencies` of `@forest/ui`'s `package.json` (`packages/forest-ui/` in the

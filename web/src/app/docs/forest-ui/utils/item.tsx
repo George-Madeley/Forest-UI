@@ -11,6 +11,7 @@ import { navigationNavItem } from "./navigation/item";
 import { networkNavItem } from "./network/item";
 import { numbersNavItem } from "./numbers/item";
 import { randomNavItem } from "./random/item";
+import { renderWithProvidersNavItem } from "./renderWithProviders/item";
 import { resultNavItem } from "./result/item";
 import { retryAsyncNavItem } from "./retryAsync/item";
 import { retryStreamNavItem } from "./retryStream/item";
@@ -33,6 +34,7 @@ export const utilsNavItem: NavigationItemExt<Route> = {
     networkNavItem,
     numbersNavItem,
     randomNavItem,
+    renderWithProvidersNavItem,
     resultNavItem,
     stringsNavItem,
     zodNavItem,

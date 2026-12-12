@@ -125,6 +125,9 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-ui/styles/thinScrollbar": ["styles/getThinScrollbar"],
         "/docs/forest-ui/styles/visuallyHidden": ["styles/visuallyHidden"],
         "/docs/forest-ui/utils/navigation": ["types/navigation"],
+        "/docs/forest-ui/utils/renderWithProviders": [
+          "testing/renderWithProviders",
+        ],
       },
     },
     {

@@ -179,6 +179,26 @@
         "default": "./dist/cjs/styles/*/index.cjs"
       }
     },
+    "./testing": {
+      "import": {
+        "types": "./dist/esm/testing/index.d.mts",
+        "default": "./dist/esm/testing/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/testing/index.d.cts",
+        "default": "./dist/cjs/testing/index.cjs"
+      }
+    },
+    "./testing/*": {
+      "import": {
+        "types": "./dist/esm/testing/*/index.d.mts",
+        "default": "./dist/esm/testing/*/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/testing/*/index.d.cts",
+        "default": "./dist/cjs/testing/*/index.cjs"
+      }
+    },
     "./utils": {
       "import": {
         "types": "./dist/esm/utils/index.d.mts",
@@ -239,6 +259,7 @@
     "@mui/material": "^9.4.0",
     "@tanstack/react-query": "^5.90.6",
     "@tanstack/react-router": "*",
+    "@testing-library/react": "^16.3.3",
     "next": "^15.5.15 || ^16.0.0",
     "nice-grpc-common": "^2.0.2",
     "nice-grpc-web": "^3.3.8",
@@ -264,6 +285,9 @@
       "optional": true
     },
     "@tanstack/react-router": {
+      "optional": true
+    },
+    "@testing-library/react": {
       "optional": true
     },
     "next": {
