@@ -158,6 +158,16 @@ describe("PhoneField", () => {
     ).not.toBeNull();
   });
 
+  it("sizes the flag itself, without the library's stylesheet", () => {
+    renderControlled("", { defaultCountry: "gb" });
+
+    /** The selected country's flag. */
+    const flag = document.querySelector(
+      `.${phoneFieldClasses.adornment} .${phoneFieldClasses.flag}`
+    );
+    expect(flag).toHaveStyle({ width: "24px", height: "24px" });
+  });
+
   it("loads flags from src when given", () => {
     renderControlled("", { defaultCountry: "gb", src: "/flags" });
 

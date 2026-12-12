@@ -29,6 +29,10 @@ export interface PhoneFieldClasses {
    */
   countryOption: string;
   /**
+   * A country's flag, in the selector and in each option.
+   */
+  flag: string;
+  /**
    * Applied to the root of the `PhoneField` component if the `disabled`
    * prop is set.
    */
@@ -59,6 +63,7 @@ const phoneFieldClasses: PhoneFieldClasses = generateUtilityClasses(
     "adornment",
     "countrySelect",
     "countryOption",
+    "flag",
     "disabled",
   ] satisfies PhoneFieldClassKey[]
 );

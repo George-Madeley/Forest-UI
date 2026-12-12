@@ -17,6 +17,7 @@ describe("phoneFieldClasses", () => {
       adornment: "ForestPhoneField-adornment",
       countrySelect: "ForestPhoneField-countrySelect",
       countryOption: "ForestPhoneField-countryOption",
+      flag: "ForestPhoneField-flag",
       disabled: "Mui-disabled",
     });
   });

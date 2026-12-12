@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * To render this component correctly, you will need to import or link to the
- * following css file:
- * import "react-international-phone/style.css";
- */
-
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
@@ -131,6 +125,20 @@ const PhoneFieldCountryOption = styled(MenuItem, {
 })({});
 
 /**
+ * A country's flag. Sized here, so the field needs no stylesheet from
+ * `react-international-phone`.
+ */
+const PhoneFieldFlag = styled(FlagImage, {
+  name: phoneFieldName,
+  slot: "flag",
+})({
+  display: "flex",
+  width: 24,
+  height: 24,
+  boxSizing: "border-box",
+});
+
+/**
  * Phone number field component. Wraps `react-international-phone`'s
  * `usePhoneInput` hook with a themed MUI `TextField` and country dial-code
  * `Select` adornment.
@@ -238,10 +246,10 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
      * @returns The flag image element for `value`.
      */
     const handleRender = (value: CountryIso2 | undefined) => (
-      <FlagImage
+      <PhoneFieldFlag
+        className={classes.flag}
         iso2={value}
         src={src ? `${src}/${country.iso2}.svg` : undefined}
-        style={{ display: "flex", width: "25px" }}
       />
     );
 
@@ -290,12 +298,13 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
                         key={optionCountry.iso2}
                         value={optionCountry.iso2}
                       >
-                        <FlagImage
+                        <PhoneFieldFlag
+                          className={classes.flag}
                           iso2={optionCountry.iso2}
                           src={
                             src ? `${src}/${optionCountry.iso2}.svg` : undefined
                           }
-                          style={{ marginRight: "8px", width: "25px" }}
+                          sx={{ mr: 1 }}
                         />
                         <Typography sx={{ mr: "8px" }}>
                           {optionCountry.name}
