@@ -7,7 +7,7 @@ import PlateButtonIllustration from "./illustration";
 
 export const plateButtonNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/PlateButton",
-  title: "PlateButton",
+  title: "Plate Button",
   description: "An enlarged button with a mesh background and icon",
   icon: <GamepadIcon />,
   illustration: PlateButtonIllustration,

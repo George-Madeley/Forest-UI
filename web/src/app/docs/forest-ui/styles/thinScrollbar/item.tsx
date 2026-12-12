@@ -7,7 +7,7 @@ import ThinScrollbarIllustration from "./illustration";
 
 export const thinScrollbarNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/styles/thinScrollbar",
-  title: "Thin scrollbar",
+  title: "Thin Scrollbar",
   description: "Thin scrollbars in the theme's colours",
   icon: <SwapVertIcon />,
   illustration: ThinScrollbarIllustration,

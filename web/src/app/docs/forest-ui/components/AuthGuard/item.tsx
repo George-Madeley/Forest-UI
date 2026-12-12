@@ -7,7 +7,7 @@ import AuthGuardIllustration from "./illustration";
 
 export const authGuardNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/AuthGuard",
-  title: "AuthGuard",
+  title: "Auth Guard",
   description:
     "Shows pages only to signed-in users, sending the others to sign in and back.",
   icon: <LockIcon />,

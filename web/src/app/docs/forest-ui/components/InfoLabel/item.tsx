@@ -7,7 +7,7 @@ import InfoLabelIllustration from "./illustration";
 
 export const infoLabelNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/InfoLabel",
-  title: "InfoLabel",
+  title: "Info Label",
   description:
     "InfoLabel allows the user to wrap any component with an accommodating info button and an optional label.",
   icon: <InfoIcon />,

@@ -7,7 +7,7 @@ import MacAddressFieldIllustration from "./illustration";
 
 export const macAddressFieldNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/fields/MacAddressField",
-  title: "MacAddressField",
+  title: "MAC Address Field",
   description:
     "A TextField for a MAC address that formats it as the user types, with built-in validation",
   icon: <SettingsEthernetIcon />,

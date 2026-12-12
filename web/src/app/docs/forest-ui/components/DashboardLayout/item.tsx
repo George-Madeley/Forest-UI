@@ -7,7 +7,7 @@ import DashboardLayoutIllustration from "./illustration";
 
 export const dashboardLayoutNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/DashboardLayout",
-  title: "DashboardLayout",
+  title: "Dashboard Layout",
   description:
     "A dashboard layout with navigational sidebars for your application",
   icon: <DashboardIcon />,

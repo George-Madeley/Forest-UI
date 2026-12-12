@@ -7,7 +7,7 @@ import ToggleFormIllustration from "./illustration";
 
 export const toggleFormNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/ToggleForm",
-  title: "ToggleForm",
+  title: "Toggle Form",
   description: "A collapsible stack of components that can be controlled",
   icon: <ToggleOnIcon />,
   illustration: ToggleFormIllustration,

@@ -7,7 +7,7 @@ import ConfirmDialogIllustration from "./illustration";
 
 export const confirmDialogNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/dialogs/ConfirmDialog",
-  title: "ConfirmDialog",
+  title: "Confirm Dialog",
   description: "Ask the user to confirm or cancel an action.",
   icon: <ThumbsUpDownIcon />,
   illustration: ConfirmDialogIllustration,

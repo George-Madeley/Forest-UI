@@ -7,7 +7,7 @@ import EditorDialogIllustration from "./illustration";
 
 export const editorDialogNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/dialogs/EditorDialog",
-  title: "EditorDialog",
+  title: "Editor Dialog",
   description:
     "Edit longer text, such as configuration files, in a tall monospace editor.",
   icon: <EditNoteIcon />,

@@ -7,7 +7,7 @@ import PromptDialogIllustration from "./illustration";
 
 export const promptDialogNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/dialogs/PromptDialog",
-  title: "PromptDialog",
+  title: "Prompt Dialog",
   description: "Ask the user for a line of text.",
   icon: <KeyboardIcon />,
   illustration: PromptDialogIllustration,

@@ -7,7 +7,7 @@ import ProgressDialogIllustration from "./illustration";
 
 export const progressDialogNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/dialogs/ProgressDialog",
-  title: "ProgressDialog",
+  title: "Progress Dialog",
   description:
     "Run a task in a dialog that shows its progress, with an optional Cancel.",
   icon: <HourglassBottomIcon />,

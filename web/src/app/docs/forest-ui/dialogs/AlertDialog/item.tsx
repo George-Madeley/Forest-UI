@@ -7,7 +7,7 @@ import AlertDialogIllustration from "./illustration";
 
 export const alertDialogNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/dialogs/AlertDialog",
-  title: "AlertDialog",
+  title: "Alert Dialog",
   description: "Show a message the user acknowledges with OK.",
   icon: <AnnouncementIcon />,
   illustration: AlertDialogIllustration,

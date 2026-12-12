@@ -7,7 +7,7 @@ import RemoteIconIllustration from "./illustration";
 
 export const remoteIconNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/components/RemoteIcon",
-  title: "RemoteIcon",
+  title: "Remote Icon",
   description:
     "RemoteIcon fetches an SVG from a URL and renders its paths as a Material UI icon.",
   icon: <CloudDownloadIcon />,
