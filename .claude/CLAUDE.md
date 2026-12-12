@@ -99,6 +99,8 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 - Every component file (a PascalCase `.tsx` under `src/components`) has a `.test.tsx` next to it that calls
   `expectNoA11yViolations` for each state that renders different markup; `tests/accessibility.test.ts` fails when one
   doesn't. Fix a violation in the component, not by excluding the rule.
+- `src/themeCssVarsAugmentation.d.ts` imports every component's `*Overrides.d.ts`; `tests/themeAugmentation.test.ts`
+  fails when one is missing.
 - Integration tests live in `packages/forest-ui/tests/` and import only from `../src`, as a consumer would. Modules left
   out of the barrel because they need an optional peer (e.g. `NotiProvider`, `useNoti`) are imported by their path
   under `../src`, matching the consumer's deep import. Use them for

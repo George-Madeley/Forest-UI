@@ -64,6 +64,8 @@ there is no separate generate step.
 - A component follows the MUI pattern: `Component.tsx`, `index.ts`, `componentClasses.ts` and
   `componentOverrides.d.ts`. It reads its theme props with `useThemeProps` under its `Atl<Name>` name, and lists the
   same slots in its classes interface, its `generateUtilityClasses` array and `ComponentNameToClassKey`.
+  `src/themeCssVarsAugmentation.d.ts` imports every `*Overrides.d.ts`; `tests/themeAugmentation.test.ts` fails when
+  one is missing.
 - Contexts are created in `contexts/`, the hooks that read them live in `hooks/`, and their providers in `providers/`.
 
 ### Libraries

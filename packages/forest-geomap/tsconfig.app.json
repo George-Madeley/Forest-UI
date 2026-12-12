@@ -1,6 +1,11 @@
 {
   "include": ["src", "tests"],
-  "exclude": ["dist", "scripts", "tests/accessibility.test.ts"],
+  "exclude": [
+    "dist",
+    "scripts",
+    "tests/accessibility.test.ts",
+    "tests/themeAugmentation.test.ts"
+  ],
   "compilerOptions": {
     "target": "ES2023",
     "useDefineForClassFields": true,

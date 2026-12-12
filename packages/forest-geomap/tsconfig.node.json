@@ -3,6 +3,7 @@
   "include": [
     "scripts",
     "tests/accessibility.test.ts",
+    "tests/themeAugmentation.test.ts",
     "vite.config.ts",
     "vitest.config.ts"
   ],
