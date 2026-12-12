@@ -30,6 +30,12 @@ export interface DocsLibraryNavigation {
    */
   navigation: LayoutNavigation<DocsRoute>;
   /**
+   * The sidebar's pages with each section flattened by
+   * {@link toHeaderSection} back in place as its pages' parent, so page
+   * breadcrumbs start at the section (e.g. Components > Account).
+   */
+  breadcrumbNavigation: LayoutNavigation<DocsRoute>;
+  /**
    * Previous and next page of each route.
    */
   flatNavigation: RouteNavigationMap<DocsRoute>;
@@ -46,6 +52,12 @@ export interface DocsLibraryNavigation {
 /** Id of the API group in a library's navigation. */
 const API_NAV_ID = "api";
 
+/** The section each header made by {@link toHeaderSection} stands for. */
+const headerSections = new WeakMap<
+  NavigationItem<DocsRoute>,
+  NavigationPageItem<DocsRoute>
+>();
+
 /**
  * Turns a section's navigation item into a header followed by its pages.
  *
@@ -55,10 +67,32 @@ const API_NAV_ID = "api";
 export function toHeaderSection(
   navItem: NavigationPageItem<DocsRoute>
 ): LayoutNavigation<DocsRoute> {
-  return [
-    { kind: "header", title: getItemTitle(navItem) },
-    ...(navItem.children ?? []),
-  ];
+  /** The section's header. */
+  const header: NavigationItem<DocsRoute> = {
+    kind: "header",
+    title: getItemTitle(navItem),
+  };
+  headerSections.set(header, navItem);
+  return [header, ...(navItem.children ?? [])];
+}
+
+/**
+ * Puts the sections {@link toHeaderSection} flattened back into a navigation
+ * tree: each header becomes its section, with the section's pages under it.
+ *
+ * @param pages - The library's guide pages.
+ * @returns The pages, nested under their sections.
+ */
+function withSections(
+  pages: LayoutNavigation<DocsRoute>
+): LayoutNavigation<DocsRoute> {
+  /** Pages that belong under a section. */
+  const sectionPages = new Set(
+    pages.flatMap((item) => headerSections.get(item)?.children ?? [])
+  );
+  return pages
+    .filter((item) => !sectionPages.has(item))
+    .map((item) => headerSections.get(item) ?? item);
 }
 
 /**
@@ -152,14 +186,19 @@ export function createDocsLibrary(
   pages: LayoutNavigation<DocsRoute>,
   apiLibrary?: ApiLibraryId
 ): DocsLibraryNavigation {
-  const sidebarPages = withoutIllustrations(pages);
-  const navigation: LayoutNavigation<DocsRoute> = apiLibrary
-    ? [...sidebarPages, { kind: "divider" }, apiNavItem(apiLibrary)]
-    : sidebarPages;
+  /** The API group, after the guide pages. */
+  const api: LayoutNavigation<DocsRoute> = apiLibrary
+    ? [{ kind: "divider" }, apiNavItem(apiLibrary)]
+    : [];
+  const navigation = [...withoutIllustrations(pages), ...api];
   const pageSearchOptions = buildPageSearchOptions(pages);
 
   return {
     navigation,
+    breadcrumbNavigation: [
+      ...withoutIllustrations(withSections(pages)),
+      ...api,
+    ],
     flatNavigation: flattenNavigation(navigation),
     searchOptions: [
       ...pageSearchOptions,
