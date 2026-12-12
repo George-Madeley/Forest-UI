@@ -101,10 +101,17 @@ export interface LibraryContext {
 function findFolderCategories(libRoot: string): string[] {
   const { exports = {} } = JSON.parse(
     readFileSync(join(libRoot, "package.json"), "utf-8")
-  ) as { exports?: Record<string, { import?: string }> };
+  ) as {
+    exports?: Record<string, { import?: string | { default?: string } }>;
+  };
   return Object.entries(exports).flatMap(([key, target]) => {
     const category = /^\.\/([^/*]+)\/\*$/.exec(key)?.[1];
-    return category && target.import?.endsWith(`/${category}/*/index.mjs`)
+    /** The ESM file the export maps to, with or without its own types. */
+    const file =
+      typeof target.import === "string"
+        ? target.import
+        : target.import?.default;
+    return category && file?.endsWith(`/${category}/*/index.mjs`)
       ? [category]
       : [];
   });

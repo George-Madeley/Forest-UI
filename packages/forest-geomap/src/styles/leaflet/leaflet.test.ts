@@ -10,7 +10,7 @@ describe("styles/leaflet", () => {
   });
 
   it("is exported and kept as a side effect", () => {
-    expect(packageJson.exports["./styles/*"].import).toBe(
+    expect(packageJson.exports["./styles/*"].import.default).toBe(
       "./dist/esm/styles/*/index.mjs"
     );
     expect(packageJson.sideEffects).toContain("**/styles/leaflet/index.*");
