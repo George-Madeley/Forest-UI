@@ -112,6 +112,8 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-ui/report-cards/ReportCard": ["components/ReportCard"],
         "/docs/forest-ui/styles/dots": ["styles/getDots"],
         "/docs/forest-ui/styles/mesh": ["styles/getMesh"],
+        "/docs/forest-ui/styles/thinScrollbar": ["styles/getThinScrollbar"],
+        "/docs/forest-ui/styles/visuallyHidden": ["styles/visuallyHidden"],
         "/docs/forest-ui/utils/navigation": ["types/navigation"],
       },
     },

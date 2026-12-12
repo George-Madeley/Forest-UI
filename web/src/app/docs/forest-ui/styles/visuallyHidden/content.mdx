@@ -1,0 +1,22 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/VisuallyHidden-usage?example";
+
+# Visually hidden
+
+`visuallyHidden` hides an element from sight while keeping it in the accessibility tree, e.g. a label that only screen
+readers need, such as "(opens in a new tab)" after a link's icon. Unlike `display: none`, screen readers still read the
+element, and it can still take focus.
+
+## API
+
+### Usage
+
+Pass it as the `sx` of the element to hide, or spread it into its styles:
+
+<UsageExample />
+
+To label an icon-only button, an `aria-label` is usually simpler; use `visuallyHidden` for text that belongs in the
+content, or that should also be found by the browser's search.
+
+<SeeMore href="/docs/forest-ui/styles/visuallyHidden" />

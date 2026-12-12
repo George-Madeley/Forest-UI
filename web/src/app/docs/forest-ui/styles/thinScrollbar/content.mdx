@@ -1,0 +1,26 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/ThinScrollbar-usage?example";
+
+# Thin scrollbar
+
+`getThinScrollbar` styles an element's scrollbars thin and in the theme's colours, for panels, lists and drawers where a
+full-width scrollbar takes too much room.
+
+## API
+
+### Usage
+
+Spread it into the `sx` or styles of the element that scrolls. It takes the theme and an optional object of:
+
+- `thumbColor`: the colour of the thumb, a CSS colour or a function that picks one from the theme. It defaults to the
+  theme's secondary text colour at 40% opacity, so it follows light and dark mode.
+- `trackColor`: the colour of the track, `transparent` by default.
+- `size`: the scrollbar's width in pixels, `8` by default. Browsers that support `scrollbar-width` use their own thin
+  size instead.
+
+It sets `scrollbar-width` and `scrollbar-color`, and the `::-webkit-scrollbar` pseudo-elements for browsers without them.
+
+<UsageExample />
+
+<SeeMore href="/docs/forest-ui/styles/thinScrollbar" />
