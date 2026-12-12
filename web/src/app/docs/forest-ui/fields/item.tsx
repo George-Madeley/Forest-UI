@@ -5,6 +5,7 @@ import { NavigationItemExt } from "~/types/global";
 import { coordinateFieldNavItem } from "./CoordinateField/item";
 import FieldsIllustration from "./illustration";
 import { ipAddressFieldNavItem } from "./IpAddressField/item";
+import { macAddressFieldNavItem } from "./MacAddressField/item";
 import { passwordFieldNavItem } from "./PasswordField/item";
 import { phoneFieldNavItem } from "./PhoneField/item";
 import { weekdayPickerNavItem } from "./WeekdayPicker/item";
@@ -18,6 +19,7 @@ export const fieldsNavItem: NavigationItemExt<Route> = {
   children: [
     coordinateFieldNavItem,
     ipAddressFieldNavItem,
+    macAddressFieldNavItem,
     passwordFieldNavItem,
     phoneFieldNavItem,
     weekdayPickerNavItem,

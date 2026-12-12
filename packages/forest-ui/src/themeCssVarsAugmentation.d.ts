@@ -21,6 +21,7 @@ import type {} from "./components/InfoLabel/infoLabelOverrides";
 import type {} from "./components/IpAddressField/ipAddressFieldOverrides";
 import type {} from "./components/Link/linkOverrides";
 import type {} from "./components/LoadingReport/loadingReportOverrides";
+import type {} from "./components/MacAddressField/macAddressFieldOverrides";
 import type {} from "./components/NotiAlert/notiAlertOverrides";
 import type {} from "./components/NotiDrawer/notiDrawerOverrides";
 import type {} from "./components/PageContainer/pageContainerOverrides";

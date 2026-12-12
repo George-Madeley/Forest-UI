@@ -1,0 +1,65 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import SeparatorExample from "./_examples/MacAddressField-separator?example";
+import UsageExample from "./_examples/MacAddressField-usage?example";
+import ValidationExample from "./_examples/MacAddressField-validation?example";
+
+# MacAddressField
+
+<MuiEnhancedChip
+  componentName="MacAddressField"
+  overridePath="/components/MacAddressField/macAddressFieldOverrides"
+/>
+
+`MacAddressField` is a Material UI `TextField` for a MAC address, such as `00:1A:2B:3C:4D:5E`, that formats it as the
+user types. It takes every `TextField` prop except `multiline`; other props and the `ref` go to the root `TextField`.
+
+## API
+
+### Usage
+
+Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value. `onChange` is called
+with the input's change event and the formatted text, as MUI's inputs are.
+
+As the user types, only hex digits are kept, in upper case, in pairs joined by a separator, up to 12 digits. Pasted text
+in any common notation, such as `aa-bb-cc-dd-ee-ff`, `aabb.ccdd.eeff` or `AABBCCDDEEFF`, is formatted the same way. The
+caret stays after the same digit when editing in the middle, and Backspace or Delete next to a separator deletes the
+digit beyond it, so the separator never gets in the way. Typing into a complete address does nothing. Browser
+autocomplete and spellcheck are off, and touch keyboards start in capitals.
+
+<UsageExample />
+
+Once the field loses focus with an incomplete address, it shows an error and the message "Enter a valid MAC address",
+and keeps them up to date as the user types from then on. An empty field is never shown as invalid: add `required` for
+that. Pass your own `helperText` or `error` to replace them; `error={false}` turns the field's own error off. Replace
+the message with `labels`:
+
+```tsx
+<MacAddressField labels={{ invalid: "Not a MAC address" }} />
+```
+
+### Separator
+
+The pairs are joined by `:` by default; `separator="-"` uses hyphens instead. A value with the other separator is shown
+as invalid until it is edited.
+
+<SeparatorExample />
+
+### Validation
+
+`onChange` reports incomplete text too, so check the value before using it. Validate it in a form with the same function
+the field uses, `isMacAddress` (see [Network](/docs/forest-ui/utils/network)). To format a stored value for display, use
+`formatMacAddress` (see [Strings](/docs/forest-ui/utils/strings)). A form that passes `error` and `helperText` takes over
+the field's own error display, as in this `react-hook-form` example:
+
+<ValidationExample />
+
+### Classes
+
+| Class                           | Applied to                                     |
+| ------------------------------- | ---------------------------------------------- |
+| `ForestMacAddressField-root`    | The root `TextField`.                          |
+| `ForestMacAddressField-invalid` | The root, while the field shows its own error. |
+
+<SeeMore href="/docs/forest-ui/fields/MacAddressField" />
