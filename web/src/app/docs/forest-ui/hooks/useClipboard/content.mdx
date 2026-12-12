@@ -13,14 +13,19 @@ did.
 
 `useClipboard` returns an object with three members:
 
-- `canCopy`: whether the page may write to the clipboard. Browsers only allow it in a secure context (HTTPS or
-  localhost). It's also `false` on the server and during hydration, so server-rendered markup always
-  matches. Hide or disable copy buttons while it's `false`.
+- `canCopy`: whether the page can write to the clipboard. It's `false` on the server and during hydration, so
+  server-rendered markup always matches. Hide or disable copy buttons while it's `false`.
 - `copy(text)`: writes the text to the clipboard, then sets `copied`. It returns a promise that rejects when the browser
   refuses, leaving `copied` unchanged. It keeps the same identity across renders.
 - `copied`: `true` for a moment after a successful copy, e.g. to swap the copy icon for a check mark.
 
 <UsageExample />
+
+### Plain HTTP
+
+Browsers only offer the Clipboard API in a secure context (HTTPS or localhost). Devices served over plain HTTP fall
+back to `document.execCommand("copy")`, which `canCopy` also counts. That fallback only works in response to a user
+action, so call `copy` from a click or key handler, not from an effect or timer.
 
 ### Timeout
 

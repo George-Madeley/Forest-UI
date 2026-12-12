@@ -18,9 +18,10 @@ export interface UseClipboardOptions {
  */
 export interface UseClipboardResult {
   /**
-   * Whether the page may write to the clipboard. False on the server, during
-   * hydration, and outside a secure context (HTTPS or localhost), so hide copy
-   * buttons while it's false.
+   * Whether the page can write to the clipboard. False on the server and
+   * during hydration, so hide copy buttons while it's false. Outside a secure
+   * context (plain HTTP), it's true when the browser still supports
+   * `document.execCommand("copy")`.
    */
   canCopy: boolean;
   /**
@@ -29,7 +30,9 @@ export interface UseClipboardResult {
    */
   copied: boolean;
   /**
-   * Writes the text to the clipboard, then sets `copied`. Rejects, leaving
+   * Writes the text to the clipboard, then sets `copied`. Uses the Clipboard
+   * API in a secure context, else `document.execCommand("copy")`, which only
+   * works in response to a user action such as a click. Rejects, leaving
    * `copied` unchanged, when the browser refuses.
    *
    * @param text - The text to copy.
@@ -48,12 +51,58 @@ function subscribe(): () => void {
 }
 
 /**
- * Client snapshot: whether the clipboard API is available.
+ * Whether the asynchronous Clipboard API is available.
  *
  * @returns True in a secure context with `navigator.clipboard`.
  */
-function getSnapshot(): boolean {
+function hasClipboardApi(): boolean {
   return window.isSecureContext && !!navigator.clipboard;
+}
+
+/**
+ * Client snapshot: whether the page can copy by either means.
+ *
+ * @returns True with the Clipboard API or `document.execCommand`.
+ */
+function getSnapshot(): boolean {
+  return hasClipboardApi() || typeof document.execCommand === "function";
+}
+
+/**
+ * Copies through a temporary textarea and `document.execCommand("copy")`,
+ * for pages served over plain HTTP.
+ *
+ * @param text - The text to copy.
+ * @throws When the browser refuses the copy.
+ */
+function copyWithExecCommand(text: string): void {
+  /** The element focused before the copy, to give focus back to. */
+  const active =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  /** Holds the text so it can be selected. */
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.setAttribute("aria-hidden", "true");
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "-9999px";
+  // Next to the focused element, so a modal's focus trap doesn't pull focus
+  // back before the copy.
+  (active && active !== document.body
+    ? (active.parentElement ?? document.body)
+    : document.body
+  ).appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    if (!document.execCommand("copy")) throw new Error("Copy failed");
+  } finally {
+    textarea.remove();
+    active?.focus();
+  }
 }
 
 /**
@@ -104,7 +153,8 @@ export default function useClipboard({
 
   /** Copies the text and marks it copied. */
   const copy = useCallback(async (text: string) => {
-    await navigator.clipboard.writeText(text);
+    if (hasClipboardApi()) await navigator.clipboard.writeText(text);
+    else copyWithExecCommand(text);
     setCopied(true);
   }, []);
 
