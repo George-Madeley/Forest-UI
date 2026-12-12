@@ -62,6 +62,8 @@ room.
 - `options`: the actions the menu offers.
 - `size`: `medium` or `small`, or sizes keyed by breakpoint. Defaults to `medium`.
 - `defaultOption`: the index of the option the button starts with. Defaults to `0`.
+- `value` and `onChange`: control the option the main button runs, e.g. to remember the last choice between visits.
+  `onChange` receives the chosen option's index, also while uncontrolled, before its `onSelect` runs.
 - `variant`, `color`, `disabled` and `fullWidth`: as for a Material UI button group.
 - `loading`: shows a loading indicator on the main button.
 

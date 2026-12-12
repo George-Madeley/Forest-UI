@@ -89,6 +89,18 @@ export interface ButtonDropdownProps extends Pick<
    */
   defaultOption?: number;
   /**
+   * The index of the option the main button runs. Set it to control the
+   * option, with `onChange`; `defaultOption` is then ignored.
+   */
+  value?: number;
+  /**
+   * Called with the index of the option chosen in the menu, whether or not
+   * `value` controls it, before the option's `onSelect`.
+   *
+   * @param index - The index of the chosen option.
+   */
+  onChange?: (index: number) => void;
+  /**
    * Whether the main button shows a loading indicator.
    * @default false
    */
@@ -208,6 +220,8 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
     options,
     size = "medium",
     defaultOption = 0,
+    value,
+    onChange,
     variant = "text",
     color = "primary",
     disabled = false,
@@ -228,8 +242,11 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
     xl: useMediaQuery(theme.breakpoints.up("xl")),
   };
 
-  /** Index of the option the main button runs. */
-  const [selected, setSelected] = useState<number>(defaultOption);
+  /** Index of the option chosen while uncontrolled. */
+  const [uncontrolledSelected, setUncontrolledSelected] =
+    useState<number>(defaultOption);
+  /** Index of the option the main button runs, from `value` when set. */
+  const selected = value ?? uncontrolledSelected;
   /** Whether the menu is open. */
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   /** The root group, which the menu is anchored to and sized by. */
@@ -250,8 +267,9 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
 
   /** Chooses an option: it becomes the main button's option, and its action runs. */
   const choose = (index: number) => {
-    setSelected(index);
+    setUncontrolledSelected(index);
     setMenuOpen(false);
+    onChange?.(index);
     options[index]?.onSelect();
   };
 

@@ -118,6 +118,30 @@ describe("ButtonDropdown", () => {
     expect(options[0].onSelect).not.toHaveBeenCalled();
   });
 
+  it("follows value, and reports the chosen option with onChange", async () => {
+    /** The options. */
+    const options = makeOptions();
+    /** Change callback. */
+    const onChange = vi.fn();
+    /** The rendered dropdown. */
+    const { rerender } = renderWithProviders(
+      <ButtonDropdown onChange={onChange} options={options} value={1} />
+    );
+    expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
+
+    await userEvent.click(toggle());
+    await userEvent.click(screen.getAllByRole("menuitem")[0]);
+
+    expect(onChange).toHaveBeenCalledWith(0);
+    expect(options[0].onSelect).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
+
+    rerender(
+      <ButtonDropdown onChange={onChange} options={options} value={0} />
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
   it("closes the menu on a click outside", async () => {
     renderWithProviders(<ButtonDropdown options={makeOptions()} />);
 
