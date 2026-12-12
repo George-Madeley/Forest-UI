@@ -1,5 +1,7 @@
 "use client";
 
+import { useThemeProps } from "@mui/material/styles";
+
 import useGeoMap from "../../hooks/useGeoMap";
 import { GeoMapPosition } from "../../utils/geoMap";
 import GeoMapHandle from "../GeoMapHandle";
@@ -44,15 +46,29 @@ export interface GeoMapVertexHandlesProps {
 }
 
 /**
+ * The component name used for theming and registering default props.
+ */
+export const geoMapVertexHandlesName = "ForestGeoMapVertexHandles" as const;
+
+/**
  * Drag handles for every vertex of a polygon or polyline, plus midpoint
  * handles that insert a vertex. Clicking a vertex selects it; right-clicking
  * deletes it.
+ *
+ * @param inProps - The handles' props.
+ * @returns The handles.
  */
-export default function GeoMapVertexHandles(props: GeoMapVertexHandlesProps) {
+export default function GeoMapVertexHandles(inProps: GeoMapVertexHandlesProps) {
+  /** Props merged with the theme's default props for `ForestGeoMapVertexHandles`. */
+  const themedProps: GeoMapVertexHandlesProps = useThemeProps({
+    props: inProps,
+    name: geoMapVertexHandlesName,
+  });
   /** Props, destructured for readability. */
-  const { shapeId, positions, closed, color, minVertices, maxVertices } = props;
+  const { shapeId, positions, closed, color, minVertices, maxVertices } =
+    themedProps;
   /** Edit callbacks. */
-  const { onDraft, onCommit } = props;
+  const { onDraft, onCommit } = themedProps;
   /** Shared map state. */
   const { selectedVertex, setSelectedVertex } = useGeoMap();
 

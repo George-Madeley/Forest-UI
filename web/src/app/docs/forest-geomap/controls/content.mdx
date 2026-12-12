@@ -41,7 +41,8 @@ the map, inside the same `GeoMapProvider`. Controls with several buttons also ta
 ### Custom controls
 
 Wrap your own UI in `GeoMapControl` to place it on the map. Clicks and scrolls inside it don't reach the map. Read and
-change the map with `useGeoMap()`.
+change the map with `useGeoMap()`. Leaflet's container around the content has the `ForestGeoMapControl-root` class, and the
+theme can set a default `position` under `ForestGeoMapControl`.
 
 <CodePreview code={customExample} language="tsx">
   <CustomExample />

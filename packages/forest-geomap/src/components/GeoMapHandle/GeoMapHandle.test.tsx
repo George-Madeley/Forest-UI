@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { latLng, Marker } from "leaflet";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -13,6 +14,7 @@ import {
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
 import GeoMapHandle, { GeoMapHandleProps } from "./GeoMapHandle";
+import geoMapHandleClasses from "./geoMapHandleClasses";
 
 /** A handle in central London. */
 const props: GeoMapHandleProps = { position: [51.5, -0.12], color: "red" };
@@ -70,7 +72,10 @@ describe("GeoMapHandle", () => {
     /** The rendered handle. */
     const { marker, handle } = await renderHandle();
 
-    expect(handle()).toHaveClass(geoMapClasses.handle);
+    expect(handle()).toHaveClass(
+      geoMapClasses.handle,
+      geoMapHandleClasses.root
+    );
     expect(handle()).not.toHaveClass(geoMapClasses.handleMidpoint);
     expect(handle()).toHaveStyle({ color: "rgb(255, 0, 0)" });
     expect(marker().getElement()).toHaveStyle({ width: "14px" });
@@ -80,7 +85,10 @@ describe("GeoMapHandle", () => {
     /** The rendered handle. */
     const { marker, handle } = await renderHandle({ variant: "midpoint" });
 
-    expect(handle()).toHaveClass(geoMapClasses.handleMidpoint);
+    expect(handle()).toHaveClass(
+      geoMapClasses.handleMidpoint,
+      geoMapHandleClasses.midpoint
+    );
     expect(marker().getElement()).toHaveStyle({ width: "10px" });
   });
 
@@ -92,9 +100,31 @@ describe("GeoMapHandle", () => {
     rerenderMap(<GeoMapHandle {...props} color="blue" selected />);
 
     await waitFor(() =>
-      expect(handle()).toHaveClass(geoMapClasses.handleSelected)
+      expect(handle()).toHaveClass(
+        geoMapClasses.handleSelected,
+        geoMapHandleClasses.selected
+      )
     );
     expect(handle()).toHaveStyle({ color: "rgb(0, 0, 255)" });
+  });
+
+  it("reads default props from the theme", async () => {
+    renderMap(<GeoMapHandle {...props} />, {
+      theme: createTheme({
+        components: {
+          ForestGeoMapHandle: {
+            defaultProps: { variant: "midpoint", title: "Drag" },
+          },
+        },
+      }),
+    });
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(`.${geoMapHandleClasses.midpoint}`)
+      ).not.toBeNull()
+    );
+    expect(document.querySelector('[title="Drag"]')).not.toBeNull();
   });
 
   it("follows changes to its position", async () => {

@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -14,6 +15,7 @@ import GeoMapControl, {
   GeoMapControlPosition,
   getControlTooltipPlacement,
 } from "./GeoMapControl";
+import geoMapControlClasses from "./geoMapControlClasses";
 
 /**
  * Renders a control holding a button, and waits for the button.
@@ -34,6 +36,34 @@ async function renderControl(position?: GeoMapControlPosition) {
 }
 
 describe("GeoMapControl", () => {
+  it("gives the Leaflet container the root class", async () => {
+    /** The rendered control. */
+    const { button } = await renderControl();
+
+    expect(button.parentElement).toHaveClass(geoMapControlClasses.root);
+  });
+
+  it("reads default props from the theme", async () => {
+    renderMap(
+      <GeoMapControl>
+        <button type="button">Locate</button>
+      </GeoMapControl>,
+      {
+        theme: createTheme({
+          components: {
+            ForestGeoMapControl: { defaultProps: { position: "bottomleft" } },
+          },
+        }),
+      }
+    );
+
+    expect(
+      (await screen.findByRole("button", { name: "Locate" })).closest(
+        ".leaflet-bottom.leaflet-left"
+      )
+    ).not.toBeNull();
+  });
+
   it("places its content in the top-right corner by default", async () => {
     /** The rendered control. */
     const { button } = await renderControl();

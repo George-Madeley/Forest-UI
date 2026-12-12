@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeProps } from "@mui/material/styles";
 import {
   Control,
   ControlPosition,
@@ -11,6 +12,9 @@ import { ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import useGeoMap from "../../hooks/useGeoMap";
+import geoMapControlClasses, {
+  geoMapControlName,
+} from "./geoMapControlClasses";
 
 /**
  * Positions Leaflet lacks, centred along an edge of the map.
@@ -85,13 +89,18 @@ export interface GeoMapControlProps {
  * Places React content in a corner of the map as a Leaflet control. Clicks and
  * scrolls inside it don't reach the map. Use it to build custom controls.
  */
-export default function GeoMapControl(props: GeoMapControlProps) {
+export default function GeoMapControl(inProps: GeoMapControlProps) {
+  /** Props merged with the theme's default props for `ForestGeoMapControl`. */
+  const themedProps: GeoMapControlProps = useThemeProps({
+    props: inProps,
+    name: geoMapControlName,
+  });
   /** Shared map state. */
   const { map } = useGeoMap();
   /** Element the content is portalled into. */
   const [container, setContainer] = useState<HTMLElement | null>(null);
   /** Position with its default applied. */
-  const position = props.position ?? "topright";
+  const position = themedProps.position ?? "topright";
 
   useEffect(() => {
     if (!map || position === "none") return;
@@ -104,7 +113,7 @@ export default function GeoMapControl(props: GeoMapControlProps) {
      */
     control.onAdd = () => {
       /** The container element. */
-      const element = DomUtil.create("div");
+      const element = DomUtil.create("div", geoMapControlClasses.root);
       DomEvent.disableClickPropagation(element);
       DomEvent.disableScrollPropagation(element);
       return element;
@@ -119,8 +128,8 @@ export default function GeoMapControl(props: GeoMapControlProps) {
     };
   }, [map, position]);
 
-  if (position === "none") return props.children;
-  return container ? createPortal(props.children, container) : null;
+  if (position === "none") return themedProps.children;
+  return container ? createPortal(themedProps.children, container) : null;
 }
 
 /**

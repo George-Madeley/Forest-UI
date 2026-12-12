@@ -1,3 +1,4 @@
+import { createTheme } from "@mui/material/styles";
 import { Marker } from "leaflet";
 import { describe, expect, it, vi } from "vitest";
 
@@ -93,6 +94,37 @@ async function renderHandles(
 }
 
 describe("GeoMapVertexHandles", () => {
+  it("reads default props from the theme", async () => {
+    renderMap(
+      <GeoMapVertexHandles
+        closed
+        color="red"
+        minVertices={3}
+        onCommit={vi.fn()}
+        onDraft={vi.fn()}
+        positions={square}
+        shapeId="square"
+      />,
+      {
+        mapProps: { center: [1, 1], zoom: 6 },
+        theme: createTheme({
+          components: {
+            ForestGeoMapVertexHandles: { defaultProps: { maxVertices: 4 } },
+          },
+        }),
+      }
+    );
+
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll(`.${geoMapClasses.handle}`)
+      ).toHaveLength(4)
+    );
+    expect(
+      document.querySelector(`.${geoMapClasses.handleMidpoint}`)
+    ).toBeNull();
+  });
+
   it("puts a handle on every vertex and the middle of every edge of a closed shape", async () => {
     /** The rendered handles. */
     const { markers, isMidpoint } = await renderHandles();

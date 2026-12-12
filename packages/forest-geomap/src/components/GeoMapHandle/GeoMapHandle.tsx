@@ -1,5 +1,6 @@
 "use client";
 
+import { useThemeProps } from "@mui/material/styles";
 import {
   divIcon,
   LatLng,
@@ -13,6 +14,7 @@ import { Marker } from "react-leaflet";
 import useGeoMap from "../../hooks/useGeoMap";
 import { GeoMapPosition } from "../../utils/geoMap";
 import geoMapClasses from "../GeoMap/geoMapClasses";
+import geoMapHandleClasses, { geoMapHandleName } from "./geoMapHandleClasses";
 
 /**
  * GeoMap Handle Props
@@ -78,13 +80,19 @@ function draggedPosition(event: LeafletEvent): GeoMapPosition {
  * with Shift), calling `onDrag` and `onDragEnd`, and Enter or Space calls
  * `onClick`.
  */
-export default function GeoMapHandle(props: GeoMapHandleProps) {
+export default function GeoMapHandle(inProps: GeoMapHandleProps) {
+  /** Props merged with the theme's default props for `ForestGeoMapHandle`. */
+  const themedProps: GeoMapHandleProps = useThemeProps({
+    props: inProps,
+    name: geoMapHandleName,
+  });
   /** Latitude and longitude, compared by value. */
-  const [lat, lng] = props.position;
+  const [lat, lng] = themedProps.position;
   /** Props, destructured for hook dependencies. */
-  const { color, selected, onDrag, onDragEnd, onClick, onContextMenu } = props;
+  const { color, selected, onDrag, onDragEnd, onClick, onContextMenu } =
+    themedProps;
   /** Whether the handle inserts a vertex. */
-  const midpoint = props.variant === "midpoint";
+  const midpoint = themedProps.variant === "midpoint";
 
   /** Marker position, stable while the coordinates are unchanged. */
   const position = useMemo(() => latLng(lat, lng), [lat, lng]);
@@ -109,9 +117,14 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
     /** Classes of the handle element. */
     const className = [
       geoMapClasses.handle,
+      geoMapHandleClasses.root,
       midpoint ? geoMapClasses.handleMidpoint : "",
+      midpoint ? geoMapHandleClasses.midpoint : "",
       selected ? geoMapClasses.handleSelected : "",
-    ].join(" ");
+      selected ? geoMapHandleClasses.selected : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     /** Handle element. */
     const element = document.createElement("div");
     element.className = className;
@@ -196,7 +209,7 @@ export default function GeoMapHandle(props: GeoMapHandleProps) {
       icon={icon}
       position={position}
       ref={markerRef}
-      title={props.title}
+      title={themedProps.title}
       zIndexOffset={2000}
     />
   );

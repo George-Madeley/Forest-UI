@@ -76,7 +76,9 @@ outside -180 to 180.
 ### Custom shapes
 
 `GeoMapHandle`, `GeoMapVertexHandles`, and `useGeoMapShape` provide the handles, styling, and registration the built-in
-shapes use, for building your own editable shapes.
+shapes use, for building your own editable shapes. Leaflet draws the handles, so the theme can only set their default
+props, under `ForestGeoMapHandle` and `ForestGeoMapVertexHandles`; style them through the `ForestGeoMapHandle-root` class, with
+`ForestGeoMapHandle-midpoint` on midpoints and `Mui-selected` on the selected vertex.
 
 ```tsx
 <GeoMapHandle
