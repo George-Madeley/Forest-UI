@@ -36,7 +36,9 @@ jobs:
         run: yarn
 
       - name: Lint
-        run: yarn lint
+        run: |
+          yarn lint
+          yarn workspace web knip
 
       - name: Test
         run: yarn test --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml --coverage
@@ -56,6 +58,13 @@ jobs:
           # The docs site is built by the Dockerize stage.
           yarn workspaces foreach -Ap --topological-dev --exclude web run build
 
+      # After Build: the docs site type-checks against the built libraries.
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Check packages
+        run: yarn check:packages
+
       - name: Version
         run: |
           # A dry run writes the upcoming version to .release-version. On
@@ -74,7 +83,7 @@ jobs:
       # Before release, so a failing image stops the release.
       - name: Dockerize
         run: |
-          docker build -f Dockerfile.deploy --build-arg APP_VERSION=$APP_VERSION -t forest/ui:$APP_VERSION -t forest/ui:latest .
+          docker build -f Dockerfile.deploy --build-arg APP_VERSION=$APP_VERSION --build-arg PREBUILT=true -t forest/ui:$APP_VERSION -t forest/ui:latest .
           ./scripts/docker-smoke-test.sh forest/ui:$APP_VERSION
           docker save forest/ui:$APP_VERSION forest/ui:latest | gzip > forest_ui-$APP_VERSION-docker.tar.gz
 

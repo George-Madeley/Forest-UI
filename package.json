@@ -8,6 +8,7 @@
   },
   "description": "A collection of React and TypeScript functions and components to aid to the development of web-based products",
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@commitlint/cli": "^20.5.2",
     "@commitlint/config-conventional": "^20.5.0",
     "@commitlint/format": "^20.5.0",
@@ -22,6 +23,7 @@
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
+    "@size-limit/preset-small-lib": "^14.3.0",
     "@types/node": "^24.0.7",
     "@types/react": "^19.1.8",
     "@typescript-eslint/parser": "^8.35.0",
@@ -40,8 +42,10 @@
     "jsdom": "^29.1.0",
     "lint-staged": "^16.4.0",
     "prettier": "^3.6.2",
+    "publint": "^0.3.25",
     "rollup-preserve-directives": "^1.1.3",
     "semantic-release": "^25.0.9",
+    "size-limit": "^14.3.0",
     "ts-node": "^10.9.2",
     "type-fest": "^5.10.0",
     "typescript": "^5.8.3",
@@ -83,7 +87,8 @@
     "publish:tag": "node scripts/publish-tag.ts",
     "release": "semantic-release",
     "test": "yarn workspaces foreach -A --exclude web --exclude tests run test",
-    "typecheck": "yarn workspaces foreach -Apt --exclude forest-ui run typecheck"
+    "typecheck": "yarn workspaces foreach -Apt --exclude forest-ui run typecheck",
+    "check:packages": "yarn workspaces foreach -A --no-private run check:package"
   },
   "type": "module",
   "version": "2.1.0",

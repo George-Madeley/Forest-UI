@@ -13,7 +13,10 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`).
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `knip`
 - `yarn workspace tests dev`: React Router playground app on port 5173
-- `yarn typecheck`: typecheck every workspace that has a `typecheck` script
+- `yarn typecheck`: typecheck every workspace that has a `typecheck` script; the libraries' also check the
+  hand-written `src/**/*.d.ts` (`scripts/check-declarations.ts`), which `skipLibCheck` would hide
+- `yarn check:packages`: publint, attw (`--profile node16`, on a `yarn pack` tarball) and size-limit
+  (`.size-limit.json`) for every published package; build the libraries first
 - `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
   / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
 
@@ -38,6 +41,9 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 
 - `packages/forest-ui` (`@forest/ui`): the React/MUI component library and the main product.
   - `src/index.ts` re-exports every folder. Each `src/**/*.{ts,tsx}` file is a separate Vite entry (`preserveModules`), shipped as ESM and CJS. Deep imports work through `exports` (`@forest/ui/components/*`, `@forest/ui/modules/*`, `@forest/ui/icons`).
+  - Both libraries build with `scripts/vite.library.ts`: ESM to `dist/esm` (`.mjs`), CJS to `dist/cjs` (`.cjs`), each
+    with its own declarations (`.d.mts` / `.d.cts`, extensions added to relative imports) and declaration maps.
+    Every `exports` entry nests `types` under `import` and `require`. Hand-written `.d.ts` files are copied in.
   - Peer deps (MUI, emotion, routers, etc.) are externalised. Don't bundle them.
   - The library never changes built-ins: helpers are plain functions (`utils/strings`, `utils/numbers`,
     `utils/collections`). `src/utils/overrides/` is the deprecated opt-in `@forest/ui/overrides`, which installs the old

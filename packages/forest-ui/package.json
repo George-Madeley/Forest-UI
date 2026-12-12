@@ -299,7 +299,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b --noEmit && node ../../scripts/check-declarations.ts",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:package": "publint --strict && yarn pack -o package.tgz && attw package.tgz --profile node16 && size-limit"
   },
   "sideEffects": [
     "**/fonts/index.*",

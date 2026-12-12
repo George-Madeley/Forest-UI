@@ -3,6 +3,9 @@
 **/.turbo
 **/.cache
 **/dist
+# Libraries built by the CI's Build stage, used with PREBUILT=true
+!packages/forest-ui/dist
+!packages/forest-geomap/dist
 **/build
 **/*.log
 **/imports

@@ -26,7 +26,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:package": "publint --strict"
   },
   "devDependencies": {
     "@types/node": "^25.1.0",

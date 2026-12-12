@@ -43,8 +43,12 @@ WORKDIR /app
 # Version shown in the site's footer; defaults to the root package.json's.
 ARG APP_VERSION=""
 ENV APP_VERSION=$APP_VERSION
-RUN yarn workspace @forest/ui build
-RUN yarn workspace @forest/geomap build
+# CI builds the libraries before the image and passes PREBUILT=true to reuse
+# them; otherwise any dist in the context is rebuilt, so it can't be stale.
+ARG PREBUILT=false
+RUN if [ "$PREBUILT" != "true" ]; then \
+      yarn workspace @forest/ui build && yarn workspace @forest/geomap build; \
+    fi
 RUN yarn workspace web build
 
 # Production image, copy all the files and run next

@@ -1,0 +1,74 @@
+[
+  {
+    "name": "@forest/geomap",
+    "path": "dist/esm/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "leaflet",
+      "protomaps-leaflet",
+      "react",
+      "react-dom",
+      "react-leaflet"
+    ],
+    "limit": "20 kB"
+  },
+  {
+    "name": "components/GeoMap",
+    "path": "dist/esm/components/GeoMap/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "leaflet",
+      "protomaps-leaflet",
+      "react",
+      "react-dom",
+      "react-leaflet"
+    ],
+    "limit": "3 kB"
+  },
+  {
+    "name": "components/GeoMapVectorLayer",
+    "path": "dist/esm/components/GeoMapVectorLayer/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "leaflet",
+      "protomaps-leaflet",
+      "react",
+      "react-dom",
+      "react-leaflet"
+    ],
+    "limit": "2 kB"
+  },
+  {
+    "name": "utils/createClientGeoMap",
+    "path": "dist/esm/utils/createClientGeoMap/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "leaflet",
+      "protomaps-leaflet",
+      "react",
+      "react-dom",
+      "react-leaflet"
+    ],
+    "limit": "0.5 kB"
+  }
+]
