@@ -1,15 +1,12 @@
 "use client";
-import PhoneField from "@forest/ui/components/PhoneField";
+import PhoneField, { isValidPhone } from "@forest/ui/components/PhoneField";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { PhoneNumberUtil } from "google-libphonenumber";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 
 interface PhoneForm {
   phoneNumber: string;
 }
-
-const phoneUtil = PhoneNumberUtil.getInstance();
 
 export default function App() {
   const { control, handleSubmit, formState, reset } = useForm<PhoneForm>({
@@ -40,15 +37,8 @@ export default function App() {
             />
           )}
           rules={{
-            validate: (value) => {
-              try {
-                return phoneUtil.isValidNumber(
-                  phoneUtil.parseAndKeepRawInput(value)
-                );
-              } catch {
-                return "Must be a valid phone number";
-              }
-            },
+            validate: (value) =>
+              isValidPhone(value) || "Must be a valid phone number",
           }}
         />
         <Button

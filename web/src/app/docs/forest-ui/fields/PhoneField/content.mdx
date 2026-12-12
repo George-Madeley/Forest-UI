@@ -2,6 +2,7 @@ import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
 import UsageExample from "./_examples/PhoneField-usage?example";
+import LibphonenumberExample from "./_examples/PhoneField-libphonenumber?example";
 import ValidateExample from "./_examples/PhoneField-validation?example";
 
 # PhoneField
@@ -34,10 +35,16 @@ the field, so leave the prop out for an uncontrolled one.
 
 ### Validate PhoneField
 
-The `react-international-phone` library recommends using the `google-libphonenumber` library to validate the entered
-phone number. This can be integrated into a for management library such as `react-hook-form`:
+`isValidPhone` checks a number without a numbering-plan library: it must start with a known country's dial code and have
+as many digits as that country's format in the field. Use it as a form rule, here with `react-hook-form`:
 
 <ValidateExample />
+
+The length check suits countries whose numbers all have one length, such as the UK and the US. Where lengths vary, as in
+Germany, pass `validate` to check numbers exactly, for example with `google-libphonenumber` (about 550 KB). It gets the
+number in E.164 form and its country:
+
+<LibphonenumberExample />
 
 ### Serve Maps Locally
 
