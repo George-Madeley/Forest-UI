@@ -6,13 +6,13 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import LinearProgress from "@mui/material/LinearProgress";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import Popover from "@mui/material/Popover";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { ReactNode, useEffect, useId, useState } from "react";
+import { ReactNode, Ref, useEffect, useId, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import useGeoMapOffline from "../../hooks/useGeoMapOffline";
@@ -62,9 +62,13 @@ export interface GeoMapDownloadControlLabels {
 }
 
 /**
- * GeoMap Download Control Props
+ * GeoMap Download Control Props. Other props and the ref go to the root
+ * `Paper`.
  */
-export interface GeoMapDownloadControlProps {
+export interface GeoMapDownloadControlProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref"
+> {
   /**
    * Name of the layer to save.
    * @default the active base layer
@@ -112,6 +116,10 @@ export interface GeoMapDownloadControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Default text. */
@@ -170,16 +178,25 @@ export default function GeoMapDownloadControl(
     props: inProps,
     name: geoMapDownloadControlName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    layer,
+    position = "topright",
+    defaultZoomRange = [10, 12],
+    maxTiles = 5000,
+    onComplete,
+    icon,
+    labels: labelOverrides,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Text of the control. */
-  const labels = { ...defaultLabels, ...themedProps.labels };
-  /** Largest download allowed. */
-  const maxTiles = themedProps.maxTiles ?? 5000;
-  /** Position of the control. */
-  const position = themedProps.position ?? "topright";
+  const labels = { ...defaultLabels, ...labelOverrides };
   /** Shared map state. */
   const { map } = useGeoMap();
   /** Offline state of the layer. */
-  const offline = useGeoMapOffline(themedProps.layer);
+  const offline = useGeoMapOffline(layer);
   /** Element the panel is anchored to while open. */
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   /** Id of the panel's title, which labels the panel. */
@@ -198,9 +215,8 @@ export default function GeoMapDownloadControl(
     };
   }, [map]);
   /** Selected zoom range. */
-  const [zoomRange, setZoomRange] = useState<[number, number]>(
-    themedProps.defaultZoomRange ?? [10, 12]
-  );
+  const [zoomRange, setZoomRange] =
+    useState<[number, number]>(defaultZoomRange);
   /** Area to save: the view when the panel opened or the map last moved. */
   const [view, setView] = useState<GeoMapBounds | null>(null);
   /** Reads the current view. */
@@ -231,8 +247,6 @@ export default function GeoMapDownloadControl(
     ? ((progress.done + progress.skipped + progress.failed) / progress.total) *
       100
     : 0;
-  /** Completion callback. */
-  const { onComplete } = themedProps;
 
   /** Starts the download. */
   const handleDownload = async () => {
@@ -249,12 +263,12 @@ export default function GeoMapDownloadControl(
   return (
     <GeoMapControl position={position}>
       <GeoMapDownloadControlRoot
-        className={[
-          geoMapDownloadControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
-        sx={themedProps.sx}
+        {...rootProps}
+        className={[geoMapDownloadControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         <IconButton
           aria-expanded={Boolean(anchor)}
@@ -273,7 +287,7 @@ export default function GeoMapDownloadControl(
               variant={percent ? "determinate" : "indeterminate"}
             />
           ) : (
-            (themedProps.icon ?? <DownloadForOfflineOutlinedIcon />)
+            (icon ?? <DownloadForOfflineOutlinedIcon />)
           )}
         </IconButton>
       </GeoMapDownloadControlRoot>

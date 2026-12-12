@@ -4,10 +4,10 @@ import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, Ref, useEffect, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, {
@@ -20,9 +20,12 @@ import geoMapZoomControlClasses, {
 } from "./geoMapZoomControlClasses";
 
 /**
- * GeoMap Zoom Control Props
+ * GeoMap Zoom Control Props. Other props and the ref go to the root `Paper`.
  */
-export interface GeoMapZoomControlProps {
+export interface GeoMapZoomControlProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref"
+> {
   /**
    * Where the control is placed.
    * @default "topleft"
@@ -61,6 +64,10 @@ export interface GeoMapZoomControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Root slot. */
@@ -84,12 +91,20 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
     props: inProps,
     name: geoMapZoomControlName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    position = "topleft",
+    orientation = "vertical",
+    zoomInLabel = "Zoom in",
+    zoomOutLabel = "Zoom out",
+    zoomInIcon,
+    zoomOutIcon,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Shared map state. */
   const { map } = useGeoMap();
-  /** Where the control is placed. */
-  const position = themedProps.position ?? "topleft";
-  /** Layout direction of the buttons. */
-  const orientation = themedProps.orientation ?? "vertical";
   /** Side the tooltips open on. */
   const placement = getControlTooltipPlacement(position, orientation);
   /** Current zoom and limits. */
@@ -111,21 +126,16 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
     };
   }, [map]);
 
-  /** Zoom in label. */
-  const zoomInLabel = themedProps.zoomInLabel ?? "Zoom in";
-  /** Zoom out label. */
-  const zoomOutLabel = themedProps.zoomOutLabel ?? "Zoom out";
-
   return (
     <GeoMapControl position={position}>
       <GeoMapZoomControlRoot
-        className={[
-          geoMapZoomControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
+        {...rootProps}
+        className={[geoMapZoomControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={{ orientation }}
-        sx={themedProps.sx}
+        sx={sx}
       >
         <Tooltip placement={placement} title={zoomInLabel}>
           <span>
@@ -135,7 +145,7 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
               disabled={!map || zoom.value >= zoom.max}
               onClick={() => map?.zoomIn()}
             >
-              {themedProps.zoomInIcon ?? <AddIcon />}
+              {zoomInIcon ?? <AddIcon />}
             </IconButton>
           </span>
         </Tooltip>
@@ -151,7 +161,7 @@ export default function GeoMapZoomControl(inProps: GeoMapZoomControlProps) {
               disabled={!map || zoom.value <= zoom.min}
               onClick={() => map?.zoomOut()}
             >
-              {themedProps.zoomOutIcon ?? <RemoveIcon />}
+              {zoomOutIcon ?? <RemoveIcon />}
             </IconButton>
           </span>
         </Tooltip>

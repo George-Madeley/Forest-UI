@@ -22,7 +22,9 @@ Controls are MUI components placed on the map. Add only the ones you need, where
 
 Every control takes a `position`: a corner (`"topleft"`, `"topright"`, `"bottomleft"`, `"bottomright"`), the middle of
 an edge (`"topcenter"`, `"bottomcenter"`, `"middleleft"`, `"middleright"`), or `"none"` to render it in place, outside
-the map, inside the same `GeoMapProvider`. Controls with several buttons also take `orientation`.
+the map, inside the same `GeoMapProvider`. Controls with several buttons also take `orientation`. Other props, such as
+`className`, `sx`, `id` and `data-*`, and a `ref` reach the control's root element, except `aria-label`, which labels
+the button of `GeoMapFocusControl`, `GeoMapFitBoundsControl` and `GeoMapLayerControl`.
 
 <CodePreview code={usageExample} language="tsx">
   <UsageExample />

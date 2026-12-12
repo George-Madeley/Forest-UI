@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -268,5 +269,16 @@ describe("GeoMapDrawControl accessibility", () => {
     await renderDraw({ disabled: true });
 
     await expectNoA11yViolations();
+  });
+
+  it("passes other props and the ref to the root", async () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    await renderDraw({ className: "mine", id: "own-root", ref });
+    /** The root. */
+    const root = document.getElementById("own-root");
+
+    expect(root).toHaveClass(geoMapDrawControlClasses.root, "mine");
+    expect(ref.current).toBe(root);
   });
 });

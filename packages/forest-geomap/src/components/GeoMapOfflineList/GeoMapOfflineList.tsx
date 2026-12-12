@@ -8,7 +8,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { useContext, useEffect, useState } from "react";
+import { HTMLAttributes, Ref, useContext, useEffect, useState } from "react";
 
 import geoMapContext from "../../contexts/geoMapContext";
 import {
@@ -37,9 +37,12 @@ export interface GeoMapOfflineListLabels {
 }
 
 /**
- * GeoMap Offline List Props
+ * GeoMap Offline List Props. Other props and the ref go to the root element.
  */
-export interface GeoMapOfflineListProps {
+export interface GeoMapOfflineListProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> {
   /**
    * Whether to show how much browser storage is used.
    * @default true
@@ -57,6 +60,10 @@ export interface GeoMapOfflineListProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Default text. */
@@ -91,8 +98,16 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
     props: inProps,
     name: geoMapOfflineListName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    showStorage = true,
+    labels: labelOverrides,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Text of the list. */
-  const labels = { ...defaultLabels, ...themedProps.labels };
+  const labels = { ...defaultLabels, ...labelOverrides };
   /** Registered layers, for their titles. */
   const registered = useContext(geoMapContext)?.layers ?? [];
   /** Saved layers. */
@@ -102,8 +117,6 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
     usage: number;
     quota: number;
   } | null>(null);
-  /** Whether to show storage usage. */
-  const showStorage = themedProps.showStorage ?? true;
 
   useEffect(() => {
     /** Whether the effect is still current. */
@@ -165,11 +178,11 @@ export default function GeoMapOfflineList(inProps: GeoMapOfflineListProps) {
 
   return (
     <GeoMapOfflineListRoot
-      className={[
-        geoMapOfflineListClasses.root,
-        themedProps.className ?? "",
-      ].join(" ")}
-      sx={themedProps.sx}
+      {...rootProps}
+      className={[geoMapOfflineListClasses.root, className]
+        .filter(Boolean)
+        .join(" ")}
+      sx={sx}
     >
       {stored?.length === 0 && (
         <Typography

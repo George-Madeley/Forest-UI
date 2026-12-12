@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { latLngBounds } from "leaflet";
-import { ReactNode } from "react";
+import { createRef, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -509,5 +509,16 @@ describe("GeoMapDownloadControl accessibility", () => {
     await userEvent.click(
       within(panel).getByRole("button", { name: "Cancel" })
     );
+  });
+
+  it("passes other props and the ref to the root", async () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    await openPanel({ className: "mine", id: "own-root", ref });
+    /** The root. */
+    const root = document.getElementById("own-root");
+
+    expect(root).toHaveClass(geoMapDownloadControlClasses.root, "mine");
+    expect(ref.current).toBe(root);
   });
 });

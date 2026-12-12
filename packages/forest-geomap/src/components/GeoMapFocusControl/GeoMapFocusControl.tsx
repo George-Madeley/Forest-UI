@@ -3,9 +3,9 @@
 import GpsFixedIcon from "@mui/icons-material/GpsFixed";
 import GpsNotFixedIcon from "@mui/icons-material/GpsNotFixed";
 import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
@@ -14,9 +14,13 @@ import geoMapFocusControlClasses, {
 } from "./geoMapFocusControlClasses";
 
 /**
- * GeoMap Focus Control Props
+ * GeoMap Focus Control Props. Other props and the ref go to the root `Paper`;
+ * `aria-label` labels the button.
  */
-export interface GeoMapFocusControlProps {
+export interface GeoMapFocusControlProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref" | "aria-label"
+> {
   /**
    * Id of the `GeoMapDevice` to follow.
    */
@@ -54,6 +58,10 @@ export interface GeoMapFocusControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Root slot. */
@@ -74,33 +82,48 @@ export default function GeoMapFocusControl(inProps: GeoMapFocusControlProps) {
     props: inProps,
     name: geoMapFocusControlName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    deviceId,
+    position = "bottomleft",
+    focusedIcon,
+    unfocusedIcon,
+    "aria-label": ariaLabel = "Follow device",
+    disabled,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Shared map state. */
   const { focus, setFocus } = useGeoMap();
   /** Whether the device is followed. */
-  const focused = focus === themedProps.deviceId;
+  const focused = focus === deviceId;
 
   return (
-    <GeoMapControl position={themedProps.position ?? "bottomleft"}>
+    <GeoMapControl position={position}>
       <GeoMapFocusControlRoot
+        elevation={2}
+        {...rootProps}
         className={[
           geoMapFocusControlClasses.root,
-          focused ? geoMapFocusControlClasses.focused : "",
-          themedProps.className ?? "",
-        ].join(" ")}
-        elevation={2}
-        sx={themedProps.sx}
+          focused && geoMapFocusControlClasses.focused,
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         <IconButton
-          aria-label={themedProps["aria-label"] ?? "Follow device"}
+          aria-label={ariaLabel}
           aria-pressed={focused}
           className={geoMapFocusControlClasses.button}
           color={focused ? "primary" : "default"}
-          disabled={themedProps.disabled}
-          onClick={() => setFocus(focused ? null : themedProps.deviceId)}
+          disabled={disabled}
+          onClick={() => setFocus(focused ? null : deviceId)}
         >
           {focused
-            ? (themedProps.focusedIcon ?? <GpsFixedIcon />)
-            : (themedProps.unfocusedIcon ?? <GpsNotFixedIcon />)}
+            ? (focusedIcon ?? <GpsFixedIcon />)
+            : (unfocusedIcon ?? <GpsNotFixedIcon />)}
         </IconButton>
       </GeoMapFocusControlRoot>
     </GeoMapControl>

@@ -1,5 +1,5 @@
 import { createTheme } from "@mui/material/styles";
-import { ReactNode } from "react";
+import { createRef, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -297,5 +297,16 @@ describe("GeoMapLayerControl accessibility", () => {
     await openMenu();
 
     await expectNoA11yViolations();
+  });
+
+  it("passes other props and the ref to the root", async () => {
+    /** Ref to the root. */
+    const ref = createRef<HTMLDivElement>();
+    await openMenu({ className: "mine", id: "own-root", ref });
+    /** The root. */
+    const root = document.getElementById("own-root");
+
+    expect(root).toHaveClass(geoMapLayerControlClasses.root, "mine");
+    expect(ref.current).toBe(root);
   });
 });

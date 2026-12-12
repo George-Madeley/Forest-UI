@@ -8,10 +8,10 @@ import ListItemText from "@mui/material/ListItemText";
 import ListSubheader from "@mui/material/ListSubheader";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import Radio from "@mui/material/Radio";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ReactNode, useId, useState } from "react";
+import { ReactNode, Ref, useId, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
@@ -20,9 +20,13 @@ import geoMapLayerControlClasses, {
 } from "./geoMapLayerControlClasses";
 
 /**
- * GeoMap Layer Control Props
+ * GeoMap Layer Control Props. Other props and the ref go to the root `Paper`;
+ * `aria-label` labels the button.
  */
-export interface GeoMapLayerControlProps {
+export interface GeoMapLayerControlProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref" | "aria-label"
+> {
   /**
    * Where the control is placed.
    * @default "topright"
@@ -58,6 +62,10 @@ export interface GeoMapLayerControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Root slot. */
@@ -78,6 +86,17 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
     props: inProps,
     name: geoMapLayerControlName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    position,
+    icon,
+    baseLayersLabel = "Base layers",
+    overlaysLabel = "Overlays",
+    "aria-label": ariaLabel = "Layers",
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Shared map state. */
   const { layers, baseLayer, setBaseLayer } = useGeoMap();
   /** Element the menu is anchored to while open. */
@@ -91,24 +110,24 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
   const overlays = layers.filter((l) => !l.base);
 
   return (
-    <GeoMapControl position={themedProps.position}>
+    <GeoMapControl position={position}>
       <GeoMapLayerControlRoot
-        className={[
-          geoMapLayerControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
-        sx={themedProps.sx}
+        {...rootProps}
+        className={[geoMapLayerControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         <IconButton
           aria-controls={anchor ? menuId : undefined}
           aria-expanded={Boolean(anchor)}
           aria-haspopup="menu"
-          aria-label={themedProps["aria-label"] ?? "Layers"}
+          aria-label={ariaLabel}
           className={geoMapLayerControlClasses.button}
           onClick={(event) => setAnchor(event.currentTarget)}
         >
-          {themedProps.icon ?? <LayersIcon />}
+          {icon ?? <LayersIcon />}
         </IconButton>
       </GeoMapLayerControlRoot>
       <Menu
@@ -124,7 +143,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
             id={`${menuId}-base`}
             role="separator"
           >
-            {themedProps.baseLayersLabel ?? "Base layers"}
+            {baseLayersLabel}
           </ListSubheader>
         )}
         {baseLayers.map((entry) => (
@@ -152,7 +171,7 @@ export default function GeoMapLayerControl(inProps: GeoMapLayerControlProps) {
             id={`${menuId}-overlays`}
             role="separator"
           >
-            {themedProps.overlaysLabel ?? "Overlays"}
+            {overlaysLabel}
           </ListSubheader>
         )}
         {overlays.map((entry) => (

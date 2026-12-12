@@ -8,12 +8,12 @@ import RectangleOutlinedIcon from "@mui/icons-material/RectangleOutlined";
 import RemoveCircleOutlinedIcon from "@mui/icons-material/RemoveCircleOutlined";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 
 import { GeoMapDrawMode } from "../../contexts/geoMapContext";
 import useGeoMap from "../../hooks/useGeoMap";
@@ -45,9 +45,12 @@ export interface GeoMapDrawControlLabels {
 }
 
 /**
- * GeoMap Draw Control Props
+ * GeoMap Draw Control Props. Other props and the ref go to the root `Paper`.
  */
-export interface GeoMapDrawControlProps {
+export interface GeoMapDrawControlProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref"
+> {
   /**
    * Drawing tools to offer, in order.
    * @default ["circle", "polygon"]
@@ -94,6 +97,10 @@ export interface GeoMapDrawControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Default button labels. */
@@ -142,20 +149,24 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
   /** Shared map state. */
   const { map, drawMode, setDrawMode, selectedVertex, deleteSelectedVertex } =
     useGeoMap();
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    modes = ["circle", "polygon"],
+    position = "topleft",
+    orientation = "vertical",
+    showDeleteVertex = true,
+    onClear,
+    disabled,
+    labels: labelOverrides,
+    icons: iconOverrides,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Button labels. */
-  const labels = { ...defaultLabels, ...themedProps.labels };
+  const labels = { ...defaultLabels, ...labelOverrides };
   /** Tool icons. */
-  const icons = { ...defaultIcons, ...themedProps.icons };
-  /** Offered tools. */
-  const modes = themedProps.modes ?? ["circle", "polygon"];
-  /** Whether to show the delete vertex button. */
-  const showDeleteVertex = themedProps.showDeleteVertex ?? true;
-  /** Clear callback and disabled state. */
-  const { onClear, disabled } = themedProps;
-  /** Where the control is placed. */
-  const position = themedProps.position ?? "topleft";
-  /** Layout direction of the buttons. */
-  const orientation = themedProps.orientation ?? "vertical";
+  const icons = { ...defaultIcons, ...iconOverrides };
   /** Side the button tooltips open on. */
   const tooltipPlacement = getControlTooltipPlacement(position, orientation);
   /** Stretches the extra buttons across the control. */
@@ -167,13 +178,13 @@ export default function GeoMapDrawControl(inProps: GeoMapDrawControlProps) {
   return (
     <GeoMapControl position={position}>
       <GeoMapDrawControlRoot
-        className={[
-          geoMapDrawControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
+        {...rootProps}
+        className={[geoMapDrawControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
         ownerState={{ orientation }}
-        sx={themedProps.sx}
+        sx={sx}
       >
         <ToggleButtonGroup
           disabled={disabled}

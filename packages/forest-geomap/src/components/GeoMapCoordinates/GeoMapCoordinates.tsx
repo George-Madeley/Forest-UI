@@ -5,10 +5,10 @@ import {
   format as formatCoordinate,
   serialize,
 } from "@forest/ui/utils/coordinates";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import { LeafletMouseEvent } from "leaflet";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, Ref, useEffect, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
@@ -17,9 +17,12 @@ import geoMapCoordinatesClasses, {
 } from "./geoMapCoordinatesClasses";
 
 /**
- * GeoMap Coordinates Props
+ * GeoMap Coordinates Props. Other props and the ref go to the root `Paper`.
  */
-export interface GeoMapCoordinatesProps {
+export interface GeoMapCoordinatesProps extends Omit<
+  PaperProps,
+  "children" | "component" | "ref"
+> {
   /**
    * Where the readout is placed. `"none"` renders it in place, e.g. below the
    * map.
@@ -66,6 +69,10 @@ export interface GeoMapCoordinatesProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Root slot. */
@@ -92,10 +99,21 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
     props: inProps,
     name: geoMapCoordinatesName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    position = "bottomleft",
+    source = "center",
+    format: coordinateFormat = "decimal",
+    decimalPlaces = 4,
+    showZoom = true,
+    zoomLabel = "Zoom",
+    formatter,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Shared map state. */
   const { map } = useGeoMap();
-  /** Which position to show. */
-  const source = themedProps.source ?? "center";
   /** Shown position and zoom level. */
   const [view, setView] = useState<{
     lat: number;
@@ -160,10 +178,6 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
     };
   }, [map, source]);
 
-  /** Decimal places for decimal and DDM output. */
-  const decimalPlaces = themedProps.decimalPlaces ?? 4;
-  /** Coordinate format. */
-  const coordinateFormat = themedProps.format ?? "decimal";
   /** The longitude, wrapped into -180 to 180 only if it is outside it. */
   const lng = !view
     ? 0
@@ -172,20 +186,20 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
       : view.lng;
 
   return (
-    <GeoMapControl position={themedProps.position ?? "bottomleft"}>
+    <GeoMapControl position={position}>
       <GeoMapCoordinatesRoot
-        className={[
-          geoMapCoordinatesClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
-        sx={themedProps.sx}
+        {...rootProps}
+        className={[geoMapCoordinatesClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         {view && (
           <>
             <span className={geoMapCoordinatesClasses.position}>
-              {themedProps.formatter
-                ? themedProps.formatter(view.lat, lng)
+              {formatter
+                ? formatter(view.lat, lng)
                 : `${serialize(
                     formatCoordinate(view.lat, "lat", coordinateFormat),
                     decimalPlaces
@@ -194,9 +208,9 @@ export default function GeoMapCoordinates(inProps: GeoMapCoordinatesProps) {
                     decimalPlaces
                   )}`}
             </span>
-            {(themedProps.showZoom ?? true) && (
+            {showZoom && (
               <span className={geoMapCoordinatesClasses.zoom}>
-                {themedProps.zoomLabel ?? "Zoom"} {Math.round(view.zoom)}
+                {zoomLabel} {Math.round(view.zoom)}
               </span>
             )}
           </>

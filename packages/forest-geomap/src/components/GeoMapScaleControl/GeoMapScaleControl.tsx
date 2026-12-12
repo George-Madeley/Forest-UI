@@ -7,7 +7,7 @@ import {
   Theme,
   useThemeProps,
 } from "@mui/material/styles";
-import { useEffect, useState } from "react";
+import { HTMLAttributes, Ref, useEffect, useState } from "react";
 
 import useGeoMap from "../../hooks/useGeoMap";
 import GeoMapControl, { GeoMapControlPosition } from "../GeoMapControl";
@@ -21,9 +21,12 @@ import geoMapScaleControlClasses, {
 export type GeoMapScaleUnit = "metric" | "imperial" | "both";
 
 /**
- * GeoMap Scale Control Props
+ * GeoMap Scale Control Props. Other props and the ref go to the root element.
  */
-export interface GeoMapScaleControlProps {
+export interface GeoMapScaleControlProps extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+> {
   /**
    * Where the control is placed.
    * @default "bottomleft"
@@ -47,6 +50,10 @@ export interface GeoMapScaleControlProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** A scale bar's label and length. */
@@ -158,12 +165,17 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
     props: inProps,
     name: geoMapScaleControlName,
   });
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    position = "bottomleft",
+    unit = "metric",
+    maxWidth = 100,
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
   /** Shared map state. */
   const { map } = useGeoMap();
-  /** Longest bar in pixels. */
-  const maxWidth = themedProps.maxWidth ?? 100;
-  /** Units to show. */
-  const unit = themedProps.unit ?? "metric";
   /** Bars to draw. */
   const [bars, setBars] = useState<ScaleBar[]>([]);
 
@@ -214,13 +226,13 @@ export default function GeoMapScaleControl(inProps: GeoMapScaleControlProps) {
   }, [map, maxWidth, unit]);
 
   return (
-    <GeoMapControl position={themedProps.position ?? "bottomleft"}>
+    <GeoMapControl position={position}>
       <GeoMapScaleControlRoot
-        className={[
-          geoMapScaleControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
-        sx={themedProps.sx}
+        {...rootProps}
+        className={[geoMapScaleControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         {bars.map((bar) => (
           <GeoMapScaleControlBar

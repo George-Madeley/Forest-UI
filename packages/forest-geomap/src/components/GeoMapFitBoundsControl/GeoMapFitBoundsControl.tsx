@@ -2,10 +2,10 @@
 
 import FitScreenIcon from "@mui/icons-material/FitScreen";
 import IconButton from "@mui/material/IconButton";
-import Paper from "@mui/material/Paper";
+import Paper, { PaperProps } from "@mui/material/Paper";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 
 import { GeoMapFitOptions } from "../../contexts/geoMapContext";
 import useGeoMap from "../../hooks/useGeoMap";
@@ -18,9 +18,13 @@ import geoMapFitBoundsControlClasses, {
 } from "./geoMapFitBoundsControlClasses";
 
 /**
- * GeoMap Fit Bounds Control Props
+ * GeoMap Fit Bounds Control Props. Other props and the ref go to the root
+ * `Paper`; `aria-label` labels the button.
  */
-export interface GeoMapFitBoundsControlProps extends GeoMapFitOptions {
+export interface GeoMapFitBoundsControlProps
+  extends
+    GeoMapFitOptions,
+    Omit<PaperProps, "children" | "component" | "ref" | "aria-label"> {
   /**
    * Where the control is placed.
    * @default "topleft"
@@ -44,6 +48,10 @@ export interface GeoMapFitBoundsControlProps extends GeoMapFitOptions {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Root slot. */
@@ -69,22 +77,28 @@ export default function GeoMapFitBoundsControl(
   });
   /** Shared map state. */
   const { fitFeatures } = useGeoMap();
-  /** Fit options. */
-  const { kinds, padding, maxZoom } = themedProps;
-  /** Where the control is placed. */
-  const position = themedProps.position ?? "topleft";
-  /** Label of the button. */
-  const label = themedProps["aria-label"] ?? "Fit to view";
+  /** Props this component handles; `rootProps` go to the root. */
+  const {
+    kinds,
+    padding,
+    maxZoom,
+    position = "topleft",
+    icon,
+    "aria-label": label = "Fit to view",
+    className,
+    sx,
+    ...rootProps
+  } = themedProps;
 
   return (
     <GeoMapControl position={position}>
       <GeoMapFitBoundsControlRoot
-        className={[
-          geoMapFitBoundsControlClasses.root,
-          themedProps.className ?? "",
-        ].join(" ")}
         elevation={2}
-        sx={themedProps.sx}
+        {...rootProps}
+        className={[geoMapFitBoundsControlClasses.root, className]
+          .filter(Boolean)
+          .join(" ")}
+        sx={sx}
       >
         <Tooltip
           placement={getControlTooltipPlacement(position, "vertical")}
@@ -95,7 +109,7 @@ export default function GeoMapFitBoundsControl(
             className={geoMapFitBoundsControlClasses.button}
             onClick={() => fitFeatures({ kinds, padding, maxZoom })}
           >
-            {themedProps.icon ?? <FitScreenIcon />}
+            {icon ?? <FitScreenIcon />}
           </IconButton>
         </Tooltip>
       </GeoMapFitBoundsControlRoot>
