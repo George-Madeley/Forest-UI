@@ -6,6 +6,7 @@ import { coordinateFieldNavItem } from "./CoordinateField/item";
 import FieldsIllustration from "./illustration";
 import { ipAddressFieldNavItem } from "./IpAddressField/item";
 import { macAddressFieldNavItem } from "./MacAddressField/item";
+import { otpFieldNavItem } from "./OtpField/item";
 import { passwordFieldNavItem } from "./PasswordField/item";
 import { phoneFieldNavItem } from "./PhoneField/item";
 import { weekdayPickerNavItem } from "./WeekdayPicker/item";
@@ -20,6 +21,7 @@ export const fieldsNavItem: NavigationItemExt<Route> = {
     coordinateFieldNavItem,
     ipAddressFieldNavItem,
     macAddressFieldNavItem,
+    otpFieldNavItem,
     passwordFieldNavItem,
     phoneFieldNavItem,
     weekdayPickerNavItem,

@@ -24,6 +24,7 @@ import type {} from "./components/LoadingReport/loadingReportOverrides";
 import type {} from "./components/MacAddressField/macAddressFieldOverrides";
 import type {} from "./components/NotiAlert/notiAlertOverrides";
 import type {} from "./components/NotiDrawer/notiDrawerOverrides";
+import type {} from "./components/OtpField/otpFieldOverrides";
 import type {} from "./components/PageContainer/pageContainerOverrides";
 import type {} from "./components/PasswordField/passwordFieldOverrides";
 import type {} from "./components/PhoneField/phoneFieldOverrides";

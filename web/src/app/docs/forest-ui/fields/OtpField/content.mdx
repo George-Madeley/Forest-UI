@@ -1,0 +1,66 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import LengthExample from "./_examples/OtpField-length?example";
+import PasteExample from "./_examples/OtpField-paste?example";
+import UsageExample from "./_examples/OtpField-usage?example";
+
+# OtpField
+
+<MuiEnhancedChip
+  componentName="OtpField"
+  overridePath="/components/OtpField/otpFieldOverrides"
+/>
+
+`OtpField` is a one-time-code input: a row of single-character boxes, each a Material UI `TextField`.
+
+## API
+
+### Usage
+
+Typing a character moves to the next box, and Backspace clears a box and moves back. The arrow keys, Home and End move
+between boxes. The code never has gaps: typing in a box past the first empty one fills the first empty one, and
+clearing a box moves the later characters back.
+
+Like other inputs, the field is controlled with `value` and `onChange`, which is called with the event and the new
+code, or keeps its own value, starting from `defaultValue`. `onComplete` is called with the code when a change fills
+every box, for example to submit it.
+
+<UsageExample />
+
+#### Props
+
+Other props and the ref go to the root element, a `div` with `role="group"`.
+
+- `length`: the number of boxes. Defaults to `6`.
+- `value` / `defaultValue`: the code, controlled or starting value.
+- `onChange(event, value)`: called when the code changes, by typing, pasting or clearing.
+- `onComplete(value)`: called after `onChange` when every box is filled.
+- `validateChar(char, index)`: whether a character may go in a box. Defaults to digits only.
+- `type`: `"text"` (default) or `"password"`, which masks the characters.
+- `label`: shown above the boxes, and names the group.
+- `helperText`: shown below the boxes, and describes each of them.
+- `error`, `disabled`, `autoFocus`: applied to every box; `autoFocus` focuses the first.
+- `fullWidth`: stretches the boxes, at equal widths, to fill the container.
+- `slotProps.input`: `TextField` props for every box, such as `size` or `sx`.
+- `labels`: the text read out by screen readers: `group`, the group's name without a `label` (default
+  "One-time code"), and `character(index, length)`, each box's name (default "Character 1 of 6").
+- `classes`: classes for the `root` and each `input` box.
+
+### Length, password and other characters
+
+`length` sets the number of boxes, and `type="password"` masks them, for a PIN. `fullWidth` stretches the boxes to fill
+their container. By default only digits are allowed and phones show a numeric keyboard; `validateChar` allows other
+characters and shows a full keyboard.
+
+<LengthExample />
+
+### Paste and autofill
+
+Pasting a code, or the browser filling in one it read from a text message, fills the boxes from the current one,
+skipping characters that aren't allowed, such as spaces. The first box has `autocomplete="one-time-code"`, so browsers
+offer codes they received.
+
+<PasteExample />
+
+<SeeMore href="/docs/forest-ui/fields/OtpField" />
