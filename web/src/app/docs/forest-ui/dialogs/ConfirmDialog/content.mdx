@@ -1,6 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
+import StateExample from "./_examples/confirm-state?example";
 import UsageExample from "./_examples/confirm-usage?example";
 
 # ConfirmDialog
@@ -22,15 +23,25 @@ Escape or click outside. Cancel has the focus when it opens, so pressing Enter d
 
 <UsageExample />
 
+### Choices inside the dialog
+
+The message is rendered once, when the dialog opens, so it can't show state of the component that opened it. For a
+choice inside the dialog, such as a checkbox, pass a function as the message and `initialState` in the options. The
+dialog holds the state and re-renders the message from it with `{ state, setState }`, and the promise resolves to the
+state when the user presses OK, or `null` when they cancel.
+
+<StateExample />
+
 ### Options
 
-| Option       | Type                                          | Default     | Description                                             |
-| ------------ | --------------------------------------------- | ----------- | ------------------------------------------------------- |
-| `title`      | `ReactNode`                                   | `"Confirm"` | The dialog's title                                      |
-| `okText`     | `ReactNode`                                   | `"Ok"`      | The text of the OK button                               |
-| `cancelText` | `ReactNode`                                   | `"Cancel"`  | The text of the Cancel button                           |
-| `severity`   | `"error" \| "info" \| "success" \| "warning"` |             | The colour of the OK button                             |
-| `onClose`    | `(result: boolean) => Promise<void>`          |             | Runs before the dialog's promise resolves and it closes |
+| Option         | Type                                          | Default     | Description                                             |
+| -------------- | --------------------------------------------- | ----------- | ------------------------------------------------------- |
+| `title`        | `ReactNode`                                   | `"Confirm"` | The dialog's title                                      |
+| `okText`       | `ReactNode`                                   | `"Ok"`      | The text of the OK button                               |
+| `cancelText`   | `ReactNode`                                   | `"Cancel"`  | The text of the Cancel button                           |
+| `severity`     | `"error" \| "info" \| "success" \| "warning"` |             | The colour of the OK button                             |
+| `initialState` | `S`                                           |             | With a function message: the state it starts with       |
+| `onClose`      | `(result: boolean) => Promise<void>`          |             | Runs before the dialog's promise resolves and it closes |
 
 ### Theming
 
@@ -47,6 +58,7 @@ Under `ForestConfirmDialog`, the theme's `defaultProps` set the default options 
 | `okButton`     | The OK button                |
 
 Replace the dialog with the `Confirm` slot of `DialogsProvider`; `ConfirmDialog` is exported from
-`@forest/ui/components/ConfirmDialog` to build on.
+`@forest/ui/components/ConfirmDialog` to build on. With a function message, the slot receives a `ConfirmDialogState`
+element as `msg`, so a replacement needs no changes to support it.
 
 <SeeMore href="/docs/forest-ui/dialogs/ConfirmDialog" />

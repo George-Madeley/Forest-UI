@@ -39,15 +39,15 @@ provider throws an error.
 
 <UsageExample />
 
-| Return value | Type                                                                   | Description                                                                                           |
-| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `alert`      | `(msg: ReactNode, options?: AlertOptions) => Promise<void>`            | Opens an [AlertDialog](/docs/forest-ui/dialogs/AlertDialog).                                          |
-| `confirm`    | `(msg: ReactNode, options?: ConfirmOptions) => Promise<boolean>`       | Opens a [ConfirmDialog](/docs/forest-ui/dialogs/ConfirmDialog).                                       |
-| `prompt`     | `(msg: ReactNode, options?: PromptOptions) => Promise<string \| null>` | Opens a [PromptDialog](/docs/forest-ui/dialogs/PromptDialog).                                         |
-| `progress`   | `(task, options?: ProgressOptions) => Promise<T \| null>`              | Runs `task(report, signal)` in a [ProgressDialog](/docs/forest-ui/dialogs/ProgressDialog).            |
-| `edit`       | `(value: string, options?: EditorOptions) => Promise<string \| null>`  | Opens an [EditorDialog](/docs/forest-ui/dialogs/EditorDialog).                                        |
-| `open`       | `(Component, payload?, options?) => Promise<R>`                        | Opens any dialog component. See [Opening and closing dialogs](#opening-and-closing-dialogs).          |
-| `close`      | `(dialog: Promise<R>, result: R) => Promise<R>`                        | Closes an open dialog with a result. See [Opening and closing dialogs](#opening-and-closing-dialogs). |
+| Return value | Type                                                                   | Description                                                                                                                                           |
+| ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `alert`      | `(msg: ReactNode, options?: AlertOptions) => Promise<void>`            | Opens an [AlertDialog](/docs/forest-ui/dialogs/AlertDialog).                                                                                          |
+| `confirm`    | `(msg: ReactNode, options?: ConfirmOptions) => Promise<boolean>`       | Opens a [ConfirmDialog](/docs/forest-ui/dialogs/ConfirmDialog). With a function message and `initialState`, resolves to the dialog's state or `null`. |
+| `prompt`     | `(msg: ReactNode, options?: PromptOptions) => Promise<string \| null>` | Opens a [PromptDialog](/docs/forest-ui/dialogs/PromptDialog).                                                                                         |
+| `progress`   | `(task, options?: ProgressOptions) => Promise<T \| null>`              | Runs `task(report, signal)` in a [ProgressDialog](/docs/forest-ui/dialogs/ProgressDialog).                                                            |
+| `edit`       | `(value: string, options?: EditorOptions) => Promise<string \| null>`  | Opens an [EditorDialog](/docs/forest-ui/dialogs/EditorDialog).                                                                                        |
+| `open`       | `(Component, payload?, options?) => Promise<R>`                        | Opens any dialog component. See [Opening and closing dialogs](#opening-and-closing-dialogs).                                                          |
+| `close`      | `(dialog: Promise<R>, result: R) => Promise<R>`                        | Closes an open dialog with a result. See [Opening and closing dialogs](#opening-and-closing-dialogs).                                                 |
 
 ### Opening and closing dialogs
 

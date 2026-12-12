@@ -4,6 +4,7 @@ import { ComponentType, createContext } from "react";
 
 import { AlertDialogProps, AlertOptions } from "../../components/AlertDialog";
 import {
+  ConfirmContent,
   ConfirmDialogProps,
   ConfirmOptions,
 } from "../../components/ConfirmDialog";
@@ -40,17 +41,41 @@ export type OpenAlertDialog = (
 ) => Promise<void>;
 
 /**
- * Open a confirmation dialog. Returns a promise that resolves to true if
- * the user confirms, false if the user cancels.
- *
- * @param msg The message to show in the dialog.
- * @param options Additional options for the dialog.
- * @returns A promise that resolves to true if the user confirms, false if the user cancels.
+ * Options of a stateful `dialogs.confirm`, whose message is a function of
+ * state held in the dialog.
  */
-export type OpenConfirmDialog = (
-  msg: React.ReactNode,
-  options?: ConfirmOptions
-) => Promise<boolean>;
+export interface ConfirmStateOptions<S> extends ConfirmOptions {
+  /**
+   * The state the message starts with, and the type the dialog resolves to.
+   */
+  initialState: S;
+}
+
+/**
+ * Opens a confirmation dialog.
+ */
+export interface OpenConfirmDialog {
+  /**
+   * Opens a confirmation dialog with a fixed message.
+   *
+   * @param msg The message to show in the dialog.
+   * @param options Additional options for the dialog.
+   * @returns A promise that resolves to true if the user confirms, false if the user cancels.
+   */
+  (msg: React.ReactNode, options?: ConfirmOptions): Promise<boolean>;
+  /**
+   * Opens a confirmation dialog whose message renders from state held in the
+   * dialog, e.g. a checkbox for an extra choice.
+   *
+   * @param msg Renders the message from the state and its setter.
+   * @param options Additional options, with the initial state.
+   * @returns A promise that resolves to the state if the user confirms, or `null` if the user cancels.
+   */
+  <S>(
+    msg: ConfirmContent<S>,
+    options: ConfirmStateOptions<S>
+  ): Promise<S | null>;
+}
 
 /**
  * Open a prompt dialog to request user input. Returns a promise that resolves to the input

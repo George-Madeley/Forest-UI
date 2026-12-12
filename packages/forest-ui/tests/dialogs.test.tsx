@@ -65,6 +65,77 @@ describe("useDialogs with DialogsProvider", () => {
     await expect(result).resolves.toBe(expected);
   });
 
+  describe("confirm with state", () => {
+    /**
+     * Opens a confirmation with a checkbox held in the dialog's state.
+     *
+     * @returns The pending confirmation.
+     */
+    const confirmWithCheckbox = () =>
+      dialogs.confirm(
+        ({ state, setState }) => (
+          <label>
+            <input
+              checked={state.deleteFiles}
+              onChange={(event) =>
+                setState({ deleteFiles: event.target.checked })
+              }
+              type="checkbox"
+            />
+            Also delete its files
+          </label>
+        ),
+        { initialState: { deleteFiles: false }, okText: "Delete" }
+      );
+
+    it("re-renders the message as its state changes", async () => {
+      renderDialogs();
+      void confirmWithCheckbox();
+      /** The checkbox in the message. */
+      const checkbox = await screen.findByRole("checkbox", {
+        name: "Also delete its files",
+      });
+
+      await userEvent.click(checkbox);
+
+      expect(checkbox).toBeChecked();
+    });
+
+    it("resolves to the state when confirmed", async () => {
+      renderDialogs();
+      /** The pending confirmation. */
+      const result = confirmWithCheckbox();
+
+      await userEvent.click(await screen.findByRole("checkbox"));
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+      await expect(result).resolves.toEqual({ deleteFiles: true });
+    });
+
+    it("resolves to the initial state when confirmed untouched", async () => {
+      renderDialogs();
+      /** The pending confirmation. */
+      const result = confirmWithCheckbox();
+
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Delete" })
+      );
+
+      await expect(result).resolves.toEqual({ deleteFiles: false });
+    });
+
+    it("resolves to null when cancelled", async () => {
+      renderDialogs();
+      /** The pending confirmation. */
+      const result = confirmWithCheckbox();
+
+      await userEvent.click(await screen.findByRole("checkbox"));
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+      await expect(result).resolves.toBeNull();
+    });
+  });
+
   it("prompt resolves to the typed text", async () => {
     renderDialogs();
     /** The pending prompt. */

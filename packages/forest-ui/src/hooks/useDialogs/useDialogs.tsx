@@ -1,14 +1,20 @@
 "use client";
 import { useEventCallback } from "@mui/material/utils";
-import { useContext, useMemo } from "react";
+import { ComponentType, ReactNode, useContext, useMemo } from "react";
 
 import AlertDialog from "../../components/AlertDialog";
-import ConfirmDialog from "../../components/ConfirmDialog";
+import ConfirmDialog, {
+  ConfirmContent,
+  ConfirmDialogProps,
+  ConfirmDialogState,
+  ConfirmOptions,
+} from "../../components/ConfirmDialog";
 import EditorDialog from "../../components/EditorDialog";
 import { ProgressTaskDialog } from "../../components/ProgressDialog";
 import PromptDialog from "../../components/PromptDialog";
 import dialogsContext, {
   CloseDialog,
+  ConfirmStateOptions,
   OpenAlertDialog,
   OpenConfirmDialog,
   OpenDialog,
@@ -16,6 +22,64 @@ import dialogsContext, {
   OpenProgressDialog,
   OpenPromptDialog,
 } from "../../contexts/dialogsContext";
+
+/**
+ * Builds `dialogs.confirm` for a provider's `open` and confirm component.
+ *
+ * @param open - Opens a dialog.
+ * @param Confirm - The confirm dialog component.
+ * @returns The confirm method.
+ */
+function createConfirm(
+  open: OpenDialog,
+  Confirm: ComponentType<ConfirmDialogProps>
+): OpenConfirmDialog {
+  function confirm(msg: ReactNode, options?: ConfirmOptions): Promise<boolean>;
+  function confirm<S>(
+    msg: ConfirmContent<S>,
+    options: ConfirmStateOptions<S>
+  ): Promise<S | null>;
+  /**
+   * Opens the confirm dialog; a function message gets its state from a
+   * {@link ConfirmDialogState} inside the dialog, so it re-renders.
+   *
+   * @param msg - The message, or a function of the dialog's state.
+   * @param options - The dialog's options, with `initialState` for a function.
+   * @returns Whether the user confirmed, or the state or `null`.
+   */
+  function confirm<S>(
+    msg: ReactNode | ConfirmContent<S>,
+    options: Partial<ConfirmStateOptions<S>> = {}
+  ): Promise<boolean | S | null> {
+    /** The open options, the initial state and the dialog's options. */
+    const { onClose, initialState, ...rest } = options;
+    if (typeof msg !== "function") {
+      return open(Confirm, { ...rest, msg }, { onClose });
+    }
+    /** The state when the user answers. */
+    let latest = initialState as S;
+    /** The dialog's answer. */
+    const confirmed = open(
+      Confirm,
+      {
+        ...rest,
+        msg: (
+          <ConfirmDialogState
+            initialState={latest}
+            onChange={(state) => {
+              latest = state;
+            }}
+          >
+            {msg}
+          </ConfirmDialogState>
+        ),
+      },
+      { onClose }
+    );
+    return confirmed.then((ok) => (ok ? latest : null));
+  }
+  return confirm;
+}
 
 /**
  * The return type of the `useDialogs` hook
@@ -91,10 +155,7 @@ export default function useDialogs(): DialogHook {
    * Opens the confirm dialog slot with `msg`; `onClose` is passed as an open
    * option rather than a dialog prop.
    */
-  const confirm = useEventCallback<OpenConfirmDialog>(
-    (msg, { onClose, ...options } = {}) =>
-      open(Confirm, { ...options, msg }, { onClose })
-  );
+  const confirm = useMemo(() => createConfirm(open, Confirm), [open, Confirm]);
 
   /**
    * Opens the prompt dialog slot with `msg`; `onClose` is passed as an open
