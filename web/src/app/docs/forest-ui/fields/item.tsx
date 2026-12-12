@@ -1,0 +1,21 @@
+import type { Route } from "next";
+
+import { NavigationItemExt } from "~/types/global";
+
+import { coordinateFieldNavItem } from "./CoordinateField/item";
+import FieldsIllustration from "./illustration";
+import { passwordFieldNavItem } from "./PasswordField/item";
+import { phoneFieldNavItem } from "./PhoneField/item";
+
+export const fieldsNavItem: NavigationItemExt<Route> = {
+  href: "/docs/forest-ui/fields",
+  title: "Fields",
+  description:
+    "Form inputs for values a plain text field can't check or shape on its own, such as addresses, codes, coordinates and schedules.",
+  illustration: FieldsIllustration,
+  children: [
+    coordinateFieldNavItem,
+    passwordFieldNavItem,
+    phoneFieldNavItem,
+  ],
+};

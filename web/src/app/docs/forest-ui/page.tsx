@@ -4,6 +4,7 @@ import ContentsSection from "~/components/ContentsSection";
 
 import { componentsNavItem } from "./components/item";
 import { dialogsNavItem } from "./dialogs/item";
+import { fieldsNavItem } from "./fields/item";
 import { hooksNavItem } from "./hooks/item";
 import { modulesNavItem } from "./modules/item";
 import { reportCardsNavItem } from "./report-cards/item";
@@ -15,6 +16,7 @@ export default function Page() {
     <Stack spacing={6}>
       {[
         componentsNavItem,
+        fieldsNavItem,
         reportCardsNavItem,
         dialogsNavItem,
         hooksNavItem,

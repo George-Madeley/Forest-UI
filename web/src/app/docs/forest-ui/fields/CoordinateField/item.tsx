@@ -6,7 +6,7 @@ import { NavigationItemExt } from "~/types/global";
 import CoordinateFieldIllustration from "./illustration";
 
 export const coordinateFieldNavItem: NavigationItemExt<Route> = {
-  href: "/docs/forest-ui/components/CoordinateField",
+  href: "/docs/forest-ui/fields/CoordinateField",
   title: "CoordinateField",
   description:
     "CoordinateField allows you to enter a latitude/longitude coordinate in multiple different formats.",

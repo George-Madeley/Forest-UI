@@ -6,7 +6,7 @@ import { NavigationItemExt } from "~/types/global";
 import PhoneFieldIllustration from "./illustration";
 
 export const phoneFieldNavItem: NavigationItemExt<Route> = {
-  href: "/docs/forest-ui/components/PhoneField",
+  href: "/docs/forest-ui/fields/PhoneField",
   title: "PhoneField",
   description:
     "An extension to the MUI TextField providing phone number formatting and area code selection",

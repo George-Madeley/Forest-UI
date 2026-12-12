@@ -44,12 +44,6 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
       srcDir: join(workspaceRoot, "packages", "forest-ui", "src"),
       docsRoute: "/docs/forest-ui",
       extraSources: {
-        "/docs/forest-ui/components/CoordinateField": [
-          "components/CoordinateDdmField",
-          "components/CoordinateDecimalField",
-          "components/CoordinateDmsField",
-          "utils/coordinates",
-        ],
         "/docs/forest-ui/components/DashboardLayout": [
           "components/DashboardItem",
           "components/DashboardList",
@@ -69,6 +63,15 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-ui/dialogs/EditorDialog": ["components/EditorDialog"],
         "/docs/forest-ui/dialogs/ProgressDialog": ["components/ProgressDialog"],
         "/docs/forest-ui/dialogs/PromptDialog": ["components/PromptDialog"],
+        "/docs/forest-ui/fields/CoordinateField": [
+          "components/CoordinateField",
+          "components/CoordinateDdmField",
+          "components/CoordinateDecimalField",
+          "components/CoordinateDmsField",
+          "utils/coordinates",
+        ],
+        "/docs/forest-ui/fields/PasswordField": ["components/PasswordField"],
+        "/docs/forest-ui/fields/PhoneField": ["components/PhoneField"],
         "/docs/forest-ui/hooks/useLocalStorage": [
           "hooks/useStorage",
           "types/serializable",

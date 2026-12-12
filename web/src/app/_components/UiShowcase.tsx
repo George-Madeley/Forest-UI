@@ -23,12 +23,12 @@ import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import { ComponentType, ReactElement, ReactNode, useState } from "react";
 
-import CoordinateExample from "~/app/docs/forest-ui/components/CoordinateField/_examples/CoordinateField-usage";
-import coordinateCode from "~/app/docs/forest-ui/components/CoordinateField/_examples/CoordinateField-usage?raw";
-import PasswordExample from "~/app/docs/forest-ui/components/PasswordField/_examples/PasswordField-strength";
-import passwordCode from "~/app/docs/forest-ui/components/PasswordField/_examples/PasswordField-strength?raw";
-import PhoneExample from "~/app/docs/forest-ui/components/PhoneField/_examples/PhoneField-usage";
-import phoneCode from "~/app/docs/forest-ui/components/PhoneField/_examples/PhoneField-usage?raw";
+import CoordinateExample from "~/app/docs/forest-ui/fields/CoordinateField/_examples/CoordinateField-usage";
+import coordinateCode from "~/app/docs/forest-ui/fields/CoordinateField/_examples/CoordinateField-usage?raw";
+import PasswordExample from "~/app/docs/forest-ui/fields/PasswordField/_examples/PasswordField-strength";
+import passwordCode from "~/app/docs/forest-ui/fields/PasswordField/_examples/PasswordField-strength?raw";
+import PhoneExample from "~/app/docs/forest-ui/fields/PhoneField/_examples/PhoneField-usage";
+import phoneCode from "~/app/docs/forest-ui/fields/PhoneField/_examples/PhoneField-usage?raw";
 import DialogsExample from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage";
 import dialogsCode from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage?raw";
 import NotiExample from "~/app/docs/forest-ui/modules/noti/_examples/Noti-add";
@@ -58,7 +58,7 @@ const demos: Demo[] = [
     icon: <PasswordIcon />,
     title: "Passwords",
     description: "A password field that rates the password as it's typed.",
-    href: "/docs/forest-ui/components/PasswordField",
+    href: "/docs/forest-ui/fields/PasswordField",
     Example: PasswordExample,
     code: passwordCode,
   },
@@ -67,7 +67,7 @@ const demos: Demo[] = [
     icon: <PhoneIcon />,
     title: "Phone numbers",
     description: "International numbers with a country code picker.",
-    href: "/docs/forest-ui/components/PhoneField",
+    href: "/docs/forest-ui/fields/PhoneField",
     Example: PhoneExample,
     code: phoneCode,
   },
@@ -76,7 +76,7 @@ const demos: Demo[] = [
     icon: <PlaceIcon />,
     title: "Coordinates",
     description: "Latitude and longitude in decimal, DDM or DMS.",
-    href: "/docs/forest-ui/components/CoordinateField",
+    href: "/docs/forest-ui/fields/CoordinateField",
     Example: CoordinateExample,
     code: coordinateCode,
   },

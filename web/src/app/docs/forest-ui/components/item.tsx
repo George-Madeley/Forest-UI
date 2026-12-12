@@ -6,7 +6,6 @@ import { accountNavItem } from "./Account/item";
 import { authGuardNavItem } from "./AuthGuard/item";
 import { awesomeIconNavItem } from "./AwesomeIcon/item";
 import { buttonDropdownNavItem } from "./ButtonDropdown/item";
-import { coordinateFieldNavItem } from "./CoordinateField/item";
 import { dashboardLayoutNavItem } from "./DashboardLayout/item";
 import { errorBoundaryNavItem } from "./ErrorBoundary/item";
 import { fileButtonNavItem } from "./FileButton/item";
@@ -16,8 +15,6 @@ import { iconStatusNavItem } from "./IconStatus/item";
 import ComponentsIllustration from "./illustration";
 import { infoLabelNavItem } from "./InfoLabel/item";
 import { pageContainerNavItem } from "./PageContainer/item";
-import { passwordFieldNavItem } from "./PasswordField/item";
-import { phoneFieldNavItem } from "./PhoneField/item";
 import { plateButtonNavItem } from "./PlateButton/item";
 import { remoteIconNavItem } from "./RemoteIcon/item";
 import { responsiveButtonNavItem } from "./ResponsiveButton/item";
@@ -34,7 +31,6 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     authGuardNavItem,
     buttonDropdownNavItem,
     awesomeIconNavItem,
-    coordinateFieldNavItem,
     dashboardLayoutNavItem,
     errorBoundaryNavItem,
     fileButtonNavItem,
@@ -43,8 +39,6 @@ export const componentsNavItem: NavigationItemExt<Route> = {
     iconStatusNavItem,
     infoLabelNavItem,
     pageContainerNavItem,
-    passwordFieldNavItem,
-    phoneFieldNavItem,
     plateButtonNavItem,
     remoteIconNavItem,
     responsiveButtonNavItem,
