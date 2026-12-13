@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { PropsWithChildren } from "react";
+import { createRef, PropsWithChildren, Ref } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderHook, screen } from "../../../../tests/utils/render";
@@ -16,8 +16,14 @@ vi.mock("@tanstack/react-router", () => ({
    * @param props - The link props.
    * @returns An anchor.
    */
-  Link: (props: PropsWithChildren<{ to: string; replace?: boolean }>) => (
-    <a data-replace={String(props.replace)} href={props.to}>
+  Link: (
+    props: PropsWithChildren<{
+      to: string;
+      replace?: boolean;
+      ref?: Ref<HTMLAnchorElement>;
+    }>
+  ) => (
+    <a data-replace={String(props.replace)} href={props.to} ref={props.ref}>
       {props.children}
     </a>
   ),
@@ -25,6 +31,9 @@ vi.mock("@tanstack/react-router", () => ({
 
 /** The navigate function returned by the mocked useNavigate. */
 const navigate = vi.fn();
+/** Ref to the link `SettingsLink` renders. */
+const linkRef = createRef<HTMLAnchorElement>();
+
 /**
  * Renders a replacing link to /settings through the adapter's Link.
  *
@@ -35,7 +44,7 @@ function SettingsLink() {
   const { Link } = useRouter();
   if (!Link) throw new Error("The adapter provides no Link");
   return (
-    <Link history="replace" href="/settings">
+    <Link history="replace" href="/settings" ref={linkRef}>
       Settings
     </Link>
   );
@@ -139,5 +148,13 @@ describe("TanStackRouterAppProvider", () => {
     const link = screen.getByRole("link", { name: "Settings" });
     expect(link).toHaveAttribute("href", "/settings");
     expect(link).toHaveAttribute("data-replace", "true");
+  });
+
+  it("forwards the ref to the link", () => {
+    renderWithSearch({});
+
+    expect(linkRef.current).toBe(
+      screen.getByRole("link", { name: "Settings" })
+    );
   });
 });

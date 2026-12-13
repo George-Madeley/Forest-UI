@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -392,6 +392,15 @@ describe("CoordinateDdmField", () => {
     expect(
       document.querySelector(`.${coordinateDdmFieldClasses.input}`)
     ).toHaveClass("other");
+  });
+
+  it("forwards the ref to the root", () => {
+    /** Ref for the root. */
+    const ref = createRef<HTMLDivElement>();
+
+    renderWithProviders(<CoordinateDdmField direction="lat" ref={ref} />);
+
+    expect(ref.current).toHaveClass(coordinateDdmFieldClasses.root);
   });
 });
 

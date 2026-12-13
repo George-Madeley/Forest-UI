@@ -9,7 +9,6 @@ import {
 } from "@mui/material/styles";
 import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { forwardRef } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import responsiveButtonClasses, {
@@ -129,12 +128,9 @@ const ResponsiveButtonTooltip = styled(Tooltip, {
  * @param inProps - The component props.
  * @returns The responsive button element.
  */
-export const ResponsiveButton = forwardRef<
-  HTMLButtonElement,
-  ResponsiveButtonProps
->(function ResponsiveButton(inProps, ref) {
+export function ResponsiveButton(inProps: ResponsiveButtonProps) {
   /** Props merged with theme default props for `responsiveButtonName`. */
-  const props = useThemeProps({
+  const themedProps = useThemeProps({
     props: inProps,
     name: responsiveButtonName,
   });
@@ -147,10 +143,11 @@ export const ResponsiveButton = forwardRef<
     title,
     neutral,
     slotProps,
+    ref,
     className,
     classes: classesProp,
     ...buttonProps
-  } = props;
+  } = themedProps;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(responsiveButtonClasses, classesProp);
 
@@ -160,7 +157,7 @@ export const ResponsiveButton = forwardRef<
   const isLarge = useMediaQuery(theme.breakpoints.up(breakpoint));
 
   /** Styling state passed to the styled slots. */
-  const ownerState: ResponsiveButtonOwnerState = { ...props, isLarge };
+  const ownerState: ResponsiveButtonOwnerState = { ...themedProps, isLarge };
 
   if (isLarge) {
     return (
@@ -226,6 +223,6 @@ export const ResponsiveButton = forwardRef<
       </span>
     </ResponsiveButtonTooltip>
   );
-});
+}
 
 export default ResponsiveButton;

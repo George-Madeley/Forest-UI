@@ -7,7 +7,6 @@ import {
 } from "@fortawesome/react-fontawesome";
 import { styled, useThemeProps } from "@mui/material/styles";
 import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
-import { forwardRef } from "react";
 
 import { ExplicitOmit } from "../../types/utility";
 import { mergeClasses } from "../../utils/classes";
@@ -52,47 +51,46 @@ const AwesomeIconRoot = styled(SvgIcon, {
  * MUI icon wrapper around the Font Awesome icon. Used to ensure the Font
  * Awesome icons adhere to the MUI icon standard
  */
-const AwesomeIcon = forwardRef<SVGSVGElement, AwesomeIconProps>(
-  function MuiAwesomeIcon(inProps, ref) {
-    /** Theme-resolved props, split into the icon, slot props and the remaining `SvgIcon` props. */
-    const {
-      icon,
-      slotProps,
-      className,
-      classes: classesProp,
-      ...svgProps
-    } = useThemeProps({
-      props: inProps,
-      name: awesomeIconName,
-    });
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(awesomeIconClasses, classesProp);
+function AwesomeIcon(inProps: AwesomeIconProps) {
+  /** Theme-resolved props, split into the icon, slot props and the remaining `SvgIcon` props. */
+  const {
+    icon,
+    slotProps,
+    ref,
+    className,
+    classes: classesProp,
+    ...svgProps
+  } = useThemeProps({
+    props: inProps,
+    name: awesomeIconName,
+  });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(awesomeIconClasses, classesProp);
 
-    return (
-      <AwesomeIconRoot
-        ref={ref}
-        {...svgProps}
-        className={[classes.root, className].filter(Boolean).join(" ")}
+  return (
+    <AwesomeIconRoot
+      ref={ref}
+      {...svgProps}
+      className={[classes.root, className].filter(Boolean).join(" ")}
+    >
+      <svg
+        height="24"
+        preserveAspectRatio="xMidYMid meet"
+        viewBox="0 0 24 20"
+        width="24"
       >
-        <svg
-          height="24"
-          preserveAspectRatio="xMidYMid meet"
-          viewBox="0 0 24 20"
-          width="24"
-        >
-          <FontAwesomeIcon
-            {...slotProps?.fontAwesome}
-            icon={icon}
-            style={{
-              width: "100%",
-              height: "unset",
-              ...slotProps?.fontAwesome?.style,
-            }}
-          />
-        </svg>
-      </AwesomeIconRoot>
-    );
-  }
-);
+        <FontAwesomeIcon
+          {...slotProps?.fontAwesome}
+          icon={icon}
+          style={{
+            width: "100%",
+            height: "unset",
+            ...slotProps?.fontAwesome?.style,
+          }}
+        />
+      </svg>
+    </AwesomeIconRoot>
+  );
+}
 
 export default AwesomeIcon;

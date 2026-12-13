@@ -1,5 +1,5 @@
 import { createTheme } from "@mui/material/styles";
-import { PropsWithChildren } from "react";
+import { createRef, PropsWithChildren } from "react";
 import { MemoryRouter, useNavigationType } from "react-router";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +12,9 @@ import {
 import useRouter from "../../../hooks/useRouter";
 import ReactRouterAppProvider from "./ReactRouterAppProvider";
 
+/** Ref to the link `SettingsLink` renders. */
+const linkRef = createRef<HTMLAnchorElement>();
+
 /**
  * Renders a replacing link to /settings through the adapter's Link.
  *
@@ -22,7 +25,7 @@ function SettingsLink() {
   const { Link } = useRouter();
   if (!Link) throw new Error("The adapter provides no Link");
   return (
-    <Link history="replace" href="/settings">
+    <Link history="replace" href="/settings" ref={linkRef}>
       Settings
     </Link>
   );
@@ -101,5 +104,13 @@ describe("ReactRouterAppProvider", () => {
 
     expect(result.current.router.pathname).toBe("/settings");
     expect(result.current.navigationType).toBe("REPLACE");
+  });
+
+  it("forwards the ref to the link", () => {
+    renderAt("/");
+
+    expect(linkRef.current).toBe(
+      screen.getByRole("link", { name: "Settings" })
+    );
   });
 });

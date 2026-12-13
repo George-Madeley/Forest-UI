@@ -2,14 +2,7 @@
 
 import NextLink from "next/link.js";
 import { usePathname, useRouter, useSearchParams } from "next/navigation.js";
-import {
-  forwardRef,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { LinkProps } from "../../../components/Link";
 import { Navigate, Router } from "../../../types/router";
@@ -19,22 +12,15 @@ import AppProvider, { AppProviderProps } from "../AppProvider";
  * `Link` adapter for the {@link Router}; maps the `history` option to
  * Next.js's `replace` prop.
  */
-const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  function LinkRef(props, ref) {
-    /**
-     * `history` is not a valid anchor attribute, so it is split off before spreading.
-     */
-    const { href, history, ...rest } = props;
-    return (
-      <NextLink
-        href={href}
-        ref={ref}
-        replace={history === "replace"}
-        {...rest}
-      />
-    );
-  }
-);
+function Link(props: LinkProps) {
+  /**
+   * `history` is not a valid anchor attribute, so it is split off before spreading.
+   */
+  const { href, history, ref, ...rest } = props;
+  return (
+    <NextLink href={href} ref={ref} replace={history === "replace"} {...rest} />
+  );
+}
 /**
  * Reports the current search parameters.
  *

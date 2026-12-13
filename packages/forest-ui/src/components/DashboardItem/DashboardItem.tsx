@@ -14,13 +14,7 @@ import {
   useThemeProps,
 } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
-import {
-  ElementType,
-  ForwardedRef,
-  forwardRef,
-  ReactNode,
-  useState,
-} from "react";
+import { ElementType, ReactNode, Ref, useState } from "react";
 
 import { DrawerState } from "../../contexts/dashboardContext";
 import useDashboard from "../../hooks/useDashboard";
@@ -126,6 +120,10 @@ export interface DashboardItemProps<
    * Used to tune spacing/placement for nested indicators and popovers.
    */
   depth: number;
+  /**
+   * Ref to the root `<li>` element.
+   */
+  ref?: Ref<HTMLLIElement>;
 }
 
 /**
@@ -361,290 +359,286 @@ const DashboardItemPopover = styled(Card, {
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  * @param inProps - Dashboard item rendering props before theme defaults are resolved.
- * @param ref - Forwarded ref to the root `<li>` element.
  * @returns A list row for one page item with optional nested navigation UI.
  */
-const DashboardItem = forwardRef<HTMLLIElement, DashboardItemProps>(
-  function DashboardItemRef<TRoute extends string = string>(
-    inProps: DashboardItemProps<TRoute>,
-    ref: ForwardedRef<HTMLLIElement>
-  ) {
-    /**
-     * Props with theme-level defaults resolved for this component name.
-     */
-    const props = useThemeProps({ props: inProps, name: dashboardItemName });
+function DashboardItem<TRoute extends string = string>(
+  inProps: DashboardItemProps<TRoute>
+) {
+  /**
+   * Props with theme-level defaults resolved for this component name.
+   */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: dashboardItemName,
+  });
 
-    /** Item props with defaults; `href` falls back to the item's path. */
-    const {
-      item,
-      href = getItemPath(item),
-      LinkComponent: LinkComponentProp,
-      expanded = false,
-      selected = false,
-      disabled = false,
-      id,
-      onClick,
-      renderNestedNavigation,
-      hideIcons = false,
-      size = "medium",
-      isPopover = false,
-      depth,
-      className,
-      classes: classesProp,
-      onMouseEnter,
-      onMouseLeave,
-      onFocus,
-      onBlur,
-      onKeyDown,
-      ...rootProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(dashboardItemClasses, classesProp);
+  /** Item props with defaults; `href` falls back to the item's path. */
+  const {
+    item,
+    href = getItemPath(item),
+    LinkComponent: LinkComponentProp,
+    expanded = false,
+    selected = false,
+    disabled = false,
+    id,
+    onClick,
+    renderNestedNavigation,
+    hideIcons = false,
+    size = "medium",
+    isPopover = false,
+    depth,
+    ref,
+    className,
+    classes: classesProp,
+    onMouseEnter,
+    onMouseLeave,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    ...rootProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(dashboardItemClasses, classesProp);
 
-    /**
-     * Dashboard context for drawer mode and transition flags.
-     */
-    const dashboard = useDashboard();
+  /**
+   * Dashboard context for drawer mode and transition flags.
+   */
+  const dashboard = useDashboard();
 
-    /**
-     * Item id whose mini-mode flyout is open, via hover, focus or click.
-     */
-    const [hoveredMiniSidebarItemId, setHoveredMiniSidebarItemId] = useState<
-      string | null
-    >(null);
+  /**
+   * Item id whose mini-mode flyout is open, via hover, focus or click.
+   */
+  const [hoveredMiniSidebarItemId, setHoveredMiniSidebarItemId] = useState<
+    string | null
+  >(null);
 
-    /**
-     * Triggers the parent click handler with this item's id and config.
-     */
-    const handleClick = () => {
-      onClick(id, item);
+  /**
+   * Triggers the parent click handler with this item's id and config.
+   */
+  const handleClick = () => {
+    onClick(id, item);
+  };
+
+  /**
+   * Style variant for the expand/collapse chevron.
+   *
+   * Variants:
+   * - hidden by default
+   * - mini collapsed drawer: side chevron indicator
+   * - expanded drawer: rotating chevron inline with text
+   */
+  let nestedNavigationCollapseSx: SxProps<Theme> = { display: "none" };
+  if (dashboard.drawerState === "mini" && dashboard.hasCollapsed) {
+    nestedNavigationCollapseSx = {
+      fontSize: depth ? 24 : 18,
+      position: "absolute",
+      top: isPopover ? "50%" : "41.5%",
+      right: "2px",
+      transform: "translateY(-50%) rotate(-90deg)",
     };
-
-    /**
-     * Style variant for the expand/collapse chevron.
-     *
-     * Variants:
-     * - hidden by default
-     * - mini collapsed drawer: side chevron indicator
-     * - expanded drawer: rotating chevron inline with text
-     */
-    let nestedNavigationCollapseSx: SxProps<Theme> = { display: "none" };
-    if (dashboard.drawerState === "mini" && dashboard.hasCollapsed) {
-      nestedNavigationCollapseSx = {
-        fontSize: depth ? 24 : 18,
-        position: "absolute",
-        top: isPopover ? "50%" : "41.5%",
-        right: "2px",
-        transform: "translateY(-50%) rotate(-90deg)",
-      };
-    } else if (dashboard.drawerState !== "mini" && dashboard.hasExpanded) {
-      nestedNavigationCollapseSx = {
-        ml: 0.5,
-        transform: `rotate(${expanded ? 0 : -90}deg)`,
-        /**
-         * Builds a short sharp-eased transition for the chevron rotation.
-         *
-         * @param theme - Active MUI theme.
-         * @returns CSS `transition` value.
-         */
-        transition: (theme: Theme) =>
-          theme.transitions.create("transform", {
-            easing: theme.transitions.easing.sharp,
-            duration: 100,
-          }),
-      };
-    }
-
-    /**
-     * Whether the resolved href appears to be absolute HTTP(S).
-     */
-    const hasExternalHref =
-      href?.startsWith("http://") || href?.startsWith("https://");
-    /**
-     * Effective external-link status, honoring explicit `item.external` override.
-     */
-    const isExternalLink = Boolean(item.external ?? hasExternalHref);
-
-    /**
-     * Effective link component:
-     * - external => native anchor
-     * - internal => app link component
-     */
-    const LinkComponent = LinkComponentProp ?? (isExternalLink ? "a" : Link);
-    /**
-     * Resolved user-facing item title.
-     */
-    const title = getItemTitle(item);
-
-    /**
-     * Styling owner state shared across styled slots.
-     */
-    const ownerState: DashboardItemOwnerState = {
-      hasExternalHref,
-      isExternalLink,
-      title,
-      size,
-      isPopover,
-      selected,
-      disabled,
-      drawerState: dashboard.drawerState,
+  } else if (dashboard.drawerState !== "mini" && dashboard.hasExpanded) {
+    nestedNavigationCollapseSx = {
+      ml: 0.5,
+      transform: `rotate(${expanded ? 0 : -90}deg)`,
+      /**
+       * Builds a short sharp-eased transition for the chevron rotation.
+       *
+       * @param theme - Active MUI theme.
+       * @returns CSS `transition` value.
+       */
+      transition: (theme: Theme) =>
+        theme.transitions.create("transform", {
+          easing: theme.transitions.easing.sharp,
+          duration: 100,
+        }),
     };
-
-    /** Whether the item opens a flyout on hover, focus or click. */
-    const hasFlyout =
-      Boolean(item.children) && dashboard.drawerState === "mini";
-
-    return (
-      <>
-        <DashboardItemRoot
-          {...rootProps}
-          className={[
-            classes.root,
-            selected ? classes.selected : "",
-            disabled ? classes.disabled : "",
-            isPopover ? classes.popover : "",
-            hideIcons ? classes.hideIcons : "",
-            size === "small" ? classes.sizeSmall : classes.sizeMedium,
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          onBlur={(event) => {
-            onBlur?.(event);
-            if (hasFlyout && !event.currentTarget.contains(event.relatedTarget))
-              setHoveredMiniSidebarItemId(null);
-          }}
-          onFocus={(event) => {
-            onFocus?.(event);
-            if (hasFlyout) setHoveredMiniSidebarItemId(id);
-          }}
-          onKeyDown={(event) => {
-            onKeyDown?.(event);
-            if (hasFlyout && event.key === "Escape")
-              setHoveredMiniSidebarItemId(null);
-          }}
-          onMouseEnter={(event) => {
-            onMouseEnter?.(event);
-            if (hasFlyout) setHoveredMiniSidebarItemId(id);
-          }}
-          onMouseLeave={(event) => {
-            onMouseLeave?.(event);
-            if (hasFlyout) setHoveredMiniSidebarItemId(null);
-          }}
-          ref={ref}
-        >
-          <DashboardItemButton
-            className={classes.button}
-            disabled={disabled}
-            onClick={
-              disabled
-                ? undefined
-                : !item.children || dashboard.drawerState !== "mini"
-                  ? handleClick
-                  : () => setHoveredMiniSidebarItemId(id)
-            }
-            {...(item.children && dashboard.drawerState === "mini"
-              ? {
-                  "aria-haspopup": true,
-                  "aria-expanded": id === hoveredMiniSidebarItemId,
-                }
-              : {})}
-            ownerState={ownerState}
-            selected={selected}
-            {...(!item.children && !disabled
-              ? {
-                  LinkComponent,
-                  href,
-                  target:
-                    item.target ?? (isExternalLink ? "_blank" : undefined),
-                  rel:
-                    item.rel ??
-                    (isExternalLink ? "noopener noreferrer" : undefined),
-                }
-              : {})}
-          >
-            {(item.icon && !hideIcons) || dashboard.drawerState === "mini" ? (
-              <DashboardItemIconContainer ownerState={ownerState}>
-                {!hideIcons && (
-                  <DashboardItemIcon className={classes.icon}>
-                    {item.icon ?? null}
-                    {!item.icon &&
-                    dashboard.drawerState === "mini" &&
-                    !isPopover ? (
-                      <DashboardItemAvatar
-                        aria-hidden
-                        className={classes.avatar}
-                        ownerState={ownerState}
-                      >
-                        {title
-                          .split(" ")
-                          .slice(0, 2)
-                          .map((titleWord) =>
-                            titleWord.charAt(0).toUpperCase()
-                          )}
-                      </DashboardItemAvatar>
-                    ) : null}
-                  </DashboardItemIcon>
-                )}
-
-                {dashboard.drawerState === "mini" && !isPopover ? (
-                  <DashboardItemTitle className={classes.title}>
-                    {title}
-                  </DashboardItemTitle>
-                ) : null}
-              </DashboardItemIconContainer>
-            ) : null}
-
-            {dashboard.drawerState !== "mini" || isPopover ? (
-              <DashboardItemText className={classes.text}>
-                {title}
-              </DashboardItemText>
-            ) : null}
-
-            {(dashboard.drawerState !== "mini" || isPopover) && item.badge
-              ? item.badge
-              : null}
-
-            {item.action &&
-            (dashboard.drawerState !== "mini" || isPopover) &&
-            dashboard.hasExpanded
-              ? item.action
-              : null}
-
-            {item.children ? (
-              <ExpandMoreIcon
-                className={classes.chevron}
-                sx={nestedNavigationCollapseSx}
-              />
-            ) : null}
-          </DashboardItemButton>
-
-          {item.children && dashboard.drawerState === "mini" ? (
-            <Grow in={id === hoveredMiniSidebarItemId}>
-              <DashboardItemPopover
-                className={classes.nestedPopover}
-                sx={{
-                  marginTop: depth ? 0 : 5,
-                  left:
-                    dashboard.drawerMiniWidth +
-                    depth * (dashboard.drawerExpandedWidth * 0.8 + 6),
-                }}
-              >
-                {renderNestedNavigation(item.children)}
-              </DashboardItemPopover>
-            </Grow>
-          ) : null}
-        </DashboardItemRoot>
-
-        {item.children && dashboard.drawerState !== "mini" && !isPopover ? (
-          <Collapse component="li" in={expanded} timeout="auto" unmountOnExit>
-            {renderNestedNavigation(item.children)}
-          </Collapse>
-        ) : null}
-      </>
-    );
   }
-);
+
+  /**
+   * Whether the resolved href appears to be absolute HTTP(S).
+   */
+  const hasExternalHref =
+    href?.startsWith("http://") || href?.startsWith("https://");
+  /**
+   * Effective external-link status, honoring explicit `item.external` override.
+   */
+  const isExternalLink = Boolean(item.external ?? hasExternalHref);
+
+  /**
+   * Effective link component:
+   * - external => native anchor
+   * - internal => app link component
+   */
+  const LinkComponent = LinkComponentProp ?? (isExternalLink ? "a" : Link);
+  /**
+   * Resolved user-facing item title.
+   */
+  const title = getItemTitle(item);
+
+  /**
+   * Styling owner state shared across styled slots.
+   */
+  const ownerState: DashboardItemOwnerState = {
+    hasExternalHref,
+    isExternalLink,
+    title,
+    size,
+    isPopover,
+    selected,
+    disabled,
+    drawerState: dashboard.drawerState,
+  };
+
+  /** Whether the item opens a flyout on hover, focus or click. */
+  const hasFlyout = Boolean(item.children) && dashboard.drawerState === "mini";
+
+  return (
+    <>
+      <DashboardItemRoot
+        {...rootProps}
+        className={[
+          classes.root,
+          selected ? classes.selected : "",
+          disabled ? classes.disabled : "",
+          isPopover ? classes.popover : "",
+          hideIcons ? classes.hideIcons : "",
+          size === "small" ? classes.sizeSmall : classes.sizeMedium,
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        onBlur={(event) => {
+          onBlur?.(event);
+          if (hasFlyout && !event.currentTarget.contains(event.relatedTarget))
+            setHoveredMiniSidebarItemId(null);
+        }}
+        onFocus={(event) => {
+          onFocus?.(event);
+          if (hasFlyout) setHoveredMiniSidebarItemId(id);
+        }}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          if (hasFlyout && event.key === "Escape")
+            setHoveredMiniSidebarItemId(null);
+        }}
+        onMouseEnter={(event) => {
+          onMouseEnter?.(event);
+          if (hasFlyout) setHoveredMiniSidebarItemId(id);
+        }}
+        onMouseLeave={(event) => {
+          onMouseLeave?.(event);
+          if (hasFlyout) setHoveredMiniSidebarItemId(null);
+        }}
+        ref={ref}
+      >
+        <DashboardItemButton
+          className={classes.button}
+          disabled={disabled}
+          onClick={
+            disabled
+              ? undefined
+              : !item.children || dashboard.drawerState !== "mini"
+                ? handleClick
+                : () => setHoveredMiniSidebarItemId(id)
+          }
+          {...(item.children && dashboard.drawerState === "mini"
+            ? {
+                "aria-haspopup": true,
+                "aria-expanded": id === hoveredMiniSidebarItemId,
+              }
+            : {})}
+          ownerState={ownerState}
+          selected={selected}
+          {...(!item.children && !disabled
+            ? {
+                LinkComponent,
+                href,
+                target: item.target ?? (isExternalLink ? "_blank" : undefined),
+                rel:
+                  item.rel ??
+                  (isExternalLink ? "noopener noreferrer" : undefined),
+              }
+            : {})}
+        >
+          {(item.icon && !hideIcons) || dashboard.drawerState === "mini" ? (
+            <DashboardItemIconContainer ownerState={ownerState}>
+              {!hideIcons && (
+                <DashboardItemIcon className={classes.icon}>
+                  {item.icon ?? null}
+                  {!item.icon &&
+                  dashboard.drawerState === "mini" &&
+                  !isPopover ? (
+                    <DashboardItemAvatar
+                      aria-hidden
+                      className={classes.avatar}
+                      ownerState={ownerState}
+                    >
+                      {title
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((titleWord) => titleWord.charAt(0).toUpperCase())}
+                    </DashboardItemAvatar>
+                  ) : null}
+                </DashboardItemIcon>
+              )}
+
+              {dashboard.drawerState === "mini" && !isPopover ? (
+                <DashboardItemTitle className={classes.title}>
+                  {title}
+                </DashboardItemTitle>
+              ) : null}
+            </DashboardItemIconContainer>
+          ) : null}
+
+          {dashboard.drawerState !== "mini" || isPopover ? (
+            <DashboardItemText className={classes.text}>
+              {title}
+            </DashboardItemText>
+          ) : null}
+
+          {(dashboard.drawerState !== "mini" || isPopover) && item.badge
+            ? item.badge
+            : null}
+
+          {item.action &&
+          (dashboard.drawerState !== "mini" || isPopover) &&
+          dashboard.hasExpanded
+            ? item.action
+            : null}
+
+          {item.children ? (
+            <ExpandMoreIcon
+              className={classes.chevron}
+              sx={nestedNavigationCollapseSx}
+            />
+          ) : null}
+        </DashboardItemButton>
+
+        {item.children && dashboard.drawerState === "mini" ? (
+          <Grow in={id === hoveredMiniSidebarItemId}>
+            <DashboardItemPopover
+              className={classes.nestedPopover}
+              sx={{
+                marginTop: depth ? 0 : 5,
+                left:
+                  dashboard.drawerMiniWidth +
+                  depth * (dashboard.drawerExpandedWidth * 0.8 + 6),
+              }}
+            >
+              {renderNestedNavigation(item.children)}
+            </DashboardItemPopover>
+          </Grow>
+        ) : null}
+      </DashboardItemRoot>
+
+      {item.children && dashboard.drawerState !== "mini" && !isPopover ? (
+        <Collapse component="li" in={expanded} timeout="auto" unmountOnExit>
+          {renderNestedNavigation(item.children)}
+        </Collapse>
+      ) : null}
+    </>
+  );
+}
 
 /**
  * Default export for dashboard navigation list item rendering.

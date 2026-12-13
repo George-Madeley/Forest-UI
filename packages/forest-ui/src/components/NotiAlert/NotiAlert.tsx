@@ -5,13 +5,7 @@ import Alert, { AlertColor } from "@mui/material/Alert";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
-import {
-  forwardRef,
-  HTMLAttributes,
-  ReactNode,
-  useCallback,
-  useContext,
-} from "react";
+import { HTMLAttributes, ReactNode, Ref, useCallback, useContext } from "react";
 
 import notiContext, {
   NotiAction,
@@ -58,6 +52,8 @@ export interface NotiAlertProps extends Omit<
    * @default closes the notification on the surrounding `NotiProvider`
    */
   onClose?: (key: NotiKey) => void;
+  /** Reference to the root element. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** The built-in variants, which are also `Alert` severities. */
@@ -136,74 +132,76 @@ const NotiAlertCloseButton = styled(IconButton, {
  * The dismiss button only shows when there is something to close: an
  * `onClose`, or a surrounding `NotiProvider`.
  */
-const NotiAlert = forwardRef<HTMLDivElement, NotiAlertProps>(
-  function NotiAlert(inProps, ref) {
-    /** Props merged with theme default props for `notiAlertName`. */
-    const props = useThemeProps({ props: inProps, name: notiAlertName });
-    /** The notification's props; the rest go to the root element. */
-    const {
-      action,
-      className,
-      classes: classesProp,
-      message,
-      notiKey,
-      onClose,
-      variant = "info",
-      ...rootProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(notiAlertClasses, classesProp);
+function NotiAlert(inProps: NotiAlertProps) {
+  /** Props merged with theme default props for `notiAlertName`. */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: notiAlertName,
+  });
+  /** The notification's props; the rest go to the root element. */
+  const {
+    action,
+    className,
+    classes: classesProp,
+    message,
+    notiKey,
+    onClose,
+    variant = "info",
+    ref,
+    ...rootProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(notiAlertClasses, classesProp);
 
-    /** Closes the notification on the surrounding provider, if any. */
-    const closeNoti = useContext(notiContext)?.closeNoti;
-    /** What the dismiss button calls; without one, there is no button. */
-    const close = onClose ?? closeNoti;
+  /** Closes the notification on the surrounding provider, if any. */
+  const closeNoti = useContext(notiContext)?.closeNoti;
+  /** What the dismiss button calls; without one, there is no button. */
+  const close = onClose ?? closeNoti;
 
-    /**
-     * Dismisses the notification when the close button is pressed.
-     */
-    const handleDismiss = useCallback(() => {
-      close?.(notiKey);
-    }, [close, notiKey]);
+  /**
+   * Dismisses the notification when the close button is pressed.
+   */
+  const handleDismiss = useCallback(() => {
+    close?.(notiKey);
+  }, [close, notiKey]);
 
-    return (
-      <NotiAlertRoot
-        {...rootProps}
-        className={[classes.root, className].filter(Boolean).join(" ")}
-        ref={ref}
+  return (
+    <NotiAlertRoot
+      {...rootProps}
+      className={[classes.root, className].filter(Boolean).join(" ")}
+      ref={ref}
+    >
+      <NotiAlertContent
+        action={
+          <NotiAlertActions
+            className={classes.actions}
+            direction="row"
+            // Pressing an action or dismissing isn't a click on the notification.
+            onClick={(event) => event.stopPropagation()}
+            spacing={1}
+          >
+            {typeof action === "function" ? action(notiKey) : action}
+            {close && (
+              <NotiAlertCloseButton
+                aria-label="Dismiss notification"
+                className={classes.closeButton}
+                color="inherit"
+                onClick={handleDismiss}
+                size="small"
+              >
+                <CloseIcon />
+              </NotiAlertCloseButton>
+            )}
+          </NotiAlertActions>
+        }
+        className={classes.content}
+        role={variant === "error" ? "alert" : "status"}
+        severity={getNotiSeverity(variant)}
       >
-        <NotiAlertContent
-          action={
-            <NotiAlertActions
-              className={classes.actions}
-              direction="row"
-              // Pressing an action or dismissing isn't a click on the notification.
-              onClick={(event) => event.stopPropagation()}
-              spacing={1}
-            >
-              {typeof action === "function" ? action(notiKey) : action}
-              {close && (
-                <NotiAlertCloseButton
-                  aria-label="Dismiss notification"
-                  className={classes.closeButton}
-                  color="inherit"
-                  onClick={handleDismiss}
-                  size="small"
-                >
-                  <CloseIcon />
-                </NotiAlertCloseButton>
-              )}
-            </NotiAlertActions>
-          }
-          className={classes.content}
-          role={variant === "error" ? "alert" : "status"}
-          severity={getNotiSeverity(variant)}
-        >
-          {message}
-        </NotiAlertContent>
-      </NotiAlertRoot>
-    );
-  }
-);
+        {message}
+      </NotiAlertContent>
+    </NotiAlertRoot>
+  );
+}
 
 export default NotiAlert;

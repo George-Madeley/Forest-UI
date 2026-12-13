@@ -6,9 +6,9 @@ import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import {
   DragEvent,
-  forwardRef,
   HTMLAttributes,
   ReactNode,
+  Ref,
   useRef,
   useState,
 } from "react";
@@ -132,6 +132,10 @@ export type FileDropZoneProps = FileDropZoneReadProps &
      * rendered.
      */
     children?: ReactNode;
+    /**
+     * Ref to the root element.
+     */
+    ref?: Ref<HTMLDivElement>;
     /**
      * The tile's icon.
      * @default <UploadFileIcon />
@@ -363,186 +367,178 @@ const FileDropZoneOverlay = styled("div", {
  * @param inProps - The component props.
  * @returns The drop zone.
  */
-const FileDropZone = forwardRef<HTMLDivElement, FileDropZoneProps>(
-  function FileDropZone(inProps, ref) {
-    /** Props merged with the theme's default props. */
-    const themedProps: FileDropZoneProps = useThemeProps({
-      props: inProps,
-      name: fileDropZoneName,
-    });
-    /** The props, with defaults. */
-    const {
-      accept,
-      multiple = false,
-      disabled = false,
-      onFiles,
-      onReject,
-      onReadError,
-      children,
-      icon = <UploadFileIcon />,
-      label = multiple ? "Drag files here, or" : "Drag a file here, or",
-      buttonText = multiple ? "Choose files" : "Choose a file",
-      overlayText = multiple ? "Drop the files here" : "Drop the file here",
-      slotProps,
-      className,
-      classes: classesProp,
-      sx,
-      read,
-      onRead,
-      onDragEnter,
-      onDragLeave,
-      onDragOver,
-      onDrop,
-      ...rootProps
-    } = themedProps;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(fileDropZoneClasses, classesProp);
-    /** Whether files are dragged over it. */
-    const [dragOver, setDragOver] = useState(false);
-    /** Drag enters minus leaves, as each child entered fires its own pair. */
-    const depth = useRef(0);
-    /** Whether the tile is rendered. */
-    const tile = children === undefined || children === null;
-    /** Owner state of the styled parts. */
-    const ownerState = { tile, dragOver, disabled };
+function FileDropZone(inProps: FileDropZoneProps) {
+  /** Props merged with the theme's default props. */
+  const themedProps: FileDropZoneProps = useThemeProps({
+    props: inProps,
+    name: fileDropZoneName,
+  });
+  /** The props, with defaults. */
+  const {
+    accept,
+    multiple = false,
+    disabled = false,
+    onFiles,
+    onReject,
+    onReadError,
+    children,
+    icon = <UploadFileIcon />,
+    label = multiple ? "Drag files here, or" : "Drag a file here, or",
+    buttonText = multiple ? "Choose files" : "Choose a file",
+    overlayText = multiple ? "Drop the files here" : "Drop the file here",
+    slotProps,
+    ref,
+    className,
+    classes: classesProp,
+    sx,
+    read,
+    onRead,
+    onDragEnter,
+    onDragLeave,
+    onDragOver,
+    onDrop,
+    ...rootProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(fileDropZoneClasses, classesProp);
+  /** Whether files are dragged over it. */
+  const [dragOver, setDragOver] = useState(false);
+  /** Drag enters minus leaves, as each child entered fires its own pair. */
+  const depth = useRef(0);
+  /** Whether the tile is rendered. */
+  const tile = children === undefined || children === null;
+  /** Owner state of the styled parts. */
+  const ownerState = { tile, dragOver, disabled };
 
-    /**
-     * Sorts the files into accepted and rejected, then reports and reads them.
-     *
-     * @param files - The dropped or picked files.
-     */
-    const handleFiles = (files: File[]) => {
-      /** The files that match `accept`. */
-      const matching = files.filter((file) => acceptsFile(file, accept));
-      /** The files to keep. */
-      const accepted = multiple ? matching : matching.slice(0, 1);
-      /** The rest. */
-      const rejected = files.filter((file) => !accepted.includes(file));
-      if (rejected.length > 0) onReject?.(rejected);
-      if (accepted.length === 0) return;
-      onFiles?.(accepted);
-      readFiles(accepted, { read, onRead } as FileDropZoneReadProps).catch(
-        (error: unknown) => onReadError?.(error)
-      );
-    };
-
-    /**
-     * Shows the drag-over state when files first enter.
-     *
-     * @param event - The drag entering it or one of its children.
-     */
-    const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
-      onDragEnter?.(event);
-      if (!hasFiles(event)) return;
-      event.preventDefault();
-      depth.current += 1;
-      if (!disabled) setDragOver(true);
-    };
-
-    /**
-     * Allows the drop, so the browser doesn't open the file instead.
-     *
-     * @param event - The drag over it.
-     */
-    const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
-      onDragOver?.(event);
-      if (!hasFiles(event)) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = disabled ? "none" : "copy";
-    };
-
-    /**
-     * Hides the drag-over state once the files have left it and its children.
-     *
-     * @param event - The drag leaving it or one of its children.
-     */
-    const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
-      onDragLeave?.(event);
-      if (!hasFiles(event)) return;
-      depth.current = Math.max(0, depth.current - 1);
-      if (depth.current === 0) setDragOver(false);
-    };
-
-    /**
-     * Takes the dropped files.
-     *
-     * @param event - The drop.
-     */
-    const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-      onDrop?.(event);
-      if (!hasFiles(event)) return;
-      event.preventDefault();
-      depth.current = 0;
-      setDragOver(false);
-      if (!disabled) handleFiles(Array.from(event.dataTransfer.files));
-    };
-
-    return (
-      <FileDropZoneRoot
-        {...rootProps}
-        aria-disabled={disabled || undefined}
-        className={[
-          classes.root,
-          tile && classes.tile,
-          dragOver && classes.dragOver,
-          disabled && classes.disabled,
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-        ownerState={ownerState}
-        ref={ref}
-        sx={sx}
-      >
-        {tile ? (
-          <>
-            <FileDropZoneIcon
-              aria-hidden
-              className={classes.icon}
-              ownerState={ownerState}
-            >
-              {icon}
-            </FileDropZoneIcon>
-            <FileDropZoneLabel
-              className={classes.label}
-              ownerState={ownerState}
-            >
-              {label}
-            </FileDropZoneLabel>
-            <FileButton
-              accept={accept}
-              multiple={multiple}
-              onFiles={handleFiles}
-            >
-              <FileDropZoneButton
-                disabled={disabled}
-                variant="outlined"
-                {...slotProps?.button}
-                className={[classes.button, slotProps?.button?.className]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                {buttonText}
-              </FileDropZoneButton>
-            </FileButton>
-          </>
-        ) : (
-          <>
-            {children}
-            {dragOver && (
-              <FileDropZoneOverlay aria-hidden className={classes.overlay}>
-                {overlayText}
-              </FileDropZoneOverlay>
-            )}
-          </>
-        )}
-      </FileDropZoneRoot>
+  /**
+   * Sorts the files into accepted and rejected, then reports and reads them.
+   *
+   * @param files - The dropped or picked files.
+   */
+  const handleFiles = (files: File[]) => {
+    /** The files that match `accept`. */
+    const matching = files.filter((file) => acceptsFile(file, accept));
+    /** The files to keep. */
+    const accepted = multiple ? matching : matching.slice(0, 1);
+    /** The rest. */
+    const rejected = files.filter((file) => !accepted.includes(file));
+    if (rejected.length > 0) onReject?.(rejected);
+    if (accepted.length === 0) return;
+    onFiles?.(accepted);
+    readFiles(accepted, { read, onRead } as FileDropZoneReadProps).catch(
+      (error: unknown) => onReadError?.(error)
     );
-  }
-);
+  };
+
+  /**
+   * Shows the drag-over state when files first enter.
+   *
+   * @param event - The drag entering it or one of its children.
+   */
+  const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+    onDragEnter?.(event);
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    depth.current += 1;
+    if (!disabled) setDragOver(true);
+  };
+
+  /**
+   * Allows the drop, so the browser doesn't open the file instead.
+   *
+   * @param event - The drag over it.
+   */
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    onDragOver?.(event);
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = disabled ? "none" : "copy";
+  };
+
+  /**
+   * Hides the drag-over state once the files have left it and its children.
+   *
+   * @param event - The drag leaving it or one of its children.
+   */
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    onDragLeave?.(event);
+    if (!hasFiles(event)) return;
+    depth.current = Math.max(0, depth.current - 1);
+    if (depth.current === 0) setDragOver(false);
+  };
+
+  /**
+   * Takes the dropped files.
+   *
+   * @param event - The drop.
+   */
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    onDrop?.(event);
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    depth.current = 0;
+    setDragOver(false);
+    if (!disabled) handleFiles(Array.from(event.dataTransfer.files));
+  };
+
+  return (
+    <FileDropZoneRoot
+      {...rootProps}
+      aria-disabled={disabled || undefined}
+      className={[
+        classes.root,
+        tile && classes.tile,
+        dragOver && classes.dragOver,
+        disabled && classes.disabled,
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      onDragEnter={handleDragEnter}
+      onDragLeave={handleDragLeave}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+      ownerState={ownerState}
+      ref={ref}
+      sx={sx}
+    >
+      {tile ? (
+        <>
+          <FileDropZoneIcon
+            aria-hidden
+            className={classes.icon}
+            ownerState={ownerState}
+          >
+            {icon}
+          </FileDropZoneIcon>
+          <FileDropZoneLabel className={classes.label} ownerState={ownerState}>
+            {label}
+          </FileDropZoneLabel>
+          <FileButton accept={accept} multiple={multiple} onFiles={handleFiles}>
+            <FileDropZoneButton
+              disabled={disabled}
+              variant="outlined"
+              {...slotProps?.button}
+              className={[classes.button, slotProps?.button?.className]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {buttonText}
+            </FileDropZoneButton>
+          </FileButton>
+        </>
+      ) : (
+        <>
+          {children}
+          {dragOver && (
+            <FileDropZoneOverlay aria-hidden className={classes.overlay}>
+              {overlayText}
+            </FileDropZoneOverlay>
+          )}
+        </>
+      )}
+    </FileDropZoneRoot>
+  );
+}
 
 export default FileDropZone;

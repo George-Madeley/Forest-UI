@@ -10,7 +10,7 @@ import {
   useThemeProps,
 } from "@mui/material/styles";
 import { svgIconClasses } from "@mui/material/SvgIcon";
-import { forwardRef, useId, useState } from "react";
+import { useId, useState } from "react";
 
 import getMesh from "../../styles/getMesh";
 import { mergeClasses } from "../../utils/classes";
@@ -202,57 +202,56 @@ const PlateButtonRoot = styled(Button, {
  * an optional large, faded watermark icon. While `loading`, a large progress
  * indicator named after the button replaces its content.
  */
-export const PlateButton = forwardRef<HTMLButtonElement, PlateButtonProps>(
-  function PlateButton(inProps, ref) {
-    /** Props merged with theme default props for `plateButtonName`. */
-    const props = useThemeProps({ props: inProps, name: plateButtonName });
+export function PlateButton(inProps: PlateButtonProps) {
+  /** Props merged with theme default props for `plateButtonName`. */
+  const themedProps = useThemeProps({ props: inProps, name: plateButtonName });
 
-    /** Seed used without a `seed` prop, picked once per mount. */
-    // eslint-disable-next-line react/hook-use-state -- the seed never changes
-    const [randomSeed] = useState(Math.random);
-    /** Fallback id, so the loading indicator can be named after the button. */
-    const fallbackId = useId();
+  /** Seed used without a `seed` prop, picked once per mount. */
+  // eslint-disable-next-line react/hook-use-state -- the seed never changes
+  const [randomSeed] = useState(Math.random);
+  /** Fallback id, so the loading indicator can be named after the button. */
+  const fallbackId = useId();
 
-    /** PlateButton-only props with defaults; `buttonProps` is forwarded to the `Button`. */
-    const {
-      seed = randomSeed,
-      icon,
-      color = "primary",
-      className,
-      classes: classesProp,
-      ...buttonProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(plateButtonClasses, classesProp);
-    /** The button's id while loading, which names the loading indicator. */
-    const loadingId = buttonProps.id ?? fallbackId;
+  /** PlateButton-only props with defaults; `buttonProps` is forwarded to the `Button`. */
+  const {
+    seed = randomSeed,
+    icon,
+    color = "primary",
+    ref,
+    className,
+    classes: classesProp,
+    ...buttonProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(plateButtonClasses, classesProp);
+  /** The button's id while loading, which names the loading indicator. */
+  const loadingId = buttonProps.id ?? fallbackId;
 
-    /** Styling state passed to the styled slots. */
-    const ownerState: PlateButtonOwnerState = {
-      ...props,
-      resolvedSeed: seed,
-      resolvedColor: color,
-    };
+  /** Styling state passed to the styled slots. */
+  const ownerState: PlateButtonOwnerState = {
+    ...themedProps,
+    resolvedSeed: seed,
+    resolvedColor: color,
+  };
 
-    return (
-      <PlateButtonRoot
-        {...buttonProps}
-        className={[classes.root, className].filter(Boolean).join(" ")}
-        id={buttonProps.loading ? loadingId : buttonProps.id}
-        loadingIndicator={
-          <CircularProgress
-            aria-labelledby={loadingId}
-            color="inherit"
-            size={50}
-          />
-        }
-        ownerState={ownerState}
-        ref={ref}
-        startIcon={icon}
-        variant="contained"
-      />
-    );
-  }
-);
+  return (
+    <PlateButtonRoot
+      {...buttonProps}
+      className={[classes.root, className].filter(Boolean).join(" ")}
+      id={buttonProps.loading ? loadingId : buttonProps.id}
+      loadingIndicator={
+        <CircularProgress
+          aria-labelledby={loadingId}
+          color="inherit"
+          size={50}
+        />
+      }
+      ownerState={ownerState}
+      ref={ref}
+      startIcon={icon}
+      variant="contained"
+    />
+  );
+}
 
 export default PlateButton;

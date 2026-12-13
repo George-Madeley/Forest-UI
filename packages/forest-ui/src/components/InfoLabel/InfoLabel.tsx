@@ -15,9 +15,9 @@ import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {
-  forwardRef,
   PropsWithChildren,
   ReactNode,
+  Ref,
   useCallback,
   useState,
 } from "react";
@@ -98,6 +98,10 @@ export interface InfoLabelSlotProps {
  */
 export interface InfoLabelProps {
   /**
+   * Reference to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
+  /**
    * Classes added to the component's slots, next to their utility classes.
    */
   classes?: Partial<InfoLabelClasses>;
@@ -158,23 +162,21 @@ export interface InfoLabelProps {
  *
  * Relies on the Noti system to fire the notification
  */
-const InfoLabel = forwardRef<HTMLDivElement, PropsWithChildren<InfoLabelProps>>(
-  function InfoLabel(inProps, ref) {
-    /** Props merged with theme default props for `infoLabelName`. */
-    const props = useThemeProps({ props: inProps, name: infoLabelName });
-    /** How the info message is shown; defaults to `"alert"`. */
-    const variant = props.variant ?? "alert";
+function InfoLabel(inProps: PropsWithChildren<InfoLabelProps>) {
+  /** Props merged with theme default props for `infoLabelName`. */
+  const themedProps = useThemeProps({ props: inProps, name: infoLabelName });
+  /** How the info message is shown; defaults to `"alert"`. */
+  const variant = themedProps.variant ?? "alert";
 
-    switch (variant) {
-      case "alert":
-        return <AlertWrapper ref={ref} {...props} />;
-      case "noti":
-        return <NotiWrapper ref={ref} {...props} />;
-      case "tooltip":
-        return <TooltipWrapper ref={ref} {...props} />;
-    }
+  switch (variant) {
+    case "alert":
+      return <AlertWrapper {...themedProps} />;
+    case "noti":
+      return <NotiWrapper {...themedProps} />;
+    case "tooltip":
+      return <TooltipWrapper {...themedProps} />;
   }
-);
+}
 
 export default InfoLabel;
 
@@ -349,10 +351,9 @@ function Icon(props: IconProps) {
  * An info label that shows a noti message as the info message
  * @requires noti - This component must be a child of the <NotiProvider />
  */
-const NotiWrapper = forwardRef<
-  HTMLDivElement,
-  PropsWithChildren<InfoLabelProps>
->(function NotiWrapper(props, ref) {
+function NotiWrapper(props: PropsWithChildren<InfoLabelProps>) {
+  /** Reference to the root element. */
+  const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Props used to build the notification and its button icon. */
@@ -386,15 +387,14 @@ const NotiWrapper = forwardRef<
       }
     />
   );
-});
+}
 
 /**
  * An info label that shows an alert as the info message
  */
-const AlertWrapper = forwardRef<
-  HTMLDivElement,
-  PropsWithChildren<InfoLabelProps>
->(function AlertWrapper(props, ref) {
+function AlertWrapper(props: PropsWithChildren<InfoLabelProps>) {
+  /** Reference to the root element. */
+  const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Whether the info alert is expanded. */
@@ -444,15 +444,14 @@ const AlertWrapper = forwardRef<
       />
     </InfoLabelStack>
   );
-});
+}
 
 /**
  * An info label that shows a tooltip as the info message
  */
-const TooltipWrapper = forwardRef<
-  HTMLDivElement,
-  PropsWithChildren<InfoLabelProps>
->(function TooltipWrapper(props, ref) {
+function TooltipWrapper(props: PropsWithChildren<InfoLabelProps>) {
+  /** Reference to the root element. */
+  const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Whether the info tooltip is shown. */
@@ -545,7 +544,7 @@ const TooltipWrapper = forwardRef<
       }
     />
   );
-});
+}
 
 /* ========================================================================== */
 /*                                   LAYOUT                                   */
@@ -565,10 +564,9 @@ interface InfoLabelLayoutProps extends InfoLabelProps {
  * The flexible structure for the InfoLabel component. Adaptable to nesting and
  * various screen sizes
  */
-const InfoLabelLayout = forwardRef<
-  HTMLDivElement,
-  PropsWithChildren<InfoLabelLayoutProps>
->(function InfoLabelLayout(props, ref) {
+function InfoLabelLayout(props: PropsWithChildren<InfoLabelLayoutProps>) {
+  /** Reference to the root element. */
+  const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
   /** Active theme, used to build the breakpoint media query. */
@@ -661,4 +659,4 @@ const InfoLabelLayout = forwardRef<
       )}
     </InfoLabelRoot>
   );
-});
+}

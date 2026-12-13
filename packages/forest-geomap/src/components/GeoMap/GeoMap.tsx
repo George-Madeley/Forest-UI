@@ -16,8 +16,8 @@ import {
 } from "leaflet";
 import {
   FocusEvent,
-  forwardRef,
   ReactNode,
+  Ref,
   useCallback,
   useContext,
   useEffect,
@@ -105,6 +105,10 @@ export interface GeoMapProps {
    * System prop for styling the root element.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** Keeps the map off the poles and the antimeridian, where tiles wrap. */
@@ -240,143 +244,137 @@ const GeoMapRoot = styled("div", {
 });
 
 /** `GeoMap` body; expects a `GeoMapProvider` above it. */
-const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
-  function GeoMapInner(inProps, ref) {
-    /** Props merged with theme default props for `ForestGeoMap`. */
-    const props = useThemeProps({ props: inProps, name: geoMapName });
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(geoMapClasses, props.classes);
-    /** Shared map state. */
-    const { map, setMap } = useGeoMap();
-    /** Root element, observed for size changes. */
-    const rootRef = useRef<HTMLDivElement | null>(null);
-    /** Whether focus is inside the map. */
-    const [focused, setFocused] = useState(false);
+function GeoMapInner(inProps: GeoMapProps) {
+  /** Props merged with theme default props for `ForestGeoMap`. */
+  const themedProps = useThemeProps({ props: inProps, name: geoMapName });
+  /** Ref to the root element. */
+  const { ref } = inProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(geoMapClasses, themedProps.classes);
+  /** Shared map state. */
+  const { map, setMap } = useGeoMap();
+  /** Root element, observed for size changes. */
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  /** Whether focus is inside the map. */
+  const [focused, setFocused] = useState(false);
 
-    /** Scroll-wheel zoom mode with its default applied. */
-    const scrollWheelZoom = props.scrollWheelZoom ?? true;
-    /** Attribution prefix with its default applied. */
-    const attributionPrefix =
-      props.attributionPrefix ??
-      '<a href="https://leafletjs.com" target="_blank">Leaflet</a>';
+  /** Scroll-wheel zoom mode with its default applied. */
+  const scrollWheelZoom = themedProps.scrollWheelZoom ?? true;
+  /** Attribution prefix with its default applied. */
+  const attributionPrefix =
+    themedProps.attributionPrefix ??
+    '<a href="https://leafletjs.com" target="_blank">Leaflet</a>';
 
-    /** The `center` prop as a LatLng, compared by its coordinates. */
-    const center = latLng(props.center ?? [0, 0]);
-    /** The `zoom` prop with its default applied. */
-    const zoom = props.zoom ?? 2;
-    /** The view last set from the props, starting with the one the map was created with. */
-    const view = useRef<{ lat: number; lng: number; zoom: number } | null>(
-      null
-    );
+  /** The `center` prop as a LatLng, compared by its coordinates. */
+  const center = latLng(themedProps.center ?? [0, 0]);
+  /** The `zoom` prop with its default applied. */
+  const zoom = themedProps.zoom ?? 2;
+  /** The view last set from the props, starting with the one the map was created with. */
+  const view = useRef<{ lat: number; lng: number; zoom: number } | null>(null);
 
-    // MapContainer only reads `center` and `zoom` when the map is created.
-    useEffect(() => {
-      if (!map) return;
-      /** The view the props ask for. */
-      const next = { lat: center.lat, lng: center.lng, zoom };
-      /** The view set before this change. */
-      const previous = view.current;
-      view.current = next;
-      if (!previous) return;
-      /** Whether the zoom prop changed, rather than only the centre. */
-      const zoomChanged = previous.zoom !== zoom;
-      if (
-        !zoomChanged &&
-        previous.lat === next.lat &&
-        previous.lng === next.lng
-      )
-        return;
-      if (previous.lat === next.lat && previous.lng === next.lng) {
-        map.setZoom(zoom);
-      } else {
-        map.setView([next.lat, next.lng], zoomChanged ? zoom : map.getZoom());
-      }
-    }, [map, center.lat, center.lng, zoom]);
+  // MapContainer only reads `center` and `zoom` when the map is created.
+  useEffect(() => {
+    if (!map) return;
+    /** The view the props ask for. */
+    const next = { lat: center.lat, lng: center.lng, zoom };
+    /** The view set before this change. */
+    const previous = view.current;
+    view.current = next;
+    if (!previous) return;
+    /** Whether the zoom prop changed, rather than only the centre. */
+    const zoomChanged = previous.zoom !== zoom;
+    if (!zoomChanged && previous.lat === next.lat && previous.lng === next.lng)
+      return;
+    if (previous.lat === next.lat && previous.lng === next.lng) {
+      map.setZoom(zoom);
+    } else {
+      map.setView([next.lat, next.lng], zoomChanged ? zoom : map.getZoom());
+    }
+  }, [map, center.lat, center.lng, zoom]);
 
-    // MapContainer only reads `scrollWheelZoom` when the map is created.
-    useEffect(() => {
-      if (!map) return;
-      if (scrollWheelZoom === true || (scrollWheelZoom === "focus" && focused))
-        map.scrollWheelZoom.enable();
-      else map.scrollWheelZoom.disable();
-    }, [map, scrollWheelZoom, focused]);
+  // MapContainer only reads `scrollWheelZoom` when the map is created.
+  useEffect(() => {
+    if (!map) return;
+    if (scrollWheelZoom === true || (scrollWheelZoom === "focus" && focused))
+      map.scrollWheelZoom.enable();
+    else map.scrollWheelZoom.disable();
+  }, [map, scrollWheelZoom, focused]);
 
-    /**
-     * Stores the root element and forwards it to `ref`.
-     * @param node - The root element, or `null` on unmount.
-     */
-    const setRoot = useCallback(
-      (node: HTMLDivElement | null) => {
-        rootRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) ref.current = node;
-      },
-      [ref]
-    );
+  /**
+   * Stores the root element and forwards it to `ref`.
+   * @param node - The root element, or `null` on unmount.
+   */
+  const setRoot = useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref]
+  );
 
-    useEffect(() => {
-      map?.attributionControl?.setPrefix(attributionPrefix);
-    }, [map, attributionPrefix]);
+  useEffect(() => {
+    map?.attributionControl?.setPrefix(attributionPrefix);
+  }, [map, attributionPrefix]);
 
-    useEffect(() => {
-      /** Root element at the time the effect runs. */
-      const root = rootRef.current;
-      if (!map || !root) return;
-      /** Re-measures the map when its container resizes. */
-      const observer = new ResizeObserver(() => map.invalidateSize());
-      observer.observe(root);
-      return () => observer.disconnect();
-    }, [map]);
+  useEffect(() => {
+    /** Root element at the time the effect runs. */
+    const root = rootRef.current;
+    if (!map || !root) return;
+    /** Re-measures the map when its container resizes. */
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [map]);
 
-    /**
-     * Clears focus once it leaves the map entirely.
-     * @param event - The blur event from the root element.
-     */
-    const onBlur = (event: FocusEvent<HTMLDivElement>) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-    };
+  /**
+   * Clears focus once it leaves the map entirely.
+   * @param event - The blur event from the root element.
+   */
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+  };
 
-    /** Styling state passed to the styled slots. */
-    const ownerState = { ...props, focused };
-    /** Whether to show the focus outline. */
-    const showFocus = scrollWheelZoom === "focus" && focused;
+  /** Styling state passed to the styled slots. */
+  const ownerState = { ...themedProps, focused };
+  /** Whether to show the focus outline. */
+  const showFocus = scrollWheelZoom === "focus" && focused;
 
-    return (
-      <GeoMapRoot
-        className={[
-          classes.root,
-          showFocus ? classes.focused : "",
-          props.className ?? "",
-        ].join(" ")}
-        onBlur={onBlur}
-        onFocus={() => setFocused(true)}
-        ownerState={ownerState}
-        ref={setRoot}
-        sx={props.sx}
+  return (
+    <GeoMapRoot
+      className={[
+        classes.root,
+        showFocus ? classes.focused : "",
+        themedProps.className ?? "",
+      ].join(" ")}
+      onBlur={onBlur}
+      onFocus={() => setFocused(true)}
+      ownerState={ownerState}
+      ref={setRoot}
+      sx={themedProps.sx}
+    >
+      <MapContainer
+        {...themedProps.mapOptions}
+        center={center}
+        className={classes.map}
+        maxBounds={
+          themedProps.maxBounds === false
+            ? undefined
+            : (themedProps.maxBounds ?? defaultMaxBounds)
+        }
+        maxBoundsViscosity={themedProps.mapOptions?.maxBoundsViscosity ?? 1}
+        maxZoom={themedProps.maxZoom ?? 18}
+        minZoom={themedProps.minZoom ?? 2}
+        ref={setMap}
+        scrollWheelZoom={scrollWheelZoom === true}
+        zoom={zoom}
+        zoomControl={themedProps.zoomControl ?? false}
       >
-        <MapContainer
-          {...props.mapOptions}
-          center={center}
-          className={classes.map}
-          maxBounds={
-            props.maxBounds === false
-              ? undefined
-              : (props.maxBounds ?? defaultMaxBounds)
-          }
-          maxBoundsViscosity={props.mapOptions?.maxBoundsViscosity ?? 1}
-          maxZoom={props.maxZoom ?? 18}
-          minZoom={props.minZoom ?? 2}
-          ref={setMap}
-          scrollWheelZoom={scrollWheelZoom === true}
-          zoom={zoom}
-          zoomControl={props.zoomControl ?? false}
-        >
-          {props.children}
-        </MapContainer>
-      </GeoMapRoot>
-    );
-  }
-);
+        {themedProps.children}
+      </MapContainer>
+    </GeoMapRoot>
+  );
+}
 
 /**
  * Renders a Leaflet map themed with MUI. Compose it with layer, device, shape,
@@ -386,14 +384,12 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
  * Requires Leaflet's stylesheet (`@forest/geomap/styles/leaflet`), and must only
  * render on the client because Leaflet accesses `window` on import.
  */
-const GeoMap = forwardRef<HTMLDivElement, GeoMapProps>(
-  function GeoMap(props, ref) {
-    /** The nearest provider, if any. */
-    const context = useContext(geoMapContext);
-    /** The map, to be wrapped in a provider when there isn't one. */
-    const map = <GeoMapInner {...props} ref={ref} />;
-    return context ? map : <GeoMapProvider>{map}</GeoMapProvider>;
-  }
-);
+function GeoMap(props: GeoMapProps) {
+  /** The nearest provider, if any. */
+  const context = useContext(geoMapContext);
+  /** The map, to be wrapped in a provider when there isn't one. */
+  const map = <GeoMapInner {...props} />;
+  return context ? map : <GeoMapProvider>{map}</GeoMapProvider>;
+}
 
 export default GeoMap;

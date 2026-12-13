@@ -2,7 +2,7 @@
 
 import NextLink from "next/link.js";
 import { useRouter } from "next/router.js";
-import { forwardRef, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { LinkProps } from "../../../components/Link";
 import { Navigate, Router as AppRouter } from "../../../types/router"; // <-- your type
@@ -12,22 +12,15 @@ import AppProvider, { AppProviderProps } from "../AppProvider";
  * `Link` adapter for the {@link AppRouter}; maps the `history` option to
  * Next.js's `replace` prop.
  */
-const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  function LinkRef(props, ref) {
-    /**
-     * `history` is not a valid anchor attribute, so it is split off before spreading.
-     */
-    const { href, history, ...rest } = props;
-    return (
-      <NextLink
-        href={href}
-        ref={ref}
-        replace={history === "replace"}
-        {...rest}
-      />
-    );
-  }
-);
+function Link(props: LinkProps) {
+  /**
+   * `history` is not a valid anchor attribute, so it is split off before spreading.
+   */
+  const { href, history, ref, ...rest } = props;
+  return (
+    <NextLink href={href} ref={ref} replace={history === "replace"} {...rest} />
+  );
+}
 
 /**
  * Normalises a Next.js query value, which is a string or an array of strings

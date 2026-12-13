@@ -19,10 +19,9 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {
   ComponentType,
-  ForwardedRef,
-  forwardRef,
   PropsWithChildren,
   ReactNode,
+  Ref,
   useContext,
   useEffect,
   useId,
@@ -236,6 +235,10 @@ export interface DashboardLayoutProps<
    * @defaultValue "Skip to content"
    */
   skipLinkText?: string;
+  /**
+   * Ref to the root layout element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -588,480 +591,483 @@ const DashboardLayoutSkipLink = styled("a", {
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  * @param inProps - Layout props before theme defaults are resolved.
- * @param ref - Forwarded ref to the root layout element.
  * @returns Full dashboard shell with contextual drawer state.
  */
-const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
-  function DashboardLayoutRef<TRoute extends string>(
-    inProps: DashboardLayoutProps<TRoute>,
-    ref: ForwardedRef<HTMLDivElement>
-  ) {
-    /**
-     * Theme-resolved component props.
-     */
-    const props = useThemeProps({ props: inProps, name: dashboardLayoutName });
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(dashboardLayoutClasses, props.classes);
-    /**
-     * MUI theme instance used for breakpoints and transitions.
-     */
-    const theme = useTheme();
-    /**
-     * Optional custom window context (SSR/iframe-safe media/query container support).
-     */
-    const appWindowContext = useContext(windowContext);
+function DashboardLayout<TRoute extends string>(
+  inProps: DashboardLayoutProps<TRoute>
+) {
+  /**
+   * Theme-resolved component props.
+   */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: dashboardLayoutName,
+  });
+  /** Ref to the root layout element. */
+  const { ref } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(dashboardLayoutClasses, themedProps.classes);
+  /**
+   * MUI theme instance used for breakpoints and transitions.
+   */
+  const theme = useTheme();
+  /**
+   * Optional custom window context (SSR/iframe-safe media/query container support).
+   */
+  const appWindowContext = useContext(windowContext);
 
-    /**
-     * Drawer width in mini (desktop collapsed rail) mode.
-     */
-    const drawerMiniWidth = props.sidebarMiniWidth ?? 84;
-    /**
-     * Drawer width in expanded mode.
-     */
-    const drawerExpandedWidth = props.sidebarExpandedWidth ?? 280;
+  /**
+   * Drawer width in mini (desktop collapsed rail) mode.
+   */
+  const drawerMiniWidth = themedProps.sidebarMiniWidth ?? 84;
+  /**
+   * Drawer width in expanded mode.
+   */
+  const drawerExpandedWidth = themedProps.sidebarExpandedWidth ?? 280;
 
-    /**
-     * Whether the viewport is at least `sm`.
-     */
-    const isSm = useMediaQuery(
-      theme.breakpoints.up("sm"),
-      appWindowContext && { matchMedia: appWindowContext.matchMedia }
-    );
-    /**
-     * Whether the viewport is at least `md`.
-     */
-    const isMd = useMediaQuery(
-      theme.breakpoints.up("md"),
-      appWindowContext && { matchMedia: appWindowContext.matchMedia }
-    );
+  /**
+   * Whether the viewport is at least `sm`.
+   */
+  const isSm = useMediaQuery(
+    theme.breakpoints.up("sm"),
+    appWindowContext && { matchMedia: appWindowContext.matchMedia }
+  );
+  /**
+   * Whether the viewport is at least `md`.
+   */
+  const isMd = useMediaQuery(
+    theme.breakpoints.up("md"),
+    appWindowContext && { matchMedia: appWindowContext.matchMedia }
+  );
 
-    /**
-     * Viewport bucket derived from breakpoints.
-     */
-    const viewport: Viewport = isMd ? "desktop" : isSm ? "tablet" : "mobile";
-    /**
-     * Whether transition-driven style updates should run.
-     */
-    const hasTransitions = isSm && (!props.disableCollapsibleSidebar || isMd);
+  /**
+   * Viewport bucket derived from breakpoints.
+   */
+  const viewport: Viewport = isMd ? "desktop" : isSm ? "tablet" : "mobile";
+  /**
+   * Whether transition-driven style updates should run.
+   */
+  const hasTransitions =
+    isSm && (!themedProps.disableCollapsibleSidebar || isMd);
 
-    /**
-     * Drawer state for the current viewport before the user changes it.
-     */
-    const defaultDrawerState: DrawerState =
-      viewport !== "desktop"
-        ? "collapsed"
-        : props.disableCollapsibleSidebar || !props.defaultSidebarCollapsed
-          ? "expanded"
-          : "mini";
+  /**
+   * Drawer state for the current viewport before the user changes it.
+   */
+  const defaultDrawerState: DrawerState =
+    viewport !== "desktop"
+      ? "collapsed"
+      : themedProps.disableCollapsibleSidebar ||
+          !themedProps.defaultSidebarCollapsed
+        ? "expanded"
+        : "mini";
 
-    /**
-     * Drawer state while uncontrolled.
-     */
-    const [uncontrolledDrawerState, setUncontrolledDrawerState] =
-      useState<DrawerState>(defaultDrawerState);
-    /** Whether `sidebarCollapsed` controls the drawer. */
-    const controlled = props.sidebarCollapsed !== undefined;
-    /**
-     * The collapsed state for the viewport: a mini rail on desktop, unless
-     * the sidebar can't collapse there, and hidden on smaller screens.
-     */
-    const collapsedState: DrawerState =
-      viewport !== "desktop"
-        ? "collapsed"
-        : props.disableCollapsibleSidebar
-          ? "expanded"
-          : "mini";
-    /** The viewport the user expanded the drawer on, while it stays open. */
-    const [expandedOn, setExpandedOn] = useState<Viewport | null>(null);
-    /**
-     * Primary drawer state. Off desktop a controlled sidebar only expands
-     * once the user opens it, so a remembered desktop preference doesn't open
-     * the drawer over the page on load.
-     */
-    const drawerState: DrawerState = controlled
-      ? props.sidebarCollapsed ||
-        (viewport !== "desktop" && expandedOn !== viewport)
-        ? collapsedState
-        : "expanded"
-      : uncontrolledDrawerState;
+  /**
+   * Drawer state while uncontrolled.
+   */
+  const [uncontrolledDrawerState, setUncontrolledDrawerState] =
+    useState<DrawerState>(defaultDrawerState);
+  /** Whether `sidebarCollapsed` controls the drawer. */
+  const controlled = themedProps.sidebarCollapsed !== undefined;
+  /**
+   * The collapsed state for the viewport: a mini rail on desktop, unless
+   * the sidebar can't collapse there, and hidden on smaller screens.
+   */
+  const collapsedState: DrawerState =
+    viewport !== "desktop"
+      ? "collapsed"
+      : themedProps.disableCollapsibleSidebar
+        ? "expanded"
+        : "mini";
+  /** The viewport the user expanded the drawer on, while it stays open. */
+  const [expandedOn, setExpandedOn] = useState<Viewport | null>(null);
+  /**
+   * Primary drawer state. Off desktop a controlled sidebar only expands
+   * once the user opens it, so a remembered desktop preference doesn't open
+   * the drawer over the page on load.
+   */
+  const drawerState: DrawerState = controlled
+    ? themedProps.sidebarCollapsed ||
+      (viewport !== "desktop" && expandedOn !== viewport)
+      ? collapsedState
+      : "expanded"
+    : uncontrolledDrawerState;
 
-    /** Id of the navigation, which the menu button controls. */
-    const navigationId = useId();
-    /** Id of the main content, which the skip link targets. */
-    const mainId = useId();
+  /** Id of the navigation, which the menu button controls. */
+  const navigationId = useId();
+  /** Id of the main content, which the skip link targets. */
+  const mainId = useId();
 
-    /**
-     * Whether the drawer has been opened or closed since mount.
-     */
-    const drawerChangedRef = useRef(false);
+  /**
+   * Whether the drawer has been opened or closed since mount.
+   */
+  const drawerChangedRef = useRef(false);
 
-    /**
-     * Whether drawer is currently expanded/open.
-     */
-    const drawerExpanded = drawerState === "expanded";
-    /**
-     * Whether menu toggle should be hidden.
-     */
-    const hideMenuButton =
-      props.hideNavigation ||
-      (viewport === "desktop" && props.disableCollapsibleSidebar);
+  /**
+   * Whether drawer is currently expanded/open.
+   */
+  const drawerExpanded = drawerState === "expanded";
+  /**
+   * Whether menu toggle should be hidden.
+   */
+  const hideMenuButton =
+    themedProps.hideNavigation ||
+    (viewport === "desktop" && themedProps.disableCollapsibleSidebar);
 
-    /**
-     * Expanded transition-complete flag.
-     */
-    const [hasExpanded, setHasExpanded] = useState(drawerExpanded);
-    /**
-     * Collapsed transition-complete flag.
-     */
-    const [hasCollapsed, setHasCollapsed] = useState(!drawerExpanded);
+  /**
+   * Expanded transition-complete flag.
+   */
+  const [hasExpanded, setHasExpanded] = useState(drawerExpanded);
+  /**
+   * Collapsed transition-complete flag.
+   */
+  const [hasCollapsed, setHasCollapsed] = useState(!drawerExpanded);
 
-    /**
-     * Expands or collapses the drawer, reporting the change; while
-     * controlled, only reports it.
-     *
-     * @param expanded - Whether the drawer should be expanded.
-     */
-    const setDrawerExpanded = (expanded: boolean) => {
-      if ((expanded ? "expanded" : collapsedState) === drawerState) return;
-      drawerChangedRef.current = true;
-      setExpandedOn(expanded ? viewport : null);
-      props.onSidebarCollapsedChange?.(!expanded);
-      if (!controlled)
-        setUncontrolledDrawerState(expanded ? "expanded" : collapsedState);
-    };
+  /**
+   * Expands or collapses the drawer, reporting the change; while
+   * controlled, only reports it.
+   *
+   * @param expanded - Whether the drawer should be expanded.
+   */
+  const setDrawerExpanded = (expanded: boolean) => {
+    if ((expanded ? "expanded" : collapsedState) === drawerState) return;
+    drawerChangedRef.current = true;
+    setExpandedOn(expanded ? viewport : null);
+    themedProps.onSidebarCollapsedChange?.(!expanded);
+    if (!controlled)
+      setUncontrolledDrawerState(expanded ? "expanded" : collapsedState);
+  };
 
-    /**
-     * Normalizes drawer state after viewport changes. Until the drawer is
-     * changed, it follows the default for the viewport, as `useMediaQuery`
-     * reports `false` during server rendering and hydration.
-     */
-    useEffect(() => {
-      if (!drawerChangedRef.current) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setUncontrolledDrawerState(defaultDrawerState);
-        return;
-      }
-      if (!drawerExpanded) {
-        switch (viewport) {
-          case "desktop":
-            setUncontrolledDrawerState((prev) => {
-              if (props.disableCollapsibleSidebar) return "expanded";
-              return prev === "collapsed" ? "mini" : prev;
-            });
-            break;
-          case "tablet":
-          case "mobile":
-            setUncontrolledDrawerState((prev) =>
-              prev === "mini" ? "collapsed" : prev
-            );
-            break;
-        }
-      }
-    }, [
-      defaultDrawerState,
-      drawerExpanded,
-      props.disableCollapsibleSidebar,
-      viewport,
-    ]);
-
-    /**
-     * Tracks expanded transition completion.
-     */
-    useEffect(() => {
-      if (drawerExpanded) {
-        /** Timer that marks the expand transition finished. */
-        const t = setTimeout(
-          () => setHasExpanded(true),
-          theme.transitions.duration.enteringScreen
-        );
-        return () => clearTimeout(t);
-      }
+  /**
+   * Normalizes drawer state after viewport changes. Until the drawer is
+   * changed, it follows the default for the viewport, as `useMediaQuery`
+   * reports `false` during server rendering and hydration.
+   */
+  useEffect(() => {
+    if (!drawerChangedRef.current) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHasExpanded(false);
-    }, [drawerExpanded, theme]);
-
-    /**
-     * Tracks collapsed transition completion.
-     */
-    useEffect(() => {
-      if (!drawerExpanded) {
-        /** Timer that marks the collapse transition finished. */
-        const t = setTimeout(
-          () => setHasCollapsed(true),
-          theme.transitions.duration.leavingScreen
-        );
-        return () => clearTimeout(t);
+      setUncontrolledDrawerState(defaultDrawerState);
+      return;
+    }
+    if (!drawerExpanded) {
+      switch (viewport) {
+        case "desktop":
+          setUncontrolledDrawerState((prev) => {
+            if (themedProps.disableCollapsibleSidebar) return "expanded";
+            return prev === "collapsed" ? "mini" : prev;
+          });
+          break;
+        case "tablet":
+        case "mobile":
+          setUncontrolledDrawerState((prev) =>
+            prev === "mini" ? "collapsed" : prev
+          );
+          break;
       }
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHasCollapsed(false);
-    }, [drawerExpanded, theme]);
+    }
+  }, [
+    defaultDrawerState,
+    drawerExpanded,
+    themedProps.disableCollapsibleSidebar,
+    viewport,
+  ]);
 
-    /**
-     * Non-expanded drawer width for current viewport mode.
-     */
-    const drawerCollapsedWidth = getDrawerWidth(
-      viewport,
-      drawerExpandedWidth,
-      drawerMiniWidth
-    );
+  /**
+   * Tracks expanded transition completion.
+   */
+  useEffect(() => {
+    if (drawerExpanded) {
+      /** Timer that marks the expand transition finished. */
+      const t = setTimeout(
+        () => setHasExpanded(true),
+        theme.transitions.duration.enteringScreen
+      );
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasExpanded(false);
+  }, [drawerExpanded, theme]);
 
-    /**
-     * Shared computed state used by styled slots.
-     */
-    const ownerState: DashboardLayoutOwnerState = {
-      ...props,
-      isSm,
-      isMd,
+  /**
+   * Tracks collapsed transition completion.
+   */
+  useEffect(() => {
+    if (!drawerExpanded) {
+      /** Timer that marks the collapse transition finished. */
+      const t = setTimeout(
+        () => setHasCollapsed(true),
+        theme.transitions.duration.leavingScreen
+      );
+      return () => clearTimeout(t);
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasCollapsed(false);
+  }, [drawerExpanded, theme]);
+
+  /**
+   * Non-expanded drawer width for current viewport mode.
+   */
+  const drawerCollapsedWidth = getDrawerWidth(
+    viewport,
+    drawerExpandedWidth,
+    drawerMiniWidth
+  );
+
+  /**
+   * Shared computed state used by styled slots.
+   */
+  const ownerState: DashboardLayoutOwnerState = {
+    ...themedProps,
+    isSm,
+    isMd,
+    viewport,
+    drawerExpanded,
+    hasExpanded,
+    hasCollapsed,
+    hasTransitions,
+  };
+
+  /** Dashboard context value, stable while the layout state is unchanged. */
+  const dashboardValue = useMemo(
+    () => ({
+      drawerState,
       viewport,
       drawerExpanded,
-      hasExpanded,
       hasCollapsed,
+      hasExpanded,
       hasTransitions,
-    };
+      drawerExpandedWidth,
+      drawerMiniWidth,
+    }),
+    [
+      drawerState,
+      viewport,
+      drawerExpanded,
+      hasCollapsed,
+      hasExpanded,
+      hasTransitions,
+      drawerExpandedWidth,
+      drawerMiniWidth,
+    ]
+  );
 
-    /** Dashboard context value, stable while the layout state is unchanged. */
-    const dashboardValue = useMemo(
-      () => ({
-        drawerState,
-        viewport,
-        drawerExpanded,
-        hasCollapsed,
-        hasExpanded,
-        hasTransitions,
-        drawerExpandedWidth,
-        drawerMiniWidth,
-      }),
-      [
-        drawerState,
-        viewport,
-        drawerExpanded,
-        hasCollapsed,
-        hasExpanded,
-        hasTransitions,
-        drawerExpandedWidth,
-        drawerMiniWidth,
-      ]
-    );
+  /** Whether the sidebar runs up beside the app bar; not on mobile. */
+  const headerUnderlap =
+    Boolean(themedProps.headerUnderlap) && viewport !== "mobile";
+  /** Whether the sidebar runs down beside the footer; not on mobile. */
+  const footerUnderlap =
+    Boolean(themedProps.footerUnderlap) && viewport !== "mobile";
 
-    /** Whether the sidebar runs up beside the app bar; not on mobile. */
-    const headerUnderlap =
-      Boolean(props.headerUnderlap) && viewport !== "mobile";
-    /** Whether the sidebar runs down beside the footer; not on mobile. */
-    const footerUnderlap =
-      Boolean(props.footerUnderlap) && viewport !== "mobile";
+  /** The footer, when `slots.footer` is set. */
+  const footer = themedProps.slots?.footer ? (
+    <DashboardLayoutFooter className={classes.footer}>
+      {themedProps.slots.footer}
+    </DashboardLayoutFooter>
+  ) : null;
 
-    /** The footer, when `slots.footer` is set. */
-    const footer = props.slots?.footer ? (
-      <DashboardLayoutFooter className={classes.footer}>
-        {props.slots.footer}
-      </DashboardLayoutFooter>
-    ) : null;
-
-    /** The app bar: across the layout, or beside the sidebar when underlapped. */
-    const appBar = (
-      <DashboardLayoutAppBar
-        className={classes.appBar}
-        color="inherit"
-        elevation={0}
-        position={headerUnderlap ? "static" : "absolute"}
-        {...props.slotProps?.appBar}
-        ownerState={ownerState}
-        sx={{
-          displayPrint: "none",
-          [`&&`]: {
-            borderWidth: 0,
-            borderBottomWidth: 1,
-            borderStyle: "solid",
-            /**
-             * Uses the theme divider colour for the bottom border.
-             *
-             * @param theme - Active MUI theme.
-             * @returns Divider colour.
-             */
-            borderColor: (theme) => (theme.vars ?? theme).palette.divider,
-            boxShadow: "none",
-            /**
-             * Stacks the app bar above the drawer.
-             *
-             * @param theme - Active MUI theme.
-             * @returns z-index one above the drawer.
-             */
-            zIndex: (theme) => theme.zIndex.drawer + 1,
-          },
-          ...props.slotProps?.appBar?.sx,
-        }}
+  /** The app bar: across the layout, or beside the sidebar when underlapped. */
+  const appBar = (
+    <DashboardLayoutAppBar
+      className={classes.appBar}
+      color="inherit"
+      elevation={0}
+      position={headerUnderlap ? "static" : "absolute"}
+      {...themedProps.slotProps?.appBar}
+      ownerState={ownerState}
+      sx={{
+        displayPrint: "none",
+        [`&&`]: {
+          borderWidth: 0,
+          borderBottomWidth: 1,
+          borderStyle: "solid",
+          /**
+           * Uses the theme divider colour for the bottom border.
+           *
+           * @param theme - Active MUI theme.
+           * @returns Divider colour.
+           */
+          borderColor: (theme) => (theme.vars ?? theme).palette.divider,
+          boxShadow: "none",
+          /**
+           * Stacks the app bar above the drawer.
+           *
+           * @param theme - Active MUI theme.
+           * @returns z-index one above the drawer.
+           */
+          zIndex: (theme) => theme.zIndex.drawer + 1,
+        },
+        ...themedProps.slotProps?.appBar?.sx,
+      }}
+    >
+      <DashboardLayoutToolbar
+        className={classes.toolbar}
+        sx={{ backgroundColor: "inherit", mx: { xs: -0.75, sm: -1 } }}
       >
-        <DashboardLayoutToolbar
-          className={classes.toolbar}
-          sx={{ backgroundColor: "inherit", mx: { xs: -0.75, sm: -1 } }}
-        >
-          <DashboardLayoutTitleArea className={classes.titleArea}>
-            {!hideMenuButton ? (
-              <Tooltip
-                enterDelay={1000}
-                title={`${drawerExpanded ? "Collapse" : "Expand"} menu`}
-              >
-                <div>
-                  <IconButton
-                    aria-controls={
-                      props.hideNavigation ? undefined : navigationId
-                    }
-                    aria-expanded={drawerExpanded}
-                    aria-label={`${drawerExpanded ? "Collapse" : "Expand"} navigation menu`}
-                    className={classes.menuButton}
-                    color="inherit"
-                    onClick={() => setDrawerExpanded(!drawerExpanded)}
-                  >
-                    {drawerExpanded ? <MenuOpenIcon /> : <MenuIcon />}
-                  </IconButton>
-                </div>
-              </Tooltip>
-            ) : null}
-
-            {props.slots?.appTitle ? (
-              props.slots.appTitle
-            ) : (
-              <DashboardLayoutTitleLink
-                className={classes.titleLink}
-                href={props.branding?.homeUrl ?? "/"}
-              >
-                <DashboardLayoutTitleLogo className={classes.titleLogo}>
-                  {props.branding?.logo}
-                </DashboardLayoutTitleLogo>
-                <DashboardLayoutTitleText
-                  className={classes.titleText}
-                  sx={{
-                    color: (theme.vars ?? theme).palette.primary.main,
-                    ml: 1,
-                  }}
-                  variant="h6"
+        <DashboardLayoutTitleArea className={classes.titleArea}>
+          {!hideMenuButton ? (
+            <Tooltip
+              enterDelay={1000}
+              title={`${drawerExpanded ? "Collapse" : "Expand"} menu`}
+            >
+              <div>
+                <IconButton
+                  aria-controls={
+                    themedProps.hideNavigation ? undefined : navigationId
+                  }
+                  aria-expanded={drawerExpanded}
+                  aria-label={`${drawerExpanded ? "Collapse" : "Expand"} navigation menu`}
+                  className={classes.menuButton}
+                  color="inherit"
+                  onClick={() => setDrawerExpanded(!drawerExpanded)}
                 >
-                  {props.branding?.title ?? "App"}
-                </DashboardLayoutTitleText>
-              </DashboardLayoutTitleLink>
-            )}
-          </DashboardLayoutTitleArea>
+                  {drawerExpanded ? <MenuOpenIcon /> : <MenuIcon />}
+                </IconButton>
+              </div>
+            </Tooltip>
+          ) : null}
 
-          <DashboardLayoutActions className={classes.actions}>
-            {props.slots?.toolbarActions}
-          </DashboardLayoutActions>
-        </DashboardLayoutToolbar>
-      </DashboardLayoutAppBar>
-    );
-
-    return (
-      <dashboardContext.Provider value={dashboardValue}>
-        <DashboardLayoutRoot
-          className={[
-            classes.root,
-            viewport === "desktop"
-              ? classes.viewportDesktop
-              : viewport === "tablet"
-                ? classes.viewportTablet
-                : classes.viewportMobile,
-            headerUnderlap && classes.headerUnderlap,
-            footerUnderlap && classes.footerUnderlap,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          ownerState={ownerState}
-          ref={ref}
-          sx={{ ...props.sx }}
-        >
-          <DashboardLayoutSkipLink
-            className={classes.skipLink}
-            href={`#${mainId}`}
-          >
-            {props.skipLinkText ?? "Skip to content"}
-          </DashboardLayoutSkipLink>
-          {headerUnderlap ? null : appBar}
-          <DashboardLayoutBody className={classes.body}>
-            {!props.hideNavigation ? (
-              <DashboardLayoutDrawer
-                ModalProps={{ keepMounted: true }}
-                className={[
-                  classes.navigationDrawer,
-                  drawerExpanded ? classes.drawerOpen : classes.drawerClosed,
-                ].join(" ")}
-                container={
-                  viewport === "mobile"
-                    ? appWindowContext?.document.body
-                    : undefined
-                }
-                onClose={() => setDrawerExpanded(false)}
-                open={drawerExpanded}
-                ownerState={ownerState}
-                // On mobile the drawer is a modal dialog, which needs a name.
-                slotProps={
-                  viewport === "mobile"
-                    ? { paper: { "aria-label": "Main navigation" } }
-                    : undefined
-                }
+          {themedProps.slots?.appTitle ? (
+            themedProps.slots.appTitle
+          ) : (
+            <DashboardLayoutTitleLink
+              className={classes.titleLink}
+              href={themedProps.branding?.homeUrl ?? "/"}
+            >
+              <DashboardLayoutTitleLogo className={classes.titleLogo}>
+                {themedProps.branding?.logo}
+              </DashboardLayoutTitleLogo>
+              <DashboardLayoutTitleText
+                className={classes.titleText}
                 sx={{
+                  color: (theme.vars ?? theme).palette.primary.main,
+                  ml: 1,
+                }}
+                variant="h6"
+              >
+                {themedProps.branding?.title ?? "App"}
+              </DashboardLayoutTitleText>
+            </DashboardLayoutTitleLink>
+          )}
+        </DashboardLayoutTitleArea>
+
+        <DashboardLayoutActions className={classes.actions}>
+          {themedProps.slots?.toolbarActions}
+        </DashboardLayoutActions>
+      </DashboardLayoutToolbar>
+    </DashboardLayoutAppBar>
+  );
+
+  return (
+    <dashboardContext.Provider value={dashboardValue}>
+      <DashboardLayoutRoot
+        className={[
+          classes.root,
+          viewport === "desktop"
+            ? classes.viewportDesktop
+            : viewport === "tablet"
+              ? classes.viewportTablet
+              : classes.viewportMobile,
+          headerUnderlap && classes.headerUnderlap,
+          footerUnderlap && classes.footerUnderlap,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        ownerState={ownerState}
+        ref={ref}
+        sx={{ ...themedProps.sx }}
+      >
+        <DashboardLayoutSkipLink
+          className={classes.skipLink}
+          href={`#${mainId}`}
+        >
+          {themedProps.skipLinkText ?? "Skip to content"}
+        </DashboardLayoutSkipLink>
+        {headerUnderlap ? null : appBar}
+        <DashboardLayoutBody className={classes.body}>
+          {!themedProps.hideNavigation ? (
+            <DashboardLayoutDrawer
+              ModalProps={{ keepMounted: true }}
+              className={[
+                classes.navigationDrawer,
+                drawerExpanded ? classes.drawerOpen : classes.drawerClosed,
+              ].join(" ")}
+              container={
+                viewport === "mobile"
+                  ? appWindowContext?.document.body
+                  : undefined
+              }
+              onClose={() => setDrawerExpanded(false)}
+              open={drawerExpanded}
+              ownerState={ownerState}
+              // On mobile the drawer is a modal dialog, which needs a name.
+              slotProps={
+                viewport === "mobile"
+                  ? { paper: { "aria-label": "Main navigation" } }
+                  : undefined
+              }
+              sx={{
+                width: drawerExpanded
+                  ? drawerExpandedWidth
+                  : drawerCollapsedWidth,
+                maxWidth: "100vw",
+                ...getDrawerSxTransitionMixin(drawerExpanded, "width"),
+                [`& .MuiDrawer-paper`]: {
                   width: drawerExpanded
                     ? drawerExpandedWidth
                     : drawerCollapsedWidth,
                   maxWidth: "100vw",
                   ...getDrawerSxTransitionMixin(drawerExpanded, "width"),
-                  [`& .MuiDrawer-paper`]: {
-                    width: drawerExpanded
-                      ? drawerExpandedWidth
-                      : drawerCollapsedWidth,
-                    maxWidth: "100vw",
-                    ...getDrawerSxTransitionMixin(drawerExpanded, "width"),
-                  },
+                },
+              }}
+              variant={viewport === "mobile" ? "temporary" : "permanent"}
+            >
+              {headerUnderlap ? null : <Toolbar />}
+              <DashboardLayoutNav
+                aria-label="Main navigation"
+                className={classes.navigationNav}
+                id={navigationId}
+                ownerState={ownerState}
+                sx={{
+                  ...(hasTransitions
+                    ? getDrawerSxTransitionMixin(hasExpanded, "padding")
+                    : {}),
                 }}
-                variant={viewport === "mobile" ? "temporary" : "permanent"}
               >
-                {headerUnderlap ? null : <Toolbar />}
-                <DashboardLayoutNav
-                  aria-label="Main navigation"
-                  className={classes.navigationNav}
-                  id={navigationId}
-                  ownerState={ownerState}
-                  sx={{
-                    ...(hasTransitions
-                      ? getDrawerSxTransitionMixin(hasExpanded, "padding")
-                      : {}),
+                {themedProps.slots?.sidebarHeader}
+                <DashboardList
+                  hideIcons={themedProps.hideIcons}
+                  navigation={themedProps.navigation}
+                  onLinkClick={() => {
+                    if (viewport === "mobile") setDrawerExpanded(false);
                   }}
-                >
-                  {props.slots?.sidebarHeader}
-                  <DashboardList
-                    hideIcons={props.hideIcons}
-                    navigation={props.navigation}
-                    onLinkClick={() => {
-                      if (viewport === "mobile") setDrawerExpanded(false);
-                    }}
-                    size={props.size}
-                    slots={{ dashboardItem: props.slots?.dashboardItem }}
-                  />
-                  {props.slots?.sidebarFooter}
-                </DashboardLayoutNav>
-              </DashboardLayoutDrawer>
-            ) : null}
+                  size={themedProps.size}
+                  slots={{ dashboardItem: themedProps.slots?.dashboardItem }}
+                />
+                {themedProps.slots?.sidebarFooter}
+              </DashboardLayoutNav>
+            </DashboardLayoutDrawer>
+          ) : null}
 
-            <DashboardLayoutMain className={classes.main}>
-              {headerUnderlap ? (
-                appBar
-              ) : (
-                <Toolbar sx={{ displayPrint: "none" }} />
-              )}
-              <DashboardLayoutContent
-                className={classes.content}
-                id={mainId}
-                tabIndex={-1}
-              >
-                {props.children}
-              </DashboardLayoutContent>
-              {footerUnderlap ? footer : null}
-            </DashboardLayoutMain>
-          </DashboardLayoutBody>
-          {footerUnderlap ? null : footer}
-        </DashboardLayoutRoot>
-      </dashboardContext.Provider>
-    );
-  }
-);
+          <DashboardLayoutMain className={classes.main}>
+            {headerUnderlap ? (
+              appBar
+            ) : (
+              <Toolbar sx={{ displayPrint: "none" }} />
+            )}
+            <DashboardLayoutContent
+              className={classes.content}
+              id={mainId}
+              tabIndex={-1}
+            >
+              {themedProps.children}
+            </DashboardLayoutContent>
+            {footerUnderlap ? footer : null}
+          </DashboardLayoutMain>
+        </DashboardLayoutBody>
+        {footerUnderlap ? null : footer}
+      </DashboardLayoutRoot>
+    </dashboardContext.Provider>
+  );
+}
 
 /**
  * Default export for the responsive dashboard shell component.

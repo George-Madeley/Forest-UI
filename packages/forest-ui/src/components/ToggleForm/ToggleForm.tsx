@@ -3,7 +3,7 @@
 import Collapse, { CollapseProps } from "@mui/material/Collapse";
 import Stack, { StackProps } from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
-import { forwardRef, ReactNode } from "react";
+import { ReactNode } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import toggleFormClasses, {
@@ -157,71 +157,70 @@ const ToggleFormContent = styled(Stack, {
  * @param inProps - The component props.
  * @returns The toggle form element.
  */
-export const ToggleForm = forwardRef<HTMLDivElement, ToggleFormProps>(
-  function ToggleForm(inProps, ref) {
-    /** Props merged with theme default props for `toggleFormName`. */
-    const props = useThemeProps({
-      props: inProps,
-      name: toggleFormName,
-    });
+export function ToggleForm(inProps: ToggleFormProps) {
+  /** Props merged with theme default props for `toggleFormName`. */
+  const themedProps: ToggleFormProps = useThemeProps({
+    props: inProps,
+    name: toggleFormName,
+  });
 
-    /** ToggleForm-only props; `stackProps` is forwarded to the root `Stack`. */
-    const {
-      header,
-      open,
-      // Styling only; kept off the DOM.
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      nested,
-      variant = "standard",
-      slots,
-      slotProps,
-      children,
-      spacing,
-      className,
-      classes: classesProp,
-      ...stackProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(toggleFormClasses, classesProp);
+  /** ToggleForm-only props; `stackProps` is forwarded to the root `Stack`. */
+  const {
+    header,
+    open,
+    // Styling only; kept off the DOM.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    nested,
+    variant = "standard",
+    slots,
+    slotProps,
+    children,
+    spacing,
+    ref,
+    className,
+    classes: classesProp,
+    ...stackProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(toggleFormClasses, classesProp);
 
-    /** Styling state passed to the styled slots, with `variant` defaulted. */
-    const ownerState: ToggleFormOwnerState = { ...props, variant };
+  /** Styling state passed to the styled slots, with `variant` defaulted. */
+  const ownerState: ToggleFormOwnerState = { ...themedProps, variant };
 
-    /** Collapse component, using the `collapse` slot override when provided. */
-    const CollapseSlot = slots?.collapse ?? ToggleFormCollapse;
+  /** Collapse component, using the `collapse` slot override when provided. */
+  const CollapseSlot = slots?.collapse ?? ToggleFormCollapse;
 
-    return (
-      <ToggleFormRoot
-        {...stackProps}
-        className={[classes.root, classes[variant], className]
+  return (
+    <ToggleFormRoot
+      {...stackProps}
+      className={[classes.root, classes[variant], className]
+        .filter(Boolean)
+        .join(" ")}
+      ownerState={ownerState}
+      ref={ref}
+      spacing={spacing}
+    >
+      {header}
+      <CollapseSlot
+        {...slotProps?.collapse}
+        className={[classes.collapse, slotProps?.collapse?.className]
           .filter(Boolean)
           .join(" ")}
+        in={open}
         ownerState={ownerState}
-        ref={ref}
-        spacing={spacing}
+        timeout="auto"
+        unmountOnExit
       >
-        {header}
-        <CollapseSlot
-          {...slotProps?.collapse}
-          className={[classes.collapse, slotProps?.collapse?.className]
-            .filter(Boolean)
-            .join(" ")}
-          in={open}
+        <ToggleFormContent
+          className={classes.content}
           ownerState={ownerState}
-          timeout="auto"
-          unmountOnExit
+          spacing={spacing}
         >
-          <ToggleFormContent
-            className={classes.content}
-            ownerState={ownerState}
-            spacing={spacing}
-          >
-            {children}
-          </ToggleFormContent>
-        </CollapseSlot>
-      </ToggleFormRoot>
-    );
-  }
-);
+          {children}
+        </ToggleFormContent>
+      </CollapseSlot>
+    </ToggleFormRoot>
+  );
+}
 
 export default ToggleForm;

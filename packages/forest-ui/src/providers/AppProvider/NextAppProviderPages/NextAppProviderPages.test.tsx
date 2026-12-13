@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { NextRouter, useRouter as useNextRouter } from "next/router.js";
-import { PropsWithChildren } from "react";
+import { createRef, PropsWithChildren, Ref } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderHook, screen } from "../../../../tests/utils/render";
@@ -16,8 +16,14 @@ vi.mock("next/link.js", () => ({
    * @param props - The link props.
    * @returns An anchor.
    */
-  default: (props: PropsWithChildren<{ href: string; replace?: boolean }>) => (
-    <a data-replace={String(props.replace)} href={props.href}>
+  default: (
+    props: PropsWithChildren<{
+      href: string;
+      replace?: boolean;
+      ref?: Ref<HTMLAnchorElement>;
+    }>
+  ) => (
+    <a data-replace={String(props.replace)} href={props.href} ref={props.ref}>
       {props.children}
     </a>
   ),
@@ -43,6 +49,9 @@ const nextRouter = {
   isReady: true,
   isPreview: false,
 } satisfies NextRouter;
+/** Ref to the link `SettingsLink` renders. */
+const linkRef = createRef<HTMLAnchorElement>();
+
 /**
  * Renders a replacing link to /settings through the adapter's Link.
  *
@@ -53,7 +62,7 @@ function SettingsLink() {
   const { Link } = useRouter();
   if (!Link) throw new Error("The adapter provides no Link");
   return (
-    <Link history="replace" href="/settings">
+    <Link history="replace" href="/settings" ref={linkRef}>
       Settings
     </Link>
   );
@@ -117,5 +126,11 @@ describe("NextAppProviderPages", () => {
     const link = screen.getByRole("link", { name: "Settings" });
     expect(link).toHaveAttribute("href", "/settings");
     expect(link).toHaveAttribute("data-replace", "true");
+  });
+
+  it("forwards the ref to the link", () => {
+    expect(linkRef.current).toBe(
+      screen.getByRole("link", { name: "Settings" })
+    );
   });
 });

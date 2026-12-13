@@ -5,7 +5,7 @@ import Fade from "@mui/material/Fade";
 import IconButton, { IconButtonProps } from "@mui/material/IconButton";
 import { styled, useThemeProps } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { forwardRef, MouseEvent, RefObject, useEffect, useState } from "react";
+import { MouseEvent, RefObject, useEffect, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import scrollToTopClasses, {
@@ -60,73 +60,72 @@ const ScrollToTopRoot = styled(IconButton, {
  * unless the user prefers reduced motion. It's unmounted while hidden, so it
  * never takes focus off screen.
  */
-export const ScrollToTop = forwardRef<HTMLButtonElement, ScrollToTopProps>(
-  function ScrollToTop(inProps, ref) {
-    /** Props merged with theme default props for `scrollToTopName`. */
-    const props = useThemeProps({ props: inProps, name: scrollToTopName });
+export function ScrollToTop(inProps: ScrollToTopProps) {
+  /** Props merged with theme default props for `scrollToTopName`. */
+  const themedProps = useThemeProps({ props: inProps, name: scrollToTopName });
 
-    /** ScrollToTop-only props; `iconButtonProps` is forwarded to the `IconButton`. */
-    const {
-      target,
-      threshold = 200,
-      children = <ArrowUpwardIcon />,
-      className,
-      classes: classesProp,
-      onClick,
-      "aria-label": ariaLabel = "Scroll to top",
-      ...iconButtonProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(scrollToTopClasses, classesProp);
+  /** ScrollToTop-only props; `iconButtonProps` is forwarded to the `IconButton`. */
+  const {
+    target,
+    threshold = 200,
+    children = <ArrowUpwardIcon />,
+    className,
+    classes: classesProp,
+    onClick,
+    ref,
+    "aria-label": ariaLabel = "Scroll to top",
+    ...iconButtonProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(scrollToTopClasses, classesProp);
 
-    /** Whether the target is scrolled past the threshold. */
-    const [show, setShow] = useState(false);
-    /** Whether the user prefers reduced motion. */
-    const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  /** Whether the target is scrolled past the threshold. */
+  const [show, setShow] = useState(false);
+  /** Whether the user prefers reduced motion. */
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
-    useEffect(() => {
-      /** The element that scrolls; the window without one. */
-      const element = target?.current;
-      /** Where scroll events come from. */
-      const scroller = element ?? window;
+  useEffect(() => {
+    /** The element that scrolls; the window without one. */
+    const element = target?.current;
+    /** Where scroll events come from. */
+    const scroller = element ?? window;
 
-      /** Shows the button while the scroller is past the threshold. */
-      const update = () =>
-        setShow((element ? element.scrollTop : window.scrollY) > threshold);
+    /** Shows the button while the scroller is past the threshold. */
+    const update = () =>
+      setShow((element ? element.scrollTop : window.scrollY) > threshold);
 
-      update();
-      scroller.addEventListener("scroll", update, { passive: true });
-      return () => scroller.removeEventListener("scroll", update);
-    }, [target, threshold]);
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => scroller.removeEventListener("scroll", update);
+  }, [target, threshold]);
 
-    /**
-     * Scrolls the target to the top, unless an `onClick` prevented it.
-     *
-     * @param event - The click.
-     */
-    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-      onClick?.(event);
-      if (event.defaultPrevented) return;
-      (target?.current ?? window).scrollTo({
-        top: 0,
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-    };
+  /**
+   * Scrolls the target to the top, unless an `onClick` prevented it.
+   *
+   * @param event - The click.
+   */
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(event);
+    if (event.defaultPrevented) return;
+    (target?.current ?? window).scrollTo({
+      top: 0,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
 
-    return (
-      <Fade in={show} timeout={reduceMotion ? 0 : undefined} unmountOnExit>
-        <ScrollToTopRoot
-          {...iconButtonProps}
-          aria-label={ariaLabel}
-          className={[classes.root, className].filter(Boolean).join(" ")}
-          onClick={handleClick}
-          ref={ref}
-        >
-          {children}
-        </ScrollToTopRoot>
-      </Fade>
-    );
-  }
-);
+  return (
+    <Fade in={show} timeout={reduceMotion ? 0 : undefined} unmountOnExit>
+      <ScrollToTopRoot
+        {...iconButtonProps}
+        aria-label={ariaLabel}
+        className={[classes.root, className].filter(Boolean).join(" ")}
+        onClick={handleClick}
+        ref={ref}
+      >
+        {children}
+      </ScrollToTopRoot>
+    </Fade>
+  );
+}
 
 export default ScrollToTop;

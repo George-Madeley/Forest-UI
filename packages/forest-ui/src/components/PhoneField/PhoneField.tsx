@@ -8,7 +8,8 @@ import TextField, { TextFieldProps } from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import {
   ChangeEvent,
-  forwardRef,
+  KeyboardEvent,
+  Ref,
   useImperativeHandle,
   useRef,
   useState,
@@ -36,7 +37,7 @@ import phoneFieldClasses, {
  */
 export interface PhoneFieldProps extends Omit<
   TextFieldProps,
-  "onChange" | "value" | "defaultValue" | "classes"
+  "onChange" | "value" | "defaultValue" | "classes" | "ref"
 > {
   /**
    * Classes added to the component's slots, next to their utility classes.
@@ -44,13 +45,17 @@ export interface PhoneFieldProps extends Omit<
   classes?: Partial<PhoneFieldClasses>;
   /**
    * Callback fired when the user changes the number.
-   * @param event - The change event of the number input, or of the country
-   * select when picking a country changes the number.
+   * @param event - The change event of the number input, the change event of
+   * the country select when picking a country changes the number, or the
+   * keydown event of an undo (Ctrl/Cmd+Z) or redo (with Shift).
    * @param value - The entered phone number, in E.164 format, or an empty
    * string if the field has been cleared.
    */
   onChange?: (
-    event: ChangeEvent<HTMLInputElement> | SelectChangeEvent<CountryIso2>,
+    event:
+      | ChangeEvent<HTMLInputElement>
+      | SelectChangeEvent<CountryIso2>
+      | KeyboardEvent<HTMLElement>,
     value: string
   ) => void;
   /**
@@ -85,6 +90,10 @@ export interface PhoneFieldProps extends Omit<
    * @default true
    */
   disableDialCodePrefill?: boolean;
+  /**
+   * Ref to the `<input>` element.
+   */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /**
@@ -157,52 +166,50 @@ const PhoneFieldFlag = styled(FlagImage, {
  * Digits typed without a leading `+` are read as a number in the selected
  * country, without its trunk prefix. The ref points at the `<input>`.
  */
-export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
-  function PhoneField(inProps, ref) {
-    /** Props merged with theme default props for `phoneFieldName`. */
-    const props = useThemeProps({ props: inProps, name: phoneFieldName });
+export function PhoneField(inProps: PhoneFieldProps) {
+  /** Props merged with theme default props for `phoneFieldName`. */
+  const themedProps = useThemeProps({ props: inProps, name: phoneFieldName });
 
-    /** PhoneField-only props; `textFieldProps` is forwarded to the `TextField`. */
-    const {
-      value,
-      defaultValue = "",
-      onChange,
-      src,
-      disableDialCodePrefill = true,
-      defaultCountry = "us",
-      className,
-      classes: classesProp,
-      slotProps,
-      ...textFieldProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(phoneFieldClasses, classesProp);
+  /** PhoneField-only props; `textFieldProps` is forwarded to the `TextField`. */
+  const {
+    value,
+    defaultValue = "",
+    onChange,
+    src,
+    disableDialCodePrefill = true,
+    defaultCountry = "us",
+    ref,
+    className,
+    classes: classesProp,
+    slotProps,
+    ...textFieldProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(phoneFieldClasses, classesProp);
 
-    /**
-     * Whether `value` controls the field, fixed at mount. A form library may
-     * pass `undefined` before it has a value, so the prop's presence decides.
-     */
-    // eslint-disable-next-line react/hook-use-state -- never changes
-    const [controlled] = useState(() => "value" in inProps);
-    /** The value while uncontrolled. */
-    const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-    /**
-     * The event being handled, which `usePhoneInput`'s `onChange` doesn't
-     * pass on. Without one, the change came from the `value` prop, not the
-     * user, and isn't reported.
-     */
-    const eventRef = useRef<
-      ChangeEvent<HTMLInputElement> | SelectChangeEvent<CountryIso2> | null
-    >(null);
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  /**
+   * The event being handled, which `usePhoneInput`'s `onChange` doesn't
+   * pass on. Without one, the change came from the `value` prop, not the
+   * user, and isn't reported.
+   */
+  const eventRef = useRef<
+    | ChangeEvent<HTMLInputElement>
+    | SelectChangeEvent<CountryIso2>
+    | KeyboardEvent<HTMLElement>
+    | null
+  >(null);
 
-    /** Formatted input state and country selection from `usePhoneInput`. */
-    const {
-      inputValue,
-      handlePhoneValueChange,
-      inputRef,
-      country,
-      setCountry,
-    } = usePhoneInput({
+  /** Formatted input state and country selection from `usePhoneInput`. */
+  const { inputValue, handlePhoneValueChange, inputRef, country, setCountry } =
+    usePhoneInput({
       defaultCountry,
       value: controlled ? value : uncontrolledValue,
       countries: defaultCountries,
@@ -223,136 +230,151 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       },
     });
 
-    useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
-      ref,
-      () => inputRef.current,
-      [inputRef]
-    );
+  useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(
+    ref,
+    () => inputRef.current,
+    [inputRef]
+  );
 
-    /**
-     * Passes typed text to `usePhoneInput`, reading digits typed without a
-     * leading `+` as a national number in the selected country.
-     *
-     * @param event - The input change event.
-     * @returns The phone number, as `usePhoneInput` reports it.
-     */
-    const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-      /** The text in the input. */
-      const raw = event.target.value;
-      if (/^\s*\d/.test(raw)) {
-        event.target.value = `+${country.dialCode}${raw.trim()}`;
-      }
-      eventRef.current = event;
-      try {
-        return handlePhoneValueChange(event);
-      } finally {
-        eventRef.current = null;
-      }
-    };
+  /**
+   * Passes typed text to `usePhoneInput`, reading digits typed without a
+   * leading `+` as a national number in the selected country.
+   *
+   * @param event - The input change event.
+   * @returns The phone number, as `usePhoneInput` reports it.
+   */
+  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    /** The text in the input. */
+    const raw = event.target.value;
+    if (/^\s*\d/.test(raw)) {
+      event.target.value = `+${country.dialCode}${raw.trim()}`;
+    }
+    eventRef.current = event;
+    try {
+      return handlePhoneValueChange(event);
+    } finally {
+      eventRef.current = null;
+    }
+  };
 
-    /** The consumer's `input` slot props, when given as an object. */
-    const inputSlotProps =
-      typeof slotProps?.input === "object" ? slotProps.input : undefined;
+  /**
+   * Holds the keydown event while `usePhoneInput`'s own listener on the input
+   * handles it, so an undo or redo it makes is reported with it. React's
+   * capture handler runs before listeners on the input itself.
+   *
+   * @param event - The keydown event.
+   */
+  const handleKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
+    textFieldProps.onKeyDownCapture?.(event);
+    eventRef.current = event;
+    queueMicrotask(() => {
+      if (eventRef.current === event) eventRef.current = null;
+    });
+  };
 
-    /**
-     * Handles a country change from the dial-code `Select` dropdown.
-     * @param event - The select change event containing the new country ISO2
-     * code.
-     */
-    const handleChange = (event: SelectChangeEvent<CountryIso2>) => {
-      eventRef.current = event;
-      try {
-        setCountry(event.target.value);
-      } finally {
-        eventRef.current = null;
-      }
-    };
+  /** The consumer's `input` slot props, when given as an object. */
+  const inputSlotProps =
+    typeof slotProps?.input === "object" ? slotProps.input : undefined;
 
-    /**
-     * Renders the currently selected country's flag inside the `Select`'s
-     * closed (collapsed) state.
-     * @param value - The ISO2 code of the currently selected country.
-     * @returns The flag image element for `value`.
-     */
-    const handleRender = (value: CountryIso2 | undefined) => (
-      <PhoneFieldFlag
-        className={classes.flag}
-        iso2={value}
-        src={src ? `${src}/${country.iso2}.svg` : undefined}
-      />
-    );
+  /**
+   * Handles a country change from the dial-code `Select` dropdown.
+   * @param event - The select change event containing the new country ISO2
+   * code.
+   */
+  const handleChange = (event: SelectChangeEvent<CountryIso2>) => {
+    eventRef.current = event;
+    try {
+      setCountry(event.target.value);
+    } finally {
+      eventRef.current = null;
+    }
+  };
 
-    return (
-      <PhoneFieldInput
-        {...textFieldProps}
-        className={[classes.root, className].filter(Boolean).join(" ")}
-        inputRef={inputRef}
-        onChange={handleInputChange}
-        slotProps={{
-          ...slotProps,
-          input: {
-            ...inputSlotProps,
-            startAdornment: (
-              <InputAdornment
-                className={classes.adornment}
-                position="start"
-                style={{ marginRight: "2px", marginLeft: "-8px" }}
+  /**
+   * Renders the currently selected country's flag inside the `Select`'s
+   * closed (collapsed) state.
+   * @param value - The ISO2 code of the currently selected country.
+   * @returns The flag image element for `value`.
+   */
+  const handleRender = (value: CountryIso2 | undefined) => (
+    <PhoneFieldFlag
+      className={classes.flag}
+      iso2={value}
+      src={src ? `${src}/${country.iso2}.svg` : undefined}
+    />
+  );
+
+  return (
+    <PhoneFieldInput
+      {...textFieldProps}
+      className={[classes.root, className].filter(Boolean).join(" ")}
+      inputRef={inputRef}
+      onChange={handleInputChange}
+      onKeyDownCapture={handleKeyDownCapture}
+      slotProps={{
+        ...slotProps,
+        input: {
+          ...inputSlotProps,
+          startAdornment: (
+            <InputAdornment
+              className={classes.adornment}
+              position="start"
+              style={{ marginRight: "2px", marginLeft: "-8px" }}
+            >
+              <PhoneFieldCountrySelect
+                MenuProps={{
+                  style: {
+                    height: "300px",
+                    width: "360px",
+                    top: "10px",
+                    left: "-34px",
+                  },
+                  transformOrigin: {
+                    vertical: "top",
+                    horizontal: "left",
+                  },
+                }}
+                className={classes.countrySelect}
+                disabled={textFieldProps.disabled}
+                inputProps={{ "aria-label": "Country" }}
+                onChange={handleChange}
+                renderValue={handleRender}
+                value={country.iso2}
               >
-                <PhoneFieldCountrySelect
-                  MenuProps={{
-                    style: {
-                      height: "300px",
-                      width: "360px",
-                      top: "10px",
-                      left: "-34px",
-                    },
-                    transformOrigin: {
-                      vertical: "top",
-                      horizontal: "left",
-                    },
-                  }}
-                  className={classes.countrySelect}
-                  disabled={textFieldProps.disabled}
-                  inputProps={{ "aria-label": "Country" }}
-                  onChange={handleChange}
-                  renderValue={handleRender}
-                  value={country.iso2}
-                >
-                  {defaultCountries.map((c) => {
-                    /** Country tuple parsed into ISO2 code, name and dial code. */
-                    const optionCountry = parseCountry(c);
-                    return (
-                      <PhoneFieldCountryOption
-                        className={classes.countryOption}
-                        key={optionCountry.iso2}
-                        value={optionCountry.iso2}
-                      >
-                        <PhoneFieldFlag
-                          className={classes.flag}
-                          iso2={optionCountry.iso2}
-                          src={
-                            src ? `${src}/${optionCountry.iso2}.svg` : undefined
-                          }
-                          sx={{ mr: 1 }}
-                        />
-                        <Typography sx={{ mr: "8px" }}>
-                          {optionCountry.name}
-                        </Typography>
-                        <Typography color="gray">
-                          +{optionCountry.dialCode}
-                        </Typography>
-                      </PhoneFieldCountryOption>
-                    );
-                  })}
-                </PhoneFieldCountrySelect>
-              </InputAdornment>
-            ),
-          },
-        }}
-        value={inputValue}
-      />
-    );
-  }
-);
+                {defaultCountries.map((c) => {
+                  /** Country tuple parsed into ISO2 code, name and dial code. */
+                  const optionCountry = parseCountry(c);
+                  return (
+                    <PhoneFieldCountryOption
+                      className={classes.countryOption}
+                      key={optionCountry.iso2}
+                      value={optionCountry.iso2}
+                    >
+                      <PhoneFieldFlag
+                        className={classes.flag}
+                        iso2={optionCountry.iso2}
+                        src={
+                          src ? `${src}/${optionCountry.iso2}.svg` : undefined
+                        }
+                        sx={{ mr: 1 }}
+                      />
+                      <Typography sx={{ mr: "8px" }}>
+                        {optionCountry.name}
+                      </Typography>
+                      <Typography color="gray">
+                        +{optionCountry.dialCode}
+                      </Typography>
+                    </PhoneFieldCountryOption>
+                  );
+                })}
+              </PhoneFieldCountrySelect>
+            </InputAdornment>
+          ),
+        },
+      }}
+      value={inputValue}
+    />
+  );
+}
 
 export default PhoneField;

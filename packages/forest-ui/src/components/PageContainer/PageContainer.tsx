@@ -12,11 +12,10 @@ import { svgIconClasses } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import {
   ElementType,
-  ForwardedRef,
-  forwardRef,
   HTMLAttributes,
   PropsWithChildren,
   ReactNode,
+  Ref,
   useContext,
   useState,
 } from "react";
@@ -156,6 +155,10 @@ export interface PageContainerProps<TRoute extends string = string>
    * `hideLastBreadcrumb` doesn't count.
    */
   breadcrumbLimit?: number;
+  /**
+   * Ref to the root container element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -289,207 +292,203 @@ const PageContainerBody = styled("div", {
  *
  * @typeParam TRoute - String route type used by your navigation system.
  * @param inProps - Component props before theme default resolution.
- * @param ref - Forwarded ref to the root container element.
  * @returns A composed page container layout.
  */
-const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
-  function PageContainer<TRoute extends string = string>(
-    inProps: PageContainerProps<TRoute>,
-    ref: ForwardedRef<HTMLDivElement>
-  ) {
-    /**
-     * Props resolved with theme defaultProps via `components.ForestPageContainer`.
-     */
-    const props = useThemeProps({
-      props: inProps,
-      name: pageContainerName,
-    }) as PageContainerProps<TRoute>;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(pageContainerClasses, props.classes);
+function PageContainer<TRoute extends string = string>(
+  inProps: PageContainerProps<TRoute>
+) {
+  /**
+   * Props resolved with theme defaultProps via `components.ForestPageContainer`.
+   */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: pageContainerName,
+  }) as PageContainerProps<TRoute>;
+  /** Ref to the root container element. */
+  const { ref } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(pageContainerClasses, themedProps.classes);
 
-    /**
-     * Active page metadata resolved from navigation.
-     */
-    const activePage = useActivePage(props.navigation);
+  /**
+   * Active page metadata resolved from navigation.
+   */
+  const activePage = useActivePage(themedProps.navigation);
 
-    /** Current router pathname, falling back to the site root. */
-    const pathname = useContext(routerContext)?.pathname ?? "/";
+  /** Current router pathname, falling back to the site root. */
+  const pathname = useContext(routerContext)?.pathname ?? "/";
 
-    /**
-     * Toggles whether collapsed breadcrumbs are expanded.
-     */
-    const [showBreadcrumbs, setShowBreadcrumbs] = useState<boolean>(false);
+  /**
+   * Toggles whether collapsed breadcrumbs are expanded.
+   */
+  const [showBreadcrumbs, setShowBreadcrumbs] = useState<boolean>(false);
 
-    /**
-     * Effective breadcrumbs used for rendering.
-     */
-    const resolvedBreadcrumbs =
-      props.breadcrumbs ?? activePage?.breadcrumbs ?? [];
+  /**
+   * Effective breadcrumbs used for rendering.
+   */
+  const resolvedBreadcrumbs =
+    themedProps.breadcrumbs ?? activePage?.breadcrumbs ?? [];
 
-    /**
-     * Effective title used for rendering.
-     */
-    const resolvedTitle = props.title ?? activePage?.title ?? "";
+  /**
+   * Effective title used for rendering.
+   */
+  const resolvedTitle = themedProps.title ?? activePage?.title ?? "";
 
-    /** The page above the current one, which `backButton` links to. */
-    const parentPage = props.backButton
-      ? resolvedBreadcrumbs.at(-2)
-      : undefined;
+  /** The page above the current one, which `backButton` links to. */
+  const parentPage = themedProps.backButton
+    ? resolvedBreadcrumbs.at(-2)
+    : undefined;
 
-    /** The current page's icon, unless hidden or replaced by the back button. */
-    const titleIcon =
-      props.hideTitleIcon || parentPage
-        ? undefined
-        : resolvedBreadcrumbs.at(-1)?.icon;
+  /** The current page's icon, unless hidden or replaced by the back button. */
+  const titleIcon =
+    themedProps.hideTitleIcon || parentPage
+      ? undefined
+      : resolvedBreadcrumbs.at(-1)?.icon;
 
-    /**
-     * Breadcrumbs that can be shown, without the last one when it is hidden.
-     */
-    const visibleBreadcrumbs = props.hideLastBreadcrumb
-      ? resolvedBreadcrumbs.slice(0, -1)
-      : resolvedBreadcrumbs;
+  /**
+   * Breadcrumbs that can be shown, without the last one when it is hidden.
+   */
+  const visibleBreadcrumbs = themedProps.hideLastBreadcrumb
+    ? resolvedBreadcrumbs.slice(0, -1)
+    : resolvedBreadcrumbs;
 
-    /**
-     * Slice start index when breadcrumb collapsing is enabled.
-     */
-    const startIndex =
-      visibleBreadcrumbs.length -
-      Math.min(
-        visibleBreadcrumbs.length,
-        props.breadcrumbLimit ?? Number.MAX_VALUE
-      );
+  /**
+   * Slice start index when breadcrumb collapsing is enabled.
+   */
+  const startIndex =
+    visibleBreadcrumbs.length -
+    Math.min(
+      visibleBreadcrumbs.length,
+      themedProps.breadcrumbLimit ?? Number.MAX_VALUE
+    );
 
-    /**
-     * Shared owner state used by styled component slots.
-     */
-    const ownerState: PageContainerOwnerState = {
-      ...props,
-      hasTitle: Boolean(resolvedTitle && !props.hideTitle),
-      hasToolbar: Boolean(props.slots?.toolbar),
-    };
+  /**
+   * Shared owner state used by styled component slots.
+   */
+  const ownerState: PageContainerOwnerState = {
+    ...themedProps,
+    hasTitle: Boolean(resolvedTitle && !themedProps.hideTitle),
+    hasToolbar: Boolean(themedProps.slots?.toolbar),
+  };
 
-    return (
-      <PageContainerRoot
-        className={classes.root}
-        disableGutters={props.disableGutters}
-        fixed={props.fixed}
-        maxWidth={props.maxWidth}
-        ownerState={ownerState}
-        ref={ref}
-        sx={props.sx}
+  return (
+    <PageContainerRoot
+      className={classes.root}
+      disableGutters={themedProps.disableGutters}
+      fixed={themedProps.fixed}
+      maxWidth={themedProps.maxWidth}
+      ownerState={ownerState}
+      ref={ref}
+      sx={themedProps.sx}
+    >
+      <PageContainerContent
+        {...themedProps.slotProps?.content}
+        className={[classes.content, themedProps.slotProps?.content?.className]
+          .filter(Boolean)
+          .join(" ")}
       >
-        <PageContainerContent
-          {...props.slotProps?.content}
-          className={[classes.content, props.slotProps?.content?.className]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {!props.hideBreadcrumbs && visibleBreadcrumbs.length > 0 && (
-            <Breadcrumbs aria-label="Breadcrumb">
-              {startIndex > 0 && (
-                <Button
-                  aria-expanded={showBreadcrumbs}
-                  aria-label="Show all breadcrumbs"
+        {!themedProps.hideBreadcrumbs && visibleBreadcrumbs.length > 0 && (
+          <Breadcrumbs aria-label="Breadcrumb">
+            {startIndex > 0 && (
+              <Button
+                aria-expanded={showBreadcrumbs}
+                aria-label="Show all breadcrumbs"
+                color="inherit"
+                onClick={() => setShowBreadcrumbs((prev) => !prev)}
+                sx={{ minWidth: "unset", p: "unset", px: 0.5 }}
+                variant="text"
+              >
+                ...
+              </Button>
+            )}
+
+            {visibleBreadcrumbs
+              .slice(showBreadcrumbs ? 0 : startIndex)
+              .map((item, index, shown) => (
+                <Link
+                  aria-current={
+                    !themedProps.hideLastBreadcrumb &&
+                    index === shown.length - 1
+                      ? "page"
+                      : undefined
+                  }
                   color="inherit"
-                  onClick={() => setShowBreadcrumbs((prev) => !prev)}
-                  sx={{ minWidth: "unset", p: "unset", px: 0.5 }}
-                  variant="text"
+                  component={ForestLink}
+                  href={resolveRoute(item.href, pathname)}
+                  key={index}
+                  sx={{
+                    display: "flex",
+                    direction: "row",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                  }}
+                  underline="hover"
                 >
-                  ...
-                </Button>
-              )}
+                  {!themedProps.hideIcons && (
+                    <PageContainerBreadcrumbIcon>
+                      {item.icon}
+                    </PageContainerBreadcrumbIcon>
+                  )}
+                  {getItemTitle(item, pathname)}
+                </Link>
+              ))}
+          </Breadcrumbs>
+        )}
 
-              {visibleBreadcrumbs
-                .slice(showBreadcrumbs ? 0 : startIndex)
-                .map((item, index, shown) => (
-                  <Link
-                    aria-current={
-                      !props.hideLastBreadcrumb && index === shown.length - 1
-                        ? "page"
-                        : undefined
-                    }
-                    color="inherit"
-                    component={ForestLink}
-                    href={resolveRoute(item.href, pathname)}
-                    key={index}
-                    sx={{
-                      display: "flex",
-                      direction: "row",
-                      alignItems: "center",
-                      gap: "0.5rem",
-                    }}
-                    underline="hover"
-                  >
-                    {!props.hideIcons && (
-                      <PageContainerBreadcrumbIcon>
-                        {item.icon}
-                      </PageContainerBreadcrumbIcon>
-                    )}
-                    {getItemTitle(item, pathname)}
-                  </Link>
-                ))}
-            </Breadcrumbs>
-          )}
+        <PageContainerHeader className={classes.header} ownerState={ownerState}>
+          {parentPage && resolvedTitle && !themedProps.hideTitle ? (
+            <PageContainerBackButton
+              aria-label={`Back to ${getItemTitle(parentPage, pathname)}`}
+              component={ForestLink}
+              href={resolveRoute(parentPage.href, pathname)}
+              {...themedProps.slotProps?.backButton}
+              className={[
+                classes.backButton,
+                themedProps.slotProps?.backButton?.className,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {themedProps.slots?.backIcon ?? <ArrowBackIcon />}
+            </PageContainerBackButton>
+          ) : null}
+          {resolvedTitle && !themedProps.hideTitle ? (
+            <Typography
+              className={classes.title}
+              component={themedProps.titleComponent ?? "h1"}
+              variant="h4"
+            >
+              {titleIcon ? (
+                <PageContainerTitleIcon
+                  aria-hidden
+                  className={classes.titleIcon}
+                >
+                  {titleIcon}
+                </PageContainerTitleIcon>
+              ) : null}
+              {resolvedTitle}
+            </Typography>
+          ) : null}
 
-          <PageContainerHeader
-            className={classes.header}
+          <PageContainerToolbar
+            className={classes.toolbar}
             ownerState={ownerState}
           >
-            {parentPage && resolvedTitle && !props.hideTitle ? (
-              <PageContainerBackButton
-                aria-label={`Back to ${getItemTitle(parentPage, pathname)}`}
-                component={ForestLink}
-                href={resolveRoute(parentPage.href, pathname)}
-                {...props.slotProps?.backButton}
-                className={[
-                  classes.backButton,
-                  props.slotProps?.backButton?.className,
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                {props.slots?.backIcon ?? <ArrowBackIcon />}
-              </PageContainerBackButton>
-            ) : null}
-            {resolvedTitle && !props.hideTitle ? (
-              <Typography
-                className={classes.title}
-                component={props.titleComponent ?? "h1"}
-                variant="h4"
-              >
-                {titleIcon ? (
-                  <PageContainerTitleIcon
-                    aria-hidden
-                    className={classes.titleIcon}
-                  >
-                    {titleIcon}
-                  </PageContainerTitleIcon>
-                ) : null}
-                {resolvedTitle}
-              </Typography>
-            ) : null}
+            {themedProps.slots?.toolbar}
+          </PageContainerToolbar>
+        </PageContainerHeader>
+      </PageContainerContent>
 
-            <PageContainerToolbar
-              className={classes.toolbar}
-              ownerState={ownerState}
-            >
-              {props.slots?.toolbar}
-            </PageContainerToolbar>
-          </PageContainerHeader>
-        </PageContainerContent>
-
-        <PageContainerBody
-          {...props.slotProps?.body}
-          className={[classes.body, props.slotProps?.body?.className]
-            .filter(Boolean)
-            .join(" ")}
-          ownerState={ownerState}
-        >
-          {props.children}
-        </PageContainerBody>
-      </PageContainerRoot>
-    );
-  }
-);
+      <PageContainerBody
+        {...themedProps.slotProps?.body}
+        className={[classes.body, themedProps.slotProps?.body?.className]
+          .filter(Boolean)
+          .join(" ")}
+        ownerState={ownerState}
+      >
+        {themedProps.children}
+      </PageContainerBody>
+    </PageContainerRoot>
+  );
+}
 
 export default PageContainer;

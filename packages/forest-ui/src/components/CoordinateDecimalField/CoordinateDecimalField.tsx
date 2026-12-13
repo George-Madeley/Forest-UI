@@ -2,13 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import {
-  ChangeEvent,
-  FocusEvent,
-  forwardRef,
-  useEffect,
-  useState,
-} from "react";
+import { ChangeEvent, FocusEvent, useEffect, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import {
@@ -73,15 +67,12 @@ const CoordinateDecimalFieldRoot = styled(TextField, {
  * This field supports temporary states such as "-", "", and "-0" while users are
  * still typing. Those values are not emitted upstream until a valid number is present.
  *
- * @param props - The component props.
+ * @param inProps - The component props.
  * @returns A themed decimal coordinate TextField.
  */
-export const CoordinateDecimalField = forwardRef<
-  HTMLDivElement,
-  CoordinateDecimalFieldProps
->(function DecimalCoordinateField(inProps, ref) {
+export function CoordinateDecimalField(inProps: CoordinateDecimalFieldProps) {
   /** Incoming props merged with the theme's default props. */
-  const props = useThemeProps({
+  const themedProps = useThemeProps({
     props: inProps,
     name: "ForestCoordinateDecimalField",
   });
@@ -93,11 +84,12 @@ export const CoordinateDecimalField = forwardRef<
     defaultValue,
     onChange: onChangeProp,
     onBlur,
+    ref,
     className,
     classes: classesProp,
     slotProps,
     ...textFieldProps
-  } = props;
+  } = themedProps;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(coordinateDecimalFieldClasses, classesProp);
 
@@ -235,6 +227,6 @@ export const CoordinateDecimalField = forwardRef<
       value={text}
     />
   );
-});
+}
 
 export default CoordinateDecimalField;

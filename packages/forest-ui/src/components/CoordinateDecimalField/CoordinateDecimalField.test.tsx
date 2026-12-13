@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -232,6 +232,15 @@ describe("CoordinateDecimalField", () => {
     expect(
       document.querySelector(`.${coordinateDecimalFieldClasses.input}`)
     ).toHaveClass("other");
+  });
+
+  it("forwards the ref to the root", () => {
+    /** Ref for the root. */
+    const ref = createRef<HTMLDivElement>();
+
+    renderWithProviders(<CoordinateDecimalField direction="lat" ref={ref} />);
+
+    expect(ref.current).toHaveClass(coordinateDecimalFieldClasses.root);
   });
 });
 

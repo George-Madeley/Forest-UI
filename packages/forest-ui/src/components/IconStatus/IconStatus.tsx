@@ -11,7 +11,7 @@ import {
 import { SvgIconOwnProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { forwardRef, HTMLAttributes, ReactNode } from "react";
+import { HTMLAttributes, ReactNode, Ref } from "react";
 
 import { ExplicitExtract } from "../../types/utility";
 import { mergeClasses } from "../../utils/classes";
@@ -102,6 +102,10 @@ export interface IconStatusProps extends Omit<
    * additional CSS styles, applied to the root.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -228,152 +232,154 @@ const IconStatusCaption = styled(Grid, {
 /**
  * Renders a status element with an accommodating icon and caption
  */
-const IconStatus = forwardRef<HTMLDivElement, IconStatusProps>(
-  function IconStatus(inProps, ref) {
-    /** Props merged with theme default props for `ForestIconStatus`. */
-    const props = useThemeProps({ props: inProps, name: "ForestIconStatus" });
+function IconStatus(inProps: IconStatusProps) {
+  /** Props merged with theme default props for `ForestIconStatus`. */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: "ForestIconStatus",
+  });
 
-    /** Active theme, used to build the breakpoint media query. */
-    const theme = useTheme();
-    /** Whether the viewport is below `sm`; picks the default size. */
-    const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
+  /** Active theme, used to build the breakpoint media query. */
+  const theme = useTheme();
+  /** Whether the viewport is below `sm`; picks the default size. */
+  const isXSmall = useMediaQuery(theme.breakpoints.down("sm"));
 
-    /* eslint-disable @typescript-eslint/no-unused-vars -- kept off the root */
-    /** Root attributes; the named props are read from `props` below. */
-    const {
-      heading,
-      color,
-      caption: captionProp,
-      disableCaptionStyling,
-      icon,
-      iconSize,
-      iconPosition,
-      disabled,
-      disableWrap,
-      size: sizeProp,
-      className,
-      classes: classesProp,
-      sx,
-      ...rootProps
-    } = props;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(iconStatusClasses, classesProp);
+  /* eslint-disable @typescript-eslint/no-unused-vars -- kept off the root */
+  /** Root attributes; the named props are read from `themedProps` below. */
+  const {
+    heading,
+    color,
+    caption: captionProp,
+    disableCaptionStyling,
+    icon,
+    iconSize,
+    iconPosition,
+    disabled,
+    disableWrap,
+    size: sizeProp,
+    ref,
+    className,
+    classes: classesProp,
+    sx,
+    ...rootProps
+  } = themedProps;
+  /* eslint-enable @typescript-eslint/no-unused-vars */
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(iconStatusClasses, classesProp);
 
-    /** `caption` normalised to an array of lines; `0` is a valid caption. */
-    const caption =
-      props.caption === null ||
-      props.caption === undefined ||
-      props.caption === "" ||
-      typeof props.caption === "boolean"
-        ? []
-        : Array.isArray(props.caption)
-          ? props.caption
-          : [props.caption];
+  /** `caption` normalised to an array of lines; `0` is a valid caption. */
+  const caption =
+    themedProps.caption === null ||
+    themedProps.caption === undefined ||
+    themedProps.caption === "" ||
+    typeof themedProps.caption === "boolean"
+      ? []
+      : Array.isArray(themedProps.caption)
+        ? themedProps.caption
+        : [themedProps.caption];
 
-    /** Explicit `size`, or one derived from the viewport width. */
-    const size: NonNullable<IconStatusProps["size"]> =
-      props.size ?? (isXSmall ? "small" : "medium");
-    /** Whether heading and caption are laid out in a row. */
-    const isMedium = size === "medium";
+  /** Explicit `size`, or one derived from the viewport width. */
+  const size: NonNullable<IconStatusProps["size"]> =
+    themedProps.size ?? (isXSmall ? "small" : "medium");
+  /** Whether heading and caption are laid out in a row. */
+  const isMedium = size === "medium";
 
-    /** Styling state passed to the styled slots. */
-    const ownerState = {
-      ...props,
-      isMedium,
-      isMultiline: caption.length > 1,
-    };
+  /** Styling state passed to the styled slots. */
+  const ownerState = {
+    ...themedProps,
+    isMedium,
+    isMultiline: caption.length > 1,
+  };
 
-    /** Icon slot, placed beside or between the heading and caption by `iconPosition`. */
-    const iconContainer = props.icon ? (
-      <IconStatusIcon
-        className={classes.icon}
+  /** Icon slot, placed beside or between the heading and caption by `iconPosition`. */
+  const iconContainer = themedProps.icon ? (
+    <IconStatusIcon
+      className={classes.icon}
+      container
+      ownerState={ownerState}
+      size={themedProps.iconSize ?? "auto"}
+    >
+      {themedProps.icon}
+    </IconStatusIcon>
+  ) : null;
+
+  return (
+    <IconStatusRoot
+      {...rootProps}
+      className={[
+        classes.root,
+        themedProps.disabled ? classes.disabled : "",
+        isMedium ? classes.medium : classes.small,
+        caption.length > 1 && classes.multiline,
+        getColorClass(themedProps.color, classes),
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      container
+      ownerState={ownerState}
+      ref={ref}
+      spacing={1}
+      sx={sx}
+    >
+      {(themedProps.iconPosition !== "center" || !isMedium) && iconContainer}
+      <IconStatusContent
+        className={classes.content}
+        columns={12}
         container
         ownerState={ownerState}
-        size={props.iconSize ?? "auto"}
+        size="grow"
       >
-        {props.icon}
-      </IconStatusIcon>
-    ) : null;
-
-    return (
-      <IconStatusRoot
-        {...rootProps}
-        className={[
-          classes.root,
-          props.disabled ? classes.disabled : "",
-          isMedium ? classes.medium : classes.small,
-          caption.length > 1 && classes.multiline,
-          getColorClass(props.color, classes),
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        container
-        ownerState={ownerState}
-        ref={ref}
-        spacing={1}
-        sx={sx}
-      >
-        {(props.iconPosition !== "center" || !isMedium) && iconContainer}
-        <IconStatusContent
-          className={classes.content}
-          columns={12}
-          container
+        <IconStatusHeading
+          className={classes.heading}
           ownerState={ownerState}
-          size="grow"
+          size={{ xs: isMedium ? 6 : 12, sm: 6, lg: 4 }}
         >
-          <IconStatusHeading
-            className={classes.heading}
-            ownerState={ownerState}
-            size={{ xs: isMedium ? 6 : 12, sm: 6, lg: 4 }}
-          >
-            {typeof props.heading === "string" ||
-            typeof props.heading === "number" ||
-            typeof props.heading === "boolean" ? (
+          {typeof themedProps.heading === "string" ||
+          typeof themedProps.heading === "number" ||
+          typeof themedProps.heading === "boolean" ? (
+            <Typography
+              color={themedProps.disabled ? "textDisabled" : "textPrimary"}
+              noWrap={themedProps.disableWrap}
+              sx={{
+                minWidth: "fit-content",
+              }}
+            >
+              {typeof themedProps.heading === "boolean"
+                ? String(themedProps.heading)
+                : themedProps.heading}
+            </Typography>
+          ) : (
+            themedProps.heading
+          )}
+        </IconStatusHeading>
+        {themedProps.iconPosition === "center" && isMedium && iconContainer}
+        <IconStatusCaption
+          className={classes.caption}
+          ownerState={ownerState}
+          size={isMedium ? "grow" : 12}
+        >
+          {caption.map((line, index) =>
+            themedProps.disableCaptionStyling ? (
+              line
+            ) : (
               <Typography
-                color={props.disabled ? "textDisabled" : "textPrimary"}
-                noWrap={props.disableWrap}
+                color={themedProps.disabled ? "textDisabled" : "textSecondary"}
+                key={index}
                 sx={{
-                  minWidth: "fit-content",
+                  userSelect: "all",
+                  fontSize: "0.875rem",
+                  fontWeight: "light",
                 }}
               >
-                {typeof props.heading === "boolean"
-                  ? String(props.heading)
-                  : props.heading}
+                {line}
               </Typography>
-            ) : (
-              props.heading
-            )}
-          </IconStatusHeading>
-          {props.iconPosition === "center" && isMedium && iconContainer}
-          <IconStatusCaption
-            className={classes.caption}
-            ownerState={ownerState}
-            size={isMedium ? "grow" : 12}
-          >
-            {caption.map((line, index) =>
-              props.disableCaptionStyling ? (
-                line
-              ) : (
-                <Typography
-                  color={props.disabled ? "textDisabled" : "textSecondary"}
-                  key={index}
-                  sx={{
-                    userSelect: "all",
-                    fontSize: "0.875rem",
-                    fontWeight: "light",
-                  }}
-                >
-                  {line}
-                </Typography>
-              )
-            )}
-          </IconStatusCaption>
-        </IconStatusContent>
-      </IconStatusRoot>
-    );
-  }
-);
+            )
+          )}
+        </IconStatusCaption>
+      </IconStatusContent>
+    </IconStatusRoot>
+  );
+}
 
 export default IconStatus;

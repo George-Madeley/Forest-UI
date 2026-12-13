@@ -2,7 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import SvgIcon, { SvgIconProps } from "@mui/material/SvgIcon";
-import { forwardRef, ReactNode, SVGProps, useEffect, useState } from "react";
+import { ReactNode, SVGProps, useEffect, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import remoteIconClasses, {
@@ -116,74 +116,73 @@ async function fetchRemoteIcon(
  * it for icons that are only known at runtime, such as icons served by
  * plugins, so they inherit the theme's icon color and sizing.
  */
-const RemoteIcon = forwardRef<SVGSVGElement, RemoteIconProps>(
-  function RemoteIcon(inProps, ref) {
-    /** Props merged with theme default props, with their defaults applied. */
-    const {
-      url,
-      cache,
-      fallback = null,
-      loading = null,
-      className,
-      classes: classesProp,
-      ...svgProps
-    } = useThemeProps({ props: inProps, name: remoteIconName });
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(remoteIconClasses, classesProp);
+function RemoteIcon(inProps: RemoteIconProps) {
+  /** Props merged with theme default props, with their defaults applied. */
+  const {
+    url,
+    cache,
+    fallback = null,
+    loading = null,
+    ref,
+    className,
+    classes: classesProp,
+    ...svgProps
+  } = useThemeProps({ props: inProps, name: remoteIconName });
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(remoteIconClasses, classesProp);
 
-    /** Paths fetched by this instance, tagged with the URL they belong to. */
-    const [fetched, setFetched] = useState<{
-      /** The URL the paths were fetched from. */
-      url: string;
-      /** The fetched paths, or `null` if fetching failed. */
-      paths: RemoteIconPath[] | null;
-    }>();
+  /** Paths fetched by this instance, tagged with the URL they belong to. */
+  const [fetched, setFetched] = useState<{
+    /** The URL the paths were fetched from. */
+    url: string;
+    /** The fetched paths, or `null` if fetching failed. */
+    paths: RemoteIconPath[] | null;
+  }>();
 
-    /** Cached paths of `url`, `undefined` if not cached. */
-    const cached = cache?.get(url);
-    /** Paths to draw: `undefined` while loading, `null` on failure. */
-    const paths =
-      cached !== undefined
-        ? cached
-        : fetched?.url === url
-          ? fetched.paths
-          : undefined;
+  /** Cached paths of `url`, `undefined` if not cached. */
+  const cached = cache?.get(url);
+  /** Paths to draw: `undefined` while loading, `null` on failure. */
+  const paths =
+    cached !== undefined
+      ? cached
+      : fetched?.url === url
+        ? fetched.paths
+        : undefined;
 
-    useEffect(() => {
-      if (cache?.get(url) !== undefined) return;
+  useEffect(() => {
+    if (cache?.get(url) !== undefined) return;
 
-      /** Cancels the request when `url` or `cache` changes, or on unmount. */
-      const controller = new AbortController();
-      fetchRemoteIcon(url, controller.signal).then(
-        (paths) => {
-          cache?.set(url, paths);
-          setFetched({ url, paths });
-        },
-        (err: unknown) => {
-          if (controller.signal.aborted) return;
-          console.error(err);
-          // Not cached, so a transient failure is retried on the next mount.
-          setFetched({ url, paths: null });
-        }
-      );
-      return () => controller.abort();
-    }, [url, cache]);
-
-    if (paths === undefined) return loading;
-    if (paths === null) return fallback;
-
-    return (
-      <RemoteIconRoot
-        className={[classes.root, className].filter(Boolean).join(" ")}
-        ref={ref}
-        {...svgProps}
-      >
-        {paths.map((path, i) => (
-          <path d={path.d} fillRule={path.fillRule} key={i} />
-        ))}
-      </RemoteIconRoot>
+    /** Cancels the request when `url` or `cache` changes, or on unmount. */
+    const controller = new AbortController();
+    fetchRemoteIcon(url, controller.signal).then(
+      (paths) => {
+        cache?.set(url, paths);
+        setFetched({ url, paths });
+      },
+      (err: unknown) => {
+        if (controller.signal.aborted) return;
+        console.error(err);
+        // Not cached, so a transient failure is retried on the next mount.
+        setFetched({ url, paths: null });
+      }
     );
-  }
-);
+    return () => controller.abort();
+  }, [url, cache]);
+
+  if (paths === undefined) return loading;
+  if (paths === null) return fallback;
+
+  return (
+    <RemoteIconRoot
+      className={[classes.root, className].filter(Boolean).join(" ")}
+      ref={ref}
+      {...svgProps}
+    >
+      {paths.map((path, i) => (
+        <path d={path.d} fillRule={path.fillRule} key={i} />
+      ))}
+    </RemoteIconRoot>
+  );
+}
 
 export default RemoteIcon;

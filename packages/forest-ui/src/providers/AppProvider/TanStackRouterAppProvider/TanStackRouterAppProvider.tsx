@@ -5,7 +5,7 @@ import {
   useLocation,
   useNavigate,
 } from "@tanstack/react-router";
-import { forwardRef, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { LinkProps } from "../../../components/Link";
 import { Navigate, Router } from "../../../types/router";
@@ -16,22 +16,20 @@ import AppProvider, { AppProviderProps } from "../AppProvider";
  * `Link` adapter for the {@link Router}; maps the `history` option to
  * TanStack Router's `replace` prop.
  */
-const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  function LinkRef(props, ref) {
-    /**
-     * `history` is not a valid anchor attribute, so it is split off before spreading.
-     */
-    const { href, history, ...rest } = props;
-    return (
-      <TanStackRouterLink
-        ref={ref}
-        replace={history === "replace"}
-        to={href}
-        {...rest}
-      />
-    );
-  }
-);
+function Link(props: LinkProps) {
+  /**
+   * `history` is not a valid anchor attribute, so it is split off before spreading.
+   */
+  const { href, history, ref, ...rest } = props;
+  return (
+    <TanStackRouterLink
+      ref={ref}
+      replace={history === "replace"}
+      to={href}
+      {...rest}
+    />
+  );
+}
 
 /**
  * {@link AppProvider} adapter for TanStack Router.

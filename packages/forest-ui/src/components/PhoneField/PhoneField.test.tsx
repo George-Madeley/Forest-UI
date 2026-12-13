@@ -84,6 +84,22 @@ describe("PhoneField", () => {
     expect(selectedCountry()).toBe("fr");
   });
 
+  it("passes on an undo made with Ctrl+Z", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("");
+
+    await userEvent.type(input(), "+44");
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await userEvent.type(input(), "7700");
+    expect(onChange).toHaveBeenLastCalledWith("+447700");
+    await userEvent.keyboard("{Control>}z{/Control}");
+
+    /** The number the parent was last given. */
+    const reported = onChange.mock.lastCall?.[0];
+    expect(reported).not.toBe("+447700");
+    expect(`+${input().value.replace(/\D/g, "")}`).toBe(reported);
+  });
+
   it("passes on an empty string when cleared", async () => {
     /** The rendered field. */
     const { onChange } = renderControlled("+447700900123");

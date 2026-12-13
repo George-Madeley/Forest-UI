@@ -4,7 +4,7 @@ import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import { Dms, isCardinalNegative } from "../../utils/coordinates";
@@ -92,15 +92,12 @@ const CoordinateDmsFieldInput = styled(TextField, {
  * precision is about 30 m; fractional seconds in `value` are truncated for
  * display.
  *
- * @param props - The field props.
+ * @param inProps - The field props.
  * @returns A themed DMS input stack.
  */
-export const CoordinateDmsField = forwardRef<
-  HTMLDivElement,
-  CoordinateDmsFieldProps
->(function CoordinateDmsField(inProps, ref) {
+export function CoordinateDmsField(inProps: CoordinateDmsFieldProps) {
   /** Props merged with theme `defaultProps` for `ForestCoordinateDMSField`. */
-  const props = useThemeProps({
+  const themedProps = useThemeProps({
     props: inProps,
     name: "ForestCoordinateDMSField",
   });
@@ -113,11 +110,12 @@ export const CoordinateDmsField = forwardRef<
     onChange: onChangeProp,
     spacing,
     onBlur,
+    ref,
     helperText,
     id,
     classes: classesProp,
     ...textFieldProps
-  } = props;
+  } = themedProps;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(coordinateDmsFieldClasses, classesProp);
 
@@ -435,10 +433,10 @@ export const CoordinateDmsField = forwardRef<
         value={secondsText}
       />
       {helperText && (
-        <FormHelperText error={props.error}>{helperText}</FormHelperText>
+        <FormHelperText error={themedProps.error}>{helperText}</FormHelperText>
       )}
     </CoordinateDmsFieldRoot>
   );
-});
+}
 
 export default CoordinateDmsField;

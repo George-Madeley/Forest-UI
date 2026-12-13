@@ -5,9 +5,8 @@ import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
 import {
   ComponentType,
-  ForwardedRef,
-  forwardRef,
   HTMLAttributes,
+  Ref,
   useCallback,
   useContext,
   useMemo,
@@ -108,6 +107,10 @@ export interface DashboardListProps<
    * Styles of the root `<ul>`.
    */
   sx?: SxProps<Theme>;
+  /**
+   * Ref to the root `<ul>` element.
+   */
+  ref?: Ref<HTMLUListElement>;
 }
 
 /**
@@ -243,332 +246,324 @@ const DashboardListDivider = styled(Divider, {
  *
  * @typeParam TRoute - String union for route/href values used by navigation items.
  * @param inProps - Component props before theme defaults are resolved.
- * @param ref - Forwarded ref to the root `<ul>` element.
  * @returns Rendered dashboard navigation list tree.
  */
-const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
-  function DashboardListRef<TRoute extends string>(
-    inProps: DashboardListProps<TRoute>,
-    ref: ForwardedRef<HTMLUListElement>
-  ) {
-    /**
-     * Theme-resolved props for this component name.
-     */
-    const props = useThemeProps({ props: inProps, name: dashboardListName });
-    /** Resolved props with defaults for depth, popover mode, icons, size and slots. */
-    const {
-      depth = 0,
-      isPopover = false,
-      hideIcons = false,
-      size = "medium",
-      slots = {},
-      navigation,
-      onLinkClick,
-      className,
-      classes: classesProp,
-      ...rootProps
-    } = props;
-    /** The utility classes, with the consumer's `classes` added. */
-    const classes = mergeClasses(dashboardListClasses, classesProp);
+function DashboardList<TRoute extends string>(
+  inProps: DashboardListProps<TRoute>
+) {
+  /**
+   * Theme-resolved props for this component name.
+   */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: dashboardListName,
+  });
+  /** Resolved props with defaults for depth, popover mode, icons, size and slots. */
+  const {
+    depth = 0,
+    isPopover = false,
+    hideIcons = false,
+    size = "medium",
+    slots = {},
+    navigation,
+    onLinkClick,
+    ref,
+    className,
+    classes: classesProp,
+    ...rootProps
+  } = themedProps;
+  /** The utility classes, with the consumer's `classes` added. */
+  const classes = mergeClasses(dashboardListClasses, classesProp);
 
-    /**
-     * Currently active page item resolved from navigation + current route.
-     */
-    const activePage = useActivePage(navigation);
+  /**
+   * Currently active page item resolved from navigation + current route.
+   */
+  const activePage = useActivePage(navigation);
 
-    /**
-     * Dashboard layout context (drawer state, widths, transition flags, etc.).
-     */
-    const dashboard = useDashboard();
+  /**
+   * Dashboard layout context (drawer state, widths, transition flags, etc.).
+   */
+  const dashboard = useDashboard();
 
-    /**
-     * Effective page-item renderer, using slot override when provided.
-     */
-    const { dashboardItem: DashboardItemComponent = DashboardItem } = slots;
+  /**
+   * Effective page-item renderer, using slot override when provided.
+   */
+  const { dashboardItem: DashboardItemComponent = DashboardItem } = slots;
 
-    /** Current URL pathname, or `""` without a router. */
-    const pathname = useContext(routerContext)?.pathname ?? "";
+  /** Current URL pathname, or `""` without a router. */
+  const pathname = useContext(routerContext)?.pathname ?? "";
 
-    /**
-     * Visibility/disabled evaluation context shared with item predicates.
-     */
-    const visibilityCtx = useMemo<NavigationPageItemVisibility>(
-      () => ({ pathname }),
-      [pathname]
+  /**
+   * Visibility/disabled evaluation context shared with item predicates.
+   */
+  const visibilityCtx = useMemo<NavigationPageItemVisibility>(
+    () => ({ pathname }),
+    [pathname]
+  );
+
+  /**
+   * Resolves `hidden` state for a page item, supporting boolean or function forms.
+   *
+   * @param item - Navigation page item.
+   * @param ctx - Visibility context.
+   * @returns `true` when the item should be hidden.
+   */
+  const resolveHidden = useCallback(
+    (item: NavigationPageItem, ctx: NavigationPageItemVisibility) => {
+      if (typeof item.hidden === "function") return item.hidden(ctx);
+      return Boolean(item.hidden);
+    },
+    []
+  );
+
+  /**
+   * Navigation with hidden and dynamic-route page items filtered out at every
+   * depth, so parents whose children are all filtered render as leaves.
+   */
+  const visibleNavigation = useMemo(
+    () =>
+      filterNavigation(
+        navigation,
+        (item) =>
+          !isDynamicRoute(item.href) && !resolveHidden(item, visibilityCtx)
+      ),
+    [navigation, resolveHidden, visibilityCtx]
+  );
+
+  /**
+   * Resolves `disabled` state for a page item.
+   *
+   * Notes:
+   * - Function-valued `disabled` may return boolean or string.
+   * - String values indicate disabled with a reason message.
+   *
+   * @param item - Navigation page item.
+   * @param ctx - Visibility context.
+   * @returns `true` when the item is disabled.
+   */
+  const resolveDisabled = useCallback(
+    (item: NavigationPageItem, ctx: NavigationPageItemVisibility): boolean => {
+      if (typeof item.disabled === "function") {
+        /** Predicate result; a string is a disabled reason and counts as disabled. */
+        const resolved = item.disabled(ctx);
+        return typeof resolved === "string" ? true : Boolean(resolved);
+      }
+      if (typeof item.disabled === "string") return true;
+      return Boolean(item.disabled);
+    },
+    []
+  );
+
+  /**
+   * Parent items that should be expanded automatically.
+   *
+   * Expands items when:
+   * - `defaultExpanded` is enabled, or
+   * - the current active page is nested beneath the item.
+   */
+  const autoExpandItemIds = useMemo(
+    () =>
+      (visibleNavigation.filter(isPageItem) as NavigationPageItem[])
+        .filter(
+          (item: NavigationPageItem) =>
+            Boolean(item.defaultExpanded) ||
+            (!!activePage &&
+              !!item.children &&
+              hasSelectedNavigationChildren(item, activePage.href))
+        )
+        .map((item) => item.id ?? item.href),
+    [activePage, visibleNavigation]
+  );
+
+  /**
+   * Controlled set of currently expanded parent item IDs.
+   */
+  const [expandedItemIds, setExpandedItemIds] = useState(autoExpandItemIds);
+
+  /**
+   * IDs that have already been auto-expanded, so a group the user collapsed
+   * is not re-expanded when the navigation changes.
+   */
+  const [autoExpandedItemIds, setAutoExpandedItemIds] = useState(
+    () => new Set(autoExpandItemIds)
+  );
+
+  // Adjusted during render rather than in an effect so groups added after
+  // mount (e.g. from async data) never paint collapsed for a frame.
+  /** Auto-expand candidates not yet expanded automatically in this instance. */
+  const newAutoExpandItemIds = autoExpandItemIds.filter(
+    (itemId) => !autoExpandedItemIds.has(itemId)
+  );
+  if (newAutoExpandItemIds.length > 0) {
+    setAutoExpandedItemIds(
+      new Set([...autoExpandedItemIds, ...newAutoExpandItemIds])
     );
+    setExpandedItemIds((previousValue) => [
+      ...previousValue,
+      ...newAutoExpandItemIds.filter(
+        (itemId) => !previousValue.includes(itemId)
+      ),
+    ]);
+  }
 
-    /**
-     * Resolves `hidden` state for a page item, supporting boolean or function forms.
-     *
-     * @param item - Navigation page item.
-     * @param ctx - Visibility context.
-     * @returns `true` when the item should be hidden.
-     */
-    const resolveHidden = useCallback(
-      (item: NavigationPageItem, ctx: NavigationPageItemVisibility) => {
-        if (typeof item.hidden === "function") return item.hidden(ctx);
-        return Boolean(item.hidden);
-      },
-      []
-    );
+  /**
+   * Handles click behavior for page items:
+   * - toggles nested groups in non-mini mode,
+   * - triggers `onLinkClick` for leaf links.
+   *
+   * @param itemId - Item identifier.
+   * @param item - Navigation page item clicked.
+   */
+  const handlePageItemClick = useCallback(
+    (itemId: string, item: NavigationPageItem) => {
+      if (item.children && dashboard.drawerState !== "mini") {
+        setExpandedItemIds((previousValue) =>
+          previousValue.includes(itemId)
+            ? previousValue.filter(
+                (previousValueItemId) => previousValueItemId !== itemId
+              )
+            : [...previousValue, itemId]
+        );
+      } else if (!item.children) {
+        onLinkClick();
+      }
+    },
+    [dashboard.drawerState, onLinkClick]
+  );
 
-    /**
-     * Navigation with hidden and dynamic-route page items filtered out at every
-     * depth, so parents whose children are all filtered render as leaves.
-     */
-    const visibleNavigation = useMemo(
-      () =>
-        filterNavigation(
-          navigation,
-          (item) =>
-            !isDynamicRoute(item.href) && !resolveHidden(item, visibilityCtx)
-        ),
-      [navigation, resolveHidden, visibilityCtx]
-    );
+  /**
+   * Styling owner state shared with all styled slots in this list instance.
+   */
+  const ownerState: DashboardListOwnerState = {
+    depth,
+    isPopover,
+    hideIcons,
+    size,
+    drawerState: dashboard.drawerState,
+    drawerMiniWidth: dashboard.drawerMiniWidth,
+    drawerExpandedWidth: dashboard.drawerExpandedWidth,
+  };
 
-    /**
-     * Resolves `disabled` state for a page item.
-     *
-     * Notes:
-     * - Function-valued `disabled` may return boolean or string.
-     * - String values indicate disabled with a reason message.
-     *
-     * @param item - Navigation page item.
-     * @param ctx - Visibility context.
-     * @returns `true` when the item is disabled.
-     */
-    const resolveDisabled = useCallback(
-      (
-        item: NavigationPageItem,
-        ctx: NavigationPageItemVisibility
-      ): boolean => {
-        if (typeof item.disabled === "function") {
-          /** Predicate result; a string is a disabled reason and counts as disabled. */
-          const resolved = item.disabled(ctx);
-          return typeof resolved === "string" ? true : Boolean(resolved);
-        }
-        if (typeof item.disabled === "string") return true;
-        return Boolean(item.disabled);
-      },
-      []
-    );
-
-    /**
-     * Parent items that should be expanded automatically.
-     *
-     * Expands items when:
-     * - `defaultExpanded` is enabled, or
-     * - the current active page is nested beneath the item.
-     */
-    const autoExpandItemIds = useMemo(
-      () =>
-        (visibleNavigation.filter(isPageItem) as NavigationPageItem[])
-          .filter(
-            (item: NavigationPageItem) =>
-              Boolean(item.defaultExpanded) ||
-              (!!activePage &&
-                !!item.children &&
-                hasSelectedNavigationChildren(item, activePage.href))
-          )
-          .map((item) => item.id ?? item.href),
-      [activePage, visibleNavigation]
-    );
-
-    /**
-     * Controlled set of currently expanded parent item IDs.
-     */
-    const [expandedItemIds, setExpandedItemIds] = useState(autoExpandItemIds);
-
-    /**
-     * IDs that have already been auto-expanded, so a group the user collapsed
-     * is not re-expanded when the navigation changes.
-     */
-    const [autoExpandedItemIds, setAutoExpandedItemIds] = useState(
-      () => new Set(autoExpandItemIds)
-    );
-
-    // Adjusted during render rather than in an effect so groups added after
-    // mount (e.g. from async data) never paint collapsed for a frame.
-    /** Auto-expand candidates not yet expanded automatically in this instance. */
-    const newAutoExpandItemIds = autoExpandItemIds.filter(
-      (itemId) => !autoExpandedItemIds.has(itemId)
-    );
-    if (newAutoExpandItemIds.length > 0) {
-      setAutoExpandedItemIds(
-        new Set([...autoExpandedItemIds, ...newAutoExpandItemIds])
-      );
-      setExpandedItemIds((previousValue) => [
-        ...previousValue,
-        ...newAutoExpandItemIds.filter(
-          (itemId) => !previousValue.includes(itemId)
-        ),
-      ]);
-    }
-
-    /**
-     * Handles click behavior for page items:
-     * - toggles nested groups in non-mini mode,
-     * - triggers `onLinkClick` for leaf links.
-     *
-     * @param itemId - Item identifier.
-     * @param item - Navigation page item clicked.
-     */
-    const handlePageItemClick = useCallback(
-      (itemId: string, item: NavigationPageItem) => {
-        if (item.children && dashboard.drawerState !== "mini") {
-          setExpandedItemIds((previousValue) =>
-            previousValue.includes(itemId)
-              ? previousValue.filter(
-                  (previousValueItemId) => previousValueItemId !== itemId
-                )
-              : [...previousValue, itemId]
+  return (
+    <DashboardListRoot
+      {...rootProps}
+      className={[
+        classes.root,
+        ownerState.isPopover ? classes.popover : "",
+        ownerState.depth === 0
+          ? classes.depth0
+          : ownerState.depth === 1
+            ? classes.depth1
+            : ownerState.depth === 2
+              ? classes.depth2
+              : classes.depth3,
+        ownerState.hideIcons ? classes.hiddenIcons : "",
+        ownerState.size === "small" ? classes.sizeSmall : classes.sizeMedium,
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      ownerState={ownerState}
+      ref={ref}
+    >
+      {visibleNavigation.map((navigationItem, navigationItemIndex) => {
+        if (navigationItem.kind === "header") {
+          return (
+            <DashboardListHeader
+              className={classes.header}
+              key={`subheader-${ownerState.depth}-${navigationItemIndex}`}
+              ownerState={ownerState}
+              sx={{
+                ...(dashboard.hasTransitions
+                  ? getDrawerSxTransitionMixin(dashboard.hasExpanded, "height")
+                  : {}),
+              }}
+            >
+              {getItemTitle(navigationItem)}
+            </DashboardListHeader>
           );
-        } else if (!item.children) {
-          onLinkClick();
         }
-      },
-      [dashboard.drawerState, onLinkClick]
-    );
 
-    /**
-     * Styling owner state shared with all styled slots in this list instance.
-     */
-    const ownerState: DashboardListOwnerState = {
-      depth,
-      isPopover,
-      hideIcons,
-      size,
-      drawerState: dashboard.drawerState,
-      drawerMiniWidth: dashboard.drawerMiniWidth,
-      drawerExpandedWidth: dashboard.drawerExpandedWidth,
-    };
-
-    return (
-      <DashboardListRoot
-        {...rootProps}
-        className={[
-          classes.root,
-          ownerState.isPopover ? classes.popover : "",
-          ownerState.depth === 0
-            ? classes.depth0
-            : ownerState.depth === 1
-              ? classes.depth1
-              : ownerState.depth === 2
-                ? classes.depth2
-                : classes.depth3,
-          ownerState.hideIcons ? classes.hiddenIcons : "",
-          ownerState.size === "small" ? classes.sizeSmall : classes.sizeMedium,
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        ownerState={ownerState}
-        ref={ref}
-      >
-        {visibleNavigation.map((navigationItem, navigationItemIndex) => {
-          if (navigationItem.kind === "header") {
-            return (
-              <DashboardListHeader
-                className={classes.header}
-                key={`subheader-${ownerState.depth}-${navigationItemIndex}`}
-                ownerState={ownerState}
+        if (navigationItem.kind === "divider") {
+          return (
+            // Lists may only hold `li`s, and `<li role="separator">` no longer counts as one.
+            <DashboardListDividerItem
+              key={`divider-${ownerState.depth}-${navigationItemIndex}`}
+            >
+              <DashboardListDivider
+                className={classes.divider}
                 sx={{
                   ...(dashboard.hasTransitions
                     ? getDrawerSxTransitionMixin(
                         dashboard.hasExpanded,
-                        "height"
+                        "margin"
                       )
                     : {}),
                 }}
-              >
-                {getItemTitle(navigationItem)}
-              </DashboardListHeader>
-            );
-          }
-
-          if (navigationItem.kind === "divider") {
-            return (
-              // Lists may only hold `li`s, and `<li role="separator">` no longer counts as one.
-              <DashboardListDividerItem
-                key={`divider-${ownerState.depth}-${navigationItemIndex}`}
-              >
-                <DashboardListDivider
-                  className={classes.divider}
-                  sx={{
-                    ...(dashboard.hasTransitions
-                      ? getDrawerSxTransitionMixin(
-                          dashboard.hasExpanded,
-                          "margin"
-                        )
-                      : {}),
-                  }}
-                />
-              </DashboardListDividerItem>
-            );
-          }
-
-          /**
-           * Stable page item id used for keying and expansion state lookups.
-           */
-          const pageItemId: string = navigationItem.id ?? navigationItem.href;
-
-          /**
-           * Current pathname used for active/selected calculations.
-           */
-          const currentPathname = visibilityCtx.pathname;
-          /**
-           * Whether this item directly matches the current route.
-           */
-          const isActive = currentPathname
-            ? isItemActive(navigationItem, currentPathname)
-            : false;
-
-          /**
-           * Selection model:
-           * - mini + parent item => selected if any descendant is active
-           * - otherwise selected for active leaf items
-           */
-          const isSelected =
-            currentPathname &&
-            navigationItem.children &&
-            dashboard.drawerState === "mini"
-              ? hasSelectedNavigationChildren(navigationItem, currentPathname)
-              : isActive && !navigationItem.children;
-
-          return (
-            <DashboardItemComponent
-              depth={depth}
-              disabled={resolveDisabled(navigationItem, visibilityCtx)}
-              expanded={expandedItemIds.includes(pageItemId)}
-              hideIcons={ownerState.hideIcons}
-              id={pageItemId}
-              isPopover={
-                dashboard.drawerState === "mini" && ownerState.depth > 0
-              }
-              item={navigationItem}
-              key={pageItemId}
-              onClick={handlePageItemClick}
-              renderNestedNavigation={(children) => (
-                <DashboardList
-                  classes={classesProp}
-                  depth={depth + 1}
-                  hideIcons={hideIcons}
-                  isPopover={dashboard.drawerState === "mini" && depth + 1 > 0}
-                  navigation={children}
-                  onLinkClick={props.onLinkClick}
-                  size={size}
-                  slots={{ dashboardItem: DashboardItemComponent }}
-                />
-              )}
-              selected={Boolean(isSelected)}
-              size={size}
-            />
+              />
+            </DashboardListDividerItem>
           );
-        })}
-      </DashboardListRoot>
-    );
-  }
-);
+        }
+
+        /**
+         * Stable page item id used for keying and expansion state lookups.
+         */
+        const pageItemId: string = navigationItem.id ?? navigationItem.href;
+
+        /**
+         * Current pathname used for active/selected calculations.
+         */
+        const currentPathname = visibilityCtx.pathname;
+        /**
+         * Whether this item directly matches the current route.
+         */
+        const isActive = currentPathname
+          ? isItemActive(navigationItem, currentPathname)
+          : false;
+
+        /**
+         * Selection model:
+         * - mini + parent item => selected if any descendant is active
+         * - otherwise selected for active leaf items
+         */
+        const isSelected =
+          currentPathname &&
+          navigationItem.children &&
+          dashboard.drawerState === "mini"
+            ? hasSelectedNavigationChildren(navigationItem, currentPathname)
+            : isActive && !navigationItem.children;
+
+        return (
+          <DashboardItemComponent
+            depth={depth}
+            disabled={resolveDisabled(navigationItem, visibilityCtx)}
+            expanded={expandedItemIds.includes(pageItemId)}
+            hideIcons={ownerState.hideIcons}
+            id={pageItemId}
+            isPopover={dashboard.drawerState === "mini" && ownerState.depth > 0}
+            item={navigationItem}
+            key={pageItemId}
+            onClick={handlePageItemClick}
+            renderNestedNavigation={(children) => (
+              <DashboardList
+                classes={classesProp}
+                depth={depth + 1}
+                hideIcons={hideIcons}
+                isPopover={dashboard.drawerState === "mini" && depth + 1 > 0}
+                navigation={children}
+                onLinkClick={onLinkClick}
+                size={size}
+                slots={{ dashboardItem: DashboardItemComponent }}
+              />
+            )}
+            selected={Boolean(isSelected)}
+            size={size}
+          />
+        );
+      })}
+    </DashboardListRoot>
+  );
+}
 
 /**
  * Default export for hierarchical dashboard navigation rendering.
