@@ -60,7 +60,18 @@ export type FormFieldKey<
 
 /**
  * The definition of every field of a form: its label, and its page when the
- * form spans pages.
+ * form spans pages. Leaving a field out, or naming one the form doesn't
+ * have, is a type error. Name an array's items with `*`, e.g.
+ * `users.*.name`. Type a definition kept outside a component with it.
+ *
+ * @example
+ * ```ts
+ * const settingsFields: FormFieldDefinitions<Settings> = {
+ *   "wifi.ssid": { label: "Network name", route: "/settings/wifi" },
+ *   "users.*.name": { label: "User name", route: "/settings/users" },
+ *   hostname: { label: "Device name" },
+ * };
+ * ```
  *
  * @typeParam TFieldValues - The form's values.
  * @typeParam TLeaves - Paths of object values that are one field each.
@@ -69,56 +80,6 @@ export type FormFieldDefinitions<
   TFieldValues extends FieldValues = FieldValues,
   TLeaves extends string = never,
 > = Record<FormFieldKey<TFieldValues, TLeaves>, FormFieldDefinition>;
-
-/** Ties a form's field definitions to its values' type. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- a type-only brand
-declare const formValues: unique symbol;
-
-/**
- * A form's field definitions, from {@link defineFormFields}, keyed by
- * {@link formFieldKey}.
- *
- * @typeParam TFieldValues - The form's values.
- */
-export type FormFields<TFieldValues extends FieldValues = FieldValues> =
-  Readonly<Record<string, FormFieldDefinition>> & FormFieldsBrand<TFieldValues>;
-
-/**
- * Marks field definitions as a form's, holding its values' type for type
- * checks only.
- *
- * @typeParam TFieldValues - The form's values.
- */
-type FormFieldsBrand<TFieldValues extends FieldValues> = Readonly<
-  Partial<Record<typeof formValues, TFieldValues>>
->;
-
-/**
- * Defines every field of a form, checked by TypeScript: leaving one out is
- * an error. Name an array's items with `*`, e.g. `users.*.name`. A field
- * whose value is an object, such as a coordinate, goes in the second type
- * argument, so its own parts aren't asked for.
- *
- * @example
- * ```ts
- * const settingsFields = defineFormFields<Settings>()({
- *   "wifi.ssid": { label: "Network name", route: "/settings/wifi" },
- *   "users.*.name": { label: "User name", route: "/settings/users" },
- *   hostname: { label: "Device name" },
- * });
- * ```
- *
- * @returns A function that takes the definitions and returns them as given.
- */
-export function defineFormFields<
-  TFieldValues extends FieldValues,
-  TLeaves extends string = never,
->() {
-  return (
-    fields: FormFieldDefinitions<TFieldValues, TLeaves>
-  ): FormFieldDefinitions<TFieldValues, TLeaves> &
-    FormFieldsBrand<TFieldValues> => fields;
-}
 
 /**
  * The key of a field's definition: its name with each array index as `*`.

@@ -6,13 +6,14 @@ import { describe, expect, it, vi } from "vitest";
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
   act,
+  renderHook,
   renderWithProviders,
   screen,
   userEvent,
   waitFor,
 } from "../../../tests/utils/render";
 import FormTextField from "../../components/FormTextField";
-import { defineFormFields, FormFields } from "../../utils/formFields";
+import { FormFieldDefinitions } from "../../utils/formFields";
 import { FieldSeverityEntry } from "../../utils/formSeverityStore";
 import useFormSeverity, { FormSeverityName } from "../useFormSeverity";
 import useFormErrorNotifier, {
@@ -33,11 +34,11 @@ interface Values {
 }
 
 /** The form's fields, all on the current page. */
-const settingsFields = defineFormFields<Values>()({
+const settingsFields: FormFieldDefinitions<Values> = {
   "wifi.ssid": { label: "SSID" },
   "wifi.channel": { label: "Channel" },
   hostname: { label: "Device name" },
-});
+};
 
 /**
  * SettingsForm props.
@@ -46,7 +47,7 @@ interface SettingsFormProps {
   /** The notifier's options. */
   options?: Partial<UseFormErrorNotifierOptions<Values>>;
   /** The form's fields. */
-  fields?: FormFields<Values>;
+  fields?: FormFieldDefinitions<Values>;
   /** Severities to set as the form mounts. */
   severities?: [FormSeverityName<Values>, FieldSeverityEntry][];
 }
@@ -261,11 +262,11 @@ describe("useFormErrorNotifier", () => {
     renderSettings(
       {
         severities: [["hostname", { severity: "warning", message: "Taken" }]],
-        fields: defineFormFields<Values>()({
+        fields: {
           ...settingsFields,
           hostname: { label: "Device name", route: "/device" },
           "wifi.ssid": { label: "SSID", route: "/" },
-        }),
+        },
       },
       navigate
     );
@@ -288,11 +289,11 @@ describe("useFormErrorNotifier", () => {
         ["wifi.channel", { severity: "warning", message: "Not in the US" }],
         ["hostname", { severity: "warning", message: "Taken" }],
       ],
-      fields: defineFormFields<Values>()({
+      fields: {
         hostname: { label: "Device name" },
         "wifi.channel": { label: "Channel" },
         "wifi.ssid": { label: "SSID" },
-      }),
+      },
       options: { severities: ["warning"] },
     });
 
@@ -311,10 +312,10 @@ describe("useFormErrorNotifier", () => {
     /** The console's warnings. */
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     renderSettings({
-      fields: defineFormFields<Values>()({
+      fields: {
         ...settingsFields,
         "wifi.ssid": { label: "Network name" },
-      }),
+      },
     });
 
     await waitFor(() =>
@@ -340,6 +341,41 @@ describe("useFormErrorNotifier", () => {
     });
 
     await waitFor(() => expect(notifications()).toEqual([]));
+  });
+});
+
+describe("useFormErrorNotifier's fields", () => {
+  it("checks them against the values of control", () => {
+    /** The hook's result. */
+    const { result } = renderHook(
+      () => {
+        /** A form with a field whose value is an object. */
+        const { control } = useForm<{
+          /** The site's name. */
+          name: string;
+          /** Its position, one field. */
+          position: {
+            /** Latitude. */
+            lat: number;
+            /** Longitude. */
+            lng: number;
+          };
+        }>();
+        useFormErrorNotifier({
+          control,
+          // @ts-expect-error -- position's parts without objectFields
+          fields: { name: { label: "Name" }, position: { label: "Position" } },
+        });
+        return useFormErrorNotifier({
+          control,
+          objectFields: ["position"],
+          fields: { name: { label: "Name" }, position: { label: "Position" } },
+        });
+      },
+      { wrapper: NotiProvider }
+    );
+
+    expect(result.current).toBeTypeOf("function");
   });
 });
 

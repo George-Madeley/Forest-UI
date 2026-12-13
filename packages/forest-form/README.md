@@ -54,12 +54,12 @@ A react-hook-form error makes the field's severity `error` and replaces its help
 Severities beyond react-hook-form's errors live with the form's `control`, so its fields read them with no provider:
 `useFormSeverity({ control })` sets them by field name (`setSeverity(name, severity, message)`, e.g. a server's
 warnings), and its `schemas` option checks the values against a Standard Schema (Zod, Valibot, ArkType) per severity
-on every change. `defineFormFields<Values>()({ ... })` defines every field's label and page, checked by TypeScript;
-each field that renders is checked against it, with a warning, or an error under `strictFields` (settable in the theme
-under `ForestController`). `useFormErrorNotifier({ control, fields })` returns an `onInvalid` for `handleSubmit` that
-shows a notification per field, named by its definition's label, with an arrow button that reveals the field, on its
-page when the form spans pages (needs @forest/ui's `NotiProvider`). `flattenFormErrors` lists react-hook-form's errors by
-field name.
+on every change. `useFormErrorNotifier({ control, fields })` returns an `onInvalid` for `handleSubmit` that shows a
+notification per field (needs @forest/ui's `NotiProvider`). `fields` gives every field's label and page, checked by
+TypeScript against the values of `control` (type one kept elsewhere with `FormFieldDefinitions<Values>`); each field
+that renders is checked against it, with a warning, or an error under `strictFields` (settable in the theme under
+`ForestController`). Each notification takes the user to its field, on its page when the form spans pages.
+`flattenFormErrors` lists react-hook-form's errors by field name.
 `slotProps` passes props to the `InfoLabel`, the `<label>`, the `FormHelperText`, the reset button and the
 `FormGutter` (`infoLabel`, `label`, `helperText`, `reset`, `gutter`), and on a `Form*` field, to the MUI input's own
 slots too.

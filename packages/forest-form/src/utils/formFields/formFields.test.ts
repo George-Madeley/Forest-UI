@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defineFormFields, formFieldKey } from "./formFields";
+import { FormFieldDefinitions, formFieldKey } from "./formFields";
 
 /** A form's values. */
 interface Settings {
@@ -27,29 +27,30 @@ interface Settings {
   };
 }
 
-describe("defineFormFields", () => {
+describe("FormFieldDefinitions", () => {
   it("asks for every field, with array items as *", () => {
     /** The definitions. */
-    const fields = defineFormFields<Settings, "position">()({
+    const fields: FormFieldDefinitions<Settings, "position"> = {
       hostname: { label: "Device name" },
       "wifi.ssid": { label: "Network name", route: "/wifi" },
       "users.*.name": { label: "User name" },
       tags: { label: "Tags" },
       position: { label: "Position" },
-    });
-
-    expect(fields.hostname.label).toBe("Device name");
-    defineFormFields<Settings, "position">()({
-      hostname: { label: "Device name" },
-      "wifi.ssid": { label: "Network name" },
-      "users.*.name": { label: "User name" },
-      tags: { label: "Tags" },
-      position: { label: "Position" },
+    };
+    /** Definitions with a field the form doesn't have. */
+    const unknown: FormFieldDefinitions<Settings, "position"> = {
+      ...fields,
       // @ts-expect-error -- not a field of the form
       unknown: { label: "Unknown" },
-    });
+    };
     // @ts-expect-error -- missing every field but the hostname
-    defineFormFields<Settings>()({ hostname: { label: "Device name" } });
+    const missing: FormFieldDefinitions<Settings> = {
+      hostname: { label: "Device name" },
+    };
+
+    expect(
+      [fields, unknown, missing].map(({ hostname }) => hostname.label)
+    ).toEqual(["Device name", "Device name", "Device name"]);
   });
 });
 

@@ -3,7 +3,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 
 import {
-  defineFormFields,
+  FormFieldDefinitions,
   formFieldClasses,
   FormSeveritySchemas,
   FormTextField,
@@ -27,10 +27,10 @@ interface Radio {
 }
 
 /** The radio form's fields. */
-const radioFields = defineFormFields<Radio>()({
+const radioFields: FormFieldDefinitions<Radio> = {
   name: { label: "Name" },
   channel: { label: "Channel" },
-});
+};
 
 /** Notes a name left as the default. */
 const schemas: FormSeveritySchemas<Radio> = {

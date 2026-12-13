@@ -22,7 +22,7 @@ import { revealField } from "../../components/FormField";
 import { FieldSeverity } from "../../components/FormHelperText";
 import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import { flattenFormErrors } from "../../utils/errors";
-import { FormFields, formFieldKey } from "../../utils/formFields";
+import { FormFieldDefinitions, formFieldKey } from "../../utils/formFields";
 
 /**
  * A field's notification, as `renderMessage` and `renderAction` get it.
@@ -50,6 +50,7 @@ export interface FormNotification {
 export interface UseFormErrorNotifierOptions<
   TFieldValues extends FieldValues = FieldValues,
   TTransformedValues = TFieldValues,
+  TObjectFields extends string = never,
 > {
   /**
    * The form's `control`, as its fields take it. Needed outside the form's
@@ -64,13 +65,18 @@ export interface UseFormErrorNotifierOptions<
    */
   severities?: FieldSeverity[];
   /**
-   * Every field of the form, from `defineFormFields`: the label to notify
-   * it by, and its page when the form spans pages. Going to a field on
-   * another page navigates to `route#id` through the `RouterProvider` (else
-   * the browser), and the field reveals itself as it mounts. Each field
-   * that renders is checked against its definition.
+   * Every field of the form, checked against the form's values: the label
+   * to notify it by, and its page when the form spans pages. Going to a
+   * field on another page navigates to `route#id` through the
+   * `RouterProvider` (else the browser), and the field reveals itself as it
+   * mounts. Each field that renders is checked against its definition.
    */
-  fields: FormFields<TFieldValues>;
+  fields: FormFieldDefinitions<NoInfer<TFieldValues>, NoInfer<TObjectFields>>;
+  /**
+   * Fields whose value is an object, such as a coordinate, so `fields`
+   * defines them whole rather than their parts. Only for type checks.
+   */
+  objectFields?: readonly TObjectFields[];
   /**
    * The notification's message.
    * @default the label, then the message
@@ -172,12 +178,17 @@ const defaultAction = ({ label, reveal }: FormNotification) =>
  * `handleSubmit` as `onInvalid`; it also notifies the severities set with
  * `useFormSeverity`, such as warnings. A successful submit closes them.
  * Needs a `NotiProvider`, and the form's `control` or its `FormProvider`.
+ * `fields` is checked against the values' type of `control`; inside a
+ * `FormProvider` without `control`, pass the values as the type argument.
  *
  * @example
  * ```tsx
  * const notifyErrors = useFormErrorNotifier({
  *   control,
- *   routes: { wifi: "/settings/wifi", lan: "/settings/lan" },
+ *   fields: {
+ *     "wifi.ssid": { label: "Network name", route: "/settings/wifi" },
+ *     hostname: { label: "Device name" },
+ *   },
  * });
  * <form onSubmit={handleSubmit(save, notifyErrors)}>…</form>
  * ```
@@ -190,8 +201,13 @@ const defaultAction = ({ label, reveal }: FormNotification) =>
 export default function useFormErrorNotifier<
   TFieldValues extends FieldValues = FieldValues,
   TTransformedValues = TFieldValues,
+  const TObjectFields extends string = never,
 >(
-  options: UseFormErrorNotifierOptions<TFieldValues, TTransformedValues>
+  options: UseFormErrorNotifierOptions<
+    TFieldValues,
+    TTransformedValues,
+    TObjectFields
+  >
 ): (errors?: FieldErrors<TFieldValues>) => void {
   /** The options, with their defaults. */
   const {
