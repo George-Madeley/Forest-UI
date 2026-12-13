@@ -47,15 +47,20 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `helperText={false}` to the field so only one message shows.
 - Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
   errors set `error` themselves; pass `severity` for the others.
-- For severities decided outside the form's values (server warnings, non-blocking errors), wrap the form in
-  `FormSeverityProvider` (`@forest/form/providers/FormSeverityProvider`) and call
-  `useFormSeverity().setSeverity(name, severity, message)` / `clearSeverity(name?)`; don't keep severity state per field
-  by hand. Precedence: react-hook-form error, then the provider, then the `severity` prop. A provider `error` doesn't
-  block `handleSubmit`; use `setError` for that. Custom inputs read theirs with `useFieldSeverity(name)`.
+- For severities decided outside the form's values (server warnings, non-blocking errors), call
+  `useFormSeverity({ control }).setSeverity(name, severity, message)` / `clearSeverity(name?)`; no provider is
+  needed, as severities live with the form's `control` (outside React: `getFormSeverityStore(control)`). Don't keep
+  severity state per field by hand. For warnings, notes or confirmations derived from the values, pass
+  `schemas: { warning, info, success }` with Standard Schema objects (Zod 3.24+, Valibot, ArkType), defined outside
+  the component; blocking errors stay in react-hook-form's `resolver`. Precedence: react-hook-form error, then the
+  most severe of `setSeverity`'s and the schemas', then the `severity` prop. A `setSeverity` `error` doesn't block
+  `handleSubmit`; use `setError` for that. Custom inputs read theirs with `useFieldSeverity(name, control)`.
 - To tell the user what failed on submit, pass `useFormErrorNotifier({ control })` to `handleSubmit` as `onInvalid`
-  (needs @forest/ui's `NotiProvider`): one notification per severity, listing fields in page order; clicking one reveals
-  the field. Pass `getId` when fields set their own `id`. `flattenFormErrors` (`@forest/form/utils/errors`) lists
-  react-hook-form's errors by dotted name.
+  (needs @forest/ui's `NotiProvider`): one notification per field, named by the field's `label`; clicking it reveals the
+  field. For a form spanning pages, pass `routes` (a route per top-level key of the values, or a function of the
+  name) so it navigates there through @forest/ui's router. `renderMessage` customises a notification; raise the
+  `NotiProvider`'s `maxSnack` when many fields may fail, as the extras close. `flattenFormErrors`
+  (`@forest/form/utils/errors`) lists react-hook-form's errors by dotted name.
 - `FormSelect`, `FormRadioGroup`, `FormCheckboxGroup` and `FormToggleButtonGroup` take `options`: a labels
   collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
 - For an enum, prefer the `FormEnum*` fields: `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`,
