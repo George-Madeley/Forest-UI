@@ -8,9 +8,11 @@ import {
   ControllerRenderProps,
   FieldPath,
   FieldValues,
+  RefCallBack,
   useController,
   UseControllerProps,
   UseFormStateReturn,
+  Validate,
 } from "react-hook-form";
 
 import FormField, {
@@ -119,6 +121,12 @@ export interface ControllerProps<
    * @default false
    */
   containedHelperText?: boolean;
+  /**
+   * The field is a group of inputs: its label names the group through
+   * `ids.labelId`, which the group's `aria-labelledby` must use.
+   * @default false
+   */
+  group?: boolean;
 }
 
 /**
@@ -264,6 +272,12 @@ export interface FormFieldControllerProps<
    * @default false
    */
   containedHelperText?: boolean;
+  /**
+   * The field is a group of inputs: its label names the group through
+   * `ids.labelId`, which the group's `aria-labelledby` must use.
+   * @default false
+   */
+  group?: boolean;
 }
 
 /**
@@ -285,6 +299,7 @@ export function FormFieldController<
     className,
     containedHelperText,
     disabled = false,
+    group,
     disableLabel,
     helperText,
     id = fieldId(props.name),
@@ -309,6 +324,7 @@ export function FormFieldController<
       containedHelperText={containedHelperText}
       disableLabel={disableLabel}
       disabled={disabled}
+      group={group}
       helperText={helperText}
       id={id}
       info={info}
@@ -329,6 +345,53 @@ export function FormFieldController<
       })}
     </Root>
   );
+}
+
+/**
+ * Gives react-hook-form a field's element to focus when it is a group, such
+ * as a code's boxes: focusing the field focuses the group's first input.
+ *
+ * @param ref - The field's `field.ref`.
+ * @returns A ref for the group's root element.
+ */
+export const focusFirstInput =
+  (ref?: RefCallBack) => (element: HTMLElement | null) =>
+    ref?.(
+      element && {
+        /** Focuses the group's first input. */
+        focus: () =>
+          element
+            .querySelector<HTMLElement>("input, button, select, textarea")
+            ?.focus(),
+      }
+    );
+
+/**
+ * Adds a validation to a field's `rules`, before its own `validate`, e.g.
+ * the format check a `Form*` field brings.
+ *
+ * @param rules - The field's rules.
+ * @param key - The validation's name, e.g. `format`.
+ * @param validate - Returns `true`, or the error's message.
+ * @returns The rules with the validation added.
+ */
+export function withValidate<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+>(
+  rules: UseControllerProps<TFieldValues, TName>["rules"],
+  key: string,
+  validate: (value: unknown) => true | string
+): UseControllerProps<TFieldValues, TName>["rules"] {
+  /** The field's own validation. */
+  const own = rules?.validate;
+  return {
+    ...rules,
+    validate: {
+      [key]: validate satisfies Validate<unknown, TFieldValues>,
+      ...(typeof own === "function" ? { rules: own } : own),
+    },
+  };
 }
 
 export default Controller;

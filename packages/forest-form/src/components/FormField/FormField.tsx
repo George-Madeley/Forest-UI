@@ -143,6 +143,13 @@ export interface FormFieldProps extends FormFieldLayoutProps {
    */
   containedHelperText?: boolean;
   /**
+   * The field is a group of inputs, such as a code's boxes: the label is a
+   * `<span>` that names the group through `aria-labelledby` and
+   * `ids.labelId`, not a `<label>` for one input.
+   * @default false
+   */
+  group?: boolean;
+  /**
    * Classes added to the component's slots, next to their utility classes.
    */
   classes?: Partial<FormFieldClasses>;
@@ -274,6 +281,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
     classes: classesProp,
     className,
     containedHelperText = false,
+    group = false,
     disabled = false,
     disableLabel = false,
     helperText,
@@ -339,10 +347,11 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
             label !== undefined && (
               <FormFieldLabel
                 {...slotProps?.label}
+                as={group ? "span" : undefined}
                 className={[classes.label, slotProps?.label?.className]
                   .filter(Boolean)
                   .join(" ")}
-                htmlFor={inputId}
+                htmlFor={group ? undefined : inputId}
                 id={labelId}
               >
                 {label}
