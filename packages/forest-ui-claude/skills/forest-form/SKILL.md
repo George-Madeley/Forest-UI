@@ -59,6 +59,12 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - `disableController` uses a field without react-hook-form (pass `value`/`checked` and `onChange`);
   `disableLabel` leaves out the `InfoLabel` and shows `label` on the input itself.
 - A field's root id is its `name` with `.` replaced by `_`; give fields an `id` when two forms on a page share names.
+- Deep links: `#<id>` in the URL, on load or on `hashchange`, scrolls to the field, focuses its input and highlights
+  it. Routers that navigate with `pushState` (e.g. Next's `Link`) fire no `hashchange`: call `revealField(id)`
+  (`@forest/form/components/FormField`) instead, e.g. from a list of errors. `disableDeepLink` turns it off per field.
+- `showDirty` marks a changed field and shows a reset button (`resetField`, then focus); the reset needs the form's
+  `FormProvider`. Set it for every field with `ForestFormField`'s theme `defaultProps`. Name the button in another
+  language with `slotProps.reset["aria-label"]`.
 
 ## Theme
 
