@@ -53,7 +53,7 @@ Form* fields: MUI inputs, enum fields and Forest UI field wrappers
 A react-hook-form error makes the field's severity `error` and replaces its helper text with the error's message.
 Severities beyond react-hook-form's errors live with the form's `control`, so its fields read them with no provider:
 `useFormSeverity({ control })` sets them by field name (`setSeverity(name, severity, message)`, e.g. a server's
-warnings), and its `schemas` option checks the values against a Standard Schema (Zod, Valibot, ArkType) per severity
+warnings), `defaultSeverities` sets some from the first render, and its `schemas` option checks the values against a Standard Schema (Zod, Valibot, ArkType) per severity
 on every change. `useFormErrorNotifier({ control, fields })` returns an `onInvalid` for `handleSubmit` that shows a
 notification per field (needs @forest/ui's `NotiProvider`). `fields` gives every field's label and page, checked by
 TypeScript against the values of `control` (type one kept elsewhere with `FormFieldDefinitions<Values>`); each field

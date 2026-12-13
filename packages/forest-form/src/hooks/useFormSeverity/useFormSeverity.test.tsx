@@ -73,6 +73,30 @@ describe("useFormSeverity", () => {
     expect(result.current.severities.size).toBe(0);
   });
 
+  it("starts with defaultSeverities, without an effect", () => {
+    /** The severities each render saw. */
+    const seen: number[] = [];
+    /** The hook's result. */
+    const { result } = renderHook(() => {
+      /** The hook's result. */
+      const hook = useFormSeverity<Values>({
+        control: useForm<Values>().control,
+        defaultSeverities: {
+          channel: { severity: "info", message: "Auto" },
+          root: { severity: "warning", message: "Offline" },
+          // @ts-expect-error -- not a field of the form
+          nope: { severity: "info" },
+        },
+      });
+      seen.push(hook.severities.size);
+      return hook;
+    });
+
+    expect(seen[0]).toBe(3);
+    act(() => result.current.clearSeverity("channel"));
+    expect(result.current.severities.has("channel")).toBe(false);
+  });
+
   it("keeps its setters while the severities change", () => {
     /** The hook's result. */
     const { result } = renderHook(() =>
@@ -119,6 +143,29 @@ describe("useFormSeverity", () => {
       renderHook(() => useFormSeverity({ control })).result.current.severities
         .size
     ).toBe(0);
+  });
+
+  it("settles with an inline schemas object", async () => {
+    /** How often the hook rendered. */
+    let renders = 0;
+    /** The hook's result. */
+    const { result } = renderHook(() => {
+      renders += 1;
+      /** The form. */
+      const form = useForm<Values>({
+        defaultValues: { ssid: "", channel: 13 },
+      });
+      return useFormSeverity({
+        control: form.control,
+        schemas: { warning: schemas.warning },
+      });
+    });
+
+    await waitFor(() => expect(result.current.severities.size).toBe(1));
+    /** The renders once the issue showed. */
+    const settled = renders;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(renders).toBe(settled);
   });
 
   it("takes the control from the FormProvider", () => {

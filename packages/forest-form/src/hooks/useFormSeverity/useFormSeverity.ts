@@ -1,7 +1,13 @@
 "use client";
 
 import type { ExplicitOmit } from "@forest/ui/types/utility";
-import { ReactNode, useEffect, useMemo, useSyncExternalStore } from "react";
+import {
+  ReactNode,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   DeepPartial,
   FieldPath,
@@ -36,11 +42,20 @@ export interface UseFormSeverityOptions<
    */
   control?: UseFormStateProps<TFieldValues, TTransformedValues>["control"];
   /**
-   * A Standard Schema (Zod, Valibot, ArkType…) per severity, checked
+   * Severities to start with, by field name, as `setSeverity` would set
+   * them. Set on the first render, so the fields show them at once, for
+   * fields that have none yet; `clearSeverity` clears them.
+   */
+  defaultSeverities?: Partial<
+    Record<FormSeverityName<NoInfer<TFieldValues>>, FieldSeverityEntry>
+  >;
+  /**
+   * A Standard Schema (Zod, Valibot, ArkType...) per severity, checked
    * against the form's values on every change; each issue sets its field's
    * severity, with its message. Errors that block submitting belong in
-   * react-hook-form's `resolver`. Define them outside the component, so
-   * they aren't checked again on every render.
+   * react-hook-form's `resolver`. Define each schema outside the component:
+   * a new schema on every render is checked, and its issues reset, every
+   * render.
    */
   schemas?: FormSeveritySchemas<NoInfer<TFieldValues>>;
 }
@@ -114,6 +129,7 @@ const schemaSeverities: readonly SchemaSeverity[] = [
  * const { control } = useForm<Settings>();
  * const { setSeverity } = useFormSeverity({
  *   control,
+ *   defaultSeverities: { "wifi.channel": { severity: "info", message: "Auto" } },
  *   schemas: { warning: settingsWarnings },
  * });
  * setSeverity("wifi.ssid", "info", "Shown to nearby devices");
@@ -140,10 +156,18 @@ export default function useFormSeverity<
       "useFormSeverity needs the form's control, or its FormProvider"
     );
   }
-  /** The schemas to check. */
-  const schemas = options.schemas ?? noSchemas;
+  /** Each severity's schema, kept apart so an inline `schemas` object is fine. */
+  const { warning, info, success } = options.schemas ?? noSchemas;
   /** The form's store. */
   const store = getFormSeverityStore(control);
+  // Seeding while rendering lets the fields show the defaults at once.
+  useState(() =>
+    store.seed(
+      Object.entries(options.defaultSeverities ?? {}).filter(
+        (entry): entry is [string, FieldSeverityEntry] => entry[1] !== undefined
+      )
+    )
+  );
   /** Every field's entry. */
   const severities = useSyncExternalStore(
     store.subscribe,
@@ -151,40 +175,43 @@ export default function useFormSeverity<
     store.getAll
   );
   /** The form's values, watched only to check the schemas. */
-  const values = useWatch({ control, disabled: schemas === noSchemas });
+  const values = useWatch({ control, disabled: !(warning || info || success) });
 
   useEffect(() => {
+    /** The schemas to check. */
+    const schemas: FormSeveritySchemas = { warning, info, success };
     /** Whether a later check has replaced this one. */
     let stale = false;
     schemaSeverities.forEach((severity) => {
       /** The severity's schema. */
       const schema = schemas[severity];
       if (!schema) return;
-      void validateStandardSchema(schema, values).then((messages) => {
-        if (stale) return;
-        store.replace(
-          severity,
-          new Map(
-            [...messages].map(([name, message]) => [
-              name,
-              { severity, message },
-            ])
-          )
-        );
-      });
+      validateStandardSchema(schema, values)
+        .then((messages) => {
+          if (stale) return;
+          store.replace(
+            severity,
+            new Map(
+              [...messages].map(([name, message]) => [
+                name,
+                { severity, message },
+              ])
+            )
+          );
+        })
+        .catch((error: unknown) => {
+          if (!stale)
+            console.error("useFormSeverity: schema check failed", error);
+        });
     });
     return () => {
       stale = true;
     };
-  }, [schemas, store, values]);
+  }, [warning, info, success, store, values]);
 
-  useEffect(
-    () => () =>
-      schemaSeverities.forEach((severity) => {
-        if (schemas[severity]) store.clear(severity);
-      }),
-    [schemas, store]
-  );
+  useEffect(() => () => store.clear("warning"), [warning, store]);
+  useEffect(() => () => store.clear("info"), [info, store]);
+  useEffect(() => () => store.clear("success"), [success, store]);
 
   /** The setters, the same functions while the store is. */
   const setters = useMemo<

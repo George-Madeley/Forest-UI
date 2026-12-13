@@ -135,3 +135,28 @@ describe("the store's field checks", () => {
     ).not.toThrow();
   });
 });
+
+describe("the store's seed", () => {
+  it("fills in fields without an entry, once, and tells subscribers later", async () => {
+    /** The store. */
+    const store = createFormSeverityStore();
+    /** The subscriber. */
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.set("ssid", { severity: "info", message: "Mine" });
+
+    store.seed([
+      ["ssid", { severity: "warning", message: "Default" }],
+      ["channel", { severity: "info", message: "Auto" }],
+    ]);
+    expect(store.get("ssid")?.message).toBe("Mine");
+    expect(store.get("channel")?.message).toBe("Auto");
+    expect(listener).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(listener).toHaveBeenCalledTimes(2);
+    store.clear();
+    store.seed([["channel", { severity: "info", message: "Auto" }]]);
+
+    expect(store.get("channel")).toBeUndefined();
+  });
+});

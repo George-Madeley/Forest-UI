@@ -77,6 +77,14 @@ export interface FormSeverityStore {
     source?: FieldSeveritySource
   ) => void;
   /**
+   * Sets `setSeverity`'s entries for fields that have none yet, once per
+   * field: a field seeded before is skipped, even after it's cleared. Safe
+   * while rendering: subscribers hear of it once the render is done.
+   *
+   * @param entries - The entries by field name.
+   */
+  seed: (entries: Iterable<[string, FieldSeverityEntry]>) => void;
+  /**
    * Replaces every entry from a source.
    *
    * @param source - Where they came from.
@@ -116,7 +124,8 @@ export interface FormSeverityStore {
    */
   getField: (name: string) => RegisteredField | undefined;
   /**
-   * Sets the form's field definitions, from `defineFormFields`. Each field
+   * Sets the form's field definitions, from `useFormErrorNotifier`'s
+   * `fields`. Each field
    * that renders is checked against its own: a missing definition, another
    * label or another page is logged, or thrown with `strictFields`.
    *
@@ -220,6 +229,8 @@ export function createFormSeverityStore(): FormSeverityStore {
   const fields = new Map<string, RegisteredField>();
   /** The form's field definitions, by key. */
   let definitions: Readonly<Record<string, FormFieldDefinition>> | undefined;
+  /** The fields seeded with a default severity. */
+  const seeded = new Set<string>();
   /** The problems already logged. */
   const logged = new Set<string>();
 
@@ -242,8 +253,12 @@ export function createFormSeverityStore(): FormSeverityStore {
     console.warn(`@forest/form: ${problem}`);
   };
 
-  /** Picks each field's winning entry and tells the subscribers. */
-  const update = () => {
+  /**
+   * Picks each field's winning entry and tells the subscribers.
+   *
+   * @param defer - Tells them after the current task, e.g. a render.
+   */
+  const update = (defer = false) => {
     /** The winning entries. */
     const next = new Map<string, FieldSeverityEntry>();
     sources.forEach((entries, source) =>
@@ -261,7 +276,11 @@ export function createFormSeverityStore(): FormSeverityStore {
       })
     );
     merged = next;
-    listeners.forEach((listener) => listener());
+    if (defer) {
+      queueMicrotask(() => listeners.forEach((listener) => listener()));
+    } else {
+      listeners.forEach((listener) => listener());
+    }
   };
 
   return {
@@ -280,6 +299,21 @@ export function createFormSeverityStore(): FormSeverityStore {
       else next.delete(name);
       sources.set(source, next);
       update();
+    },
+    /** Fills in manual entries for fields without one. */
+    seed: (entries) => {
+      /** The manual entries. */
+      const manual = new Map(sources.get("manual"));
+      /** How many there were. */
+      const before = manual.size;
+      for (const [name, entry] of entries) {
+        if (seeded.has(name) || manual.has(name)) continue;
+        seeded.add(name);
+        manual.set(name, entry);
+      }
+      if (manual.size === before) return;
+      sources.set("manual", manual);
+      update(true);
     },
     /** Replaces a source's entries. */
     replace: (source, entries) => {

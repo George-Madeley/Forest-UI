@@ -62,6 +62,9 @@ function RadioForm() {
   /** Sets the fields' severities. */
   const { setSeverity, clearSeverity } = useFormSeverity({
     control: methods.control,
+    defaultSeverities: {
+      channel: { severity: "info", message: "Leave empty to pick one" },
+    },
     schemas,
   });
   /** Lists the errors and warnings. */
@@ -108,6 +111,9 @@ describe("a form's severities and notifications", () => {
         <RadioForm />
       </NotiProvider>
     );
+    expect(
+      screen.getByRole("textbox", { name: "Channel" })
+    ).toHaveAccessibleDescription("Note Leave empty to pick one");
 
     await userEvent.type(
       screen.getByRole("textbox", { name: "Channel" }),
@@ -127,13 +133,13 @@ describe("a form's severities and notifications", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("textbox", { name: "Name" })
-      ).toHaveAccessibleDescription("Still the default")
+      ).toHaveAccessibleDescription("Note Still the default")
     );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(
       screen.getByRole("textbox", { name: "Channel" })
-    ).toHaveAccessibleDescription("Not allowed in the US");
+    ).toHaveAccessibleDescription("Warning Not allowed in the US");
     expect(container.querySelector("#channel")).toHaveClass(
       formFieldClasses.severityWarning
     );
