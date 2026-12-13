@@ -204,6 +204,39 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
       srcDir: join(workspaceRoot, "packages", "forest-form", "src"),
       docsRoute: "/docs/forest-form",
       extraSources: {
+        "/docs/forest-form/fields/FormAutocomplete": [
+          "components/FormAutocomplete",
+        ],
+        "/docs/forest-form/fields/FormCheckboxGroup": [
+          "components/FormCheckboxGroup",
+        ],
+        "/docs/forest-form/fields/FormRadioGroup": [
+          "components/FormRadioGroup",
+        ],
+        "/docs/forest-form/fields/FormRating": ["components/FormRating"],
+        "/docs/forest-form/fields/FormSlider": ["components/FormSlider"],
+        "/docs/forest-form/fields/FormToggleButtonGroup": [
+          "components/FormToggleButtonGroup",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumAutocomplete": [
+          "components/FormEnumAutocomplete",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumCheckboxGroup": [
+          "components/FormEnumCheckboxGroup",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumRadioGroup": [
+          "components/FormEnumRadioGroup",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumSelect": [
+          "components/FormEnumSelect",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumSlider": [
+          "components/FormEnumSlider",
+        ],
+        "/docs/forest-form/enum-fields/FormEnumToggleButtonGroup": [
+          "components/FormEnumToggleButtonGroup",
+        ],
+        "/docs/forest-form/enum-fields": ["utils/options"],
         "/docs/forest-form/controller": [
           "components/Controller",
           "components/FormField",

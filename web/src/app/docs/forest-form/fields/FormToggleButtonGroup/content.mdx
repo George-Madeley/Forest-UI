@@ -1,0 +1,59 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormToggleButtonGroup-usage?example";
+
+# Form Toggle Button Group
+
+<MuiEnhancedChip
+  componentName="FormToggleButtonGroup"
+  overridePath="/components/FormToggleButtonGroup/formToggleButtonGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormToggleButtonGroup` is MUI's `ToggleButtonGroup` bound to a react-hook-form field, with a `ToggleButton` for each
+option, in an `InfoLabel` with a helper text under it. It is exclusive by default: the field holds the chosen option's
+value, or `null`. With `exclusive={false}` it holds the chosen values.
+
+## API
+
+### Usage
+
+Pass the options as `options`, as for [Form Radio Group](/docs/forest-form/fields/FormRadioGroup). Pressing the chosen
+button again clears the value; `disableDeselect` keeps it, so the field always has one.
+
+<UsageExample />
+
+### Compared with MUI's ToggleButtonGroup
+
+See MUI's [Toggle Button guide](https://mui.com/material-ui/react-toggle-button/) and
+[API](https://mui.com/material-ui/api/toggle-button-group/) for the props `FormToggleButtonGroup` passes on. The
+differences:
+
+- `options` renders a `ToggleButton` for each option, instead of `children`.
+- `exclusive` defaults to `true`, and `disableDeselect` is added.
+- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `disableLabel`,
+  the field shows `label` above the group in a `FormLabel`.
+- `slotProps.toggleButton` goes to every button.
+- `severity` replaces `color` while it is set.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                              | Applied to        |
+| ---------------------------------- | ----------------- |
+| `ForestFormToggleButtonGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the buttons are a `group` named by the label; each button is named by its option's label and has
+  `aria-pressed`.
+- **Keyboard:** Tab moves between the buttons, and Enter or Space presses one.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first button.
+
+<SeeMore href="/docs/forest-form/fields/FormToggleButtonGroup" />

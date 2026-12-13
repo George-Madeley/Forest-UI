@@ -1,0 +1,49 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumCheckboxGroup-usage?example";
+
+# Form Enum Checkbox Group
+
+<MuiEnhancedChip
+  componentName="FormEnumCheckboxGroup"
+  overridePath="/components/FormEnumCheckboxGroup/formEnumCheckboxGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumCheckboxGroup` is a [Form Checkbox Group](/docs/forest-form/fields/FormCheckboxGroup) with a checkbox for each
+entry of an enum's labels (see [Labels](/docs/forest-ui/modules/labels)), bound to a react-hook-form field holding the
+checked values in the enum's order. For an enum of bit flags stored as one number, keep the list in the form and
+combine it when sending.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Form Checkbox Group
+
+`FormEnumCheckboxGroup` takes the props of [Form Checkbox Group](/docs/forest-form/fields/FormCheckboxGroup). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values.
+
+### Classes
+
+| Class                              | Applied to        |
+| ---------------------------------- | ----------------- |
+| `ForestFormEnumCheckboxGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the checkboxes are a `group` named by the label; each checkbox is named by the entry's label.
+- **Keyboard:** Tab moves between the checkboxes, and Space ticks one.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first checked checkbox, else the first.
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumCheckboxGroup" />

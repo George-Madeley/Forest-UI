@@ -17,12 +17,17 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 
 ## Features
 
-- `FormTextField`, `FormSelect`, `FormSwitch` and `FormCheckbox`, which take their value, error and touched state from
-  react-hook-form.
+- `FormTextField`, `FormSelect`, `FormAutocomplete`, `FormSwitch`, `FormCheckbox`,
+  `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider` and `FormRating`, which take their
+  value, error and touched state from react-hook-form.
+- `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`, `FormEnumToggleButtonGroup`,
+  `FormEnumAutocomplete` and `FormEnumSlider`, which offer an enum's labels from `getEnumLabel` and hold its values;
+  `filter` picks the entries to offer.
 - `FormPasswordField`, `FormPhoneField`, `FormIpAddressField`, `FormMacAddressField`, `FormChipsField`,
   `FormOtpField`, `FormWeekdayPicker` and `FormCoordinateField`, for Forest UI's fields. The IP and MAC address
   fields turn their format check into a validation rule.
-- `Controller`, to give any other input the same layout and state.
+- `Controller` and `FormFieldController`, to give any other input the same layout and state, and helpers to build
+  `Form*` fields of your own.
 - A severity on every field, `error`, `warning`, `info` or `success`, that colours its outline, label, InfoLabel and
   helper text alike.
 - A stable id on every field, derived from its name, with ids for its input, label and helper text.

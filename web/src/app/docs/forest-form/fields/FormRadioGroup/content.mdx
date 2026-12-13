@@ -1,0 +1,57 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormRadioGroup-usage?example";
+
+# Form Radio Group
+
+<MuiEnhancedChip
+  componentName="FormRadioGroup"
+  overridePath="/components/FormRadioGroup/formRadioGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormRadioGroup` is MUI's `RadioGroup` bound to a react-hook-form field, with a `Radio` for each option, in an
+`InfoLabel` with a helper text under it. The field holds the chosen option's `value`, a number or a string, so a
+numeric enum stays a number.
+
+## API
+
+### Usage
+
+Pass the options as `options`: a labels collection from `getEnumLabel` (see [Labels](/docs/forest-ui/modules/labels)), or
+a list of `{ value, label, disabled }`. For an enum, [Form Enum Radio Group](/docs/forest-form/enum-fields/FormEnumRadioGroup)
+takes the labels and types the value.
+
+<UsageExample />
+
+### Compared with MUI's RadioGroup
+
+See MUI's [Radio Group guide](https://mui.com/material-ui/react-radio-button/) and
+[API](https://mui.com/material-ui/api/radio-group/) for the props `FormRadioGroup` passes on. The differences:
+
+- `options` renders a `FormControlLabel` with a `Radio` for each option, instead of `children`.
+- `value` is the option's value, not its string: `onChange` gets the event and the value.
+- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `disableLabel`,
+  the field shows `label` above the group in a `FormLabel`.
+- `slotProps.radio` and `slotProps.formControlLabel` go to every option.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                       | Applied to        |
+| --------------------------- | ----------------- |
+| `ForestFormRadioGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the radios are a `radiogroup` named by the label; each radio is named by its option's label.
+- **Keyboard:** Tab moves into the group, and the arrow keys move between the radios.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first radio.
+
+<SeeMore href="/docs/forest-form/fields/FormRadioGroup" />

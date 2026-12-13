@@ -1,0 +1,58 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormCheckboxGroup-usage?example";
+
+# Form Checkbox Group
+
+<MuiEnhancedChip
+  componentName="FormCheckboxGroup"
+  overridePath="/components/FormCheckboxGroup/formCheckboxGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormCheckboxGroup` renders a `Checkbox` for each option in MUI's `FormGroup`, bound to a react-hook-form field holding
+the checked values, in an `InfoLabel` with a helper text under it. MUI has no checkbox group of its own; the values stay
+in the options' order, whichever was checked first. For one checkbox, use
+[Form Checkbox](/docs/forest-form/fields/FormCheckbox).
+
+## API
+
+### Usage
+
+Pass the options as `options`, as for [Form Radio Group](/docs/forest-form/fields/FormRadioGroup). Give the field an empty
+list as its default value.
+
+<UsageExample />
+
+### Compared with MUI's FormGroup
+
+See MUI's [Checkbox guide](https://mui.com/material-ui/react-checkbox/#formgroup) and
+[FormGroup API](https://mui.com/material-ui/api/form-group/) for the props `FormCheckboxGroup` passes on. The
+differences:
+
+- `options` renders a `FormControlLabel` with a `Checkbox` for each option.
+- The field holds the checked values; `onChange` gets the event and the values.
+- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `disableLabel`,
+  the field shows `label` above the group in a `FormLabel`.
+- `slotProps.checkbox` and `slotProps.formControlLabel` go to every option.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                          | Applied to        |
+| ------------------------------ | ----------------- |
+| `ForestFormCheckboxGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the checkboxes are a `group` named by the label; each checkbox is named by its option's label.
+- **Keyboard:** Tab moves between the checkboxes, and Space ticks one.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first checkbox.
+
+<SeeMore href="/docs/forest-form/fields/FormCheckboxGroup" />

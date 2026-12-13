@@ -1,0 +1,52 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormSlider-usage?example";
+
+# Form Slider
+
+<MuiEnhancedChip
+  componentName="FormSlider"
+  overridePath="/components/FormSlider/formSliderOverrides"
+  packageName="@forest/form"
+/>
+
+`FormSlider` is MUI's `Slider` bound to a react-hook-form field holding a number, or a range's numbers, in an
+`InfoLabel` with a helper text under it. A list as the default value makes it a range.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with MUI's Slider
+
+See MUI's [Slider guide](https://mui.com/material-ui/react-slider/) and [API](https://mui.com/material-ui/api/slider/)
+for the props `FormSlider` passes on. The differences:
+
+- The label names the thumbs (`aria-labelledby`), and the helper text describes them. With `disableLabel`, the field
+  shows `label` above the slider in a `FormLabel`.
+- `value`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called after its own.
+- `severity` colours the slider, replacing `color`.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                   | Applied to        |
+| ----------------------- | ----------------- |
+| `ForestFormSlider-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** each thumb is a `slider` named by the label. Give `getAriaValueText` when the number alone doesn't say
+  what it means.
+- **Keyboard:** the arrow keys step the thumb, Page Up and Page Down step it further, Home and End move it to the ends.
+- **Help and errors:** the helper text, or the error's message, describes each thumb.
+- **Focus:** `handleSubmit` and `setFocus` focus the first thumb.
+
+<SeeMore href="/docs/forest-form/fields/FormSlider" />

@@ -1,0 +1,54 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumSlider-usage?example";
+
+# Form Enum Slider
+
+<MuiEnhancedChip
+  componentName="FormEnumSlider"
+  overridePath="/components/FormEnumSlider/formEnumSliderOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumSlider` is a [Form Slider](/docs/forest-form/fields/FormSlider) with a step for each entry of an enum's labels
+(see [Labels](/docs/forest-ui/modules/labels)), in the enum's order, bound to a react-hook-form field holding the enum's
+value. Use it for ordered enums, such as a power level or a quality.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Form Slider
+
+`FormEnumSlider` takes the props of [Form Slider](/docs/forest-form/fields/FormSlider). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values.
+- The marks show the entries' labels; `hideMarkLabels` hides them. The value label and `aria-valuetext` show the
+  entry's label.
+- A slider always shows a value, so `name` must be a field typed as the enum's value; a field that allows `null` or
+  `undefined` doesn't compile. Give it a default value in `useForm`.
+- `min`, `max`, `step` and `marks` are set from the entries and left out, as is `onChangeCommitted`. A value not in the enum shows the first
+  entry.
+
+### Classes
+
+| Class                       | Applied to        |
+| --------------------------- | ----------------- |
+| `ForestFormEnumSlider-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the thumb is a `slider` named by the label, and its `aria-valuetext` is the entry's label.
+- **Keyboard:** the arrow keys move to the next or previous entry, Home and End to the first or last.
+- **Help and errors:** the helper text, or the error's message, describes the thumb.
+- **Focus:** `handleSubmit` and `setFocus` focus the thumb.
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumSlider" />

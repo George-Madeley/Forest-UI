@@ -1,0 +1,52 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormRating-usage?example";
+
+# Form Rating
+
+<MuiEnhancedChip
+  componentName="FormRating"
+  overridePath="/components/FormRating/formRatingOverrides"
+  packageName="@forest/form"
+/>
+
+`FormRating` is MUI's `Rating` bound to a react-hook-form field holding a number, or `null` while there is no rating,
+in an `InfoLabel` with a helper text under it.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with MUI's Rating
+
+See MUI's [Rating guide](https://mui.com/material-ui/react-rating/) and [API](https://mui.com/material-ui/api/rating/)
+for the props `FormRating` passes on. The differences:
+
+- The stars are a `radiogroup` named by the label (`aria-labelledby`), and the helper text describes it. With
+  `disableLabel`, the field shows `label` above the stars in a `FormLabel`. A `readOnly` rating isn't a group.
+- `value`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called after its own.
+- `name` defaults to the field's name, which groups the stars' radios.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                   | Applied to        |
+| ----------------------- | ----------------- |
+| `ForestFormRating-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the stars are a `radiogroup` named by the label; each star is a radio named "1 Star", "2 Stars" and so on
+  (`getLabelText`).
+- **Keyboard:** Tab moves into the stars, and the arrow keys change the rating.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first star.
+
+<SeeMore href="/docs/forest-form/fields/FormRating" />

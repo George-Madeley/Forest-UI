@@ -1,0 +1,55 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormAutocomplete-usage?example";
+
+# Form Autocomplete
+
+<MuiEnhancedChip
+  componentName="FormAutocomplete"
+  overridePath="/components/FormAutocomplete/formAutocompleteOverrides"
+  packageName="@forest/form"
+/>
+
+`FormAutocomplete` is MUI's `Autocomplete` bound to a react-hook-form field, in an `InfoLabel` with a helper text
+under it. The field holds the chosen option, or `null`; with `multiple`, a list of options; with `freeSolo`, the typed
+text too.
+
+## API
+
+### Usage
+
+For an enum, [Form Enum Autocomplete](/docs/forest-form/enum-fields/FormEnumAutocomplete) holds the enum's values rather than
+the options.
+
+<UsageExample />
+
+### Compared with MUI's Autocomplete
+
+See MUI's [Autocomplete guide](https://mui.com/material-ui/react-autocomplete/) and
+[API](https://mui.com/material-ui/api/autocomplete/) for the props `FormAutocomplete` passes on. The differences:
+
+- `renderInput` is set: a `TextField` with the field's id, error and colour. Pass its props in `slotProps.textField`.
+- `value`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called after its own, with MUI's
+  arguments.
+- `fullWidth` defaults to `true`.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+### Classes
+
+| Class                         | Applied to        |
+| ----------------------------- | ----------------- |
+| `ForestFormAutocomplete-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the input is a `combobox` named by the `<label>`.
+- **Keyboard:** MUI's `Autocomplete`: typing filters the options, the arrow keys move through them, Enter picks one
+  and Escape closes the list.
+- **Help and errors:** the helper text, or the error's message, describes the input.
+
+<SeeMore href="/docs/forest-form/fields/FormAutocomplete" />

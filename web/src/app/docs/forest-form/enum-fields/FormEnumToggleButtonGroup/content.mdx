@@ -1,0 +1,54 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumToggleButtonGroup-usage?example";
+
+# Form Enum Toggle Button Group
+
+<MuiEnhancedChip
+  componentName="FormEnumToggleButtonGroup"
+  overridePath="/components/FormEnumToggleButtonGroup/formEnumToggleButtonGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumToggleButtonGroup` is a [Form Toggle Button Group](/docs/forest-form/fields/FormToggleButtonGroup) with a button
+for each entry of an enum's labels (see [Labels](/docs/forest-ui/modules/labels)), bound to a react-hook-form field holding
+the enum's value, or with `exclusive={false}` its values. A single choice always has a value, and its field's type says
+so.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Form Toggle Button Group
+
+`FormEnumToggleButtonGroup` takes the props of [Form Toggle Button Group](/docs/forest-form/fields/FormToggleButtonGroup). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values.
+- A single choice always holds one of the enum's values: pressing the chosen button again keeps it, and `disableDeselect` is
+  left out. `name` must be a field typed as the enum's value, or with `exclusive={false}` a list of them; a field that
+  allows `null` or `undefined` doesn't compile, so give it a default value in `useForm`. For a choice that can be
+  cleared, use [Form Toggle Button Group](/docs/forest-form/fields/FormToggleButtonGroup) with `options={labels}`.
+
+### Classes
+
+| Class                                  | Applied to        |
+| -------------------------------------- | ----------------- |
+| `ForestFormEnumToggleButtonGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the buttons are a `group` named by the label; each button is named by the entry's label and has
+  `aria-pressed`.
+- **Keyboard:** Tab moves between the buttons, and Enter or Space presses one.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** `handleSubmit` and `setFocus` focus the first pressed button, else the first.
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumToggleButtonGroup" />

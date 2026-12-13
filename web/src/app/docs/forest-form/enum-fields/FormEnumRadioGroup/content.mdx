@@ -1,0 +1,48 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumRadioGroup-usage?example";
+
+# Form Enum Radio Group
+
+<MuiEnhancedChip
+  componentName="FormEnumRadioGroup"
+  overridePath="/components/FormEnumRadioGroup/formEnumRadioGroupOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumRadioGroup` is a [Form Radio Group](/docs/forest-form/fields/FormRadioGroup) with a radio for each entry of an
+enum's labels (see [Labels](/docs/forest-ui/modules/labels)), bound to a react-hook-form field holding the enum's value.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Form Radio Group
+
+`FormEnumRadioGroup` takes the props of [Form Radio Group](/docs/forest-form/fields/FormRadioGroup). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values.
+
+### Classes
+
+| Class                           | Applied to        |
+| ------------------------------- | ----------------- |
+| `ForestFormEnumRadioGroup-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the radios are a `radiogroup` named by the label; each radio is named by the entry's label.
+- **Keyboard:** Tab moves into the group, and the arrow keys move between the radios.
+- **Help and errors:** the helper text, or the error's message, describes the group, and an error sets `aria-invalid`
+  on it.
+- **Focus:** `handleSubmit` and `setFocus` focus the chosen radio, else the first.
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumRadioGroup" />

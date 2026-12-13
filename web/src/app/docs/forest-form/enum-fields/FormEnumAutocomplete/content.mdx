@@ -1,0 +1,52 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumAutocomplete-usage?example";
+
+# Form Enum Autocomplete
+
+<MuiEnhancedChip
+  componentName="FormEnumAutocomplete"
+  overridePath="/components/FormEnumAutocomplete/formEnumAutocompleteOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumAutocomplete` is a [Form Autocomplete](/docs/forest-form/fields/FormAutocomplete) offering the entries of an enum's
+labels (see [Labels](/docs/forest-ui/modules/labels)), bound to a react-hook-form field holding the enum's value or
+`null`, or with `multiple` a list of its values. Use it for enums too long for a select, such as countries or
+regulatory domains.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Form Autocomplete
+
+`FormEnumAutocomplete` takes the props of [Form Autocomplete](/docs/forest-form/fields/FormAutocomplete). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values.
+- The field holds the enum's values, not the entries; `getOptionLabel` shows the entry's label, and
+  `isOptionEqualToValue` matches by value.
+- `freeSolo` is left out: the field only holds the enum's values.
+
+### Classes
+
+| Class                             | Applied to        |
+| --------------------------------- | ----------------- |
+| `ForestFormEnumAutocomplete-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the input is a `combobox` named by the `<label>`.
+- **Keyboard:** typing filters the entries, the arrow keys move through them, Enter picks one and Escape closes the
+  list.
+- **Help and errors:** the helper text, or the error's message, describes the input.
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumAutocomplete" />

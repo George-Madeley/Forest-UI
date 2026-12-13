@@ -1,0 +1,50 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormEnumSelect-usage?example";
+
+# Form Enum Select
+
+<MuiEnhancedChip
+  componentName="FormEnumSelect"
+  overridePath="/components/FormEnumSelect/formEnumSelectOverrides"
+  packageName="@forest/form"
+/>
+
+`FormEnumSelect` is a select with an option for each entry of an enum's labels (see [Labels](/docs/forest-ui/modules/labels)),
+bound to a react-hook-form field holding the enum's value, in an `InfoLabel` with a helper text under it.
+
+## API
+
+### Usage
+
+With no default value, or `""`, no option shows chosen until the user picks one.
+
+<UsageExample />
+
+### Compared with Form Select
+
+`FormEnumSelect` takes the props of [Form Select](/docs/forest-form/fields/FormSelect). The differences:
+
+- `labels` replaces `options`: the enum's labels collection from `getEnumLabel`, or a list of its entries.
+- Every entry is offered, a protobuf enum's `UNSPECIFIED` included. `filter` keeps only the entries it returns `true`
+  for: the examples leave `UNSPECIFIED` out with `isUnspecified` from `@forest/form/utils/options`.
+- The value, and the value `onChange` gets, are typed by the enum's values: `onChange(event, value)`.
+- The options come from `labels`, so it takes no `children`.
+
+### Classes
+
+| Class                       | Applied to        |
+| --------------------------- | ----------------- |
+| `ForestFormEnumSelect-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the select's button is named by the `<label>` through `aria-labelledby`.
+- **Keyboard:** MUI's `Select`: Enter, Space or the arrow keys open it, and typing a letter moves to the first option
+  starting with it.
+- **Help and errors:** the helper text describes the select's button (`aria-describedby`).
+
+<SeeMore href="/docs/forest-form/enum-fields/FormEnumSelect" />
