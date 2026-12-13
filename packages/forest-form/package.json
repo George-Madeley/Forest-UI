@@ -66,6 +66,26 @@
         "types": "./dist/cjs/components/*Overrides.d.cts"
       }
     },
+    "./utils": {
+      "import": {
+        "types": "./dist/esm/utils/index.d.mts",
+        "default": "./dist/esm/utils/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/utils/index.d.cts",
+        "default": "./dist/cjs/utils/index.cjs"
+      }
+    },
+    "./utils/*": {
+      "import": {
+        "types": "./dist/esm/utils/*/index.d.mts",
+        "default": "./dist/esm/utils/*/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/utils/*/index.d.cts",
+        "default": "./dist/cjs/utils/*/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

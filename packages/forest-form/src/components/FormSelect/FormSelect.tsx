@@ -3,28 +3,14 @@
 import type { ExplicitOmit } from "@forest/ui/types/utility";
 import MenuItem from "@mui/material/MenuItem";
 import { styled, useThemeProps } from "@mui/material/styles";
-import { Children, PropsWithChildren, ReactNode } from "react";
+import { Children, PropsWithChildren } from "react";
 import { FieldPath, FieldValues } from "react-hook-form";
 
+import { FormOption } from "../../utils/options";
 import { FormFieldController } from "../Controller";
 import FormField from "../FormField";
 import { FormTextFieldProps, renderTextField } from "../FormTextField";
 import formSelectClasses, { formSelectName } from "./formSelectClasses";
-
-/**
- * An option of a `FormSelect`. A labels collection's entries
- * (`EnumLabelCollection` from `@forest/ui/modules/labels`) are options.
- */
-export interface FormSelectOption {
-  /** The value the field takes when the option is chosen. */
-  value: string | number;
-  /** The option's text. */
-  label: ReactNode;
-  /** The option's React key. @default `value` */
-  key?: string;
-  /** Whether the option can't be chosen. */
-  disabled?: boolean;
-}
 
 /**
  * FormSelect props. Other props go to MUI's `TextField`, which renders the
@@ -42,7 +28,7 @@ export interface FormSelectProps<
    * The options, e.g. a labels collection. `MenuItem`s passed as
    * `children` follow them.
    */
-  options?: Iterable<FormSelectOption>;
+  options?: Iterable<FormOption>;
 }
 
 /**
