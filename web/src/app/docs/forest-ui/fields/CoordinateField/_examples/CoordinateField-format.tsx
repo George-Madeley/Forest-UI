@@ -28,7 +28,7 @@ export default function App() {
     cardinal: decimal.cardinal,
   };
 
-  const handleDdmChange = (ddm: Ddm) => {
+  const handleDdmChange = (_event: unknown, ddm: Ddm) => {
     const value = toNumber(ddm);
     setDecimal({
       degrees: Math.abs(value),
@@ -36,7 +36,7 @@ export default function App() {
     });
   };
 
-  const handleDmsChange = (dms: Dms) => {
+  const handleDmsChange = (_event: unknown, dms: Dms) => {
     const value = toNumber(dms);
     setDecimal({
       degrees: Math.abs(value),
@@ -49,7 +49,7 @@ export default function App() {
       <CoordinateField
         direction="lat"
         fullWidth
-        onChange={setDecimal}
+        onChange={(_event, value) => setDecimal(value)}
         value={decimal}
       />
       <CoordinateField

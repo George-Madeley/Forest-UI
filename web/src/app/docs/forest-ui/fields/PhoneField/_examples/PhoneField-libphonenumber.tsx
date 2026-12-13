@@ -36,6 +36,9 @@ export default function App() {
               fullWidth
               helperText={args.fieldState.error?.message}
               label="Phone Number"
+              // The field passes the E.164 number second; react-hook-form
+              // would read the input's formatted text from the event.
+              onChange={(_event, value) => args.field.onChange(value)}
               required
             />
           )}

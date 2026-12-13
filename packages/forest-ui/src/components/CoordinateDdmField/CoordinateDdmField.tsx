@@ -42,9 +42,13 @@ export interface CoordinateDdmFieldProps extends Omit<
   /**
    * Callback fired when the user changes the value.
    *
+   * @param event - The change event of the subfield the user edited.
    * @param value - Updated DDM coordinate value.
    */
-  onChange?: (value: Ddm) => void;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: Ddm
+  ) => void;
   /**
    * Has no effect; the field always renders separate degree and minute
    * inputs.
@@ -147,11 +151,15 @@ export const CoordinateDdmField = forwardRef<
   /**
    * Keeps an uncontrolled value and reports the change.
    *
+   * @param event - The change event of the edited subfield.
    * @param next - The new value.
    */
-  const onChange = (next: Ddm) => {
+  const onChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    next: Ddm
+  ) => {
     if (!controlled) setUncontrolledValue(next);
-    onChangeProp?.(next);
+    onChangeProp?.(event, next);
   };
 
   /** The input class plus the consumer's `className`, for each subfield. */
@@ -213,9 +221,12 @@ export const CoordinateDdmField = forwardRef<
    * Records `nextValue` as self-emitted before calling `onChange`, so the sync
    * effect does not overwrite the text the user is typing.
    */
-  const emitChange = (nextValue: Ddm) => {
+  const emitChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    nextValue: Ddm
+  ) => {
     lastEmittedValue.current = nextValue;
-    onChange(nextValue);
+    onChange(event, nextValue);
   };
 
   /**
@@ -253,7 +264,7 @@ export const CoordinateDdmField = forwardRef<
     const resetMinutes = degrees === maxDegrees && value.minutes > 0;
     if (resetMinutes) setMinutesText("0");
 
-    emitChange({
+    emitChange(event, {
       ...value,
       cardinal:
         direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E",
@@ -293,7 +304,7 @@ export const CoordinateDdmField = forwardRef<
     /** Minutes truncated to `numberDecimals` places. */
     const roundedMinutes = Math.floor(minutes * multiplier) / multiplier;
 
-    emitChange({
+    emitChange(event, {
       ...value,
       minutes: roundedMinutes,
     });

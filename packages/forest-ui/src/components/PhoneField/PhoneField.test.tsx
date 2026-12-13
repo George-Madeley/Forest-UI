@@ -37,7 +37,7 @@ function renderControlled(
     return (
       <PhoneField
         label="Phone"
-        onChange={(next) => {
+        onChange={(_event, next) => {
           onChange(next);
           setValue(next);
         }}
@@ -247,7 +247,10 @@ describe("PhoneField", () => {
 
     await userEvent.type(input(), "7911123456");
 
-    expect(onChange).toHaveBeenLastCalledWith("+447911123456");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.any(HTMLInputElement) }),
+      "+447911123456"
+    );
     expect(input().value.replace(/\D/g, "")).toBe("447911123456");
   });
 

@@ -33,7 +33,7 @@ function renderControlled(direction: "lat" | "lng", initial: Ddm) {
     return (
       <CoordinateDdmField
         direction={direction}
-        onChange={(next) => {
+        onChange={(_event, next) => {
           onChange(next);
           setValue(next);
         }}
@@ -368,11 +368,14 @@ describe("CoordinateDdmField", () => {
     await userEvent.type(minutes(), "7");
 
     expect(minutes()).toHaveValue("7");
-    expect(onChange).toHaveBeenLastCalledWith({
-      degrees: 12,
-      minutes: 7,
-      cardinal: "S",
-    });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.any(HTMLInputElement) }),
+      {
+        degrees: 12,
+        minutes: 7,
+        cardinal: "S",
+      }
+    );
   });
 
   it("stays controlled when value starts undefined, as a form may pass it", () => {

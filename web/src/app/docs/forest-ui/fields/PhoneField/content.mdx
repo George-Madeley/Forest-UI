@@ -28,8 +28,10 @@ Digits typed without a leading `+` are read as a number in the selected country,
 selected gives `+447700900123`. Leave out the country's trunk prefix (the leading `0` in the UK), or type the number in
 international form. A `ref` reaches the `<input>`.
 
-Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value; `onChange` reports the
-number in E.164 format in both cases. Passing `value` at all, even as `undefined` while a form has no value yet, controls
+Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value; `onChange(event, value)`
+reports the number in E.164 format as `value` in both cases. With react-hook-form, pass that value on:
+`onChange={(_event, value) => field.onChange(value)}`, since `field.onChange` would read the input's formatted text from
+the event. Passing `value` at all, even as `undefined` while a form has no value yet, controls
 the field, so leave the prop out for an uncontrolled one.
 
 <UsageExample />

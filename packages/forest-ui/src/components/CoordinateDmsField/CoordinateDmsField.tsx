@@ -42,9 +42,13 @@ export interface CoordinateDmsFieldProps extends Omit<
   /**
    * Callback fired when the value changes.
    *
+   * @param event - The change event of the subfield the user edited.
    * @param value - The updated DMS coordinate value.
    */
-  onChange?: (value: Dms) => void;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: Dms
+  ) => void;
   /**
    * Has no effect; the field always renders separate degree, minute and
    * second inputs.
@@ -150,11 +154,15 @@ export const CoordinateDmsField = forwardRef<
   /**
    * Keeps an uncontrolled value and reports the change.
    *
+   * @param event - The change event of the edited subfield.
    * @param next - The new value.
    */
-  const onChange = (next: Dms) => {
+  const onChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    next: Dms
+  ) => {
     if (!controlled) setUncontrolledValue(next);
-    onChangeProp?.(next);
+    onChangeProp?.(event, next);
   };
 
   /** The input class plus the consumer's `className`, for each subfield. */
@@ -230,9 +238,12 @@ export const CoordinateDmsField = forwardRef<
    * Records `nextValue` as self-emitted before calling `onChange`, so the sync
    * effect does not overwrite the text the user is typing.
    */
-  const emitChange = (nextValue: Dms) => {
+  const emitChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    nextValue: Dms
+  ) => {
     lastEmittedValue.current = nextValue;
-    onChange(nextValue);
+    onChange(event, nextValue);
   };
 
   /**
@@ -275,7 +286,7 @@ export const CoordinateDmsField = forwardRef<
       setSecondsText("0");
     }
 
-    emitChange({
+    emitChange(event, {
       ...value,
       cardinal:
         direction === "lat" ? (isNegative ? "S" : "N") : isNegative ? "W" : "E",
@@ -312,7 +323,7 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
-    emitChange({
+    emitChange(event, {
       ...value,
       minutes,
     });
@@ -351,7 +362,7 @@ export const CoordinateDmsField = forwardRef<
       return;
     }
 
-    emitChange({
+    emitChange(event, {
       ...value,
       seconds,
     });

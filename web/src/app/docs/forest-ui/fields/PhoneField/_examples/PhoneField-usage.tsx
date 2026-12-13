@@ -9,7 +9,11 @@ export default function App() {
 
   return (
     <Box sx={{ width: "100%", maxWidth: "600px" }}>
-      <PhoneField fullWidth onChange={setPhone} value={phone} />
+      <PhoneField
+        fullWidth
+        onChange={(_event, value) => setPhone(value)}
+        value={phone}
+      />
     </Box>
   );
 }

@@ -2,7 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import { TextFieldProps } from "@mui/material/TextField";
-import { Ref } from "react";
+import { ChangeEvent, Ref } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import {
@@ -58,9 +58,13 @@ export interface CoordinateFieldProps<
   /**
    * Callback fired when the value changes.
    *
+   * @param event - The change event of the input the user edited.
    * @param value - The updated value in the selected format.
    */
-  onChange?: (value: CoordinateFormatType<Format>) => void;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: CoordinateFormatType<Format>
+  ) => void;
   /**
    * Vertical/horizontal spacing between split inputs when applicable.
    */
@@ -146,7 +150,14 @@ export function CoordinateField<Format extends CoordinateFormat>(
           autoComplete="off"
           defaultValue={defaultValue as Ddm | undefined}
           direction={direction}
-          onChange={onChange as ((value: Ddm) => void) | undefined}
+          onChange={
+            onChange as
+              | ((
+                  event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+                  value: Ddm
+                ) => void)
+              | undefined
+          }
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
           {...(controlled ? { value: value as Ddm | undefined } : {})}
@@ -163,7 +174,14 @@ export function CoordinateField<Format extends CoordinateFormat>(
           autoComplete="off"
           defaultValue={defaultValue as Dms | undefined}
           direction={direction}
-          onChange={onChange as ((value: Dms) => void) | undefined}
+          onChange={
+            onChange as
+              | ((
+                  event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+                  value: Dms
+                ) => void)
+              | undefined
+          }
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
           {...(controlled ? { value: value as Dms | undefined } : {})}
@@ -180,7 +198,14 @@ export function CoordinateField<Format extends CoordinateFormat>(
           autoComplete="off"
           defaultValue={defaultValue as Decimal | undefined}
           direction={direction}
-          onChange={onChange as ((value: Decimal) => void) | undefined}
+          onChange={
+            onChange as
+              | ((
+                  event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+                  value: Decimal
+                ) => void)
+              | undefined
+          }
           sx={{ ...textFieldProps.sx }}
           {...(controlled ? { value: value as Decimal | undefined } : {})}
         />

@@ -6,7 +6,13 @@ import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { ChangeEvent, forwardRef, useImperativeHandle, useState } from "react";
+import {
+  ChangeEvent,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import {
   CountryIso2,
   defaultCountries,
@@ -37,11 +43,16 @@ export interface PhoneFieldProps extends Omit<
    */
   classes?: Partial<PhoneFieldClasses>;
   /**
-   * The on change callback.
+   * Callback fired when the user changes the number.
+   * @param event - The change event of the number input, or of the country
+   * select when picking a country changes the number.
    * @param value - The entered phone number, in E.164 format, or an empty
    * string if the field has been cleared.
    */
-  onChange?: (value: string) => void;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement> | SelectChangeEvent<CountryIso2>,
+    value: string
+  ) => void;
   /**
    * The value, in E.164 format, when controlled with `onChange`. Passing the
    * prop at all, even as `undefined`, controls the field; leave it out to let
@@ -175,6 +186,14 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
     const [controlled] = useState(() => "value" in inProps);
     /** The value while uncontrolled. */
     const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+    /**
+     * The event being handled, which `usePhoneInput`'s `onChange` doesn't
+     * pass on. Without one, the change came from the `value` prop, not the
+     * user, and isn't reported.
+     */
+    const eventRef = useRef<
+      ChangeEvent<HTMLInputElement> | SelectChangeEvent<CountryIso2> | null
+    >(null);
 
     /** Formatted input state and country selection from `usePhoneInput`. */
     const {
@@ -200,7 +219,7 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
        */
       onChange: (data) => {
         if (!controlled) setUncontrolledValue(data.phone);
-        onChange?.(data.phone);
+        if (eventRef.current) onChange?.(eventRef.current, data.phone);
       },
     });
 
@@ -223,7 +242,12 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
       if (/^\s*\d/.test(raw)) {
         event.target.value = `+${country.dialCode}${raw.trim()}`;
       }
-      return handlePhoneValueChange(event);
+      eventRef.current = event;
+      try {
+        return handlePhoneValueChange(event);
+      } finally {
+        eventRef.current = null;
+      }
     };
 
     /** The consumer's `input` slot props, when given as an object. */
@@ -236,7 +260,12 @@ export const PhoneField = forwardRef<HTMLInputElement, PhoneFieldProps>(
      * code.
      */
     const handleChange = (event: SelectChangeEvent<CountryIso2>) => {
-      setCountry(event.target.value);
+      eventRef.current = event;
+      try {
+        setCountry(event.target.value);
+      } finally {
+        eventRef.current = null;
+      }
     };
 
     /**

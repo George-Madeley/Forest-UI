@@ -50,9 +50,13 @@ export interface CoordinateDecimalFieldProps extends Omit<
   /**
    * Callback fired when the user changes the value.
    *
+   * @param event - The input's change event.
    * @param value - The updated decimal coordinate value.
    */
-  onChange?: (value: Decimal) => void;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    value: Decimal
+  ) => void;
 }
 
 /**
@@ -118,11 +122,15 @@ export const CoordinateDecimalField = forwardRef<
   /**
    * Keeps an uncontrolled value and reports the change.
    *
+   * @param event - The input's change event.
    * @param next - The new value.
    */
-  const onChange = (next: Decimal) => {
+  const onChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    next: Decimal
+  ) => {
     if (!controlled) setUncontrolledValue(next);
-    onChangeProp?.(next);
+    onChangeProp?.(event, next);
   };
 
   /** The consumer's `htmlInput` slot props, when given as an object. */
@@ -186,7 +194,7 @@ export const CoordinateDecimalField = forwardRef<
       return;
     }
 
-    onChange({
+    onChange(event, {
       cardinal,
       degrees,
     });

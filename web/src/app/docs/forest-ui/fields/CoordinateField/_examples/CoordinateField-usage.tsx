@@ -21,7 +21,7 @@ export default function App() {
         <CoordinateField
           direction="lat"
           fullWidth
-          onChange={setLatitude}
+          onChange={(_event, value) => setLatitude(value)}
           value={latitude}
         />
       </InfoLabel>
@@ -29,7 +29,7 @@ export default function App() {
         <CoordinateField
           direction="lng"
           fullWidth
-          onChange={setLongitude}
+          onChange={(_event, value) => setLongitude(value)}
           value={longitude}
         />
       </InfoLabel>

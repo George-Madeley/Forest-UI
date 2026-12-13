@@ -20,7 +20,8 @@ import UsageExample from "./_examples/CoordinateField-usage?example";
 
 To use the `CoordinateField`, provide a `direction` prop (`lat` or `lng`), and either a `value` with an `onChange`
 callback to control it, or a `defaultValue` to let the field keep its own value, starting there (`0°` north or east
-without one). `onChange` reports every change in both cases. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
+without one). `onChange(event, value)` reports every change in both cases, with the change event of the input the user
+edited and the new value. The inputs set `inputMode`, so mobile devices show a numeric or decimal keypad. A `ref` reaches the
 root element, and `CoordinateFieldProps` is exported for typing wrappers.
 
 <UsageExample />

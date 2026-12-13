@@ -89,11 +89,14 @@ describe("CoordinateField", () => {
     await userEvent.clear(screen.getByLabelText("Degrees"));
     await userEvent.type(screen.getByLabelText("Degrees"), "-5");
 
-    expect(onChange).toHaveBeenLastCalledWith({
-      degrees: 5,
-      minutes: 0,
-      cardinal: "W",
-    });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.any(HTMLInputElement) }),
+      {
+        degrees: 5,
+        minutes: 0,
+        cardinal: "W",
+      }
+    );
   });
 
   it("passes other props to the field", () => {

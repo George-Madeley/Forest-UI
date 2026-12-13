@@ -33,7 +33,7 @@ function renderControlled(direction: "lat" | "lng", initial: Dms) {
     return (
       <CoordinateDmsField
         direction={direction}
-        onChange={(next) => {
+        onChange={(_event, next) => {
           onChange(next);
           setValue(next);
         }}
@@ -372,7 +372,10 @@ describe("CoordinateDmsField", () => {
     await userEvent.type(field("Seconds"), "30");
 
     expect(field("Seconds")).toHaveValue("30");
-    expect(onChange).toHaveBeenLastCalledWith({ ...north, seconds: 30 });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.any(HTMLInputElement) }),
+      { ...north, seconds: 30 }
+    );
   });
 
   it("adds classes to its slots", () => {

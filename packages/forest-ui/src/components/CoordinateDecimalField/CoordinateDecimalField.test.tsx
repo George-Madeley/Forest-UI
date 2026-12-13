@@ -34,7 +34,7 @@ function renderControlled(direction: "lat" | "lng", initial: Decimal) {
       <CoordinateDecimalField
         direction={direction}
         label="Coordinate"
-        onChange={(next) => {
+        onChange={(_event, next) => {
           onChange(next);
           setValue(next);
         }}
@@ -209,7 +209,10 @@ describe("CoordinateDecimalField", () => {
     await userEvent.type(input(), "4");
 
     expect(input()).toHaveValue("4");
-    expect(onChange).toHaveBeenLastCalledWith({ degrees: 4, cardinal: "N" });
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: expect.any(HTMLInputElement) }),
+      { degrees: 4, cardinal: "N" }
+    );
   });
 
   it("adds classes to its slots", () => {
