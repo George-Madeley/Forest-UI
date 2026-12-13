@@ -183,7 +183,7 @@ describe("useFormErrorNotifier", () => {
     );
     await expectNoA11yViolations(baseElement);
     await userEvent.click(
-      screen.getByRole("button", { name: "Go to Device name" })
+      screen.getByRole("button", { name: "Device name: Enter a hostname" })
     );
     expect(screen.getByRole("textbox", { name: "Device name" })).toHaveFocus();
   });
@@ -274,10 +274,12 @@ describe("useFormErrorNotifier", () => {
     await userEvent.click(screen.getByRole("button", { name: "Wi-Fi" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Go to Device name" })
+      await screen.findByRole("button", { name: /^Device name:/ })
     );
     expect(navigate).toHaveBeenCalledWith("/device#hostname");
-    await userEvent.click(screen.getByRole("button", { name: "Go to SSID" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "SSID: Enter the SSID" })
+    );
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("textbox", { name: "SSID" })).toHaveFocus();

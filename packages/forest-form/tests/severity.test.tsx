@@ -115,7 +115,7 @@ describe("a form's severities and notifications", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Go to Name" })
+      await screen.findByRole("button", { name: "Name: Enter a name" })
     );
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
     await expectNoA11yViolations(baseElement);

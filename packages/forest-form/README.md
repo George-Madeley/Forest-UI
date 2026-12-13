@@ -58,7 +58,7 @@ on every change. `useFormErrorNotifier({ control, fields })` returns an `onInval
 notification per field (needs @forest/ui's `NotiProvider`). `fields` gives every field's label and page, checked by
 TypeScript against the values of `control` (type one kept elsewhere with `FormFieldDefinitions<Values>`); each field
 that renders is checked against it, with a warning, or an error under `strictFields` (settable in the theme under
-`ForestController`). Each notification takes the user to its field, on its page when the form spans pages.
+`ForestController`). Pressing a notification takes the user to its field, on its page when the form spans pages.
 `flattenFormErrors` lists react-hook-form's errors by field name.
 `slotProps` passes props to the `InfoLabel`, the `<label>`, the `FormHelperText`, the reset button and the
 `FormGutter` (`infoLabel`, `label`, `helperText`, `reset`, `gutter`), and on a `Form*` field, to the MUI input's own

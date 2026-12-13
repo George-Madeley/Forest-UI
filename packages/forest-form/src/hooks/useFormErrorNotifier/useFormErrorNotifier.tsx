@@ -4,10 +4,6 @@ import routerContext from "@forest/ui/contexts/routerContext";
 import type { NotiContentOptions } from "@forest/ui/contexts/notiContext";
 import useNoti from "@forest/ui/hooks/useNoti";
 import type { ExplicitOmit } from "@forest/ui/types/utility";
-import visuallyHidden from "@forest/ui/styles/visuallyHidden";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import IconButton from "@mui/material/IconButton";
-import { styled } from "@mui/material/styles";
 import { ReactNode, useCallback, useContext, useEffect, useRef } from "react";
 import {
   FieldErrors,
@@ -63,7 +59,7 @@ export interface UseFormErrorNotifierOptions<
    * errors.
    * @default ["error", "warning"]
    */
-  severities?: FieldSeverity[];
+  severities?: readonly FieldSeverity[];
   /**
    * Every field of the form, checked against the form's values: the label
    * to notify it by, and its page when the form spans pages. Going to a
@@ -83,8 +79,8 @@ export interface UseFormErrorNotifierOptions<
    */
   renderMessage?: (notification: FormNotification) => ReactNode;
   /**
-   * The notification's action.
-   * @default an arrow button that reveals the field
+   * The notification's action, e.g. a button beside the dismiss button.
+   * Pressing the notification itself already reveals the field.
    */
   renderAction?: (notification: FormNotification) => ReactNode;
   /**
@@ -101,8 +97,11 @@ export interface UseFormErrorNotifierOptions<
  * Options for a field's notification.
  */
 export type FormNotiOptions = Partial<
-  ExplicitOmit<NotiContentOptions, "action" | "key" | "variant">
+  ExplicitOmit<NotiContentOptions, "action" | "actionArea" | "key" | "variant">
 >;
+
+/** The severities notified by default. */
+const defaultSeverities: readonly FieldSeverity[] = ["error", "warning"];
 
 /** The severities, in the order their notifications show. */
 const severityOrder: readonly FieldSeverity[] = [
@@ -151,29 +150,12 @@ const defaultMessage = ({ label, message, reveal }: FormNotification) =>
     message
   );
 
-/** The default action's text, for screen readers. */
-const RevealText = styled("span")(visuallyHidden);
-
-/**
- * The default action: an arrow button that reveals the field.
- *
- * @param notification - The field's notification.
- * @returns The button, or nothing for the form's own errors.
- */
-const defaultAction = ({ label, reveal }: FormNotification) =>
-  reveal ? (
-    <IconButton color="inherit" onClick={reveal} size="small">
-      <ArrowForwardIcon fontSize="small" />
-      <RevealText>Go to {label}</RevealText>
-    </IconButton>
-  ) : null;
-
 /**
  * Shows a notification for each field that needs the user's attention:
  * errors first, then warnings, each in page order. The first field's is
  * added last, furthest from the screen's edge; when they outnumber the
- * `NotiProvider`'s `maxSnack`, the last fields' close. Clicking a field's
- * label reveals it, on its page when the form spans pages: the page scrolls to
+ * `NotiProvider`'s `maxSnack`, the last fields' close. Each notification is
+ * an action area: pressing it reveals its field, on its page when the form spans pages: the page scrolls to
  * it, focuses it and highlights it. Pass the function it returns to
  * `handleSubmit` as `onInvalid`; it also notifies the severities set with
  * `useFormSeverity`, such as warnings. A successful submit closes them.
@@ -190,7 +172,7 @@ const defaultAction = ({ label, reveal }: FormNotification) =>
  *     hostname: { label: "Device name" },
  *   },
  * });
- * <form onSubmit={handleSubmit(save, notifyErrors)}>…</form>
+ * <form onSubmit={handleSubmit(save, notifyErrors)}>...</form>
  * ```
  *
  * @param options - Which severities to notify, and how.
@@ -213,9 +195,9 @@ export default function useFormErrorNotifier<
   const {
     fields,
     notiOptions,
-    renderAction = defaultAction,
+    renderAction,
     renderMessage = defaultMessage,
-    severities = ["error", "warning"],
+    severities = defaultSeverities,
   } = options;
   /** The Noti methods. */
   const { addNoti, closeNoti } = useNoti();
@@ -343,7 +325,8 @@ export default function useFormErrorNotifier<
               ...(typeof notiOptions === "function"
                 ? notiOptions(entry.severity)
                 : notiOptions),
-              action: renderAction(notification),
+              action: renderAction?.(notification),
+              actionArea: notification.reveal,
               variant: entry.severity,
             })
           );
