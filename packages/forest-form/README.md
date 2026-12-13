@@ -32,7 +32,7 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 Every field is built from the same parts, each wrapping the one below it:
 
 ```text
-FormTextField, FormSelect, FormSwitch, FormCheckbox
+FormTextField, FormSelect, FormSwitch, FormCheckbox, and the Forest UI field wrappers
 └─ FormFieldController   Controller, or with disableController, FormField fed from props
    └─ Controller         react-hook-form's useController: binds the field, picks its error and severity
       └─ FormField       the layout, without react-hook-form
@@ -53,6 +53,14 @@ FormTextField, FormSelect, FormSwitch, FormCheckbox
 A react-hook-form error makes the field's severity `error` and replaces its helper text with the error's message.
 `slotProps` passes props to the `InfoLabel`, the `<label>` and the `FormHelperText` (`infoLabel`, `label`,
 `helperText`), and on a `Form*` field, to the MUI input's own slots too.
+
+## Forest UI fields
+
+`FormPasswordField`, `FormPhoneField`, `FormIpAddressField`, `FormMacAddressField`, `FormChipsField`, `FormOtpField`,
+`FormWeekdayPicker` and `FormCoordinateField` bind Forest UI's fields the same way. `FormIpAddressField` and
+`FormMacAddressField` turn the field's format check into a validation rule, so its message shows once. Import
+`FormPasswordField` and `FormPhoneField` from their own paths (`@forest/form/components/FormPhoneField`): they need an
+optional peer of `@forest/ui`, so they aren't in the barrel.
 
 ## Links
 

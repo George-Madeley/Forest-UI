@@ -13,7 +13,7 @@
       "react-dom",
       "react-hook-form"
     ],
-    "limit": "3.5 kB"
+    "limit": "5 kB"
   },
   {
     "name": "components/FormTextField",
