@@ -1,0 +1,54 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormWeekdayPicker-usage?example";
+
+# Form Weekday Picker
+
+<MuiEnhancedChip
+  componentName="FormWeekdayPicker"
+  overridePath="/components/FormWeekdayPicker/formWeekdayPickerOverrides"
+  packageName="@forest/form"
+/>
+
+`FormWeekdayPicker` is Forest UI's [WeekdayPicker](/docs/forest-ui/fields/WeekdayPicker) bound to a react-hook-form field
+holding a list of days, e.g. `["monday", "friday"]`,
+in an `InfoLabel` with a helper text under it. It takes the props of [Controller](/docs/forest-form/controller) and of
+`WeekdayPicker`, apart from those the field sets.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Forest UI's WeekdayPicker
+
+See [WeekdayPicker](/docs/forest-ui/fields/WeekdayPicker) for the props `FormWeekdayPicker` passes on. The differences:
+
+- The `InfoLabel`'s label names the group of days (`aria-labelledby`), and the helper text describes it.
+- `value`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called after its own, with the event
+  and the days. Focusing the field focuses the first day.
+- `severity` colours the chosen days; otherwise `color` does.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+With `disableController`, pass `value` and `onChange` as to `WeekdayPicker`, and `severity` and `helperText` for its
+state.
+
+### Classes
+
+| Class                          | Applied to        |
+| ------------------------------ | ----------------- |
+| `ForestFormWeekdayPicker-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the days are a group named by the label; each day is named by its full name.
+- **Help and errors:** the helper text, or the error's message, describes the group.
+- **Focus:** submitting an invalid form with `handleSubmit` focuses the field when it has the first error.
+
+<SeeMore href="/docs/forest-form/ui-fields/FormWeekdayPicker" />

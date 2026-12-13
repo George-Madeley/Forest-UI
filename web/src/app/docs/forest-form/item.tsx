@@ -8,6 +8,7 @@ import { formFieldsNavItem } from "./fields/item";
 import { formInstallationNavItem } from "./getting-started/Installation/item";
 import { formOverviewNavItem } from "./getting-started/Overview/item";
 import { formSeverityNavItem } from "./severity/item";
+import { formUiFieldsNavItem } from "./ui-fields/item";
 
 /**
  * The Form guide pages, in reading order.
@@ -16,6 +17,7 @@ export const formGuideItems: NavigationItemExt<Route>[] = [
   formControllerNavItem,
   formSeverityNavItem,
   formFieldsNavItem,
+  formUiFieldsNavItem,
 ];
 
 /**
@@ -31,6 +33,7 @@ export const formDocs = createDocsLibrary(
     formControllerNavItem,
     formSeverityNavItem,
     ...toHeaderSection(formFieldsNavItem),
+    ...toHeaderSection(formUiFieldsNavItem),
   ],
   "form"
 );

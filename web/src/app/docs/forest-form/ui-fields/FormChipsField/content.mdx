@@ -1,0 +1,55 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormChipsField-usage?example";
+
+# Form Chips Field
+
+<MuiEnhancedChip
+  componentName="FormChipsField"
+  overridePath="/components/FormChipsField/formChipsFieldOverrides"
+  packageName="@forest/form"
+/>
+
+`FormChipsField` is Forest UI's [ChipsField](/docs/forest-ui/fields/ChipsField) bound to a react-hook-form field holding
+a list of strings,
+in an `InfoLabel` with a helper text under it. It takes the props of [Controller](/docs/forest-form/controller) and of
+`ChipsField`, apart from those the field sets.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Forest UI's ChipsField
+
+See [ChipsField](/docs/forest-ui/fields/ChipsField) for the props `FormChipsField` passes on. The differences:
+
+- `value`, `onChange` and `onBlur` come from react-hook-form, and the `TextField`'s `inputRef` and `name`; `onChange` is
+  still called after its own, with the event and the entries.
+- The message for a typed entry that `validate` rejects stays inside the field, as it is about the text being typed;
+  rules on the list, such as a minimum, go in `rules`.
+- `slotProps.textField` and `slotProps.chip` sit beside the field's `infoLabel`, `label` and `helperText`.
+- `fullWidth` defaults to `true`.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+With `disableController`, pass `value` and `onChange` as to `ChipsField`, and `severity` and `helperText` for its state.
+
+### Classes
+
+| Class                       | Applied to        |
+| --------------------------- | ----------------- |
+| `ForestFormChipsField-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the `<label>` names the combobox.
+- **Help and errors:** the helper text describes the combobox, and an error sets `aria-invalid`.
+- **Focus:** submitting an invalid form with `handleSubmit` focuses the field when it has the first error.
+
+<SeeMore href="/docs/forest-form/ui-fields/FormChipsField" />

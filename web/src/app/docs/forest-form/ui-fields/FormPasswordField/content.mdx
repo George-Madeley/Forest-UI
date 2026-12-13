@@ -1,0 +1,58 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormPasswordField-usage?example";
+
+# Form Password Field
+
+<MuiEnhancedChip
+  componentName="FormPasswordField"
+  overridePath="/components/FormPasswordField/formPasswordFieldOverrides"
+  packageName="@forest/form"
+/>
+
+`FormPasswordField` is Forest UI's [PasswordField](/docs/forest-ui/fields/PasswordField) bound to a react-hook-form field
+holding a string,
+in an `InfoLabel` with a helper text under it. It takes the props of [Controller](/docs/forest-form/controller) and of
+`PasswordField`, apart from those the field sets.
+
+Import it from `@forest/form/components/FormPasswordField`: it isn't in the `@forest/form` barrel, because `PasswordField`
+needs an optional peer of `@forest/ui` (see [PasswordField](/docs/forest-ui/fields/PasswordField)).
+
+## API
+
+### Usage
+
+<UsageExample />
+
+### Compared with Forest UI's PasswordField
+
+See [PasswordField](/docs/forest-ui/fields/PasswordField) for the props `FormPasswordField` passes on. The differences:
+
+- `value`, `name`, `inputRef`, `onChange` and `onBlur` come from react-hook-form; `onChange` and `onBlur` are still
+  called after its own.
+- `helperText` is shown by the field's `FormHelperText`, under the strength segments, and an error's message replaces
+  it.
+- `fullWidth` defaults to `true`.
+- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `severity` colours the field; a react-hook-form error makes it `error`.
+- `info` is required, and `labelAlign` is added.
+
+With `disableController`, pass `value` and `onChange` as to `PasswordField`, and `severity` and `helperText` for its
+state.
+
+### Classes
+
+| Class                          | Applied to        |
+| ------------------------------ | ----------------- |
+| `ForestFormPasswordField-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the `<label>` names the input; the visibility button is named "Show password" or "Hide password".
+- **Help and errors:** the helper text describes the input, and an error sets `aria-invalid`.
+- **Focus:** submitting an invalid form with `handleSubmit` focuses the field when it has the first error.
+
+<SeeMore href="/docs/forest-form/ui-fields/FormPasswordField" />

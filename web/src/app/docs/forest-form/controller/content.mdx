@@ -106,6 +106,37 @@ Every `Form*` field takes `disableController`, and then `value` and `onChange` l
 
 `FormField` is the layout on its own: the `InfoLabel`, a `<label>` for the input, the field, and a `FormHelperText`.
 
+### Your own fields
+
+To bind an input that has no `Form*` field, render it with `Controller`, or with `FormFieldController` to support
+`disableController` too. Three helpers cover what the Forest UI field wrappers need:
+
+- `group`: for an input made of several, such as a code's boxes. The label becomes a `<span>` that names the group;
+  give the group `role="group"`, `aria-labelledby={ids.labelId}` and `aria-describedby={describedBy}`.
+- `focusFirstInput(field.ref)`: a ref for a group's root, so `handleSubmit` and `setFocus` focus its first input.
+- `withValidate(rules, "format", check)`: adds a check before the field's own `validate`, e.g. the format check of
+  `FormIpAddressField`. `check` returns `true` or the error's message.
+
+```tsx
+<Controller
+  control={control}
+  group
+  info={null}
+  label="Code"
+  name="code"
+  render={({ field, ids, describedBy, error }) => (
+    <OtpField
+      aria-describedby={describedBy}
+      aria-labelledby={ids.labelId}
+      error={error}
+      onChange={(_, code) => field.onChange(code)}
+      ref={focusFirstInput(field.ref)}
+      value={field.value}
+    />
+  )}
+/>
+```
+
 ### Classes
 
 | Class                              | Applied to                                                                                               |

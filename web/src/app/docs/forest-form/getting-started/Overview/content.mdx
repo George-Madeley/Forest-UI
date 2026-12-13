@@ -19,6 +19,9 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 
 - `FormTextField`, `FormSelect`, `FormSwitch` and `FormCheckbox`, which take their value, error and touched state from
   react-hook-form.
+- `FormPasswordField`, `FormPhoneField`, `FormIpAddressField`, `FormMacAddressField`, `FormChipsField`,
+  `FormOtpField`, `FormWeekdayPicker` and `FormCoordinateField`, for Forest UI's fields. The IP and MAC address
+  fields turn their format check into a validation rule.
 - `Controller`, to give any other input the same layout and state.
 - A severity on every field, `error`, `warning`, `info` or `success`, that colours its outline, label, InfoLabel and
   helper text alike.
@@ -26,7 +29,8 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 - `disableController` to use a field without react-hook-form, and `disableLabel` to leave out the `InfoLabel`.
 - Theme default props, style overrides and utility classes on every component, as in Forest UI.
 
-Import components from `@forest/form`.
+Import components from `@forest/form`, except `FormPasswordField` and `FormPhoneField`, which need an optional peer of
+`@forest/ui`: import them from `@forest/form/components/FormPasswordField` and `@forest/form/components/FormPhoneField`.
 
 ## Next steps
 

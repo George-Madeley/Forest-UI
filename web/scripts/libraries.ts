@@ -213,6 +213,28 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-form/fields/FormSwitch": ["components/FormSwitch"],
         "/docs/forest-form/fields/FormTextField": ["components/FormTextField"],
         "/docs/forest-form/severity": ["components/FormHelperText"],
+        "/docs/forest-form/ui-fields/FormChipsField": [
+          "components/FormChipsField",
+        ],
+        "/docs/forest-form/ui-fields/FormCoordinateField": [
+          "components/FormCoordinateField",
+        ],
+        "/docs/forest-form/ui-fields/FormIpAddressField": [
+          "components/FormIpAddressField",
+        ],
+        "/docs/forest-form/ui-fields/FormMacAddressField": [
+          "components/FormMacAddressField",
+        ],
+        "/docs/forest-form/ui-fields/FormOtpField": ["components/FormOtpField"],
+        "/docs/forest-form/ui-fields/FormPasswordField": [
+          "components/FormPasswordField",
+        ],
+        "/docs/forest-form/ui-fields/FormPhoneField": [
+          "components/FormPhoneField",
+        ],
+        "/docs/forest-form/ui-fields/FormWeekdayPicker": [
+          "components/FormWeekdayPicker",
+        ],
       },
     },
   ];
