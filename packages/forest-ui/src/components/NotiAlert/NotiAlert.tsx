@@ -2,10 +2,19 @@
 
 import CloseIcon from "@mui/icons-material/Close";
 import Alert, { AlertColor } from "@mui/material/Alert";
+import ButtonBase, { buttonBaseClasses } from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import { styled, useThemeProps } from "@mui/material/styles";
-import { HTMLAttributes, ReactNode, Ref, useCallback, useContext } from "react";
+import {
+  HTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  Ref,
+  useCallback,
+  useContext,
+  useId,
+} from "react";
 
 import notiContext, {
   NotiAction,
@@ -47,6 +56,15 @@ export interface NotiAlertProps extends Omit<
    * Shown beside the dismiss button.
    */
   action?: NotiAction;
+  /**
+   * Makes the notification an action area: pressing anywhere on it, or
+   * Enter or Space while it has focus, calls this with `notiKey`. The
+   * notification lifts and highlights on hover and focus, and its message
+   * names the button. `action` and the dismiss button stay buttons of
+   * their own. Keep `message` plain text: the area covers it, so a link or
+   * button in it can't be pressed. A root `onClick` also hears the press.
+   */
+  actionArea?: (key: NotiKey) => void;
   /**
    * Called with `notiKey` when the dismiss button is pressed.
    * @default closes the notification on the surrounding `NotiProvider`
@@ -104,9 +122,68 @@ const NotiAlertRoot = styled("div", {
 const NotiAlertContent = styled(Alert, {
   name: notiAlertName,
   slot: "content",
-})({
+  shouldForwardProp: (prop) => prop !== "interactive",
+})<{
+  /** Whether the notification is an action area. */
+  interactive: boolean;
+}>(({ theme }) => ({
   width: "100%",
-});
+  variants: [
+    {
+      props: { interactive: true },
+      style: {
+        position: "relative",
+        transition: theme.transitions.create(["box-shadow", "transform"], {
+          duration: theme.transitions.duration.shorter,
+        }),
+        "&:hover, &:focus-within": {
+          boxShadow: (theme.vars ?? theme).shadows[8],
+          transform: "translateY(-2px)",
+        },
+        "&:active": { transform: "none" },
+        "@media (prefers-reduced-motion: reduce)": {
+          transition: "none",
+          "&:hover, &:focus-within": { transform: "none" },
+        },
+        [`& .${notiAlertClasses.actions}`]: { position: "relative", zIndex: 1 },
+      },
+    },
+  ],
+}));
+
+/**
+ * The button over the whole notification when it is an action area.
+ */
+const NotiAlertActionArea = styled(ButtonBase, {
+  name: notiAlertName,
+  slot: "actionArea",
+})(({ theme }) => ({
+  position: "absolute",
+  inset: 0,
+  borderRadius: "inherit",
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    inset: 0,
+    borderRadius: "inherit",
+    backgroundColor: "currentColor",
+    opacity: 0,
+    pointerEvents: "none",
+    transition: theme.transitions.create("opacity", {
+      duration: theme.transitions.duration.shortest,
+    }),
+  },
+  "&:hover::after": {
+    opacity: (theme.vars ?? theme).palette.action.hoverOpacity,
+  },
+  [`&.${buttonBaseClasses.focusVisible}`]: {
+    outline: "2px solid currentColor",
+    outlineOffset: 2,
+  },
+  [`&.${buttonBaseClasses.focusVisible}::after`]: {
+    opacity: (theme.vars ?? theme).palette.action.focusOpacity,
+  },
+}));
 
 /**
  * Themed wrapper around MUI's `Stack`, used to lay out the notification's
@@ -141,6 +218,7 @@ function NotiAlert(inProps: NotiAlertProps) {
   /** The notification's props; the rest go to the root element. */
   const {
     action,
+    actionArea,
     className,
     classes: classesProp,
     message,
@@ -157,6 +235,25 @@ function NotiAlert(inProps: NotiAlertProps) {
   const closeNoti = useContext(notiContext)?.closeNoti;
   /** What the dismiss button calls; without one, there is no button. */
   const close = onClose ?? closeNoti;
+
+  /** The message's id, which names the action area. */
+  const messageId = useId();
+
+  /**
+   * Calls `actionArea` for a press anywhere on the notification but its
+   * buttons.
+   *
+   * @param event - The click.
+   */
+  const handleActionArea = (event: MouseEvent) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest(`.${notiAlertClasses.actions}`)
+    ) {
+      return;
+    }
+    actionArea?.(notiKey);
+  };
 
   /**
    * Dismisses the notification when the close button is pressed.
@@ -195,10 +292,22 @@ function NotiAlert(inProps: NotiAlertProps) {
           </NotiAlertActions>
         }
         className={classes.content}
+        interactive={Boolean(actionArea)}
+        onClick={actionArea ? handleActionArea : undefined}
         role={variant === "error" ? "alert" : "status"}
         severity={getNotiSeverity(variant)}
       >
-        {message}
+        {actionArea ? (
+          <>
+            <NotiAlertActionArea
+              aria-labelledby={messageId}
+              className={classes.actionArea}
+            />
+            <div id={messageId}>{message}</div>
+          </>
+        ) : (
+          message
+        )}
       </NotiAlertContent>
     </NotiAlertRoot>
   );

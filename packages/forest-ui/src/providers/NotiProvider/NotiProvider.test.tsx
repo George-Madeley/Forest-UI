@@ -1,9 +1,15 @@
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { PropsWithChildren, useContext } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
-import { act, renderHook, screen, waitFor } from "../../../tests/utils/render";
+import {
+  act,
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+} from "../../../tests/utils/render";
 import { NotiAlertProps } from "../../components/NotiAlert";
 import notiContext, {
   NotiContext,
@@ -93,6 +99,26 @@ describe("NotiProvider", () => {
     expect(
       screen.getByText("Hello").closest(`.${notiProviderClasses.snack}`)
     ).not.toBeNull();
+  });
+
+  it("makes a notification with actionArea an action area", async () => {
+    /** The action area's callback. */
+    const actionArea = vi.fn();
+    renderProvider();
+
+    act(() =>
+      context.current.enqueueNoti({
+        actionArea,
+        date: 0,
+        key: 3,
+        message: "Open the device",
+      })
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open the device" })
+    );
+
+    expect(actionArea).toHaveBeenCalledWith(3);
   });
 
   it("stacks the notifications bottom left by default", () => {

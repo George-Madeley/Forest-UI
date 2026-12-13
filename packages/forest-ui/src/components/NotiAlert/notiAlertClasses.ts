@@ -28,6 +28,10 @@ export interface NotiAlertClasses {
    * The dismiss ("close") `IconButton`.
    */
   closeButton: string;
+  /**
+   * The button over the whole notification, when it is an action area.
+   */
+  actionArea: string;
 }
 
 /**
@@ -49,7 +53,13 @@ export function getNotiAlertUtilityClass(slot: string): string {
  */
 const notiAlertClasses: NotiAlertClasses = generateUtilityClasses(
   notiAlertName,
-  ["root", "content", "actions", "closeButton"] satisfies NotiAlertClassKey[]
+  [
+    "root",
+    "content",
+    "actions",
+    "closeButton",
+    "actionArea",
+  ] satisfies NotiAlertClassKey[]
 );
 
 export default notiAlertClasses;

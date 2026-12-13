@@ -133,6 +133,40 @@ describe("NotiAlert", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it("is an action area that its buttons don't trigger", async () => {
+    /** The action area's callback. */
+    const actionArea = vi.fn();
+    /** The dismiss callback. */
+    const onClose = vi.fn();
+    /** The render result. */
+    const { container } = renderWithProviders(
+      <NotiAlert
+        action={<button type="button">Undo</button>}
+        actionArea={actionArea}
+        message="SSID: Enter the network's name"
+        notiKey={7}
+        onClose={onClose}
+      />
+    );
+    /** The action area. */
+    const area = screen.getByRole("button", {
+      name: "SSID: Enter the network's name",
+    });
+
+    expect(area).toHaveClass(notiAlertClasses.actionArea);
+    await expectNoA11yViolations(container);
+    await userEvent.click(screen.getByText("SSID: Enter the network's name"));
+    expect(actionArea).toHaveBeenCalledWith(7);
+    area.focus();
+    await userEvent.keyboard("{Enter}");
+    expect(actionArea).toHaveBeenCalledTimes(2);
+    await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await userEvent.click(dismissButton()!);
+
+    expect(onClose).toHaveBeenCalledWith(7);
+    expect(actionArea).toHaveBeenCalledTimes(2);
+  });
+
   it("reads style overrides from the theme", () => {
     renderWithProviders(<NotiAlert message="Themed" notiKey={1} />, {
       theme: createTheme({

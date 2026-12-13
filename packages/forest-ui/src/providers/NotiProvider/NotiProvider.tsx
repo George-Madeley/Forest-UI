@@ -39,8 +39,9 @@ export interface NotiProviderProps {
   /**
    * Components that show each variant's notifications on screen, in place of
    * `NotiAlert`, such as one for a variant added with `NotiVariantOverrides`.
-   * Each gets `NotiAlertProps` (it needn't pass `ref` on); a variant without
-   * one uses `NotiAlert`.
+   * Each gets `NotiAlertProps` (it needn't pass `ref` on), so it handles
+   * `actionArea` itself, rather than spread it onto an element; a variant
+   * without one uses `NotiAlert`.
    */
   components?: Partial<Record<NotiVariant, ComponentType<NotiAlertProps>>>;
   /**
@@ -294,6 +295,7 @@ function NotiSnack(props: NotiSnackProps) {
   /** The props of the component that shows the notification. */
   const alertProps: NotiAlertProps = {
     action: noti.action,
+    actionArea: noti.actionArea,
     message: renderMessage(noti),
     notiKey: noti.key,
     onClick: noti.onClick,

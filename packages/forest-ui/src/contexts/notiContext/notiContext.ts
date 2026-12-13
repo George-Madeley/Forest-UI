@@ -77,6 +77,13 @@ export interface NotiContentOptions {
    */
   onClick?: () => void;
   /**
+   * Makes the notification on screen an action area: pressing anywhere on
+   * it, or Enter or Space while it has focus, calls this with its key. It
+   * lifts and highlights on hover and focus; `action` and the dismiss button
+   * stay buttons of their own.
+   */
+  actionArea?: (key: NotiKey) => void;
+  /**
    * Unique identifier of the notification. A notification whose key is
    * already on screen or queued isn't shown again.
    */

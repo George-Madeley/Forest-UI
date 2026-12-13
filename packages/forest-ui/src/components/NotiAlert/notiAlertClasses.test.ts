@@ -17,6 +17,7 @@ describe("notiAlertClasses", () => {
       content: "ForestNotiAlert-content",
       actions: "ForestNotiAlert-actions",
       closeButton: "ForestNotiAlert-closeButton",
+      actionArea: "ForestNotiAlert-actionArea",
     });
   });
 
