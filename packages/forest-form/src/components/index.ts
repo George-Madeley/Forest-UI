@@ -1,6 +1,14 @@
 export { default as Controller } from "./Controller";
 export * from "./Controller";
+export { default as FormCheckbox } from "./FormCheckbox";
+export * from "./FormCheckbox";
 export { default as FormField } from "./FormField";
 export * from "./FormField";
 export { default as FormHelperText } from "./FormHelperText";
 export * from "./FormHelperText";
+export { default as FormSelect } from "./FormSelect";
+export * from "./FormSelect";
+export { default as FormSwitch } from "./FormSwitch";
+export * from "./FormSwitch";
+export { default as FormTextField } from "./FormTextField";
+export * from "./FormTextField";
