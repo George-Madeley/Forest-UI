@@ -44,6 +44,50 @@ describe("InfoLabel", () => {
     expect(root()).toHaveClass(infoLabelClasses.medium);
   });
 
+  it.each([
+    ["small", "Name"],
+    ["small", undefined],
+    ["medium", "Name"],
+  ] as const)(
+    "shows the actions before the info button at size %s, label %s",
+    async (size, label) => {
+      /** The render result. */
+      const { container } = renderWithProviders(
+        <InfoLabel
+          actions={<button type="button">Reset</button>}
+          info="Help"
+          label={label}
+          size={size}
+        >
+          <input aria-label="Field" />
+        </InfoLabel>
+      );
+      /** The actions' container. */
+      const actions = screen.getByRole("button", {
+        name: "Reset",
+      }).parentElement;
+
+      expect(actions).toHaveClass(infoLabelClasses.actions);
+      expect(actions?.nextElementSibling).toBe(showButton());
+      expect(actions?.parentElement).toHaveClass(infoLabelClasses.info);
+      await expectNoA11yViolations(container);
+    }
+  );
+
+  it("shows the actions without info", () => {
+    renderWithProviders(
+      <InfoLabel
+        actions={<button type="button">Reset</button>}
+        info={null}
+        label="Name"
+      />
+    );
+
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Reset",
+    ]);
+  });
+
   it("renders no info button without info", () => {
     renderWithProviders(
       <InfoLabel info={null} label="Name">

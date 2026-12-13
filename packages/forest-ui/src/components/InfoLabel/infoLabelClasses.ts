@@ -28,6 +28,10 @@ export interface InfoLabelClasses {
    */
   button: string;
   /**
+   * The container of the `actions`, before the info button
+   */
+  actions: string;
+  /**
    * The Stack component that wraps the Alert variant
    */
   stack: string;
@@ -77,6 +81,7 @@ const infoLabelClasses: InfoLabelClasses = generateUtilityClasses(
     "label",
     "info",
     "button",
+    "actions",
     "stack",
     "alert",
     "child",

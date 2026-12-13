@@ -17,6 +17,7 @@ describe("infoLabelClasses", () => {
       label: "ForestInfoLabel-label",
       info: "ForestInfoLabel-info",
       button: "ForestInfoLabel-button",
+      actions: "ForestInfoLabel-actions",
       stack: "ForestInfoLabel-stack",
       alert: "ForestInfoLabel-alert",
       child: "ForestInfoLabel-child",

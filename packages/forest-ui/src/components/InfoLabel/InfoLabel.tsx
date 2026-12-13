@@ -114,6 +114,11 @@ export interface InfoLabelProps {
    */
   info: ReactNode;
   /**
+   * Buttons shown before the info button, on the label's line, e.g. a
+   * field's reset button; beside the content when there is no label.
+   */
+  actions?: ReactNode;
+  /**
    * The label of the contained item
    */
   label?: ReactNode;
@@ -276,7 +281,15 @@ const InfoLabelText = styled(Grid, {
 const InfoLabelButtonContainer = styled(Grid, {
   name: infoLabelName,
   slot: "info" satisfies InfoLabelClassKey,
-})(() => ({}));
+})(() => ({ display: "flex", alignItems: "center" }));
+
+/**
+ * The container of the `actions`
+ */
+const InfoLabelActions = styled("div", {
+  name: infoLabelName,
+  slot: "actions" satisfies InfoLabelClassKey,
+})(() => ({ display: "flex", alignItems: "center" }));
 
 /**
  * The info label icon button
@@ -580,6 +593,17 @@ function InfoLabelLayout(props: PropsWithChildren<InfoLabelLayoutProps>) {
 
   /** Nesting level, used to indent the label. */
   const nested = props.nested ?? 0;
+  /** The actions and the info button, when there are any. */
+  const buttons = (Boolean(props.actions) || hasInfo(props.info)) && (
+    <InfoLabelButtonContainer className={classes.info} size="auto">
+      {Boolean(props.actions) && (
+        <InfoLabelActions className={classes.actions}>
+          {props.actions}
+        </InfoLabelActions>
+      )}
+      {hasInfo(props.info) && props.infoButton}
+    </InfoLabelButtonContainer>
+  );
 
   return (
     <InfoLabelRoot
@@ -601,11 +625,7 @@ function InfoLabelLayout(props: PropsWithChildren<InfoLabelLayoutProps>) {
             >
               {props.label}
             </InfoLabelText>
-            {hasInfo(props.info) && (
-              <InfoLabelButtonContainer size="auto">
-                {props.infoButton}
-              </InfoLabelButtonContainer>
-            )}
+            {buttons}
           </InfoLabelRoot>
           <InfoLabelChild
             className={classes.child}
@@ -625,11 +645,7 @@ function InfoLabelLayout(props: PropsWithChildren<InfoLabelLayoutProps>) {
           >
             {props.children}
           </InfoLabelChild>
-          {hasInfo(props.info) && (
-            <InfoLabelButtonContainer size="auto">
-              {props.infoButton}
-            </InfoLabelButtonContainer>
-          )}
+          {buttons}
         </>
       )}
       {size === "medium" && (
@@ -650,11 +666,7 @@ function InfoLabelLayout(props: PropsWithChildren<InfoLabelLayoutProps>) {
           >
             {props.children}
           </InfoLabelChild>
-          {hasInfo(props.info) && (
-            <InfoLabelButtonContainer size="auto">
-              {props.infoButton}
-            </InfoLabelButtonContainer>
-          )}
+          {buttons}
         </>
       )}
     </InfoLabelRoot>
