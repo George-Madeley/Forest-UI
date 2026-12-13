@@ -24,10 +24,14 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 
 - Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
 - Peer: `react-hook-form` 7.55 or later.
-- Don't wire react-hook-form's `Controller`, `InfoLabel`, the input and `FormHelperText` by hand. Use `FormTextField`,
-  `FormSelect`, `FormSwitch` or `FormCheckbox`, and for any other input `Controller` from `@forest/form`, whose `render`
-  gets `field`, `ids`, `describedBy`, `error`, `severity`, `disabled` and `helperText`. Put `ids.inputId` and
-  `describedBy` (as `aria-describedby`) on the input, pass `error` on, and `field.ref` to the input element.
+- Don't wire react-hook-form's `Controller`, `InfoLabel`, the input and `FormHelperText` by hand. Use a `Form*` field:
+  `FormTextField`, `FormSelect`, `FormAutocomplete`, `FormSwitch`, `FormCheckbox`,
+  `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider` or `FormRating`.
+- For any other input use `Controller` from `@forest/form`, whose `render` gets `field`, `ids`, `describedBy`, `error`,
+  `severity`, `disabled` and `helperText`. Put `ids.inputId` and `describedBy` (as `aria-describedby`) on the input,
+  pass `error` on, and `field.ref` to the input element. For a field reused across forms, build it on
+  `FormFieldController` (supports `disableController`) with a styled `FormField` as `slots.root`, `useThemeProps`,
+  classes and overrides, as the docs' Custom Inputs guide shows.
 - `info` is required on every field and on `Controller`; pass `info={null}` only where there is no info to give, e.g.
   with `disableLabel`.
 - Pass props to the field's parts through `slotProps`: `infoLabel` (`InfoLabel`, e.g. `variant`, `size`), `label`
@@ -43,8 +47,15 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `helperText={false}` to the field so only one message shows.
 - Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
   errors set `error` themselves; pass `severity` for the others.
-- `FormSelect` takes `options`: a labels collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of
-  `{ value, label, disabled }`.
+- `FormSelect`, `FormRadioGroup`, `FormCheckboxGroup` and `FormToggleButtonGroup` take `options`: a labels
+  collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
+- For an enum, prefer the `FormEnum*` fields: `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`,
+  `FormEnumToggleButtonGroup`, `FormEnumAutocomplete`, `FormEnumSlider`. They take `labels` (from `getEnumLabel`),
+  hold the enum's values, and offer every entry, `UNSPECIFIED` included; pass
+  `filter={(detail) => !isUnspecified(detail)}` (`@forest/form/utils/options`) to leave it out. `FormEnumToggleButtonGroup` and `FormEnumSlider` always hold a value: their `name` must be a field typed as the enum's value (not `| null`), with a default in `useForm`.
+- Helpers from `@forest/form/components/Controller`: `focusFirstInput` (group focus), `withValidate` (a built-in check
+  before the field's own `validate`) and `mapFieldValue` (convert the value for an input, e.g. with `renderSlider`).
+  Each MUI field exports its `render*` function for reuse.
 - `disableController` uses a field without react-hook-form (pass `value`/`checked` and `onChange`);
   `disableLabel` leaves out the `InfoLabel` and shows `label` on the input itself.
 - A field's root id is its `name` with `.` replaced by `_`; give fields an `id` when two forms on a page share names.
