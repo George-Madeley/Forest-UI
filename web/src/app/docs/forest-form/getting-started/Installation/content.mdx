@@ -1,0 +1,59 @@
+# Installation
+
+Add Forest Form to a web app that already uses Forest UI.
+
+<Alert severity="info" title="Forest UI comes first">
+  Forest Form is built on Forest UI and lives in the same repository. Follow the
+  [Forest UI installation](/docs/forest-ui/getting-started/Installation) first.
+  Form is published to the same registry, and the submodule already contains it.
+</Alert>
+
+## Dependencies
+
+Form binds its fields with react-hook-form 7.55 or later. Install it, with Form itself if you install Forest UI as a
+package:
+
+```bash
+# Package
+yarn add @forest/form react-hook-form
+# Submodule
+yarn add react-hook-form
+```
+
+Install Form from the same release as Forest UI: it needs that version of `@forest/ui` or a later minor one. Its
+`FormPasswordField` and `FormPhoneField` also need Forest UI's optional peers for `PasswordField` (`zxcvbn`) and
+`PhoneField` (`react-international-phone`).
+
+## Paths
+
+With the submodule, point the `@forest/form` alias at the submodule, next to `@forest/ui`, in your `tsconfig.json`:
+
+{/* prettier-ignore */}
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@forest/ui/*": [
+        "/path/to/imports/forest-ui/packages/forest-ui/src/*"
+      ],
+      "@forest/form/*": [
+        "/path/to/imports/forest-ui/packages/forest-form/src/*"
+      ]
+    }
+  },
+  "exclude": [
+    "/path/to/imports/forest-ui/packages/**/*"
+  ]
+}
+```
+
+and add the same alias to your bundler's config, as for `@forest/ui`.
+
+## Theme
+
+Form components can be given default props and style overrides in your MUI theme. To type them, add this import to the
+file that creates your theme:
+
+```typescript
+import type {} from "@forest/form/themeCssVarsAugmentation";
+```

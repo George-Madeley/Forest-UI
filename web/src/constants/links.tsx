@@ -6,6 +6,7 @@ import type { Route } from "next";
 import { ReactNode } from "react";
 
 import ConfigIcon from "~/components/icons/ConfigIcon";
+import FormIcon from "~/components/icons/FormIcon";
 import GeoMapIcon from "~/components/icons/GeoMapIcon";
 import UiIcon from "~/components/icons/UiIcon";
 
@@ -33,7 +34,7 @@ export const FOREST_UI_REPO_ISSUES_LINK = `${GITHUB_LINK}/issues`;
 /**
  * Libraries with their own docs dashboard.
  */
-export type DocsLibraryId = "ui" | "geomap" | "config";
+export type DocsLibraryId = "ui" | "geomap" | "form" | "config";
 
 /**
  * A library listed in the docs library switcher.
@@ -69,6 +70,13 @@ export const docsLinks: DocsLink[] = [
     description: "Interactive Leaflet maps themed with MUI.",
     icon: <GeoMapIcon />,
     href: "/docs/forest-geomap",
+  },
+  {
+    id: "form",
+    title: "Forest Form",
+    description: "react-hook-form fields with labels, help and severity.",
+    icon: <FormIcon />,
+    href: "/docs/forest-form",
   },
   {
     id: "config",

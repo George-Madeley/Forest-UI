@@ -10,6 +10,7 @@ import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
 import ConfigShowcase from "./_components/ConfigShowcase";
 import DottedBackground from "./_components/DottedBackground";
 import Footer from "./_components/Footer";
+import FormShowcase from "./_components/FormShowcase";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
 import HeroTag from "./_components/HeroTag";
@@ -71,6 +72,7 @@ export default function Page() {
             />
             <UiShowcase />
             <GeoMapShowcase />
+            <FormShowcase />
             <ConfigShowcase />
             <ClaudePluginShowcase />
           </Stack>

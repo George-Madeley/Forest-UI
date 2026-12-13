@@ -7,7 +7,8 @@ import type { Route } from "next";
  */
 export type ApiHref =
   | `/docs/forest-ui/api/${string}`
-  | `/docs/forest-geomap/api/${string}`;
+  | `/docs/forest-geomap/api/${string}`
+  | `/docs/forest-form/api/${string}`;
 
 /**
  * Route of any docs page.

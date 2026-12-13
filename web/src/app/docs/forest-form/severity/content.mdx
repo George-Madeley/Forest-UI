@@ -1,0 +1,64 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import FormExample from "./_examples/Severity-form?example";
+import UsageExample from "./_examples/Severity-usage?example";
+
+# Severity
+
+<MuiEnhancedChip
+  componentName="FormHelperText"
+  overridePath="/components/FormHelperText/formHelperTextOverrides"
+  packageName="@forest/form"
+/>
+
+A field's severity says how to read its message: a problem to fix (`error`), a caution (`warning`), a note (`info`) or a
+confirmation (`success`). The field's outline, its label, its `InfoLabel` and its helper text all take the severity's
+palette colour, as MUI does for `error` alone. The severities are those of `InfoLabel` and of notifications, so a
+message reads the same wherever it is shown.
+
+## API
+
+### Usage
+
+Every field takes `severity`. A react-hook-form error overrides it: while the field has one, its severity is `error`
+and its message replaces `helperText`.
+
+<UsageExample />
+
+Work the severity out from the form's values for messages that aren't errors, such as a warning that saving a change
+disconnects clients:
+
+<FormExample />
+
+### FormHelperText
+
+`FormHelperText` is MUI's `FormHelperText` with `severity`, and `contained` to indent it in line with an outlined or
+filled field's text. Every field renders one; use it on its own under inputs of your own.
+
+```tsx
+import FormHelperText from "@forest/form/components/FormHelperText";
+
+<FormHelperText severity="warning">Saving restarts the radio</FormHelperText>;
+```
+
+### Classes
+
+| Class                                  | Applied to                                 |
+| -------------------------------------- | ------------------------------------------ |
+| `ForestFormHelperText-root`            | The helper text.                           |
+| `ForestFormHelperText-severityError`   | The helper text with an `error` severity.  |
+| `ForestFormHelperText-severityWarning` | The helper text with a `warning` severity. |
+| `ForestFormHelperText-severityInfo`    | The helper text with an `info` severity.   |
+| `ForestFormHelperText-severitySuccess` | The helper text with a `success` severity. |
+| `ForestFormHelperText-contained`       | The helper text when indented.             |
+
+## Accessibility
+
+- **Colour isn't enough:** a severity is shown by colour alone. Say in the message what it is, e.g. "Saving
+  disconnects every client", so it reads the same without colour.
+- **Errors:** only `error` sets `aria-invalid` on the input; the other severities don't change how it is announced.
+- **Contrast:** the colours are the theme's `main` palette colours. Check the warning colour against your background,
+  as MUI's default yellow is light.
+
+<SeeMore href="/docs/forest-form/severity" />

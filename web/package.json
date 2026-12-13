@@ -3,6 +3,7 @@
     "@emotion/cache": "catalog:",
     "@emotion/react": "catalog:",
     "@emotion/styled": "catalog:",
+    "@forest/form": "workspace:^2.1.0",
     "@forest/geomap": "workspace:^2.1.0",
     "@forest/ui": "workspace:^2.1.0",
     "@fortawesome/fontawesome-svg-core": "^7.2.0",

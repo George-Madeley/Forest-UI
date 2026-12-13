@@ -14,6 +14,7 @@ import type { Route } from "next";
 import { ReactNode } from "react";
 
 import ClaudePluginIcon from "~/components/icons/ClaudePluginIcon";
+import FormIcon from "~/components/icons/FormIcon";
 import GeoMapIcon from "~/components/icons/GeoMapIcon";
 import UiIcon from "~/components/icons/UiIcon";
 import NextLink from "~/components/NextLink";
@@ -23,6 +24,7 @@ import {
   PORTFOLIO_LINK,
 } from "~/constants/links";
 
+import { formGuideItems } from "../docs/forest-form/item";
 import { geoMapGuideItems } from "../docs/forest-geomap/item";
 import { componentsNavItem } from "../docs/forest-ui/components/item";
 import { hooksNavItem } from "../docs/forest-ui/hooks/item";
@@ -63,6 +65,14 @@ const columns: FooterColumn[] = [
     title: "Forest GeoMap",
     icon: <GeoMapIcon />,
     links: geoMapGuideItems.map((item) => ({
+      title: getItemTitle(item),
+      href: item.href,
+    })),
+  },
+  {
+    title: "Forest Form",
+    icon: <FormIcon />,
+    links: formGuideItems.map((item) => ({
       title: getItemTitle(item),
       href: item.href,
     })),

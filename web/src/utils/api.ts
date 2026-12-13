@@ -1,3 +1,5 @@
+import { forestFormApiDocs } from "~/gen/api/forestFormApiDocs";
+import { forestFormApiSymbols } from "~/gen/api/forestFormApiIndex";
 import { forestGeoMapApiDocs } from "~/gen/api/forestGeoMapApiDocs";
 import { forestGeoMapApiSymbols } from "~/gen/api/forestGeoMapApiIndex";
 import { forestUiApiDocs } from "~/gen/api/forestUiApiDocs";
@@ -7,7 +9,7 @@ import { ApiDoc, ApiHref, ApiKind, ApiSymbol } from "~/types/api";
 /**
  * Libraries with a generated API reference.
  */
-export type ApiLibraryId = "ui" | "geomap";
+export type ApiLibraryId = "ui" | "geomap" | "form";
 
 export interface ApiModule {
   /**
@@ -42,6 +44,7 @@ const apiLibraries: Record<
 > = {
   ui: { base: "/docs/forest-ui/api", symbols: forestUiApiSymbols },
   geomap: { base: "/docs/forest-geomap/api", symbols: forestGeoMapApiSymbols },
+  form: { base: "/docs/forest-form/api", symbols: forestFormApiSymbols },
 };
 
 /**
@@ -57,6 +60,7 @@ export const allApiSymbols: ApiSymbol[] = Object.values(apiLibraries).flatMap(
 export const allApiDocs: Record<string, ApiDoc> = {
   ...forestUiApiDocs,
   ...forestGeoMapApiDocs,
+  ...forestFormApiDocs,
 };
 
 const kindOrder: ApiKind[] = [
@@ -123,6 +127,7 @@ function groupApi(library: ApiLibraryId): ApiCategory[] {
 export const apiCategories: Record<ApiLibraryId, ApiCategory[]> = {
   ui: groupApi("ui"),
   geomap: groupApi("geomap"),
+  form: groupApi("form"),
 };
 
 /**
@@ -131,6 +136,7 @@ export const apiCategories: Record<ApiLibraryId, ApiCategory[]> = {
 export const apiModules: Record<ApiLibraryId, ApiModule[]> = {
   ui: apiCategories.ui.flatMap((category) => category.modules),
   geomap: apiCategories.geomap.flatMap((category) => category.modules),
+  form: apiCategories.form.flatMap((category) => category.modules),
 };
 
 /**

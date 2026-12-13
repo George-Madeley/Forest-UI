@@ -1,0 +1,131 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import DisableControllerExample from "./_examples/Controller-disableController?example";
+import UsageExample from "./_examples/Controller-usage?example";
+
+# Controller
+
+<MuiEnhancedChip
+  componentName="Controller"
+  overridePath="/components/Controller/controllerOverrides"
+  packageName="@forest/form"
+/>
+
+`Controller` is react-hook-form's `Controller` with the field's layout around it. It binds the field, puts it in an
+`InfoLabel` with a helper text under it, and passes its ids, error, severity and disabled state to `render` once. Use
+it for any input that has no `Form*` field, such as the fields of Forest UI.
+
+## How the parts fit
+
+Each part wraps the one below it:
+
+| Part                  | What it is                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `Form*` fields        | `FormTextField`, `FormSelect`, `FormSwitch`, `FormCheckbox`: an MUI input rendered by `FormFieldController`.                        |
+| `FormFieldController` | A `Controller`, or with `disableController`, a `FormField` fed from props. Build your own `Form*` field on it.                      |
+| `Controller`          | react-hook-form's [`useController`](https://react-hook-form.com/docs/usecontroller) with a `FormField` around the input it renders. |
+| `FormField`           | The layout, without react-hook-form: an `InfoLabel` with a `<label>`, the input, and a `FormHelperText`.                            |
+| `FormHelperText`      | MUI's [`FormHelperText`](https://mui.com/material-ui/api/form-helper-text/) with a `severity`: the message under the field.         |
+
+## API
+
+### Usage
+
+`Controller` takes react-hook-form's props (`control`, `name`, `rules`, `defaultValue`, `disabled`, `shouldUnregister`)
+and the layout's: `label`, `info` (the message behind the `InfoLabel`'s info button), `helperText`, `severity`,
+`labelAlign` and `slotProps`. `render` gets:
+
+| Argument                  | What to do with it                                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `field`                   | react-hook-form's binding: pass `value`, `onChange`, `onBlur`, `name` and `ref` on. |
+| `ids.inputId`             | The input's `id`, which the `<label>` points at.                                    |
+| `describedBy`             | The input's `aria-describedby`: the helper text's id while there is one.            |
+| `error`                   | Whether the field has an error, for the input's `error` prop.                       |
+| `severity`                | The field's severity: `error` while it has one, else the `severity` prop.           |
+| `disabled`                | Whether the field is disabled.                                                      |
+| `helperText`              | The message under the field: the error's, else the `helperText` prop.               |
+| `fieldState`, `formState` | react-hook-form's state of the field and the form.                                  |
+
+<UsageExample />
+
+Pass `field.ref` on to the input, so `handleSubmit` can focus the first field with an error and `setFocus` works.
+
+Some Forest UI fields, such as `IpAddressField`, show a message of their own when their value is invalid. Pass
+`helperText={false}` to them, as above, so the field shows only the `Controller`'s.
+
+### Info
+
+`info` is required, so no field is left without help by mistake. Pass `info={null}` for a field that needs no info
+button, e.g. with `disableLabel`, where there is no `InfoLabel`.
+
+MUI's theme can't make a prop required: its `defaultProps` are filled in at run time, after type checking, and module
+augmentation can add props to a component but can't make an optional one required. So the type requires `info`
+instead.
+
+### Layout
+
+`labelAlign` lines the label and the info button up with the middle of the field (`"center"`, the default) or its top
+(`"start"`), e.g. for a multiline text field. The helper text sits in a row of its own under the field, so it doesn't
+move them when it appears.
+
+`slotProps` passes props to the field's parts:
+
+| Slot         | Component        | E.g.                                               |
+| ------------ | ---------------- | -------------------------------------------------- |
+| `infoLabel`  | `InfoLabel`      | `{ variant: "tooltip", size: "small", nested: 1 }` |
+| `label`      | `<label>`        | `{ className: "required" }`                        |
+| `helperText` | `FormHelperText` | `{ sx: { whiteSpace: "pre-line" } }`               |
+
+On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such as a `TextField`'s `htmlInput`.
+
+### Compared with react-hook-form's Controller
+
+`Controller` takes the props of react-hook-form's
+[`Controller`](https://react-hook-form.com/docs/usecontroller/controller), with these differences:
+
+- `render` gets the field's `ids`, `describedBy`, `error`, `severity`, `disabled` and `helperText` beside `field`,
+  `fieldState` and `formState`.
+- It renders the layout around the input: the `InfoLabel`, the `<label>` and the helper text. An error's message
+  replaces `helperText` and makes the severity `error`.
+- `info` is required, and `label`, `helperText`, `severity`, `labelAlign` and `slotProps` are added.
+
+### Ids
+
+The field's root takes `id`, by default its `name` with each `.` replaced by `_`, so `wifi.ssid` becomes `wifi_ssid`.
+Its parts' ids derive from it: `wifi_ssid-input`, `wifi_ssid-label` and `wifi_ssid-helper-text` (`getFieldIds`). Keep
+ids unique on the page: two forms with the same field names need their own `id`s.
+
+### Without react-hook-form
+
+`FormFieldController` is what every `Form*` field is built on: a `Controller`, or with `disableController`, a
+`FormField` that takes its state from props. Its `render` then gets no `field`, and `error` is `severity === "error"`.
+Every `Form*` field takes `disableController`, and then `value` and `onChange` like the MUI input it wraps:
+
+<DisableControllerExample />
+
+`FormField` is the layout on its own: the `InfoLabel`, a `<label>` for the input, the field, and a `FormHelperText`.
+
+### Classes
+
+| Class                              | Applied to                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `ForestController-root`            | The root of a field bound with `Controller`.                                                             |
+| `ForestFormField-root`             | The root of every field, which holds its id.                                                             |
+| `ForestFormField-label`            | The `<label>` in the `InfoLabel`.                                                                        |
+| `ForestFormField-input`            | The wrapper around the input.                                                                            |
+| `ForestFormField-helperText`       | The helper text.                                                                                         |
+| `ForestFormField-labelAlignCenter` | The root with `labelAlign="center"`, and likewise `labelAlignStart`.                                     |
+| `ForestFormField-severityError`    | The root with an `error` severity, and likewise `severityWarning`, `severityInfo` and `severitySuccess`. |
+
+## Accessibility
+
+- **Label:** the `InfoLabel`'s label is a `<label>` for the input (`ids.inputId`), so clicking it focuses the input and
+  screen readers announce it as the input's name. With `disableLabel` there is no `<label>`: give the input its own.
+- **Help and errors:** the helper text is linked to the input with `aria-describedby` (`describedBy`), and an error's
+  message replaces it. It isn't a live region, so a new message isn't announced as it appears.
+- **Focus:** with `field.ref` on the input, submitting an invalid form focuses the first field with an error.
+- **Your responsibility:** use `ids.inputId` and `describedBy` on the input, and pass `error` on so it sets
+  `aria-invalid`.
+
+<SeeMore href="/docs/forest-form/controller" />

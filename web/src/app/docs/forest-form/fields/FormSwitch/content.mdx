@@ -1,0 +1,54 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormSwitch-usage?example";
+
+# Form Switch
+
+<MuiEnhancedChip
+  componentName="FormSwitch"
+  overridePath="/components/FormSwitch/formSwitchOverrides"
+  packageName="@forest/form"
+/>
+
+`FormSwitch` is MUI's `Switch` bound to a boolean react-hook-form field, in an `InfoLabel` with a helper text under it.
+It takes the props of [Controller](/docs/forest-form/controller) and of `Switch`, apart from those the field sets.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+`onChange` is called with the event and whether the switch is on, after react-hook-form's. With `disableLabel`, `label`
+sits beside the switch in a `FormControlLabel`; pass its props as `slotProps.formControlLabel`, e.g.
+`{ labelPlacement: "start" }`. With `disableController`, pass `checked` and `onChange`.
+
+The switch takes the severity's colour when on.
+
+### Compared with MUI's Switch
+
+See MUI's [Switch guide](https://mui.com/material-ui/react-switch/) and [API](https://mui.com/material-ui/api/switch/)
+for the props `FormSwitch` passes on. The differences:
+
+- `checked`, `name`, the input's `ref`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called
+  after its own, with the event and whether the switch is on.
+- `label` is shown in the `InfoLabel`, or with `disableLabel`, in a `FormControlLabel` beside the switch (props in
+  `slotProps.formControlLabel`).
+- `severity` replaces `color`; there is a helper text under the switch, which MUI's `Switch` doesn't have.
+- `info` is required, and `labelAlign` is added.
+- `slotProps` takes the field's `infoLabel`, `label` and `helperText` slots beside the `Switch`'s own.
+
+### Classes
+
+| Class                   | Applied to        |
+| ----------------------- | ----------------- |
+| `ForestFormSwitch-root` | The field's root. |
+
+## Accessibility
+
+- **Role:** the input has the `switch` role, named by the `<label>` or, with `disableLabel`, the `FormControlLabel`.
+- **Keyboard:** Space toggles it.
+- **Help and errors:** the helper text describes the input (`aria-describedby`).
+
+<SeeMore href="/docs/forest-form/fields/FormSwitch" />

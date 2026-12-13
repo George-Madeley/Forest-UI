@@ -1,0 +1,36 @@
+import type { Route } from "next";
+
+import { NavigationItemExt } from "~/types/global";
+import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
+
+import { formControllerNavItem } from "./controller/item";
+import { formFieldsNavItem } from "./fields/item";
+import { formInstallationNavItem } from "./getting-started/Installation/item";
+import { formOverviewNavItem } from "./getting-started/Overview/item";
+import { formSeverityNavItem } from "./severity/item";
+
+/**
+ * The Form guide pages, in reading order.
+ */
+export const formGuideItems: NavigationItemExt<Route>[] = [
+  formControllerNavItem,
+  formSeverityNavItem,
+  formFieldsNavItem,
+];
+
+/**
+ * Navigation and search of the Forest Form docs.
+ */
+export const formDocs = createDocsLibrary(
+  [
+    { kind: "header", title: "Getting Started" },
+    formOverviewNavItem,
+    formInstallationNavItem,
+    { kind: "divider" },
+    { kind: "header", title: "Forest Form" },
+    formControllerNavItem,
+    formSeverityNavItem,
+    ...toHeaderSection(formFieldsNavItem),
+  ],
+  "form"
+);

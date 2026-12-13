@@ -7,6 +7,7 @@ import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 
 import Code from "~/components/code/Code";
+import { dependencies as forestFormDependencies } from "~/gen/deps/forestFormDeps";
 import { dependencies as forestGeoMapDependencies } from "~/gen/deps/forestGeoMapDeps";
 import { dependencies as forestUiDependencies } from "~/gen/deps/forestUiDeps";
 import { ApiLibraryId } from "~/utils/api";
@@ -20,6 +21,7 @@ const dependencies: Record<
 > = {
   ui: forestUiDependencies,
   geomap: forestGeoMapDependencies,
+  form: forestFormDependencies,
 };
 
 interface DependencyTableProps {

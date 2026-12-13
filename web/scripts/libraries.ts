@@ -198,5 +198,22 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         ],
       },
     },
+    {
+      id: "forestForm",
+      packageName: "@forest/form",
+      srcDir: join(workspaceRoot, "packages", "forest-form", "src"),
+      docsRoute: "/docs/forest-form",
+      extraSources: {
+        "/docs/forest-form/controller": [
+          "components/Controller",
+          "components/FormField",
+        ],
+        "/docs/forest-form/fields/FormCheckbox": ["components/FormCheckbox"],
+        "/docs/forest-form/fields/FormSelect": ["components/FormSelect"],
+        "/docs/forest-form/fields/FormSwitch": ["components/FormSwitch"],
+        "/docs/forest-form/fields/FormTextField": ["components/FormTextField"],
+        "/docs/forest-form/severity": ["components/FormHelperText"],
+      },
+    },
   ];
 }

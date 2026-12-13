@@ -1,0 +1,56 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/FormSelect-usage?example";
+
+# Form Select
+
+<MuiEnhancedChip
+  componentName="FormSelect"
+  overridePath="/components/FormSelect/formSelectOverrides"
+  packageName="@forest/form"
+/>
+
+`FormSelect` is a select bound to a react-hook-form field, in an `InfoLabel` with a helper text under it. MUI's `Select`
+has no helper text of its own, so apps used to wrap it in a `FormControl` with a `FormHelperText`; `FormSelect` does
+that
+for you. It renders a `TextField` with `select`, and takes the same props as
+[Form Text Field](/docs/forest-form/fields/FormTextField).
+
+## API
+
+### Usage
+
+Pass the options as `options`: a labels collection from `getEnumLabel` (see
+[Labels](/docs/forest-ui/modules/labels)), or a list of `{ value, label, disabled }`. Children, such as extra `MenuItem`s,
+come after them.
+
+<UsageExample />
+
+An empty value (`""`), or none, shows no option chosen.
+
+### Compared with MUI's Select
+
+See MUI's [Select guide](https://mui.com/material-ui/react-select/) and [API](https://mui.com/material-ui/api/select/)
+for the props `FormSelect` passes on. The differences:
+
+- It is a [Form Text Field](/docs/forest-form/fields/FormTextField) with `select` set, so the same differences apply. Pass
+  the `Select`'s props in `slotProps.select`.
+- `options` renders the `MenuItem`s; `children` add more after them.
+- The helper text is the field's own, which MUI's `Select` doesn't have.
+
+### Classes
+
+| Class                   | Applied to        |
+| ----------------------- | ----------------- |
+| `ForestFormSelect-root` | The field's root. |
+
+## Accessibility
+
+- **Label:** the select's button is named by the `<label>` through `aria-labelledby`; clicking the label doesn't open
+  the select.
+- **Keyboard:** MUI's `Select`: Enter, Space or the arrow keys open it, and typing a letter moves to the first option
+  starting with it.
+- **Help and errors:** the helper text describes the select's button (`aria-describedby`).
+
+<SeeMore href="/docs/forest-form/fields/FormSelect" />

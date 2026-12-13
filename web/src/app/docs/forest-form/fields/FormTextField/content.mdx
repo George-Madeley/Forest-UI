@@ -1,0 +1,69 @@
+import MuiEnhancedChip from "~/components/MuiEnhancedChip";
+import SeeMore from "~/components/SeeMore";
+
+import DisableLabelExample from "./_examples/FormTextField-disableLabel?example";
+import UsageExample from "./_examples/FormTextField-usage?example";
+
+# Form Text Field
+
+<MuiEnhancedChip
+  componentName="FormTextField"
+  overridePath="/components/FormTextField/formTextFieldOverrides"
+  packageName="@forest/form"
+/>
+
+`FormTextField` is MUI's `TextField` bound to a react-hook-form field, in an `InfoLabel` with a helper text under it. It
+takes the props of [Controller](/docs/forest-form/controller), and every `TextField` prop except those the field sets:
+`id`, `label`, `error`, `helperText`, `color` and `inputRef`.
+
+## API
+
+### Usage
+
+<UsageExample />
+
+The field fills its column beside the label: `fullWidth` defaults to `true`. `onChange` and `onBlur` are called after
+react-hook-form's. The helper text is indented to line up with the text of an
+outlined or filled field. The description above takes `labelAlign="start"`, so its label stays at the top as it grows.
+
+### Label
+
+With `disableLabel`, the field shows `label` itself, as a `TextField`'s floating label, instead of in an `InfoLabel`:
+
+<DisableLabelExample />
+
+### Without react-hook-form
+
+With `disableController`, pass `value` and `onChange` as to a `TextField`, and `severity` and `helperText` for its
+state. See [Controller](/docs/forest-form/controller).
+
+### Compared with MUI's TextField
+
+See MUI's [TextField guide](https://mui.com/material-ui/react-text-field/) and
+[API](https://mui.com/material-ui/api/text-field/) for the props `FormTextField` passes on. The differences:
+
+- `label` is shown in the `InfoLabel` beside the field, not as a floating label, unless `disableLabel` is set.
+- `helperText` is shown by the field's `FormHelperText`, under the field, not by the `TextField`; an error's message
+  replaces it.
+- `severity` replaces `color` and `error`: an error makes it `error`, and the `TextField` takes its colour.
+- `id`, `name`, `value`, `inputRef`, `onChange` and `onBlur` come from react-hook-form; `onChange` and `onBlur` are
+  still called after its own.
+- `fullWidth` defaults to `true`.
+- `info` is required, and `labelAlign` is added.
+- `slotProps` takes the field's `infoLabel`, `label` and `helperText` slots beside the `TextField`'s own.
+
+### Classes
+
+| Class                      | Applied to        |
+| -------------------------- | ----------------- |
+| `ForestFormTextField-root` | The field's root. |
+
+The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+
+## Accessibility
+
+- **Label:** the `InfoLabel`'s `<label>` names the input; with `disableLabel`, the `TextField`'s own label does.
+- **Help and errors:** the helper text describes the input (`aria-describedby`), and an error sets `aria-invalid`.
+- **Focus:** submitting an invalid form with `handleSubmit` focuses the first field with an error.
+
+<SeeMore href="/docs/forest-form/fields/FormTextField" />

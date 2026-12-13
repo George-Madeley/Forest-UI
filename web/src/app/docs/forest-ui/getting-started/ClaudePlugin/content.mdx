@@ -1,7 +1,7 @@
 # Claude Plugin
 
-Forest UI ships a Claude Code plugin, `forest-ui`, that teaches Claude to use Forest UI and Forest GeoMap in your
-app. It reads the docs of the exact version your project has, sets the libraries up, upgrades them, and stops Claude
+Forest UI ships a Claude Code plugin, `forest-ui`, that teaches Claude to use Forest UI, Forest GeoMap and Forest
+Form in your app. It reads the docs of the exact version your project has, sets the libraries up, upgrades them, and stops Claude
 from editing the libraries' own files. It comes with the libraries: in the forest-ui submodule as
 `packages/forest-ui-claude`, or as the `@forest/ui-claude` npm package.
 
@@ -47,7 +47,7 @@ Then, in Claude Code, run `/forest-ui:setup` to set up a project that doesn't us
 
 ## Skills
 
-- `forest-ui` and `forest-geomap`: Claude uses these on its own whenever it writes code with the libraries. They hold the
+- `forest-ui`, `forest-geomap` and `forest-form`: Claude uses these on its own whenever it writes code with the libraries. They hold the
   rules of each library, and point Claude at the generated guides and API reference.
 - `/forest-ui:init`: generates the docs from the submodule. Run it again after moving the submodule, unless
   `/forest-ui:upgrade` did. The npm package doesn't need it.
