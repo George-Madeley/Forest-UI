@@ -121,6 +121,7 @@ export default defineConfig([
   },
   {
     files: [
+      "packages/forest-form/src/**/*.{ts,tsx}",
       "packages/forest-geomap/src/**/*.{ts,tsx}",
       "packages/forest-ui/src/**/*.{ts,tsx}",
       "packages/*/tests/**/*.{ts,tsx}",
@@ -160,6 +161,7 @@ export default defineConfig([
     // The prototype helpers the removed @forest/ui/overrides installed: point to
     // their plain-function replacements.
     files: [
+      "packages/forest-form/src/**/*.{ts,tsx}",
       "packages/forest-geomap/src/**/*.{ts,tsx}",
       "packages/forest-ui/src/**/*.{ts,tsx}",
       "packages/*/tests/**/*.{ts,tsx}",

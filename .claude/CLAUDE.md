@@ -16,7 +16,7 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`). A dependency more than one wor
   (`--profile node16`, on `package.tgz`) and size-limit (`.size-limit.json`)
 - `yarn workspace @forest/ui build`: `tsc -b` typecheck + Vite library build to `packages/forest-ui/dist`
 - `yarn workspace @forest/ui dev`: Vite watch build
-- `yarn workspace @forest/geomap build` / `dev`: the same for the GeoMap library
+- `yarn workspace @forest/geomap build` / `dev`: the same for the GeoMap library; likewise `@forest/form`
 - `yarn workspace @forest/config build` / `test`: compile the config presets with `tsc`, and test them
 - `yarn workspace web dev`: docs site on port 4000
 - `yarn workspace web build` / `start` / `typecheck` / `lint:knip`
@@ -24,7 +24,7 @@ Yarn 4 workspaces (`web`, `packages/*`, `tests`). A dependency more than one wor
 - `yarn typecheck`: typecheck every workspace that has a `typecheck` script; the libraries' also check the
   hand-written `src/**/*.d.ts` (`scripts/check-declarations.ts`), which `skipLibCheck` would hide
 - `yarn test`: unit and integration tests of every library (CI runs it with coverage); `yarn workspace @forest/ui test`
-  / `test:watch` / `test:coverage` for one, likewise `@forest/geomap`
+  / `test:watch` / `test:coverage` for one, likewise `@forest/geomap` and `@forest/form`
 
 The root `tests/` workspace is a manual playground app, not a test suite.
 
@@ -56,6 +56,11 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
+- `packages/forest-form` (`@forest/form`): react-hook-form fields on `@forest/ui` (issue #103). Same layout and build as
+  `@forest/geomap`; `react-hook-form` is a required peer. Every `Form*` field is built on `FormFieldController`
+  (`components/Controller`): a `Controller` (binding, `FormField` layout: `InfoLabel`, `<label>`, `FormHelperText`) or,
+  with `disableController`, a `FormField` fed from props. `severity` (`error`/`warning`/`info`/`success`) colours the
+  field; an RHF error forces `error`.
 - `packages/forest-config` (`@forest/config`): presets for consumers' configs (`eslint`, `prettier`, `knip`, `tsconfig/*`,
   `vite`, `vitest`), each documented on the docs site with the reason for its options. Built with `tsc` to `dist/`,
   ESM only; the presets' tools are optional peers. Submodule consumers have no build and import `src/` by path.
@@ -77,7 +82,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     the file they test; shared helpers are in `tests/utils/`.
   - `scripts/sync-versions.ts` keeps `.claude-plugin/plugin.json`'s version in step with the packages.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
-  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`, `forest-config`. A switcher in the title moves between them (`~/constants/links.tsx`).
+  - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`, `forest-form`, `forest-config`. A switcher in the title moves between them (`~/constants/links.tsx`).
   - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, `content.mdx`,
     `_examples/`, and an `illustration.tsx` for the contents cards, drawn with `~/components/Illustration`'s frame and
     `ink` palette (theme variables only). Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
@@ -87,22 +92,22 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     be block-level (on its own lines), and every component used needs a mapping there; it fails on any other.
     `web/mdx-components.tsx` styles the markdown and provides, without an import, `Alert` (with a `title` prop) and
     `SiteOnly`, for content with no markdown equivalent (e.g. interactive demos), which the guides leave out.
-  - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui` and `@forest/geomap`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
+  - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui`, `@forest/geomap` and `@forest/form`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
   - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
   - `import X from "./_examples/Name?example"` gives a component that renders the example in a `CodePreview` with its
     source (`web/loaders/exampleLoader.ts`); use `<X />` on its own line. `?raw` imports give just the source.
 - `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
-- The root `tsconfig.json` maps `@forest/ui` and `@forest/geomap` to their `src` folders.
+- The root `tsconfig.json` maps `@forest/ui`, `@forest/geomap` and `@forest/form` to their `src` folders.
 
 ## Testing
 
 Vitest with React Testing Library and jsdom, configured per library in `packages/<library>/vitest.config.ts`. Coverage
 thresholds there fail `test:coverage` and the CI run when coverage drops; raise them as coverage grows. The rules
-below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for GeoMap.
+below apply to every library; paths say `forest-ui`, read `forest-geomap` or `forest-form` for the others.
 
 - Unit tests sit next to the file they test: `Foo.test.ts(x)`. A tested script lives in its own folder with an
   `index.ts`, the script and its tests, like components do; also export it from the category `index.ts`.
-- Every category of both libraries (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`, and
+- Every category of every library (`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `utils`, and
   `testing` in `@forest/ui`) has a
   `./<category>/*` export to `*/index`, so a deep import such as `@forest/ui/utils/coordinates` survives the move into a
   folder, and every script is already in its own folder. `*` can span folders: the `AppProvider` adapters each have a
@@ -122,13 +127,15 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 - Shared helpers live in `packages/forest-ui/tests/utils/`, outside `src`, because every file in `src` is a build entry.
   `setup.ts` loads jest-dom and stubs `matchMedia` and `ResizeObserver`; `render.tsx` wraps
   `renderWithProviders` (MUI theme and a stub router) and `createTestRouter` from `src/testing/`, the published
-  helpers for consumers' tests, which need the optional `@testing-library/react` peer and stay out of the barrel. `axe.ts` (in both libraries) has
+  helpers for consumers' tests, which need the optional `@testing-library/react` peer and stay out of the barrel. `axe.ts` (in every library) has
   `expectNoA11yViolations`, which runs axe (`vitest-axe`) over the whole body, portals included, without the rules
   jsdom can't evaluate (`color-contrast`) or an isolated render can't meet (landmarks, page heading).
 - GeoMap's `setup.ts` also loads `fake-indexeddb` for the offline tile store, and stubs `createSVGRect` so Leaflet draws
   shapes with SVG (jsdom can't draw on a canvas). Its `render.tsx` has `renderWithProviders` (theme only) and
   `renderMap`, which renders inside a `GeoMap` and returns `geoMap()` to read the map state. Mock `fetch` and
   `protomaps-leaflet` in the tests that need them.
+- Form's `tests/utils/form.tsx` has `renderForm(fields, useFormOptions, renderOptions)`, which renders fields in a
+  react-hook-form form and returns `form()` for its methods (`trigger`, `getValues`, `setFocus`).
 - Import `describe`/`it`/`expect` from `vitest`; there are no globals. `tsconfig.app.json` includes the tests, so the
   build typechecks them, and the JSDoc lint rules apply to them too.
 - Every workspace must resolve the same React. Two copies (e.g. one workspace pinning another version) make every test
@@ -138,13 +145,14 @@ below apply to both libraries; paths say `forest-ui`, read `forest-geomap` for G
 ## Conventions
 
 - Document every change to `packages/*` in two places: inline (TSDoc) and on the docs site in `web`.
-- Add or update tests for every behaviour change to `packages/forest-ui` or `packages/forest-geomap` (see Testing). The
+- Add or update tests for every behaviour change to `packages/forest-ui`, `packages/forest-geomap` or `packages/forest-form`
+  (see Testing). The
   `new-component` skill scaffolds a component's tests in either library.
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `ignore`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
-- Commit scopes: `forest-ui`, `forest-geomap`, `forest-config`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
+- Commit scopes: `forest-ui`, `forest-geomap`, `forest-form`, `forest-config`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Mark changes that break consumers of a published package with a `BREAKING CHANGE:` footer (or `!` after the type/scope, e.g. `feat(forest-ui)!:`); semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor) and `ignore`, which makes no release and is left out of the changelog.
 - semantic-release handles versioning and the changelog. Don't bump versions by hand. Before its release commit and
-  tag, it publishes `@forest/ui`, `@forest/geomap`, `@forest/config` and `@forest/ui-claude` (every non-private workspace) to
+  tag, it publishes `@forest/ui`, `@forest/geomap`, `@forest/form`, `@forest/config` and `@forest/ui-claude` (every non-private workspace) to
   the npm registry (`https://registry.npmjs.org/`, set in each `publishConfig` and in `.yarnrc.yml`),
   with the token from the `NPM_TOKEN` secret; `develop` releases go out under the `develop` tag.
   It only publishes when `PUBLISH` is `true` (the CI workflow's `publish` input, off by default); unset or anything else

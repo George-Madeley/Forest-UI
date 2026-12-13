@@ -14,6 +14,7 @@ COPY .yarnrc.yml* ./
 COPY package.json yarn.lock ./
 
 # Copy all workspace package.json files
+COPY packages/forest-form/package.json ./packages/forest-form/
 COPY packages/forest-geomap/package.json ./packages/forest-geomap/
 COPY packages/forest-ui/package.json ./packages/forest-ui/
 COPY packages/forest-ui-claude/package.json ./packages/forest-ui-claude/
@@ -48,7 +49,8 @@ ENV APP_VERSION=$APP_VERSION
 # them; otherwise any dist in the context is rebuilt, so it can't be stale.
 ARG PREBUILT=false
 RUN if [ "$PREBUILT" != "true" ]; then \
-      yarn workspace @forest/ui build && yarn workspace @forest/geomap build; \
+      yarn workspace @forest/ui build && yarn workspace @forest/geomap build && \
+        yarn workspace @forest/form build; \
     fi
 RUN yarn workspace web build
 

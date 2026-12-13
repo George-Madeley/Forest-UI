@@ -1,0 +1,40 @@
+{
+  "include": ["src", "tests"],
+  "exclude": [
+    "dist",
+    "scripts",
+    "tests/accessibility.test.ts",
+    "tests/deepImports.test.ts",
+    "tests/themeAugmentation.test.ts"
+  ],
+  "compilerOptions": {
+    "target": "ES2023",
+    "useDefineForClassFields": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "incremental": false,
+
+    /* Type generation */
+    "declaration": true,
+    "declarationMap": false,
+    "emitDeclarationOnly": false,
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": true,
+    "noErrorTruncation": false
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "@forest/form",
+    "path": "dist/esm/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "react",
+      "react-dom",
+      "react-hook-form"
+    ],
+    "limit": "3 kB"
+  },
+  {
+    "name": "components/Controller",
+    "path": "dist/esm/components/Controller/index.mjs",
+    "import": "*",
+    "ignore": [
+      "@forest/ui",
+      "@emotion/react",
+      "@emotion/styled",
+      "@mui/icons-material",
+      "@mui/material",
+      "react",
+      "react-dom",
+      "react-hook-form"
+    ],
+    "limit": "2 kB"
+  }
+]

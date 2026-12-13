@@ -24,6 +24,7 @@ Branch off `release`, and make sure the PR title and commits follow [Conventiona
 - [ ] forest-ui
 - [ ] forest-geomap
 - [ ] forest-config
+- [ ] forest-form
 
 ## Changes made
 

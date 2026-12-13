@@ -1,6 +1,6 @@
 # Contributing
 
-This guide is for developers working on this repository: the `@forest/ui` and `@forest/geomap` libraries,
+This guide is for developers working on this repository: the `@forest/ui`, `@forest/geomap` and `@forest/form` libraries,
 the `forest-ui` Claude Code plugin and the docs site. It is also shown on the docs site.
 
 ## Getting started
@@ -25,6 +25,7 @@ Create your branch off `release`, and open your pull request against `release`.
 | --------------------------- | ------------------------------------------------------------------------------- |
 | `packages/forest-ui`        | `@forest/ui`, the React and MUI component library                               |
 | `packages/forest-geomap`    | `@forest/geomap`, the Leaflet map library built on `@forest/ui`                 |
+| `packages/forest-form`      | `@forest/form`, react-hook-form fields built on `@forest/ui`                    |
 | `packages/forest-config`    | `@forest/config`, shared config presets for apps                                |
 | `packages/forest-ui-claude` | `@forest/ui-claude`, the Claude Code plugin for apps that use the libraries     |
 | `web`                       | The Next.js docs site                                                           |
@@ -36,6 +37,7 @@ Create your branch off `release`, and open your pull request against `release`.
 yarn workspace @forest/ui dev        # rebuild @forest/ui on change
 yarn workspace @forest/ui build      # typecheck and build @forest/ui
 yarn workspace @forest/geomap build  # the same for @forest/geomap
+yarn workspace @forest/form build    # and for @forest/form
 yarn workspace web dev            # docs site on http://localhost:4000
 yarn workspace tests dev          # playground on http://localhost:5173
 yarn typecheck                    # typecheck every workspace, and the libraries' hand-written .d.ts
@@ -132,7 +134,7 @@ Document every change to `packages/*` in two places: in TSDoc, and on the docs s
 
 ## Testing
 
-`@forest/ui` and `@forest/geomap` are tested with [Vitest](https://vitest.dev) and
+`@forest/ui`, `@forest/geomap` and `@forest/form` are tested with [Vitest](https://vitest.dev) and
 [React Testing Library](https://testing-library.com/docs/react-testing-library/intro). CI runs every library's
 tests with coverage before the build. A failing test, or coverage below the thresholds in a library's
 `vitest.config.ts`, stops the pipeline.
@@ -144,7 +146,7 @@ yarn workspace @forest/ui test:watch      # re-run on change
 yarn workspace @forest/ui test:coverage   # coverage report in packages/forest-ui/coverage
 ```
 
-The same scripts exist for `@forest/geomap`.
+The same scripts exist for `@forest/geomap` and `@forest/form`.
 
 - **Unit tests** sit next to the file they test, as `Name.test.ts(x)`.
 - **Integration tests** live in the library's `tests/` folder (e.g. `packages/forest-ui/tests/`) and import only from
@@ -152,7 +154,8 @@ The same scripts exist for `@forest/geomap`.
 - **Helpers** live in the library's `tests/utils/`, outside `src`, because every file in `src` is a build entry. The
   exception is `@forest/ui`'s `src/testing/`, helpers published for apps' tests, which `tests/utils/render.tsx` wraps. Use
   `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In
-  `@forest/geomap`, `renderMap` renders inside a `GeoMap`.
+  `@forest/geomap`, `renderMap` renders inside a `GeoMap`; in `@forest/form`, `renderForm` renders fields in a
+  react-hook-form form.
 - **Accessibility**: every component's test calls `expectNoA11yViolations` for each state that renders different
   markup (open, disabled, error). Fix a violation in the component, not by excluding the rule.
 - Import `describe`, `it` and `expect` from `vitest`; there are no globals.
@@ -165,7 +168,7 @@ tests.
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary), checked by commitlint
 (`commitlint.config.ts`) when you commit.
 
-- **Scopes**: `forest-ui`, `forest-geomap`, `forest-config`, `forest-ui-claude` or `web`, for the package the change
+- **Scopes**: `forest-ui`, `forest-geomap`, `forest-form`, `forest-config`, `forest-ui-claude` or `web`, for the package the change
   is mainly about. Leave the scope out for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved
   for semantic-release.
 - **Types**: `feat` makes a minor release and `ignore` makes none and is left out of the changelog. Every other type
@@ -193,7 +196,7 @@ packages, so build the libraries and run `yarn bundle` first.
 
 semantic-release versions the packages and writes `CHANGELOG.md` from the commits, so never bump a version or edit
 the changelog by hand. With the CI workflow's `publish` input set, it publishes `@forest/ui`, `@forest/geomap`,
-`@forest/config` and `@forest/ui-claude` to the npm registry. Keep a new workspace that mustn't be published `private`.
+`@forest/form`, `@forest/config` and `@forest/ui-claude` to the npm registry. Keep a new workspace that mustn't be published `private`.
 
 The docs site is deployed from the release tag, which already holds that release's changelog, so the site's changelog
 page always matches the deployed version.

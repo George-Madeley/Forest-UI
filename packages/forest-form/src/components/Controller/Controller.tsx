@@ -1,0 +1,334 @@
+"use client";
+
+import type { ExplicitOmit } from "@forest/ui/types/utility";
+import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
+import { ComponentType, PropsWithChildren, ReactNode, Ref } from "react";
+import {
+  ControllerFieldState,
+  ControllerRenderProps,
+  FieldPath,
+  FieldValues,
+  useController,
+  UseControllerProps,
+  UseFormStateReturn,
+} from "react-hook-form";
+
+import FormField, {
+  FieldIds,
+  FormFieldClasses,
+  FormFieldLayoutProps,
+  FormFieldProps,
+  getFieldIds,
+  hasHelperText,
+} from "../FormField";
+import { FieldSeverity } from "../FormHelperText";
+import controllerClasses, { controllerName } from "./controllerClasses";
+
+/**
+ * What a field's `render` gets: the react-hook-form binding, and what the
+ * field shows.
+ */
+export interface FieldRenderArgs<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+> {
+  /** The field's value and handlers, to spread onto the input. */
+  field: ControllerRenderProps<TFieldValues, TName>;
+  /** The field's error, and whether it is dirty or touched. */
+  fieldState: ControllerFieldState;
+  /** The form's state. */
+  formState: UseFormStateReturn<TFieldValues>;
+  /** The ids of the field's input, label and helper text. */
+  ids: FieldIds;
+  /**
+   * The input's `aria-describedby`: the helper text's id while there is
+   * one.
+   */
+  describedBy?: string;
+  /** The field's severity: `error` while it has an error. */
+  severity?: FieldSeverity;
+  /** Whether the field has an error, for the input's `error` prop. */
+  error: boolean;
+  /** Whether the field is disabled. */
+  disabled: boolean;
+  /** The message under the field: its error's, else `helperText`. */
+  helperText?: ReactNode;
+}
+
+/**
+ * Props every `Form*` field shares with `Controller`: the react-hook-form
+ * binding, the field's id, and its layout.
+ */
+export interface FormControllerProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>
+  extends
+    UseControllerProps<TFieldValues, TName, TTransformedValues>,
+    FormFieldLayoutProps {
+  /**
+   * The field's id, on its root, for deep links such as `#mode`. Its input,
+   * label and helper text get ids derived from it.
+   * @default `name` with each `.` replaced by `_`, e.g. `wifi_ssid`
+   */
+  id?: string;
+  /**
+   * Classes added to the `FormField`'s slots.
+   */
+  classes?: Partial<FormFieldClasses>;
+  /**
+   * Class added to the root.
+   */
+  className?: string;
+  /**
+   * System prop for styling the root element.
+   */
+  sx?: SxProps<Theme>;
+  /**
+   * Ref to the root element.
+   */
+  ref?: Ref<HTMLDivElement>;
+  /**
+   * Components used for the field's parts.
+   */
+  slots?: {
+    /**
+     * The root, a `FormField` or a styled one. The `Form*` fields pass
+     * their own, so their theme's `styleOverrides` apply.
+     */
+    root?: ComponentType<PropsWithChildren<FormFieldProps>>;
+  };
+}
+
+/**
+ * Controller props.
+ */
+export interface ControllerProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+> extends FormControllerProps<TFieldValues, TName, TTransformedValues> {
+  /**
+   * Renders the field's input, given its binding, ids and state.
+   */
+  render: (args: FieldRenderArgs<TFieldValues, TName>) => ReactNode;
+  /**
+   * Indents the helper text to line up with an outlined or filled field's
+   * text.
+   * @default false
+   */
+  containedHelperText?: boolean;
+}
+
+/**
+ * Themed root element of the `Controller` component.
+ */
+const ControllerRoot = styled(FormField, {
+  name: controllerName,
+  slot: "root",
+})({});
+
+/**
+ * The default id of a field.
+ *
+ * @param name - The field's path, e.g. `wifi.ssid`.
+ * @returns The path with each `.` replaced by `_`, e.g. `wifi_ssid`.
+ */
+export const fieldId = (name: string) => name.replaceAll(".", "_");
+
+/**
+ * react-hook-form's `Controller`, with the field's layout: it binds the
+ * field, wraps it in an `InfoLabel` and a helper text, and passes its id,
+ * error, severity and disabled state down once. An error replaces
+ * `helperText` with its message and makes the severity `error`.
+ *
+ * @example
+ * ```tsx
+ * <Controller
+ *   control={control}
+ *   label="PIN"
+ *   name="pin"
+ *   render={({ field, ids }) => <OtpField {...field} id={ids.inputId} />}
+ * />
+ * ```
+ */
+function Controller<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>(inProps: ControllerProps<TFieldValues, TName, TTransformedValues>) {
+  /** Props merged with theme default props for `controllerName`. */
+  const themedProps = useThemeProps({ props: inProps, name: controllerName });
+  /** The binding props, and the layout props for the `FormField`. */
+  const {
+    control,
+    defaultValue,
+    disabled: disabledProp,
+    exact,
+    helperText: helperTextProp,
+    id = fieldId(themedProps.name),
+    name,
+    render,
+    rules,
+    severity: severityProp,
+    shouldUnregister,
+    slots,
+    ...layoutProps
+  } = themedProps;
+  /** The root component. */
+  const Root = slots?.root ?? ControllerRoot;
+  /** The field's binding and state. */
+  const { field, fieldState, formState } = useController({
+    control,
+    defaultValue,
+    disabled: disabledProp,
+    exact,
+    name,
+    rules,
+    shouldUnregister,
+  });
+  /** Whether the field has an error. */
+  const error = fieldState.invalid;
+  /** The field's severity. */
+  const severity = error ? "error" : severityProp;
+  /** The message under the field. */
+  const helperText = fieldState.error?.message || helperTextProp;
+  /** Whether the field is disabled. */
+  const disabled = field.disabled ?? false;
+  /** The ids of the field's parts. */
+  const ids = getFieldIds(id);
+
+  return (
+    <Root
+      {...layoutProps}
+      className={[controllerClasses.root, layoutProps.className]
+        .filter(Boolean)
+        .join(" ")}
+      disabled={disabled}
+      helperText={helperText}
+      id={id}
+      severity={severity}
+    >
+      {render({
+        field,
+        fieldState,
+        formState,
+        ids,
+        describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
+        severity,
+        error,
+        disabled,
+        helperText,
+      })}
+    </Root>
+  );
+}
+
+/**
+ * What a `FormFieldController`'s `render` gets: a `Controller`'s arguments,
+ * without the react-hook-form binding under `disableController`.
+ */
+export interface FieldBindingArgs<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+> extends ExplicitOmit<
+  FieldRenderArgs<TFieldValues, TName>,
+  "field" | "fieldState" | "formState"
+> {
+  /** The binding, unless `disableController` is set. */
+  field?: ControllerRenderProps<TFieldValues, TName>;
+}
+
+/**
+ * FormFieldController props.
+ */
+export interface FormFieldControllerProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+> extends FormControllerProps<TFieldValues, TName, TTransformedValues> {
+  /**
+   * Leaves react-hook-form out: the field keeps its layout, and takes its
+   * value, `severity` and `helperText` from its props.
+   * @default false
+   */
+  disableController?: boolean;
+  /**
+   * Renders the field's input.
+   */
+  render: (args: FieldBindingArgs<TFieldValues, TName>) => ReactNode;
+  /**
+   * Indents the helper text to line up with an outlined or filled field's
+   * text.
+   * @default false
+   */
+  containedHelperText?: boolean;
+}
+
+/**
+ * Renders a field through `Controller`, or, with `disableController`, in a
+ * `FormField` that takes its state from props. Every `Form*` field is built
+ * on it; use it to make your own.
+ */
+export function FormFieldController<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>(props: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
+  if (!props.disableController) {
+    return <Controller {...props} />;
+  }
+  /** The layout props; the binding props go unused. */
+  const {
+    classes,
+    className,
+    containedHelperText,
+    disabled = false,
+    disableLabel,
+    helperText,
+    id = fieldId(props.name),
+    info,
+    label,
+    labelAlign,
+    ref,
+    render,
+    severity,
+    slotProps,
+    slots,
+    sx,
+  } = props;
+  /** The root component. */
+  const Root = slots?.root ?? FormField;
+  /** The ids of the field's parts. */
+  const ids = getFieldIds(id);
+  return (
+    <Root
+      className={className}
+      classes={classes}
+      containedHelperText={containedHelperText}
+      disableLabel={disableLabel}
+      disabled={disabled}
+      helperText={helperText}
+      id={id}
+      info={info}
+      label={label}
+      labelAlign={labelAlign}
+      ref={ref}
+      severity={severity}
+      slotProps={slotProps}
+      sx={sx}
+    >
+      {render({
+        ids,
+        describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
+        severity,
+        error: severity === "error",
+        disabled,
+        helperText,
+      })}
+    </Root>
+  );
+}
+
+export default Controller;

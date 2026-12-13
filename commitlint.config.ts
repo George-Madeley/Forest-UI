@@ -30,6 +30,7 @@ const configuration: UserConfig = {
       // `release` is the scope of semantic-release's own version commits.
       [
         "forest-config",
+        "forest-form",
         "forest-geomap",
         "forest-ui",
         "forest-ui-claude",

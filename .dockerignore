@@ -6,6 +6,7 @@
 # Libraries built by the CI's Build stage, used with PREBUILT=true
 !packages/forest-ui/dist
 !packages/forest-geomap/dist
+!packages/forest-form/dist
 **/build
 # Left by the CI's Bundle stage
 **/package.tgz

@@ -1,0 +1,124 @@
+{
+  "author": "George Madeley",
+  "bugs": {
+    "url": "https://github.com/George-Madeley/Forest-UI/issues"
+  },
+  "description": "Forest Form: react-hook-form fields for @forest/ui, with labels, helper text and severity wired in once.",
+  "devDependencies": {
+    "@forest/ui": "workspace:^2.1.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^25.1.0",
+    "@types/react": "^19.2.10",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.88.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.10",
+    "vitest": "^5.1.2",
+    "vitest-axe": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    },
+    "./*": {
+      "import": {
+        "types": "./dist/esm/*.d.mts",
+        "default": "./dist/esm/*.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/*.d.cts",
+        "default": "./dist/cjs/*.cjs"
+      }
+    },
+    "./components/*": {
+      "import": {
+        "types": "./dist/esm/components/*/index.d.mts",
+        "default": "./dist/esm/components/*/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/components/*/index.d.cts",
+        "default": "./dist/cjs/components/*/index.cjs"
+      }
+    },
+    "./components/*Overrides": {
+      "import": {
+        "types": "./dist/esm/components/*Overrides.d.mts"
+      },
+      "require": {
+        "types": "./dist/cjs/components/*Overrides.d.cts"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx"
+  ],
+  "homepage": "https://github.com/George-Madeley/Forest-UI",
+  "keywords": [
+    "react",
+    "react-component",
+    "forest",
+    "form",
+    "react-hook-form",
+    "mui"
+  ],
+  "license": "ISC",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "name": "@forest/form",
+  "peerDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@forest/ui": "workspace:^2.1.0",
+    "@mui/icons-material": "^9.4.0",
+    "@mui/material": "^9.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.55.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/George-Madeley/Forest-UI.git",
+    "directory": "packages/forest-form"
+  },
+  "scripts": {
+    "build": "tsc -b --noEmit && vite build",
+    "clean": "rm -rf dist",
+    "dev": "vite build --watch",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit && node ../../scripts/check-declarations.ts",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "bundle": "yarn pack -o package.tgz",
+    "lint:package": "publint --strict && attw package.tgz --profile node16 && size-limit",
+    "lint:knip": "knip --directory ../.. --workspace packages/forest-form --dependencies"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "2.1.0"
+}
