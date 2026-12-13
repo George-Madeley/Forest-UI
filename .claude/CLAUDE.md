@@ -60,7 +60,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   `@forest/geomap`; `react-hook-form` is a required peer. Every `Form*` field is built on `FormFieldController`
   (`components/Controller`): a `Controller` (binding, `FormField` layout: `InfoLabel`, `<label>`, `FormHelperText`) or,
   with `disableController`, a `FormField` fed from props. `severity` (`error`/`warning`/`info`/`success`) colours the
-  field: an RHF error forces `error`, else `FormSeverityProvider`'s entry (`useFieldSeverity(name)`), else the prop.
+  field: an RHF error forces `error`, else the form's severity store, kept per `control` (`useFormSeverity`,
+  `useFieldSeverity(name, control)`; no provider), else the prop.
 - `packages/forest-config` (`@forest/config`): presets for consumers' configs (`eslint`, `prettier`, `knip`, `tsconfig/*`,
   `vite`, `vitest`), each documented on the docs site with the reason for its options. Built with `tsc` to `dist/`,
   ESM only; the presets' tools are optional peers. Submodule consumers have no build and import `src/` by path.
