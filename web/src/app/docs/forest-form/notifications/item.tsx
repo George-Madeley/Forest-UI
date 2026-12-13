@@ -9,7 +9,7 @@ export const formNotificationsNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-form/notifications",
   title: "Notifications",
   description:
-    "Lists a form's errors and warnings in notifications when a submit fails; clicking one goes to the field.",
+    "Shows a notification for each field with an error or warning when a submit fails; pressing one goes to the field.",
   icon: <NotificationsActiveIcon />,
   illustration: NotificationsIllustration,
 };
