@@ -30,9 +30,9 @@ See [ChipsField](/docs/forest-ui/fields/ChipsField) for the props `FormChipsFiel
   still called after its own, with the event and the entries.
 - The message for a typed entry that `validate` rejects stays inside the field, as it is about the text being typed;
   rules on the list, such as a minimum, go in `rules`.
-- `slotProps.textField` and `slotProps.chip` sit beside the field's `infoLabel`, `label` and `helperText`.
+- `slotProps.textField` and `slotProps.chip` sit beside the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
 - `fullWidth` defaults to `true`.
-- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `label` is shown in the `InfoLabel` unless `hideInfo` is set, and `helperText` by the field's `FormHelperText`.
 - `severity` colours the field; a react-hook-form error makes it `error`.
 - `info` is required, and `labelAlign` is added.
 

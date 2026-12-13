@@ -22,7 +22,7 @@ export default function App() {
     >
       <FormCheckbox
         control={control}
-        disableLabel
+        hideInfo
         info={null}
         label="I understand the device loses its settings"
         name="confirmed"

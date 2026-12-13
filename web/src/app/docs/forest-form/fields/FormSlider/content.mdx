@@ -25,11 +25,11 @@ import UsageExample from "./_examples/FormSlider-usage?example";
 See MUI's [Slider guide](https://mui.com/material-ui/react-slider/) and [API](https://mui.com/material-ui/api/slider/)
 for the props `FormSlider` passes on. The differences:
 
-- The label names the thumbs (`aria-labelledby`), and the helper text describes them. With `disableLabel`, the field
+- The label names the thumbs (`aria-labelledby`), and the helper text describes them. With `hideInfo`, the field
   shows `label` above the slider in a `FormLabel`.
 - `value`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called after its own.
 - `severity` colours the slider, replacing `color`.
-- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `label` is shown in the `InfoLabel` unless `hideInfo` is set, and `helperText` by the field's `FormHelperText`.
 - `severity` colours the field; a react-hook-form error makes it `error`.
 - `info` is required, and `labelAlign` is added.
 

@@ -1,7 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
-import DisableLabelExample from "./_examples/FormTextField-disableLabel?example";
+import HideInfoExample from "./_examples/FormTextField-hideInfo?example";
 import UsageExample from "./_examples/FormTextField-usage?example";
 
 # Form Text Field
@@ -28,9 +28,9 @@ outlined or filled field. The description above takes `labelAlign="start"`, so i
 
 ### Label
 
-With `disableLabel`, the field shows `label` itself, as a `TextField`'s floating label, instead of in an `InfoLabel`:
+With `hideInfo`, the field shows `label` itself, as a `TextField`'s floating label, instead of in an `InfoLabel`:
 
-<DisableLabelExample />
+<HideInfoExample />
 
 ### Without react-hook-form
 
@@ -42,7 +42,7 @@ state. See [Controller](/docs/forest-form/controller).
 See MUI's [TextField guide](https://mui.com/material-ui/react-text-field/) and
 [API](https://mui.com/material-ui/api/text-field/) for the props `FormTextField` passes on. The differences:
 
-- `label` is shown in the `InfoLabel` beside the field, not as a floating label, unless `disableLabel` is set.
+- `label` is shown in the `InfoLabel` beside the field, not as a floating label, unless `hideInfo` is set.
 - `helperText` is shown by the field's `FormHelperText`, under the field, not by the `TextField`; an error's message
   replaces it.
 - `severity` replaces `color` and `error`: an error makes it `error`, and the `TextField` takes its colour.
@@ -50,7 +50,7 @@ See MUI's [TextField guide](https://mui.com/material-ui/react-text-field/) and
   still called after its own.
 - `fullWidth` defaults to `true`.
 - `info` is required, and `labelAlign` is added.
-- `slotProps` takes the field's `infoLabel`, `label` and `helperText` slots beside the `TextField`'s own.
+- `slotProps` takes the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter` slots beside the `TextField`'s own.
 
 ### Classes
 
@@ -62,7 +62,7 @@ The root also has the [Controller](/docs/forest-form/controller) and `FormField`
 
 ## Accessibility
 
-- **Label:** the `InfoLabel`'s `<label>` names the input; with `disableLabel`, the `TextField`'s own label does.
+- **Label:** the `InfoLabel`'s `<label>` names the input; with `hideInfo`, the `TextField`'s own label does.
 - **Help and errors:** the helper text describes the input (`aria-describedby`), and an error sets `aria-invalid`.
 - **Focus:** submitting an invalid form with `handleSubmit` focuses the first field with an error.
 

@@ -32,10 +32,10 @@ See MUI's [Radio Group guide](https://mui.com/material-ui/react-radio-button/) a
 
 - `options` renders a `FormControlLabel` with a `Radio` for each option, instead of `children`.
 - `value` is the option's value, not its string: `onChange` gets the event and the value.
-- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `disableLabel`,
+- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `hideInfo`,
   the field shows `label` above the group in a `FormLabel`.
 - `slotProps.radio` and `slotProps.formControlLabel` go to every option.
-- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `label` is shown in the `InfoLabel` unless `hideInfo` is set, and `helperText` by the field's `FormHelperText`.
 - `severity` colours the field; a react-hook-form error makes it `error`.
 - `info` is required, and `labelAlign` is added.
 
@@ -51,7 +51,8 @@ The root also has the [Controller](/docs/forest-form/controller) and `FormField`
 
 - **Label:** the radios are a `radiogroup` named by the label; each radio is named by its option's label.
 - **Keyboard:** Tab moves into the group, and the arrow keys move between the radios.
-- **Help and errors:** the helper text, or the error's message, describes the group.
-- **Focus:** `handleSubmit` and `setFocus` focus the first radio.
+- **Help and errors:** the helper text, or the error's message, describes the group, and an error sets `aria-invalid`
+  on it.
+- **Focus:** `handleSubmit` and `setFocus` focus the chosen radio, else the first.
 
 <SeeMore href="/docs/forest-form/fields/FormRadioGroup" />

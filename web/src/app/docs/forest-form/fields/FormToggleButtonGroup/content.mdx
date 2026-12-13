@@ -32,11 +32,11 @@ differences:
 
 - `options` renders a `ToggleButton` for each option, instead of `children`.
 - `exclusive` defaults to `true`, and `disableDeselect` is added.
-- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `disableLabel`,
+- The `InfoLabel`'s label names the group (`aria-labelledby`), and the helper text describes it. With `hideInfo`,
   the field shows `label` above the group in a `FormLabel`.
 - `slotProps.toggleButton` goes to every button.
 - `severity` replaces `color` while it is set.
-- `label` is shown in the `InfoLabel` unless `disableLabel` is set, and `helperText` by the field's `FormHelperText`.
+- `label` is shown in the `InfoLabel` unless `hideInfo` is set, and `helperText` by the field's `FormHelperText`.
 - `severity` colours the field; a react-hook-form error makes it `error`.
 - `info` is required, and `labelAlign` is added.
 
@@ -54,6 +54,6 @@ The root also has the [Controller](/docs/forest-form/controller) and `FormField`
   `aria-pressed`.
 - **Keyboard:** Tab moves between the buttons, and Enter or Space presses one.
 - **Help and errors:** the helper text, or the error's message, describes the group.
-- **Focus:** `handleSubmit` and `setFocus` focus the first button.
+- **Focus:** `handleSubmit` and `setFocus` focus the first pressed button, else the first.
 
 <SeeMore href="/docs/forest-form/fields/FormToggleButtonGroup" />

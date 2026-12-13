@@ -59,7 +59,7 @@ Some Forest UI fields, such as `IpAddressField`, show a message of their own whe
 ### Info
 
 `info` is required, so no field is left without help by mistake. Pass `info={null}` for a field that needs no info
-button, e.g. with `disableLabel`, where there is no `InfoLabel`.
+button, e.g. with `hideInfo`, where there is no `InfoLabel`.
 
 MUI's theme can't make a prop required: its `defaultProps` are filled in at run time, after type checking, and module
 augmentation can add props to a component but can't make an optional one required. So the type requires `info`
@@ -176,7 +176,7 @@ To bind an input that has no `Form*` field, render it with `Controller`, or with
 ## Accessibility
 
 - **Label:** the `InfoLabel`'s label is a `<label>` for the input (`ids.inputId`), so clicking it focuses the input and
-  screen readers announce it as the input's name. With `disableLabel` there is no `<label>`: give the input its own.
+  screen readers announce it as the input's name. With `hideInfo` there is no `<label>`: give the input its own.
 - **Help and errors:** the helper text is linked to the input with `aria-describedby` (`describedBy`), and an error's
   message replaces it. It isn't a live region, so a new message isn't announced as it appears.
 - **Focus:** with `field.ref` on the input, submitting an invalid form focuses the first field with an error.

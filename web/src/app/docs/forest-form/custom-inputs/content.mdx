@@ -45,8 +45,8 @@ root:
 
 - **`role="group"`** (or `radiogroup`) and **`aria-labelledby={ids.labelId}`**, so the label names the group.
 - **`aria-describedby={describedBy}`**, so the helper text describes it.
-- **`ref={focusFirstInput(field.ref)}`**, so focusing the field focuses the group's first input, button, select or
-  textarea.
+- **`ref={focusFirstInput(field.ref)}`**, so focusing the field focuses the group's checked or pressed option, else
+  its first input, button, select or textarea.
 
 <GroupExample />
 
@@ -159,7 +159,7 @@ export default function FormColorField<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -177,6 +177,7 @@ export default function FormColorField<
     shouldUnregister,
     showDirty,
     slotProps,
+    strictFields,
     sx,
     value,
     ...inputProps
@@ -192,7 +193,7 @@ export default function FormColorField<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
+      hideInfo={hideInfo}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
@@ -238,6 +239,7 @@ export default function FormColorField<
       showDirty={showDirty}
       slotProps={slotProps}
       slots={{ root: FormColorFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );
@@ -283,7 +285,7 @@ declare module "@mui/material/styles" {
 
 ## Converting the value
 
-Every field built on an MUI input exports the function that renders it: `renderTextField`, `renderAutocomplete`,
+These fields built on an MUI input export the function that renders it: `renderTextField`, `renderAutocomplete`,
 `renderRadioGroup`, `renderCheckboxGroup`, `renderToggleButtonGroup`, `renderSlider` and
 `renderRating`. Each takes `render`'s arguments and the input's props, so a field of your own can reuse the input with
 its ids, colours and binding.

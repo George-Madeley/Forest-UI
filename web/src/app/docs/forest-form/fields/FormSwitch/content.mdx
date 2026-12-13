@@ -20,7 +20,7 @@ It takes the props of [Controller](/docs/forest-form/controller) and of `Switch`
 
 <UsageExample />
 
-`onChange` is called with the event and whether the switch is on, after react-hook-form's. With `disableLabel`, `label`
+`onChange` is called with the event and whether the switch is on, after react-hook-form's. With `hideInfo`, `label`
 sits beside the switch in a `FormControlLabel`; pass its props as `slotProps.formControlLabel`, e.g.
 `{ labelPlacement: "start" }`. With `disableController`, pass `checked` and `onChange`.
 
@@ -33,11 +33,11 @@ for the props `FormSwitch` passes on. The differences:
 
 - `checked`, `name`, the input's `ref`, `onChange` and `onBlur` come from react-hook-form; `onChange` is still called
   after its own, with the event and whether the switch is on.
-- `label` is shown in the `InfoLabel`, or with `disableLabel`, in a `FormControlLabel` beside the switch (props in
+- `label` is shown in the `InfoLabel`, or with `hideInfo`, in a `FormControlLabel` beside the switch (props in
   `slotProps.formControlLabel`).
 - `severity` replaces `color`; there is a helper text under the switch, which MUI's `Switch` doesn't have.
 - `info` is required, and `labelAlign` is added.
-- `slotProps` takes the field's `infoLabel`, `label` and `helperText` slots beside the `Switch`'s own.
+- `slotProps` takes the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter` slots beside the `Switch`'s own.
 
 ### Classes
 
@@ -47,8 +47,8 @@ for the props `FormSwitch` passes on. The differences:
 
 ## Accessibility
 
-- **Role:** the input has the `switch` role, named by the `<label>` or, with `disableLabel`, the `FormControlLabel`.
+- **Role:** the input has the `switch` role, named by the `<label>` or, with `hideInfo`, the `FormControlLabel`.
 - **Keyboard:** Space toggles it.
-- **Help and errors:** the helper text describes the input (`aria-describedby`).
+- **Help and errors:** the helper text describes the input (`aria-describedby`), and an error sets `aria-invalid`.
 
 <SeeMore href="/docs/forest-form/fields/FormSwitch" />

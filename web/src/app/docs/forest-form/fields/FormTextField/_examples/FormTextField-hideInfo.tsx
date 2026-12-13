@@ -14,8 +14,8 @@ export default function App() {
     <Stack spacing={2} sx={{ width: "100%", maxWidth: 400 }}>
       <FormTextField
         control={control}
-        disableLabel
         helperText="Name, serial number or IP address"
+        hideInfo
         info={null}
         label="Search devices"
         name="query"

@@ -26,9 +26,9 @@ export default function App() {
       />
       <FormSwitch
         control={control}
-        disableLabel
         disabled={!enabled}
         helperText="A separate network without access to your devices"
+        hideInfo
         info={null}
         label="Guest network"
         name="guest"

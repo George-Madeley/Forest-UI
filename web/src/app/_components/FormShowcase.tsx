@@ -125,7 +125,7 @@ function ValidationDemo() {
       />
       <FormCheckbox
         control={control}
-        disableLabel
+        hideInfo
         id="form-showcase-confirmed"
         info={null}
         label="Restart the radio to apply"

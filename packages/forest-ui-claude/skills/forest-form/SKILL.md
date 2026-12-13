@@ -33,7 +33,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `FormFieldController` (supports `disableController`) with a styled `FormField` as `slots.root`, `useThemeProps`,
   classes and overrides, as the docs' Custom Inputs guide shows.
 - `info` is required on every field and on `Controller`; pass `info={null}` only where there is no info to give, e.g.
-  with `disableLabel`.
+  with `hideInfo`.
 - Pass props to the field's parts through `slotProps`: `infoLabel` (`InfoLabel`, e.g. `variant`, `size`), `label`
   (the `<label>`) and `helperText` (`FormHelperText`). On a `Form*` field the same `slotProps` takes the MUI input's
   slots too, and on `FormSwitch`/`FormCheckbox` `formControlLabel`. `labelAlign="start"` tops the label for tall
@@ -57,7 +57,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   before the field's own `validate`) and `mapFieldValue` (convert the value for an input, e.g. with `renderSlider`).
   Each MUI field exports its `render*` function for reuse.
 - `disableController` uses a field without react-hook-form (pass `value`/`checked` and `onChange`);
-  `disableLabel` leaves out the `InfoLabel` and shows `label` on the input itself.
+  `hideInfo` leaves out the `InfoLabel` and shows `label` on the input itself.
 - A field's root id is its `name` with `.` replaced by `_`; give fields an `id` when two forms on a page share names.
 - Deep links: `#<id>` in the URL, on load or on `hashchange`, scrolls to the field, focuses its input and highlights
   it. Routers that navigate with `pushState` (e.g. Next's `Link`) fire no `hashchange`: call `revealField(id)`
