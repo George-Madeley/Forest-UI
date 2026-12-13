@@ -7,55 +7,70 @@ import UsageExample from "./_examples/Notifications-usage?example";
 When a submit fails, `useFormErrorNotifier` shows a notification for each field that needs the user's attention: its
 react-hook-form error, or another severity set with [`useFormSeverity`](/docs/forest-form/severity), such as a warning.
 Errors come first, then warnings, each in the order the fields are on the page, then as defined. Each names its field
-by the label in the form's [field definitions](#field-definitions); its arrow button reveals the field, as a
+by the label in the form's [field definitions](#field-definitions), and is an
+[action area](/docs/forest-ui/modules/noti#action-area): pressing it reveals the field, as a
 [deep link](/docs/forest-form/controller#deep-links) does: the page scrolls to it, focuses it and highlights it.
 
 ## Usage
 
-Define the form's fields with `defineFormFields`, and pass the function the hook returns to `handleSubmit` as
-`onInvalid`. It needs a `NotiProvider` from Forest UI, and the form's `control`, or its `FormProvider` when it's used
-inside one. Save the form below without filling it in:
+Pass the form's `control` and its `fields`, and the function the hook returns to `handleSubmit` as `onInvalid`. It
+needs a `NotiProvider` from Forest UI. Save the form below without filling it in:
 
 <UsageExample />
 
 ```tsx
-const deviceFields = defineFormFields<DeviceSettings>()({
-  hostname: { label: "Device name" },
-  ssid: { label: "SSID" },
+const notifyErrors = useFormErrorNotifier({
+  control,
+  fields: {
+    hostname: { label: "Device name" },
+    ssid: { label: "SSID" },
+  },
 });
 
-const notifyErrors = useFormErrorNotifier({ control, fields: deviceFields });
-
-<form onSubmit={handleSubmit(save, notifyErrors)}>…</form>;
+<form onSubmit={handleSubmit(save, notifyErrors)}>...</form>;
 ```
 
 - Each call replaces the notifications it showed before, and a successful submit closes them.
 - They follow the `NotiProvider`'s settings, e.g. hiding after its `autoHideDuration`, unless `notiOptions` says
-  otherwise.
+  otherwise. A notification with `renderAction` buttons stays until it's closed, unless `notiOptions` sets
+  `autoHideDuration`.
 - The first field's notification is added last, so it's furthest from the screen's edge. The `NotiProvider` shows at
   most `maxSnack` at once (3 by default) and closes the oldest to make room, so when more fields need attention, the
   last fields' close; raise `maxSnack`, or pass `notiOptions: { commit: true }` to keep them in the notification drawer.
 - Called with no errors, e.g. from a button, it reads the form's current ones.
-- The form's own errors, from `setError("root.server", …)`, show their message alone, with no button, as they belong to
-  no field.
+- The form's own errors, from `setError("root.server", ...)`, show their message alone and aren't pressable, as they
+  belong to no field.
 
 ## Field definitions
 
-`defineFormFields<Values>()` takes a definition for every field of the form: the `label` to notify it by, and the
-`route` of its page when the form spans pages. TypeScript flags a field left out, or one the form doesn't have, so
-notifications can name fields on pages the user hasn't opened. Define them outside the component.
+`fields` gives every field of the form the `label` to notify it by, and the `route` of its page when the form spans
+pages. TypeScript checks it against the values of `control`: it flags a field left out, or one the form doesn't have,
+so notifications can name fields on pages the user hasn't opened.
 
 - Name an array's items with `*`: `users.*.name` covers `users.0.name`, `users.1.name` and so on.
-- An array of primitives is one field, as a checkbox group holds. A field whose value is an object, such as a
-  coordinate, goes in the second type argument, so its parts aren't asked for: `defineFormFields<Values, "position">()`.
+- An array of primitives is one field, as a checkbox group holds. Name fields whose value is an object, such as a
+  coordinate, in `objectFields`, so `fields` defines them whole rather than their parts.
 - Leave `route` out for fields on the page the form is on.
+- Inside a `FormProvider` without `control`, pass the form's values as the type argument:
+  `useFormErrorNotifier<Settings>({ fields })`.
+
+To keep the definitions outside the component, e.g. to share them, type them with `FormFieldDefinitions`; its second type
+argument matches `objectFields`:
 
 ```tsx
-const settingsFields = defineFormFields<Settings>()({
+import type { FormFieldDefinitions } from "@forest/form/utils/formFields";
+
+const settingsFields: FormFieldDefinitions<Settings, "site.position"> = {
   "wifi.ssid": { label: "Network name", route: "/settings/wifi" },
-  "wifi.channel": { label: "Channel", route: "/settings/wifi" },
   "users.*.name": { label: "User name", route: "/settings/users" },
+  "site.position": { label: "Position", route: "/settings/site" },
   hostname: { label: "Device name", route: "/settings" },
+};
+
+useFormErrorNotifier({
+  control,
+  objectFields: ["site.position"],
+  fields: settingsFields,
 });
 ```
 
@@ -77,22 +92,21 @@ Labels other than text, e.g. a translated component, aren't compared.
 
 ## Forms across pages
 
-When one form spans pages, e.g. a settings form whose `useForm` lives in a layout, the arrow of a field on another page
-navigates to `route#id` through Forest UI's `RouterProvider` (else the browser), and the field reveals itself as it
-mounts.
+When one form spans pages, e.g. a settings form whose `useForm` lives in a layout, pressing the notification of a field
+on another page navigates to `route#id` through Forest UI's `RouterProvider` (else the browser), and the field reveals
+itself as it mounts.
 
 ## Custom notifications
 
-`renderMessage` renders each notification's message, and `renderAction` its action in place of the arrow button. Both
-get the field's `name`, `label`, `message` and `severity`, and `reveal`, which takes the user to it (`undefined` for the
-form's own errors):
+`renderMessage` renders each notification's message, which also names the action area, and `renderAction` adds buttons
+beside the dismiss button. Both get the field's `name`, `label`, `message` and `severity`, and `reveal`, which takes the
+user to it (`undefined` for the form's own errors):
 
 ```tsx
 useFormErrorNotifier({
   control,
-  fields: settingsFields,
-  renderAction: ({ reveal }) =>
-    reveal && <Button onClick={reveal}>Show</Button>,
+  fields,
+  renderMessage: ({ label, message }) => `${label} needs attention: ${message}`,
 });
 ```
 
@@ -105,14 +119,15 @@ notiOptions: (severity) =>
 
 ## Options
 
-| Option          | Default                      | What it does                                                   |
-| --------------- | ---------------------------- | -------------------------------------------------------------- |
-| `fields`        | (required)                   | The form's field definitions, from `defineFormFields`.         |
-| `control`       | the `FormProvider`'s         | The form, when the hook is used outside its `FormProvider`.    |
-| `severities`    | `["error", "warning"]`       | The severities to notify beside react-hook-form's errors.      |
-| `renderMessage` | the label, then the message  | The notification's message.                                    |
-| `renderAction`  | an arrow button to the field | The notification's action.                                     |
-| `notiOptions`   | the `NotiProvider`'s         | Options for every notification, or a function of the severity. |
+| Option          | Default                     | What it does                                                     |
+| --------------- | --------------------------- | ---------------------------------------------------------------- |
+| `fields`        | (required)                  | Every field's label and page, checked against the form's values. |
+| `objectFields`  | none                        | Fields whose value is an object, defined whole in `fields`.      |
+| `control`       | the `FormProvider`'s        | The form, when the hook is used outside its `FormProvider`.      |
+| `severities`    | `["error", "warning"]`      | The severities to notify beside react-hook-form's errors.        |
+| `renderMessage` | the label, then the message | The notification's message.                                      |
+| `renderAction`  | none                        | Buttons beside the dismiss button.                               |
+| `notiOptions`   | the `NotiProvider`'s        | Options for every notification, or a function of the severity.   |
 
 ## flattenFormErrors
 
@@ -131,10 +146,10 @@ A field array's own error (react-hook-form's `root`) takes the array's name.
 ## Accessibility
 
 - **Announced:** the notifications are Forest UI's, announced as they appear.
-- **Keyboard:** each notification's arrow is a button; Enter or Space reveals the field and moves focus to its input.
-- **Names:** the button reads "Go to" and the field's label.
+- **Keyboard:** each notification is a button; Enter or Space reveals the field and moves focus to its input.
+- **Names:** the button reads the notification's message, e.g. "SSID: Enter the network's name".
 - **Your responsibility:** keep notifications that need action on screen long enough to reach, e.g. errors with
-  `autoHideDuration: null`; keep labels short, as they name the buttons. The fields' own messages stay under them, so
+  `autoHideDuration: null`; keep labels and messages short, as they name the buttons. The fields' own messages stay under them, so
   the notifications aren't the only place they are shown.
 
 <SeeMore href="/docs/forest-form/notifications" />
