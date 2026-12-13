@@ -454,7 +454,7 @@ describe("DashboardLayout", () => {
     ).toBe("80px");
   });
 
-  it("uses sidebarMiniWidth and sidebarExpandedWidth over the drawer names", async () => {
+  it("passes sidebarMiniWidth and sidebarExpandedWidth to the dashboard", async () => {
     /**
      * Shows the widths from the dashboard context.
      *
@@ -472,7 +472,6 @@ describe("DashboardLayout", () => {
     setViewportWidth(1200);
     renderWithProviders(
       <DashboardLayout
-        drawerMiniWidth={91}
         navigation={navigation}
         sidebarExpandedWidth={300}
         sidebarMiniWidth={72}

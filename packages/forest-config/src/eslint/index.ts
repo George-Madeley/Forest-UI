@@ -3,7 +3,7 @@
  *
  * The ESLint flat config the apps share: recommended JavaScript, TypeScript
  * and React rules, sorted imports, and bans on MUI and forest-ui barrel imports
- * and the deprecated `@forest/ui/overrides` helpers.
+ * and the prototype helpers forest-ui 2 installed.
  */
 import js from "@eslint/js";
 import type { Linter } from "eslint";
@@ -78,7 +78,7 @@ export const defaultRestrictedImports: RestrictedImport[] = [
   },
 ];
 
-/** Bans on the prototype helpers of the deprecated `@forest/ui/overrides`. */
+/** Bans on the prototype helpers forest-ui 2 installed, removed in forest-ui 3. */
 const overridesBans = [
   ...["explicitEntries", "explicitKeys", "explicitValues"].map((property) => ({
     object: "Object",

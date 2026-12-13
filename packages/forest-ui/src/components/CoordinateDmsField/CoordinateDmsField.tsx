@@ -50,14 +50,6 @@ export interface CoordinateDmsFieldProps extends Omit<
     value: Dms
   ) => void;
   /**
-   * Has no effect; the field always renders separate degree, minute and
-   * second inputs.
-   *
-   * @deprecated Not implemented. It will be removed in the next major
-   * release.
-   */
-  split?: boolean;
-  /**
    * Spacing between split fields.
    */
   spacing?: number;
@@ -123,8 +115,6 @@ export const CoordinateDmsField = forwardRef<
     onBlur,
     helperText,
     id,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept off the DOM
-    split,
     classes: classesProp,
     ...textFieldProps
   } = props;

@@ -54,13 +54,6 @@ export interface InfoLabelClasses {
 }
 
 /**
- * Misspelt alias of {@link InfoLabelClasses}.
- *
- * @deprecated Use {@link InfoLabelClasses} instead.
- */
-export type InfoLabelsClasses = InfoLabelClasses;
-
-/**
  * Valid slot/state keys for `InfoLabel` utility classes.
  */
 export type InfoLabelClassKey = keyof InfoLabelClasses;

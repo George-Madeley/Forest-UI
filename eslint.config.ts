@@ -157,15 +157,14 @@ export default defineConfig([
     },
   },
   {
-    // The libraries don't load @forest/ui/overrides, so its global declarations
-    // typecheck but these calls would fail at runtime.
+    // The prototype helpers the removed @forest/ui/overrides installed: point to
+    // their plain-function replacements.
     files: [
       "packages/forest-geomap/src/**/*.{ts,tsx}",
       "packages/forest-ui/src/**/*.{ts,tsx}",
       "packages/*/tests/**/*.{ts,tsx}",
       "web/src/**/*.{ts,tsx}",
     ],
-    ignores: ["packages/forest-ui/src/utils/overrides/**"],
     rules: {
       "no-restricted-properties": [
         "error",

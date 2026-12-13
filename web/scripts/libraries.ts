@@ -56,7 +56,6 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "contexts/dialogsContext",
           "hooks/useDialogs",
           "types/dialogs",
-          "components/Dialogs",
         ],
         "/docs/forest-ui/dialogs/AlertDialog": ["components/AlertDialog"],
         "/docs/forest-ui/dialogs/ConfirmDialog": ["components/ConfirmDialog"],

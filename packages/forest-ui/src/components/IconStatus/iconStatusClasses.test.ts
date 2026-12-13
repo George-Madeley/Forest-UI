@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import iconStatusClasses, {
-  getIconButtonUtilityClass,
   getIconStatusUtilityClass,
   iconStatusName,
 } from "./iconStatusClasses";
@@ -36,9 +35,5 @@ describe("iconStatusClasses", () => {
 
   it("uses MUI's global class for the disabled state", () => {
     expect(getIconStatusUtilityClass("disabled")).toBe("Mui-disabled");
-  });
-
-  it("keeps the deprecated getIconButtonUtilityClass alias", () => {
-    expect(getIconButtonUtilityClass).toBe(getIconStatusUtilityClass);
   });
 });

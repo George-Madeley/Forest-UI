@@ -219,16 +219,6 @@
         "default": "./dist/cjs/utils/*/index.cjs"
       }
     },
-    "./overrides": {
-      "import": {
-        "types": "./dist/esm/utils/overrides/index.d.mts",
-        "default": "./dist/esm/utils/overrides/index.mjs"
-      },
-      "require": {
-        "types": "./dist/cjs/utils/overrides/index.d.cts",
-        "default": "./dist/cjs/utils/overrides/index.cjs"
-      }
-    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -342,9 +332,7 @@
     "lint:knip": "yarn run -T knip --directory ../.. --workspace packages/forest-ui --dependencies"
   },
   "sideEffects": [
-    "**/fonts/index.*",
-    "**/overrides.*",
-    "**/overrides/index.*"
+    "**/fonts/index.*"
   ],
   "type": "module",
   "types": "./dist/types/index.d.ts",

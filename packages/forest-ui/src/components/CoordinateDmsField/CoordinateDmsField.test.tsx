@@ -324,23 +324,6 @@ describe("CoordinateDmsField", () => {
     expect(screen.getAllByText("Pick a point")).toHaveLength(1);
   });
 
-  it("keeps split off the DOM", () => {
-    /** Console errors, such as React's unknown attribute warning. */
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    renderWithProviders(
-      <CoordinateDmsField
-        direction="lat"
-        onChange={() => {}}
-        split
-        value={north}
-      />
-    );
-
-    expect(document.querySelector("[split]")).toBeNull();
-    expect(error).not.toHaveBeenCalled();
-    error.mockRestore();
-  });
-
   it("derives a distinct id for each input from id", () => {
     renderWithProviders(
       <CoordinateDmsField

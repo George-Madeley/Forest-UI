@@ -74,14 +74,6 @@ describe("forestUi", () => {
     const config = await configOf({ source: "../imports/forest-ui" });
     expect(config.resolve?.alias).toEqual([
       {
-        find: /^@forest\/ui\/overrides$/,
-        replacement: join(
-          temp(),
-          "..",
-          "imports/forest-ui/packages/forest-ui/src/utils/overrides"
-        ),
-      },
-      {
         find: "@forest/ui",
         replacement: join(
           temp(),

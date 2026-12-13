@@ -215,10 +215,6 @@ export default function forestUi(options: ForestUiViteOptions = {}): Plugin {
           ...(packages && {
             alias: [
               {
-                find: /^@forest\/ui\/overrides$/,
-                replacement: join(packages, "forest-ui", "src/utils/overrides"),
-              },
-              {
                 find: "@forest/ui",
                 replacement: join(packages, "forest-ui", "src"),
               },

@@ -34,12 +34,11 @@ Forest-UI doesn't change built-in objects. Its string, number and object helpers
 <Alert severity="warning" title="Upgrading from 2.x">
   Version 2 added these helpers to built-in objects
   (`String.prototype.toTitleCase`, `Number.prototype.clamp`, `Object.merge`,
-  ...) as soon as `@forest/ui` was imported. To keep them while you move to the
-  functions, import `@forest/ui/overrides` once in your app's entry file. It is
-  deprecated and will be removed in a later major version.
+  ...), and `@forest/ui/overrides` kept them installed. Version 3 removes them:
+  call the functions below instead.
 </Alert>
 
-| Built-in helper (deprecated)  | Function                 |
+| Built-in helper (removed)     | Function                 |
 | ----------------------------- | ------------------------ |
 | `str.toTitleCase()`           | `toTitleCase(str)`       |
 | `n.clamp(min, max)`           | `clamp(n, min, max)`     |

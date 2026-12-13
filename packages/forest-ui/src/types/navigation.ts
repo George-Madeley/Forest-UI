@@ -310,12 +310,3 @@ export type NavigationItem<TRoute extends string = string> =
  */
 export type LayoutNavigation<TRoute extends string = string> =
   NavigationItem<TRoute>[];
-
-/**
- * Ordered collection of navigation items.
- *
- * @deprecated Use {@link LayoutNavigation} instead. `Navigation` shadows the
- * browser's global `Navigation` type.
- */
-export type Navigation<TRoute extends string = string> =
-  LayoutNavigation<TRoute>;

@@ -210,20 +210,6 @@ export interface DashboardLayoutProps<
    */
   sidebarMiniWidth?: number;
   /**
-   * Width of the sidebar when expanded.
-   *
-   * @deprecated Use `sidebarExpandedWidth`.
-   * @defaultValue 280
-   */
-  drawerExpandedWidth?: number;
-  /**
-   * Width of the sidebar when mini.
-   *
-   * @deprecated Use `sidebarMiniWidth`.
-   * @defaultValue 84
-   */
-  drawerMiniWidth?: number;
-  /**
    * Component overrides for internal layout slots.
    *
    * @defaultValue {}
@@ -628,13 +614,11 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
     /**
      * Drawer width in mini (desktop collapsed rail) mode.
      */
-    const drawerMiniWidth =
-      props.sidebarMiniWidth ?? props.drawerMiniWidth ?? 84;
+    const drawerMiniWidth = props.sidebarMiniWidth ?? 84;
     /**
      * Drawer width in expanded mode.
      */
-    const drawerExpandedWidth =
-      props.sidebarExpandedWidth ?? props.drawerExpandedWidth ?? 280;
+    const drawerExpandedWidth = props.sidebarExpandedWidth ?? 280;
 
     /**
      * Whether the viewport is at least `sm`.

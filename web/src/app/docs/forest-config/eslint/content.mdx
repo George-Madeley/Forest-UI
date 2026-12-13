@@ -79,8 +79,8 @@ Stricter rules of [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plu
   `@forest/ui/hooks`). A barrel loads every module it re-exports, which slows the dev server and tests and can bloat the
   bundle; import from each module's own path instead (`@mui/material/Button`, `@forest/ui/hooks/useNoti`).
 - [`no-restricted-properties`](https://eslint.org/docs/latest/rules/no-restricted-properties) bans the prototype
-  helpers of the deprecated `@forest/ui/overrides`, e.g. `Object.merge` and `.toTitleCase()`, because changing built-ins
-  affects every library in the app. Each message names the plain function to call instead, from
+  helpers forest-ui 2 installed, e.g. `Object.merge` and `.toTitleCase()`, which forest-ui 3 removed and some apps still
+  define themselves, because changing built-ins affects every library in the app. Each message names the plain function to call instead, from
   `@forest/ui/utils/collections`, `@forest/ui/utils/numbers` or `@forest/ui/utils/strings` (see
   [collections](/docs/forest-ui/utils/collections), [numbers](/docs/forest-ui/utils/numbers) and
   [strings](/docs/forest-ui/utils/strings)).

@@ -85,7 +85,6 @@ there is no separate generate step.
 ### Libraries
 
 - Never change built-ins. Helpers are plain functions (`utils/strings`, `utils/numbers`, `utils/collections`).
-  `utils/overrides` is deprecated, and nothing in the libraries may import it.
 - Peer dependencies (MUI, Emotion, routers, Leaflet) stay external: never bundle them.
 - Import MUI by path (`@mui/material/Button`), not from the package root.
 - Components never import a router (`next/*`, `react-router`, `@tanstack/react-router`, `@remix-run/*`). Only the

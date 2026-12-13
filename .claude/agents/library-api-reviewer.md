@@ -48,8 +48,8 @@ Read whole changed files when the diff alone doesn't show the context. Ignore `w
    directly. Only the adapters in `providers/AppProvider/` may; everything else goes through `routerContext` /
    `useRouter` / `Link`.
 7. **Client boundary.** Files that use hooks, state or browser APIs start with `"use client";`.
-8. **Global overrides.** New prototype extensions belong in `src/overrides.ts` and are typed there. Flag code that relies
-   on one without the side-effect import being reachable.
+8. **Built-ins.** The libraries never change built-ins: flag any prototype extension or global declaration, and code that
+   relies on the prototype helpers `@forest/ui/overrides` used to install.
 
 ## Report
 

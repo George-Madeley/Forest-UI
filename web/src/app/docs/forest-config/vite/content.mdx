@@ -49,8 +49,7 @@ From a submodule, import `./imports/forest-ui/packages/forest-config/src/vite/in
 ## Source
 
 With `source`, `@forest/ui` and `@forest/geomap` resolve to the checkout's `packages/forest-ui/src` and `packages/forest-geomap/src`,
-so changes show without a build ([`resolve.alias`](https://vite.dev/config/shared-options#resolve-alias)), and
-`@forest/ui/overrides` to its `utils/overrides`. Vite
+so changes show without a build ([`resolve.alias`](https://vite.dev/config/shared-options#resolve-alias)). Vite
 doesn't pre-bundle them ([`optimizeDeps.exclude`](https://vite.dev/config/dep-optimization-options#optimizedeps-exclude)),
 since pre-bundled code wouldn't update as the sources change, and the dev server may read files from the checkout
 ([`server.fs.allow`](https://vite.dev/config/server-options#server-fs-allow)), which sits outside the app's root, as

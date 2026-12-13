@@ -33,9 +33,9 @@ export default function DocsLayout(props: DocsLayoutProps) {
     <DashboardLayout
       branding={{ title: library?.title, homeUrl: "/", logo: library?.icon }}
       disableCollapsibleSidebar
-      drawerExpandedWidth={240}
       hideIcons
       navigation={props.docs.navigation}
+      sidebarExpandedWidth={240}
       size="small"
       slots={{
         appTitle: <LibrarySwitcher current={props.library} />,

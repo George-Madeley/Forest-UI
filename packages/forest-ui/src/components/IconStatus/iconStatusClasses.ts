@@ -81,13 +81,6 @@ export function getIconStatusUtilityClass(slot: string): string {
 }
 
 /**
- * Misnamed alias of {@link getIconStatusUtilityClass}.
- *
- * @deprecated Use {@link getIconStatusUtilityClass} instead.
- */
-export const getIconButtonUtilityClass = getIconStatusUtilityClass;
-
-/**
  * Utility class map for the `IconStatus` component.
  */
 const iconStatusClasses: IconStatusClasses = generateUtilityClasses(

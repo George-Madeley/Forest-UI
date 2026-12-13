@@ -52,9 +52,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     Every `exports` entry nests `types` under `import` and `require`. Hand-written `.d.ts` files are copied in.
   - Peer deps (MUI, emotion, routers, etc.) are externalised. Don't bundle them.
   - The library never changes built-ins: helpers are plain functions (`utils/strings`, `utils/numbers`,
-    `utils/collections`). `src/utils/overrides/` is the deprecated opt-in `@forest/ui/overrides`, which installs the old
-    prototype helpers (`String.prototype.toTitleCase`, `Object.merge`, ...) for side effect only; nothing in the
-    libraries may import or call it. `package.json` lists it in `sideEffects` and exports it; keep both when moving it.
+    `utils/collections`).
   - Router-agnostic: `providers/AppProvider/` has adapters for Next (app and pages), React Router, Remix, and TanStack Router, all built on `RouterProvider` / `routerContext`.
   - Components follow the MUI pattern: `Component.tsx`, `index.ts`, `*Classes.ts`, `*Overrides.d.ts` (theme augmentation).
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
