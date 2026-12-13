@@ -34,6 +34,11 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   (the `<label>`) and `helperText` (`FormHelperText`). On a `Form*` field the same `slotProps` takes the MUI input's
   slots too, and on `FormSwitch`/`FormCheckbox` `formControlLabel`. `labelAlign="start"` tops the label for tall
   fields such as multiline text.
+- For @forest/ui fields use the wrappers: `FormPasswordField`, `FormPhoneField`, `FormIpAddressField`,
+  `FormMacAddressField`, `FormChipsField`, `FormOtpField`, `FormWeekdayPicker`, `FormCoordinateField`. Import
+  `FormPasswordField` and `FormPhoneField` by path (`@forest/form/components/FormPhoneField`), never from the barrel.
+  The IP and MAC wrappers already validate the format; add `required` for empty values. For a group input without a
+  wrapper, use `Controller` with `group`, `aria-labelledby={ids.labelId}` and `ref={focusFirstInput(field.ref)}`.
 - When `Controller` renders an @forest/ui field that shows its own validation message (e.g. `IpAddressField`), pass
   `helperText={false}` to the field so only one message shows.
 - Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
