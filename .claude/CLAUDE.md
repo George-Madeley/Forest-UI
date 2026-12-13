@@ -60,7 +60,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   `@forest/geomap`; `react-hook-form` is a required peer. Every `Form*` field is built on `FormFieldController`
   (`components/Controller`): a `Controller` (binding, `FormField` layout: `InfoLabel`, `<label>`, `FormHelperText`) or,
   with `disableController`, a `FormField` fed from props. `severity` (`error`/`warning`/`info`/`success`) colours the
-  field; an RHF error forces `error`.
+  field: an RHF error forces `error`, else `FormSeverityProvider`'s entry (`useFieldSeverity(name)`), else the prop.
 - `packages/forest-config` (`@forest/config`): presets for consumers' configs (`eslint`, `prettier`, `knip`, `tsconfig/*`,
   `vite`, `vitest`), each documented on the docs site with the reason for its options. Built with `tsc` to `dist/`,
   ESM only; the presets' tools are optional peers. Submodule consumers have no build and import `src/` by path.
@@ -135,7 +135,7 @@ below apply to every library; paths say `forest-ui`, read `forest-geomap` or `fo
   `renderMap`, which renders inside a `GeoMap` and returns `geoMap()` to read the map state. Mock `fetch` and
   `protomaps-leaflet` in the tests that need them.
 - Form's `tests/utils/form.tsx` has `renderForm(fields, useFormOptions, renderOptions)`, which renders fields in a
-  react-hook-form form and returns `form()` for its methods (`trigger`, `getValues`, `setFocus`).
+  react-hook-form form inside its `FormProvider` and returns `form()` for its methods (`trigger`, `getValues`, `setFocus`).
 - Import `describe`/`it`/`expect` from `vitest`; there are no globals. `tsconfig.app.json` includes the tests, so the
   build typechecks them, and the JSDoc lint rules apply to them too.
 - Every workspace must resolve the same React. Two copies (e.g. one workspace pinning another version) make every test

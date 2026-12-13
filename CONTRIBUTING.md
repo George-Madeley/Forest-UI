@@ -155,7 +155,7 @@ The same scripts exist for `@forest/geomap` and `@forest/form`.
   exception is `@forest/ui`'s `src/testing/`, helpers published for apps' tests, which `tests/utils/render.tsx` wraps. Use
   `renderWithProviders` from `render.tsx` to render inside an MUI theme (and, in `@forest/ui`, a stub router). In
   `@forest/geomap`, `renderMap` renders inside a `GeoMap`; in `@forest/form`, `renderForm` renders fields in a
-  react-hook-form form.
+  react-hook-form form inside its `FormProvider`.
 - **Accessibility**: every component's test calls `expectNoA11yViolations` for each state that renders different
   markup (open, disabled, error). Fix a violation in the component, not by excluding the rule.
 - Import `describe`, `it` and `expect` from `vitest`; there are no globals.
