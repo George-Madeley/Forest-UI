@@ -10,9 +10,7 @@ import {
   screen,
   userEvent,
 } from "../../../tests/utils/render";
-import FormSeverityProvider, {
-  createFormSeverityStore,
-} from "../../providers/FormSeverityProvider";
+import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import { formFieldClasses } from "../FormField";
 import Controller, { fieldId, FormFieldController } from "./Controller";
 import controllerClasses, {
@@ -220,34 +218,36 @@ describe("Controller", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("takes its severity and message from the FormSeverityProvider", async () => {
-    /** The store. */
-    const store = createFormSeverityStore();
+  it("takes its severity and message from the form's store", async () => {
     /** The render result and the form. */
     const { container, form } = renderForm<Values>(
       (control) => (
-        <FormSeverityProvider store={store}>
-          <Controller
-            control={control}
-            helperText="The network's name"
-            info={null}
-            label="SSID"
-            name="wifi.ssid"
-            render={({ field, ids, describedBy, error }) => (
-              <input
-                {...field}
-                aria-describedby={describedBy}
-                aria-invalid={error}
-                id={ids.inputId}
-              />
-            )}
-            rules={{ required: "Enter the SSID" }}
-            severity="info"
-          />
-        </FormSeverityProvider>
+        <Controller
+          control={control}
+          helperText="The network's name"
+          info={null}
+          label="SSID"
+          name="wifi.ssid"
+          render={({ field, ids, describedBy, error }) => (
+            <input
+              {...field}
+              aria-describedby={describedBy}
+              aria-invalid={error}
+              id={ids.inputId}
+            />
+          )}
+          rules={{ required: "Enter the SSID" }}
+          severity="info"
+        />
       ),
       { defaultValues: { wifi: { ssid: "home" } } }
     );
+    /** The form's store. */
+    const store = getFormSeverityStore(form().control);
+    expect(store.getField("wifi.ssid")).toEqual({
+      id: "wifi_ssid",
+      label: "SSID",
+    });
     /** The input. */
     const input = screen.getByRole("textbox", { name: "SSID" });
 
@@ -356,24 +356,26 @@ describe("FormFieldController", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("takes the FormSeverityProvider's severity with disableController", () => {
-    /** The store. */
-    const store = createFormSeverityStore();
-    store.set("ssid", { severity: "success", message: "Saved" });
+  it("takes the store's severity with disableController and control", () => {
     /** The render result. */
-    const { container } = renderWithProviders(
-      <FormSeverityProvider store={store}>
-        <FormFieldController
-          disableController
-          helperText="The network's name"
-          info={null}
-          label="SSID"
-          name="ssid"
-          render={({ ids, describedBy }) => (
-            <input aria-describedby={describedBy} id={ids.inputId} />
-          )}
-        />
-      </FormSeverityProvider>
+    const { container, form } = renderForm<{ ssid: string }>((control) => (
+      <FormFieldController
+        control={control}
+        disableController
+        helperText="The network's name"
+        info={null}
+        label="SSID"
+        name="ssid"
+        render={({ ids, describedBy }) => (
+          <input aria-describedby={describedBy} id={ids.inputId} />
+        )}
+      />
+    ));
+    act(() =>
+      getFormSeverityStore(form().control).set("ssid", {
+        severity: "success",
+        message: "Saved",
+      })
     );
 
     expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Saved");

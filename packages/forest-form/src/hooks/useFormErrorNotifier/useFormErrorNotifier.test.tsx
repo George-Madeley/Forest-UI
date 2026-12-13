@@ -1,7 +1,7 @@
 import NotiProvider from "@forest/ui/providers/NotiProvider";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
@@ -10,13 +10,10 @@ import {
   screen,
   userEvent,
   waitFor,
-  within,
 } from "../../../tests/utils/render";
 import FormTextField from "../../components/FormTextField";
-import FormSeverityProvider, {
-  createFormSeverityStore,
-  FormSeverityStore,
-} from "../../providers/FormSeverityProvider";
+import { FieldSeverityEntry } from "../../utils/formSeverityStore";
+import useFormSeverity, { FormSeverityName } from "../useFormSeverity";
 import useFormErrorNotifier, {
   UseFormErrorNotifierOptions,
 } from "./useFormErrorNotifier";
@@ -35,27 +32,43 @@ interface Values {
 }
 
 /**
- * A settings form that lists its errors in notifications on submit.
- *
- * @param props - The component props.
- * @param props.options - The notifier's options.
- * @returns The form.
+ * SettingsForm props.
  */
-function SettingsForm({
-  options,
-}: {
+interface SettingsFormProps {
   /** The notifier's options. */
   options?: UseFormErrorNotifierOptions<Values>;
-}) {
+  /** Severities to set as the form mounts. */
+  severities?: [FormSeverityName<Values>, FieldSeverityEntry][];
+}
+
+/**
+ * A settings form that notifies its errors on submit. Its hostname field
+ * is on a page of its own, shown until "Wi-Fi" is pressed.
+ *
+ * @param props - The component props.
+ * @returns The form.
+ */
+function SettingsForm({ options, severities = [] }: SettingsFormProps) {
   /** The form. */
   const methods = useForm<Values>({
     defaultValues: { hostname: "", wifi: { ssid: "", channel: "13" } },
   });
-  /** Lists the errors. */
+  /** Sets the severities. */
+  const { setSeverity } = useFormSeverity({ control: methods.control });
+  /** Whether the hostname's page shows. */
+  const [devicePage, setDevicePage] = useState(true);
+  /** Notifies the errors. */
   const notify = useFormErrorNotifier<Values>({
     control: methods.control,
     ...options,
   });
+
+  useEffect(() => {
+    severities.forEach(([name, { severity, message }]) =>
+      setSeverity(name, severity, message)
+    );
+  }, [setSeverity, severities]);
+
   return (
     <FormProvider {...methods}>
       <form
@@ -75,16 +88,21 @@ function SettingsForm({
           label="Channel"
           name="wifi.channel"
         />
-        <FormTextField
-          control={methods.control}
-          info={null}
-          label="Hostname"
-          name="hostname"
-          rules={{ required: "Enter a hostname" }}
-        />
+        {devicePage && (
+          <FormTextField
+            control={methods.control}
+            info={null}
+            label="Device name"
+            name="hostname"
+            rules={{ required: "Enter a hostname" }}
+          />
+        )}
         <button type="submit">Save</button>
         <button onClick={() => notify()} type="button">
           Check
+        </button>
+        <button onClick={() => setDevicePage(false)} type="button">
+          Wi-Fi
         </button>
       </form>
     </FormProvider>
@@ -92,122 +110,161 @@ function SettingsForm({
 }
 
 /**
- * Renders the form with a severity store and notifications.
+ * Renders the form with notifications.
  *
- * @param store - The severity store.
- * @param options - The notifier's options.
+ * @param props - The form's props.
+ * @param navigate - The stub router's `navigate`.
  * @returns The render result.
  */
-const renderSettings = (
-  store: FormSeverityStore,
-  options?: UseFormErrorNotifierOptions<Values>
-) =>
-  renderWithProviders(<SettingsForm options={options} />, {
+const renderSettings = (props: SettingsFormProps = {}, navigate = vi.fn()) =>
+  renderWithProviders(<SettingsForm {...props} />, {
+    router: { navigate },
     /**
-     * Wraps the form in the providers.
+     * Wraps the form in a `NotiProvider`.
      *
-     * @param props - The component props.
-     * @param props.children - The form.
-     * @returns The providers.
+     * @param wrapperProps - The component props.
+     * @param wrapperProps.children - The form.
+     * @returns The provider.
      */
     wrapper: ({ children }: PropsWithChildren) => (
-      <NotiProvider>
-        <FormSeverityProvider store={store}>{children}</FormSeverityProvider>
-      </NotiProvider>
+      <NotiProvider maxSnack={10}>{children}</NotiProvider>
     ),
   });
 
+/**
+ * The text of the notifications on screen, in order.
+ *
+ * @returns Each notification's text.
+ */
+const notifications = () =>
+  [...document.querySelectorAll(".ForestNotiAlert-root .MuiAlert-message")].map(
+    (message) => message.textContent
+  );
+
 describe("useFormErrorNotifier", () => {
-  it("lists the errors and warnings in page order, and reveals a field", async () => {
-    /** The severity store. */
-    const store = createFormSeverityStore();
-    store.set("wifi.channel", {
-      severity: "warning",
-      message: "Not allowed in the US",
-    });
-    store.set("hostname", { severity: "info", message: "Left out" });
+  it("notifies each field, errors then warnings in page order, and reveals one", async () => {
     /** The render result. */
-    const { baseElement } = renderSettings(store);
+    const { baseElement } = renderSettings({
+      severities: [
+        ["wifi.channel", { severity: "warning", message: "Not in the US" }],
+        ["hostname", { severity: "info", message: "Left out" }],
+      ],
+    });
 
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    /** The errors' notification. */
-    const errors = (await screen.findByText("2 fields have errors"))
-      .parentElement!;
-    expect(
-      within(within(errors).getByRole("list"))
-        .getAllByRole("button")
-        .map((button) => button.textContent)
-    ).toEqual(["SSID: Enter the SSID", "Hostname: Enter a hostname"]);
-    expect(
-      screen.getByText("1 field has a warning").parentElement
-    ).toHaveTextContent("Channel: Not allowed in the US");
-    expect(screen.queryByText(/has a note/)).toBeNull();
-    await expectNoA11yViolations(baseElement);
-
-    await userEvent.click(
-      within(errors).getByRole("button", { name: "Hostname: Enter a hostname" })
+    await waitFor(() =>
+      expect(notifications()).toEqual([
+        "SSID: Enter the SSID",
+        "Device name: Enter a hostname",
+        "Channel: Not in the US",
+      ])
     );
-    expect(screen.getByRole("textbox", { name: "Hostname" })).toHaveFocus();
+    await expectNoA11yViolations(baseElement);
+    await userEvent.click(screen.getByRole("button", { name: "Device name" }));
+    expect(screen.getByRole("textbox", { name: "Device name" })).toHaveFocus();
   });
 
   it("replaces its notifications each time", async () => {
-    renderSettings(createFormSeverityStore());
+    renderSettings();
 
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("2 fields have errors");
+    await waitFor(() => expect(notifications()).toHaveLength(2));
     await userEvent.type(screen.getByRole("textbox", { name: "SSID" }), "home");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText("1 field has an error")).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByText("2 fields have errors")).toBeNull()
+      expect(notifications()).toEqual(["Device name: Enter a hostname"])
     );
   });
 
   it("reads the form's errors when given none, and takes its options", async () => {
-    /** The severity store. */
-    const store = createFormSeverityStore();
-    store.set("wifi.channel", { severity: "info", message: "Auto" });
-    store.set("root.server", { severity: "info", message: "Saved offline" });
-    renderSettings(store, {
-      /** Lists a field by its name, in capitals. */
-      getLabel: (name) => name.toUpperCase(),
-      severities: ["info"],
-      /** Titles a notification by its severity and count. */
-      title: (severity, count) => `${severity} × ${count}`,
+    renderSettings({
+      severities: [
+        ["wifi.channel", { severity: "info", message: "Auto" }],
+        ["root", { severity: "info", message: "Saved offline" }],
+      ],
+      options: {
+        /** Names a field in capitals. */
+        getLabel: (name) => name.toUpperCase(),
+        /** Puts the severity first. */
+        renderMessage: ({ label, message, reveal, severity }) => (
+          <span>
+            {severity} {label} {message} {reveal ? "↗" : ""}
+          </span>
+        ),
+        severities: ["info"],
+      },
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("error × 2");
     await userEvent.click(screen.getByRole("button", { name: "Check" }));
 
-    /** The notes' notification. */
-    const notes = (await screen.findByText("info × 2")).parentElement!;
-    expect(
-      within(notes).getByRole("button", { name: "WIFI.CHANNEL: Auto" })
-    ).toBeInTheDocument();
-    expect(within(notes).getByText("Saved offline").tagName).toBe("LI");
-    expect(await screen.findByText("error × 2")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(notifications()).toEqual([
+        "info WIFI.CHANNEL Auto ↗",
+        "info ROOT Saved offline ",
+      ])
+    );
   });
 
-  it("closes its notifications when there is nothing to list", async () => {
-    renderSettings(createFormSeverityStore());
+  it("takes the user to a field on another page", async () => {
+    /** The stub router's navigate. */
+    const navigate = vi.fn();
+    renderSettings(
+      {
+        severities: [["hostname", { severity: "warning", message: "Taken" }]],
+        options: { routes: { hostname: "/device", wifi: "/" } },
+      },
+      navigate
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Wi-Fi" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Device name" })
+    );
+    expect(navigate).toHaveBeenCalledWith("/device#hostname");
+    await userEvent.click(screen.getByRole("button", { name: "SSID" }));
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("textbox", { name: "SSID" })).toHaveFocus();
+  });
+
+  it("takes routes from a function", async () => {
+    /** The stub router's navigate. */
+    const navigate = vi.fn();
+    renderSettings(
+      {
+        options: {
+          routes: (name) => (name === "hostname" ? "/device" : undefined),
+        },
+      },
+      navigate
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("2 fields have errors");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Device name" })
+    );
+
+    expect(navigate).toHaveBeenCalledWith("/device#hostname");
+  });
+
+  it("closes its notifications on a successful submit", async () => {
+    renderSettings();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(notifications()).toHaveLength(2));
     await userEvent.type(screen.getByRole("textbox", { name: "SSID" }), "a");
     await userEvent.type(
-      screen.getByRole("textbox", { name: "Hostname" }),
+      screen.getByRole("textbox", { name: "Device name" }),
       "b"
     );
     await act(async () => {
       await userEvent.click(screen.getByRole("button", { name: "Save" }));
     });
 
-    await waitFor(() =>
-      expect(screen.queryByText(/fields? ha(s|ve)/)).toBeNull()
-    );
+    await waitFor(() => expect(notifications()).toEqual([]));
   });
 });
 
@@ -231,7 +288,9 @@ describe("useFormErrorNotifier without the form", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Check" }));
 
-    expect(await screen.findByText("1 field has an error")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(notifications()).toEqual(["hostname: Enter a hostname"])
+    );
   });
 });
 
@@ -246,12 +305,12 @@ function Bare() {
 }
 
 /**
- * Lists the errors of the form in its `FormProvider`.
+ * Notifies the errors of the form in its `FormProvider`.
  *
  * @returns A button.
  */
 function CheckButton() {
-  /** Lists the errors. */
+  /** Notifies the errors. */
   const notify = useFormErrorNotifier();
   return (
     <button onClick={() => notify()} type="button">

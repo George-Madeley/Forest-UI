@@ -4,13 +4,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   formFieldClasses,
-  FormSeverityProvider,
+  FormSeveritySchemas,
   FormTextField,
   useFormErrorNotifier,
   useFormSeverity,
 } from "../src";
 import { expectNoA11yViolations } from "./utils/axe";
-import { renderWithProviders, screen, userEvent, within } from "./utils/render";
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "./utils/render";
 
 /** The radio form's values. */
 interface Radio {
@@ -19,6 +24,24 @@ interface Radio {
   /** The radio's channel. */
   channel: string;
 }
+
+/** Notes a name left as the default. */
+const schemas: FormSeveritySchemas<Radio> = {
+  info: {
+    "~standard": {
+      version: 1,
+      vendor: "test",
+      /** Notes the default name. */
+      validate: (value) =>
+        typeof value === "object" &&
+        value &&
+        "name" in value &&
+        value.name === "radio"
+          ? { issues: [{ message: "Still the default", path: ["name"] }] }
+          : { value: {} },
+    },
+  },
+};
 
 /**
  * A radio form whose save marks a channel the region doesn't allow with a
@@ -30,7 +53,10 @@ function RadioForm() {
   /** The form. */
   const methods = useForm<Radio>({ defaultValues: { name: "", channel: "" } });
   /** Sets the fields' severities. */
-  const { setSeverity, clearSeverity } = useFormSeverity();
+  const { setSeverity, clearSeverity } = useFormSeverity({
+    control: methods.control,
+    schemas,
+  });
   /** Lists the errors and warnings. */
   const notify = useFormErrorNotifier({ control: methods.control });
 
@@ -65,13 +91,11 @@ function RadioForm() {
 }
 
 describe("a form's severities and notifications", () => {
-  it("colours a field set from outside react-hook-form, and lists errors", async () => {
+  it("colours fields set by hand and by a schema, and notifies errors", async () => {
     /** The render result. */
     const { baseElement, container } = renderWithProviders(
       <NotiProvider>
-        <FormSeverityProvider>
-          <RadioForm />
-        </FormSeverityProvider>
+        <RadioForm />
       </NotiProvider>
     );
 
@@ -80,16 +104,19 @@ describe("a form's severities and notifications", () => {
       "13"
     );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    /** The errors' notification. */
-    const errors = (await screen.findByText("1 field has an error"))
-      .parentElement!;
-    await userEvent.click(
-      within(errors).getByRole("button", { name: "Name: Enter a name" })
-    );
+    await userEvent.click(await screen.findByRole("button", { name: "Name" }));
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
     await expectNoA11yViolations(baseElement);
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "R1");
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Name" }),
+      "radio"
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: "Name" })
+      ).toHaveAccessibleDescription("Still the default")
+    );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(

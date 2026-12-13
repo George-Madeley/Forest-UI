@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import {
+  Control,
   ControllerFieldState,
   ControllerRenderProps,
   FieldPath,
@@ -28,6 +29,7 @@ import {
 } from "react-hook-form";
 
 import useFieldSeverity from "../../hooks/useFieldSeverity";
+import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import FormField, {
   FieldIds,
   FormFieldClasses,
@@ -209,8 +211,14 @@ function Controller<
     rules,
     shouldUnregister,
   });
-  /** The field's severity from the `FormSeverityProvider`. */
-  const fieldSeverity = useFieldSeverity(name);
+  /** The form, when the field is inside its `FormProvider`. */
+  const form: UseFormReturn<TFieldValues, unknown, TTransformedValues> | null =
+    useFormContext();
+  /** The form's control. */
+  const formControl = control ?? form?.control;
+  /** The field's severity from the form's severity store. */
+  const fieldSeverity = useFieldSeverity(name, formControl);
+  useRegisterField(formControl, name, id, layoutProps.label);
   /** The field's severity. */
   const severity = fieldState.invalid
     ? "error"
@@ -224,9 +232,6 @@ function Controller<
   const disabled = field.disabled ?? false;
   /** The ids of the field's parts. */
   const ids = getFieldIds(id);
-  /** The form, when the field is inside its `FormProvider`. */
-  const form: UseFormReturn<TFieldValues, unknown, TTransformedValues> | null =
-    useFormContext();
   /** Whether to focus the remounted input. */
   const focusAfterReset = useRef(false);
   /** Counts the resets, to remount inputs that keep state of their own. */
@@ -275,6 +280,31 @@ function Controller<
       </Fragment>
     </Root>
   );
+}
+
+/**
+ * Records a field's id and label in its form's store, for notifications
+ * about it.
+ *
+ * @param control - The form's `control`, if any.
+ * @param name - The field's name.
+ * @param id - The field's id.
+ * @param label - The field's label.
+ */
+function useRegisterField<
+  TFieldValues extends FieldValues,
+  TContext,
+  TTransformedValues,
+>(
+  control: Control<TFieldValues, TContext, TTransformedValues> | undefined,
+  name: string,
+  id: string,
+  label: ReactNode
+) {
+  useEffect(() => {
+    if (control)
+      getFormSeverityStore(control).registerField(name, { id, label });
+  });
 }
 
 /**
@@ -343,7 +373,8 @@ export function FormFieldController<
 
 /**
  * A `FormFieldController` under `disableController`: a `FormField` that
- * takes its state from props, and from the `FormSeverityProvider`.
+ * takes its state from props, and from the form's severity store when
+ * given its `control`.
  */
 function PropsField<
   TFieldValues extends FieldValues = FieldValues,
@@ -374,8 +405,9 @@ function PropsField<
     slots,
     sx,
   } = props;
-  /** The field's severity from the `FormSeverityProvider`. */
-  const fieldSeverity = useFieldSeverity(props.name);
+  /** The field's severity from the form's severity store. */
+  const fieldSeverity = useFieldSeverity(props.name, props.control);
+  useRegisterField(props.control, props.name, id, label);
   /** The field's severity. */
   const severity = fieldSeverity?.severity ?? severityProp;
   /** The message under the field. */

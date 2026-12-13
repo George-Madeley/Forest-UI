@@ -86,26 +86,6 @@
         "default": "./dist/cjs/hooks/*/index.cjs"
       }
     },
-    "./providers": {
-      "import": {
-        "types": "./dist/esm/providers/index.d.mts",
-        "default": "./dist/esm/providers/index.mjs"
-      },
-      "require": {
-        "types": "./dist/cjs/providers/index.d.cts",
-        "default": "./dist/cjs/providers/index.cjs"
-      }
-    },
-    "./providers/*": {
-      "import": {
-        "types": "./dist/esm/providers/*/index.d.mts",
-        "default": "./dist/esm/providers/*/index.mjs"
-      },
-      "require": {
-        "types": "./dist/cjs/providers/*/index.d.cts",
-        "default": "./dist/cjs/providers/*/index.cjs"
-      }
-    },
     "./utils": {
       "import": {
         "types": "./dist/esm/utils/index.d.mts",
