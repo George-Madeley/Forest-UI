@@ -51,6 +51,10 @@ Form* fields: MUI inputs, enum fields and Forest UI field wrappers
 | `FormHelperText`      | A message under any field, coloured by severity.                                                | MUI's `FormHelperText`: takes `severity` instead of `error`, and `contained` to indent it.                      |
 
 A react-hook-form error makes the field's severity `error` and replaces its helper text with the error's message.
+Severities from outside react-hook-form, such as a server's warnings, come from a `FormSeverityProvider`: set them by
+field name with `useFormSeverity().setSeverity(name, severity, message)`. `useFormErrorNotifier({ control })` returns an
+`onInvalid` for `handleSubmit` that lists the errors and warnings in notifications (needs @forest/ui's `NotiProvider`);
+clicking one reveals the field. `flattenFormErrors` lists react-hook-form's errors by field name.
 `slotProps` passes props to the `InfoLabel`, the `<label>`, the `FormHelperText`, the reset button and the
 `FormGutter` (`infoLabel`, `label`, `helperText`, `reset`, `gutter`), and on a `Form*` field, to the MUI input's own
 slots too.

@@ -66,6 +66,46 @@
         "types": "./dist/cjs/components/*Overrides.d.cts"
       }
     },
+    "./hooks": {
+      "import": {
+        "types": "./dist/esm/hooks/index.d.mts",
+        "default": "./dist/esm/hooks/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/hooks/index.d.cts",
+        "default": "./dist/cjs/hooks/index.cjs"
+      }
+    },
+    "./hooks/*": {
+      "import": {
+        "types": "./dist/esm/hooks/*/index.d.mts",
+        "default": "./dist/esm/hooks/*/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/hooks/*/index.d.cts",
+        "default": "./dist/cjs/hooks/*/index.cjs"
+      }
+    },
+    "./providers": {
+      "import": {
+        "types": "./dist/esm/providers/index.d.mts",
+        "default": "./dist/esm/providers/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/providers/index.d.cts",
+        "default": "./dist/cjs/providers/index.cjs"
+      }
+    },
+    "./providers/*": {
+      "import": {
+        "types": "./dist/esm/providers/*/index.d.mts",
+        "default": "./dist/esm/providers/*/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/providers/*/index.d.cts",
+        "default": "./dist/cjs/providers/*/index.cjs"
+      }
+    },
     "./utils": {
       "import": {
         "types": "./dist/esm/utils/index.d.mts",

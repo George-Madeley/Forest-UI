@@ -10,6 +10,9 @@ import {
   screen,
   userEvent,
 } from "../../../tests/utils/render";
+import FormSeverityProvider, {
+  createFormSeverityStore,
+} from "../../providers/FormSeverityProvider";
 import { formFieldClasses } from "../FormField";
 import Controller, { fieldId, FormFieldController } from "./Controller";
 import controllerClasses, {
@@ -217,6 +220,59 @@ describe("Controller", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("takes its severity and message from the FormSeverityProvider", async () => {
+    /** The store. */
+    const store = createFormSeverityStore();
+    /** The render result and the form. */
+    const { container, form } = renderForm<Values>(
+      (control) => (
+        <FormSeverityProvider store={store}>
+          <Controller
+            control={control}
+            helperText="The network's name"
+            info={null}
+            label="SSID"
+            name="wifi.ssid"
+            render={({ field, ids, describedBy, error }) => (
+              <input
+                {...field}
+                aria-describedby={describedBy}
+                aria-invalid={error}
+                id={ids.inputId}
+              />
+            )}
+            rules={{ required: "Enter the SSID" }}
+            severity="info"
+          />
+        </FormSeverityProvider>
+      ),
+      { defaultValues: { wifi: { ssid: "home" } } }
+    );
+    /** The input. */
+    const input = screen.getByRole("textbox", { name: "SSID" });
+
+    act(() =>
+      store.set("wifi.ssid", { severity: "warning", message: "Hidden SSID" })
+    );
+    expect(input).toHaveAccessibleDescription("Hidden SSID");
+    expect(container.querySelector("#wifi_ssid")).toHaveClass(
+      formFieldClasses.severityWarning
+    );
+    await expectNoA11yViolations(container);
+
+    act(() => store.set("wifi.ssid", { severity: "error" }));
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription("The network's name");
+
+    act(() => store.set("wifi.ssid", { severity: "info", message: "Note" }));
+    await userEvent.clear(input);
+    await act(() => form().trigger());
+    expect(input).toHaveAccessibleDescription("Enter the SSID");
+    expect(container.querySelector("#wifi_ssid")).toHaveClass(
+      formFieldClasses.severityError
+    );
+  });
+
   it("takes default props from the theme", () => {
     renderForm<Values>(
       (control) => (
@@ -298,6 +354,32 @@ describe("FormFieldController", () => {
       formFieldClasses.severityError
     );
     await expectNoA11yViolations(container);
+  });
+
+  it("takes the FormSeverityProvider's severity with disableController", () => {
+    /** The store. */
+    const store = createFormSeverityStore();
+    store.set("ssid", { severity: "success", message: "Saved" });
+    /** The render result. */
+    const { container } = renderWithProviders(
+      <FormSeverityProvider store={store}>
+        <FormFieldController
+          disableController
+          helperText="The network's name"
+          info={null}
+          label="SSID"
+          name="ssid"
+          render={({ ids, describedBy }) => (
+            <input aria-describedby={describedBy} id={ids.inputId} />
+          )}
+        />
+      </FormSeverityProvider>
+    );
+
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Saved");
+    expect(container.querySelector("#ssid")).toHaveClass(
+      formFieldClasses.severitySuccess
+    );
   });
 
   it("generates its utility classes", () => {

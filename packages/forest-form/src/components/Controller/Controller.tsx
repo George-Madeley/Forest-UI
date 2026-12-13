@@ -27,6 +27,7 @@ import {
   Validate,
 } from "react-hook-form";
 
+import useFieldSeverity from "../../hooks/useFieldSeverity";
 import FormField, {
   FieldIds,
   FormFieldClasses,
@@ -208,12 +209,17 @@ function Controller<
     rules,
     shouldUnregister,
   });
-  /** Whether the field has an error. */
-  const error = fieldState.invalid;
+  /** The field's severity from the `FormSeverityProvider`. */
+  const fieldSeverity = useFieldSeverity(name);
   /** The field's severity. */
-  const severity = error ? "error" : severityProp;
+  const severity = fieldState.invalid
+    ? "error"
+    : (fieldSeverity?.severity ?? severityProp);
+  /** Whether the field has an error. */
+  const error = severity === "error";
   /** The message under the field. */
-  const helperText = fieldState.error?.message || helperTextProp;
+  const helperText =
+    fieldState.error?.message || fieldSeverity?.message || helperTextProp;
   /** Whether the field is disabled. */
   const disabled = field.disabled ?? false;
   /** The ids of the field's parts. */
@@ -328,9 +334,22 @@ export function FormFieldController<
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
 >(props: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
-  if (!props.disableController) {
-    return <Controller {...props} />;
-  }
+  return props.disableController ? (
+    <PropsField {...props} />
+  ) : (
+    <Controller {...props} />
+  );
+}
+
+/**
+ * A `FormFieldController` under `disableController`: a `FormField` that
+ * takes its state from props, and from the `FormSeverityProvider`.
+ */
+function PropsField<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>(props: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
   /** The layout props; the binding props go unused. */
   const {
     classes,
@@ -341,7 +360,7 @@ export function FormFieldController<
     disableDeepLink,
     hideInfo,
     gutterPosition,
-    helperText,
+    helperText: helperTextProp,
     hideReset,
     id = fieldId(props.name),
     info,
@@ -349,12 +368,18 @@ export function FormFieldController<
     labelAlign,
     ref,
     render,
-    severity,
+    severity: severityProp,
     showDirty,
     slotProps,
     slots,
     sx,
   } = props;
+  /** The field's severity from the `FormSeverityProvider`. */
+  const fieldSeverity = useFieldSeverity(props.name);
+  /** The field's severity. */
+  const severity = fieldSeverity?.severity ?? severityProp;
+  /** The message under the field. */
+  const helperText = fieldSeverity?.message || helperTextProp;
   /** The root component. */
   const Root = slots?.root ?? FormField;
   /** The ids of the field's parts. */
