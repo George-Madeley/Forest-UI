@@ -57,3 +57,16 @@ export function enumOptions<TValue extends EnumValue>(
   return filter ? details.filter(filter) : details;
 }
 
+/**
+ * The props a `FormEnum*` field takes its options from.
+ */
+export interface FormEnumFieldProps<
+  TValue extends EnumValue = EnumValue,
+> extends EnumOptionsOptions<TValue> {
+  /**
+   * The enum's labels, e.g. `getEnumLabel(Mode)`. Every entry is offered,
+   * including a protobuf enum's `UNSPECIFIED`, unless `filter` leaves it
+   * out.
+   */
+  labels: Iterable<EnumDetails<TValue>>;
+}

@@ -7,6 +7,7 @@ import {
   ControllerFieldState,
   ControllerRenderProps,
   FieldPath,
+  FieldPathValue,
   FieldValues,
   RefCallBack,
   useController,
@@ -365,6 +366,41 @@ export const focusFirstInput =
             ?.focus(),
       }
     );
+
+/**
+ * Converts a field's value for an input that holds it in another form,
+ * e.g. an enum value as a slider's index, and the input's back.
+ *
+ * @param args - The field's render arguments.
+ * @param toInput - Converts the field's value to the input's.
+ * @param fromInput - Converts the input's value to the field's.
+ * @returns The render arguments, bound to the input's form of the value.
+ */
+export function mapFieldValue<
+  TFieldValues extends FieldValues,
+  TName extends FieldPath<TFieldValues>,
+  TInput,
+>(
+  args: FieldBindingArgs<TFieldValues, TName>,
+  toInput: (value: FieldPathValue<TFieldValues, TName>) => TInput,
+  fromInput: (value: TInput) => unknown
+): FieldBindingArgs {
+  /** The binding. */
+  const { field } = args;
+  return {
+    ...args,
+    field: field && {
+      ...field,
+      value: toInput(field.value),
+      /**
+       * Sends the input's value to the field.
+       *
+       * @param value - The input's value.
+       */
+      onChange: (value: TInput) => field.onChange(fromInput(value)),
+    },
+  };
+}
 
 /**
  * Adds a validation to a field's `rules`, before its own `validate`, e.g.

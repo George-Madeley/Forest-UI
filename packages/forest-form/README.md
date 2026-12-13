@@ -32,7 +32,7 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 Every field is built from the same parts, each wrapping the one below it:
 
 ```text
-FormTextField, FormSelect, FormSwitch, FormCheckbox, and the Forest UI field wrappers
+Form* fields: MUI inputs, enum fields and Forest UI field wrappers
 └─ FormFieldController   Controller, or with disableController, FormField fed from props
    └─ Controller         react-hook-form's useController: binds the field, picks its error and severity
       └─ FormField       the layout, without react-hook-form
@@ -61,6 +61,35 @@ A react-hook-form error makes the field's severity `error` and replaces its help
 `FormMacAddressField` turn the field's format check into a validation rule, so its message shows once. Import
 `FormPasswordField` and `FormPhoneField` from their own paths (`@forest/form/components/FormPhoneField`): they need an
 optional peer of `@forest/ui`, so they aren't in the barrel.
+
+## MUI fields
+
+`FormTextField`, `FormSelect`, `FormAutocomplete`, `FormSwitch`, `FormCheckbox`,
+`FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider` and `FormRating` wrap MUI's inputs.
+Fields with a choice take `options`: a labels collection from `getEnumLabel`, or a list of `{ value, label, disabled }`.
+
+## Enum fields
+
+`FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`, `FormEnumToggleButtonGroup`, `FormEnumAutocomplete`
+and `FormEnumSlider` take an enum's `labels` from `getEnumLabel` (`@forest/ui/modules/labels`) and hold the enum's
+values, typed. They offer every entry; `filter` keeps only some, e.g. `(detail) => !isUnspecified(detail)` to leave
+out a protobuf enum's `UNSPECIFIED` entry.
+
+```tsx
+<FormEnumSelect
+  control={control}
+  info={null}
+  label="Mode"
+  labels={getEnumLabel(Mode)}
+  name="mode"
+/>
+```
+
+## Your own inputs
+
+Bind any other input with `Controller`, or build a `Form*` field of your own on `FormFieldController`, with
+`focusFirstInput`, `withValidate` and `mapFieldValue`, and the `render*` functions of the MUI fields. See
+[Custom Inputs](https://github.com/George-Madeley/Forest-UI).
 
 ## Links
 
