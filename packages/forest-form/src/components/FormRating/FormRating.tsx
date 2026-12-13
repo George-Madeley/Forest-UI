@@ -36,7 +36,7 @@ export type FormRatingInputProps = ExplicitOmit<
 
 /**
  * Props for the parts of a `FormRating`: the `Rating`'s slots, and the
- * field's `infoLabel`, `label` and `helperText`.
+ * field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormRatingSlotProps = NonNullable<RatingProps["slotProps"]> &
   FormFieldSlotProps;
@@ -111,7 +111,7 @@ export function renderRating<
   TName extends FieldPath<TFieldValues>,
 >(args: FieldBindingArgs<TFieldValues, TName>, props: FormRatingRenderProps) {
   /** The field's binding, ids and state. */
-  const { field, ids, describedBy, disabled } = args;
+  const { field, ids, describedBy, disabled, severity } = args;
   /** The rating's own props. */
   const {
     hideInfo,
@@ -130,6 +130,7 @@ export function renderRating<
       <Rating
         {...ratingProps}
         aria-describedby={describedBy}
+        aria-invalid={(!readOnly && severity === "error") || undefined}
         aria-labelledby={ids.labelId}
         disabled={disabled}
         id={ids.inputId}
@@ -154,7 +155,8 @@ export function renderRating<
 /**
  * MUI's `Rating`, bound to a react-hook-form field holding a number or
  * `null`, in an `InfoLabel` with a helper text under it. The label names
- * the group of stars, and focusing the field focuses the first star.
+ * the group of stars, and focusing the field focuses the checked radio,
+ * as Tab does.
  *
  * @example
  * ```tsx
@@ -182,6 +184,7 @@ function FormRating<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -201,6 +204,7 @@ function FormRating<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -246,12 +250,14 @@ function FormRating<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormRatingRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

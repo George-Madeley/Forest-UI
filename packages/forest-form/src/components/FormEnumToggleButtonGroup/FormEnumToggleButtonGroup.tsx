@@ -138,6 +138,7 @@ function FormEnumToggleButtonGroup<
     filter,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -158,6 +159,7 @@ function FormEnumToggleButtonGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -215,12 +217,14 @@ function FormEnumToggleButtonGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumToggleButtonGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

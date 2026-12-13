@@ -53,7 +53,7 @@ export type FormTextFieldInputProps = ExplicitOmit<
 
 /**
  * Props for the parts of a `Form*` text field: the `TextField`'s slots,
- * and the field's `infoLabel`, `label` and `helperText`.
+ * and the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormTextFieldSlotProps = NonNullable<TextFieldProps["slotProps"]> &
   FormFieldSlotProps;
@@ -238,6 +238,7 @@ function FormTextField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -255,6 +256,7 @@ function FormTextField<
   } = themedProps;
   /** The field's slot props, and the `TextField`'s. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -301,12 +303,14 @@ function FormTextField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormTextFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

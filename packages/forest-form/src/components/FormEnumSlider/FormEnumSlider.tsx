@@ -122,6 +122,7 @@ function FormEnumSlider<
     filter,
     helperText,
     hideReset,
+    strictFields,
     hideMarkLabels = false,
     id,
     info,
@@ -143,6 +144,7 @@ function FormEnumSlider<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -221,12 +223,14 @@ function FormEnumSlider<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumSliderRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

@@ -23,7 +23,7 @@ import formMacAddressFieldClasses, {
 
 /**
  * Props for the parts of a `FormMacAddressField`: the `TextField`'s slots,
- * and the field's `infoLabel`, `label` and `helperText`.
+ * and the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormMacAddressFieldSlotProps = NonNullable<
   MacAddressFieldProps["slotProps"]
@@ -127,6 +127,7 @@ function FormMacAddressField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -148,6 +149,7 @@ function FormMacAddressField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -224,12 +226,14 @@ function FormMacAddressField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormMacAddressFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

@@ -102,6 +102,7 @@ function FormEnumCheckboxGroup<
     filter,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -122,6 +123,7 @@ function FormEnumCheckboxGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -170,12 +172,14 @@ function FormEnumCheckboxGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumCheckboxGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

@@ -100,6 +100,7 @@ function FormEnumRadioGroup<
     filter,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -120,6 +121,7 @@ function FormEnumRadioGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -168,12 +170,14 @@ function FormEnumRadioGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumRadioGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

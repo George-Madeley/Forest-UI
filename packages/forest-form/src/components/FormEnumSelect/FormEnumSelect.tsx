@@ -117,6 +117,7 @@ function FormEnumSelect<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -138,6 +139,7 @@ function FormEnumSelect<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -203,12 +205,14 @@ function FormEnumSelect<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumSelectRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

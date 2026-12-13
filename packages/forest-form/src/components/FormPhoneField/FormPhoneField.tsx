@@ -14,7 +14,7 @@ import formPhoneFieldClasses, {
 
 /**
  * Props for the parts of a `FormPhoneField`: the `TextField`'s slots,
- * and the field's `infoLabel`, `label` and `helperText`.
+ * and the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormPhoneFieldSlotProps = NonNullable<
   PhoneFieldProps["slotProps"]
@@ -122,6 +122,7 @@ function FormPhoneField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -142,6 +143,7 @@ function FormPhoneField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -206,12 +208,14 @@ function FormPhoneField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormPhoneFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import routerContext from "@forest/ui/contexts/routerContext";
 import type { ExplicitOmit } from "@forest/ui/types/utility";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
 import {
@@ -8,6 +9,7 @@ import {
   PropsWithChildren,
   ReactNode,
   Ref,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -29,14 +31,18 @@ import {
 } from "react-hook-form";
 
 import useFieldSeverity from "../../hooks/useFieldSeverity";
-import { getFormSeverityStore } from "../../utils/formSeverityStore";
+import {
+  getFormSeverityStore,
+  RegisteredField,
+} from "../../utils/formSeverityStore";
 import FormField, {
+  focusFieldInput,
   FieldIds,
   FormFieldClasses,
   FormFieldLayoutProps,
   FormFieldProps,
+  getDescribedBy,
   getFieldIds,
-  hasHelperText,
 } from "../FormField";
 import { FieldSeverity } from "../FormHelperText";
 import controllerClasses, { controllerName } from "./controllerClasses";
@@ -107,6 +113,14 @@ export interface FormControllerProps<
    */
   ref?: Ref<HTMLDivElement>;
   /**
+   * Throws, rather than logs a warning, when the field differs from the form's
+   * field definitions (`useFormErrorNotifier`'s `fields`): it has none, its
+   * `label` differs, or it renders on another page than its `route`. Set it for
+   * every field in the theme, under `ForestController`.
+   * @default false
+   */
+  strictFields?: boolean;
+  /**
    * Components used for the field's parts.
    */
   slots?: {
@@ -172,7 +186,13 @@ export const fieldId = (name: string) => name.replaceAll(".", "_");
  *   control={control}
  *   label="PIN"
  *   name="pin"
- *   render={({ field, ids }) => <OtpField {...field} id={ids.inputId} />}
+ *   render={({ field, ids }) => (
+ *     <OtpField
+ *       id={ids.inputId}
+ *       onChange={(_, value) => field.onChange(value)}
+ *       value={field.value}
+ *     />
+ *   )}
  * />
  * ```
  */
@@ -197,6 +217,7 @@ function Controller<
     severity: severityProp,
     shouldUnregister,
     slots,
+    strictFields,
     ...layoutProps
   } = themedProps;
   /** The root component. */
@@ -218,7 +239,11 @@ function Controller<
   const formControl = control ?? form?.control;
   /** The field's severity from the form's severity store. */
   const fieldSeverity = useFieldSeverity(name, formControl);
-  useRegisterField(formControl, name, id, layoutProps.label);
+  useRegisterField(formControl, name, {
+    id,
+    label: layoutProps.label,
+    strict: strictFields,
+  });
   /** The field's severity. */
   const severity = fieldState.invalid
     ? "error"
@@ -227,7 +252,8 @@ function Controller<
   const error = severity === "error";
   /** The message under the field. */
   const helperText =
-    fieldState.error?.message || fieldSeverity?.message || helperTextProp;
+    (fieldState.invalid ? fieldState.error?.message : fieldSeverity?.message) ||
+    helperTextProp;
   /** Whether the field is disabled. */
   const disabled = field.disabled ?? false;
   /** The ids of the field's parts. */
@@ -250,6 +276,9 @@ function Controller<
     if (!focusAfterReset.current) return;
     focusAfterReset.current = false;
     form?.setFocus(name);
+    /** The field, whose input `setFocus` can't reach without a ref. */
+    const root = document.getElementById(id);
+    if (root && !root.contains(document.activeElement)) focusFieldInput(root);
   });
 
   return (
@@ -271,7 +300,7 @@ function Controller<
           fieldState,
           formState,
           ids,
-          describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
+          describedBy: getDescribedBy(ids, helperText, severity),
           severity,
           error,
           disabled,
@@ -283,13 +312,12 @@ function Controller<
 }
 
 /**
- * Records a field's id and label in its form's store, for notifications
- * about it.
+ * Records a field's id, label and page in its form's store, for
+ * notifications about it, and checks it against the form's definitions.
  *
  * @param control - The form's `control`, if any.
  * @param name - The field's name.
- * @param id - The field's id.
- * @param label - The field's label.
+ * @param field - The field's id and label, and whether it is strict.
  */
 function useRegisterField<
   TFieldValues extends FieldValues,
@@ -298,12 +326,16 @@ function useRegisterField<
 >(
   control: Control<TFieldValues, TContext, TTransformedValues> | undefined,
   name: string,
-  id: string,
-  label: ReactNode
+  field: ExplicitOmit<RegisteredField, "pathname">
 ) {
+  /** The app's router, if any. */
+  const router = useContext(routerContext);
   useEffect(() => {
-    if (control)
-      getFormSeverityStore(control).registerField(name, { id, label });
+    if (!control) return;
+    getFormSeverityStore(control).registerField(name, {
+      ...field,
+      pathname: router?.pathname ?? window.location.pathname,
+    });
   });
 }
 
@@ -374,13 +406,18 @@ export function FormFieldController<
 /**
  * A `FormFieldController` under `disableController`: a `FormField` that
  * takes its state from props, and from the form's severity store when
- * given its `control`.
+ * given its `control` or inside its `FormProvider`.
  */
 function PropsField<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
->(props: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
+>(inProps: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
+  /** Props merged with theme default props for `controllerName`. */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: controllerName,
+  });
   /** The layout props; the binding props go unused. */
   const {
     classes,
@@ -393,7 +430,7 @@ function PropsField<
     gutterPosition,
     helperText: helperTextProp,
     hideReset,
-    id = fieldId(props.name),
+    id = fieldId(themedProps.name),
     info,
     label,
     labelAlign,
@@ -404,10 +441,19 @@ function PropsField<
     slotProps,
     slots,
     sx,
-  } = props;
+  } = themedProps;
+  /** The form, when the field is inside its `FormProvider`. */
+  const form: UseFormReturn<TFieldValues, unknown, TTransformedValues> | null =
+    useFormContext();
+  /** The form's control. */
+  const control = themedProps.control ?? form?.control;
   /** The field's severity from the form's severity store. */
-  const fieldSeverity = useFieldSeverity(props.name, props.control);
-  useRegisterField(props.control, props.name, id, label);
+  const fieldSeverity = useFieldSeverity(themedProps.name, control);
+  useRegisterField(control, themedProps.name, {
+    id,
+    label,
+    strict: themedProps.strictFields,
+  });
   /** The field's severity. */
   const severity = fieldSeverity?.severity ?? severityProp;
   /** The message under the field. */
@@ -440,7 +486,7 @@ function PropsField<
     >
       {render({
         ids,
-        describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
+        describedBy: getDescribedBy(ids, helperText, severity),
         severity,
         error: severity === "error",
         disabled,
@@ -452,7 +498,8 @@ function PropsField<
 
 /**
  * Gives react-hook-form a field's element to focus when it is a group, such
- * as a code's boxes: focusing the field focuses the group's first input.
+ * as a code's boxes: focusing the field focuses the group's checked or pressed
+ * option, else its first input.
  *
  * @param ref - The field's `field.ref`.
  * @returns A ref for the group's root element.
@@ -461,11 +508,16 @@ export const focusFirstInput =
   (ref?: RefCallBack) => (element: HTMLElement | null) =>
     ref?.(
       element && {
-        /** Focuses the group's first input. */
-        focus: () =>
-          element
-            .querySelector<HTMLElement>("input, button, select, textarea")
-            ?.focus(),
+        /** Focuses the group's selected option, else its first input. */
+        focus: () => {
+          /** The group's inputs. */
+          const inputs = "input, button, select, textarea";
+          (
+            element.querySelector<HTMLElement>(
+              `:is(${inputs}):is(:checked, [aria-checked="true"], [aria-pressed="true"])`
+            ) ?? element.querySelector<HTMLElement>(inputs)
+          )?.focus();
+        },
       }
     );
 

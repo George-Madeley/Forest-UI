@@ -3,6 +3,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 
 import {
+  defineFormFields,
   formFieldClasses,
   FormSeveritySchemas,
   FormTextField,
@@ -24,6 +25,12 @@ interface Radio {
   /** The radio's channel. */
   channel: string;
 }
+
+/** The radio form's fields. */
+const radioFields = defineFormFields<Radio>()({
+  name: { label: "Name" },
+  channel: { label: "Channel" },
+});
 
 /** Notes a name left as the default. */
 const schemas: FormSeveritySchemas<Radio> = {
@@ -58,7 +65,10 @@ function RadioForm() {
     schemas,
   });
   /** Lists the errors and warnings. */
-  const notify = useFormErrorNotifier({ control: methods.control });
+  const notify = useFormErrorNotifier({
+    control: methods.control,
+    fields: radioFields,
+  });
 
   return (
     <FormProvider {...methods}>
@@ -104,7 +114,9 @@ describe("a form's severities and notifications", () => {
       "13"
     );
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Name" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Go to Name" })
+    );
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
     await expectNoA11yViolations(baseElement);
 

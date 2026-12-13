@@ -76,6 +76,7 @@ function FormSelect<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -94,6 +95,7 @@ function FormSelect<
   } = themedProps;
   /** The field's slot props, and the `TextField`'s. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -151,12 +153,14 @@ function FormSelect<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormSelectRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

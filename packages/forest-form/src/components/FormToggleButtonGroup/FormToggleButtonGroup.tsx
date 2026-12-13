@@ -49,7 +49,8 @@ export interface FormToggleButtonGroupOptionSlotProps {
 
 /**
  * Props for the parts of a `FormToggleButtonGroup`: each option's
- * `toggleButton`, and the field's `infoLabel`, `label` and `helperText`.
+ * `toggleButton`, and the field's `infoLabel`, `label`, `helperText`,
+ * `reset` and `gutter`.
  */
 export type FormToggleButtonGroupSlotProps =
   FormToggleButtonGroupOptionSlotProps & FormFieldSlotProps;
@@ -253,6 +254,7 @@ function FormToggleButtonGroup<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -273,6 +275,7 @@ function FormToggleButtonGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -322,12 +325,14 @@ function FormToggleButtonGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormToggleButtonGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

@@ -4,11 +4,13 @@ import routerContext from "@forest/ui/contexts/routerContext";
 import type { NotiContentOptions } from "@forest/ui/contexts/notiContext";
 import useNoti from "@forest/ui/hooks/useNoti";
 import type { ExplicitOmit } from "@forest/ui/types/utility";
-import Link from "@mui/material/Link";
+import visuallyHidden from "@forest/ui/styles/visuallyHidden";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import IconButton from "@mui/material/IconButton";
+import { styled } from "@mui/material/styles";
 import { ReactNode, useCallback, useContext, useEffect, useRef } from "react";
 import {
   FieldErrors,
-  FieldPath,
   FieldValues,
   useFormContext,
   UseFormStateProps,
@@ -20,23 +22,15 @@ import { revealField } from "../../components/FormField";
 import { FieldSeverity } from "../../components/FormHelperText";
 import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import { flattenFormErrors } from "../../utils/errors";
+import { FormFields, formFieldKey } from "../../utils/formFields";
 
 /**
- * The page each field is on, for forms that span pages: a route for every
- * top-level key of the form's values, or a function of the field's name
- * that gives `undefined` for the current page.
- */
-export type FormFieldRoutes<TFieldValues extends FieldValues = FieldValues> =
-  | Record<keyof TFieldValues & string, string>
-  | ((name: FieldPath<TFieldValues>) => string | undefined);
-
-/**
- * A field's notification, as `renderMessage` gets it.
+ * A field's notification, as `renderMessage` and `renderAction` get it.
  */
 export interface FormNotification {
   /** The field's name; the form's own errors start with `root`. */
   name: string;
-  /** The field's label, as it last rendered; else its name. */
+  /** The field's label from its definition; else its name. */
   label: ReactNode;
   /** The field's message. */
   message?: ReactNode;
@@ -70,28 +64,39 @@ export interface UseFormErrorNotifierOptions<
    */
   severities?: FieldSeverity[];
   /**
-   * The page of each field, when the form spans pages. Revealing a field on
+   * Every field of the form, from `defineFormFields`: the label to notify
+   * it by, and its page when the form spans pages. Going to a field on
    * another page navigates to `route#id` through the `RouterProvider` (else
-   * the browser), and the field reveals itself as it mounts.
-   * @default every field is on the current page
+   * the browser), and the field reveals itself as it mounts. Each field
+   * that renders is checked against its definition.
    */
-  routes?: FormFieldRoutes<TFieldValues>;
-  /**
-   * The name to notify a field by.
-   * @default the `label` the field last rendered with, else its name
-   */
-  getLabel?: (name: string) => ReactNode;
+  fields: FormFields<TFieldValues>;
   /**
    * The notification's message.
-   * @default the label, a link that reveals the field, then the message
+   * @default the label, then the message
    */
   renderMessage?: (notification: FormNotification) => ReactNode;
   /**
-   * Options for every notification, e.g. `autoHideDuration`.
-   * @default { autoHideDuration: null }
+   * The notification's action.
+   * @default an arrow button that reveals the field
    */
-  notiOptions?: Partial<ExplicitOmit<NotiContentOptions, "key" | "variant">>;
+  renderAction?: (notification: FormNotification) => ReactNode;
+  /**
+   * Options for the notifications, e.g. `autoHideDuration`: the same for
+   * every severity, or a function of the severity.
+   * @default the `NotiProvider`'s
+   */
+  notiOptions?:
+    | FormNotiOptions
+    | ((severity: FieldSeverity) => FormNotiOptions);
 }
+
+/**
+ * Options for a field's notification.
+ */
+export type FormNotiOptions = Partial<
+  ExplicitOmit<NotiContentOptions, "action" | "key" | "variant">
+>;
 
 /** The severities, in the order their notifications show. */
 const severityOrder: readonly FieldSeverity[] = [
@@ -124,8 +129,7 @@ const byPagePosition = (a: Element | null, b: Element | null) => {
 const isRoot = (name: string) => name === "root" || name.startsWith("root.");
 
 /**
- * The default message: the label, a link that reveals the field, then the
- * message.
+ * The default message: the label, then the message.
  *
  * @param notification - The field's notification.
  * @returns The message.
@@ -133,26 +137,30 @@ const isRoot = (name: string) => name === "root" || name.startsWith("root.");
 const defaultMessage = ({ label, message, reveal }: FormNotification) =>
   reveal ? (
     <>
-      <Link
-        color="inherit"
-        component="button"
-        onClick={reveal}
-        sx={{
-          fontWeight: "bold",
-          textAlign: "start",
-          verticalAlign: "baseline",
-        }}
-        type="button"
-        variant="body2"
-      >
-        {label}
-      </Link>
+      <strong>{label}</strong>
       {message ? ": " : null}
       {message}
     </>
   ) : (
     message
   );
+
+/** The default action's text, for screen readers. */
+const RevealText = styled("span")(visuallyHidden);
+
+/**
+ * The default action: an arrow button that reveals the field.
+ *
+ * @param notification - The field's notification.
+ * @returns The button, or nothing for the form's own errors.
+ */
+const defaultAction = ({ label, reveal }: FormNotification) =>
+  reveal ? (
+    <IconButton color="inherit" onClick={reveal} size="small">
+      <ArrowForwardIcon fontSize="small" />
+      <RevealText>Go to {label}</RevealText>
+    </IconButton>
+  ) : null;
 
 /**
  * Shows a notification for each field that needs the user's attention:
@@ -183,14 +191,14 @@ export default function useFormErrorNotifier<
   TFieldValues extends FieldValues = FieldValues,
   TTransformedValues = TFieldValues,
 >(
-  options: UseFormErrorNotifierOptions<TFieldValues, TTransformedValues> = {}
+  options: UseFormErrorNotifierOptions<TFieldValues, TTransformedValues>
 ): (errors?: FieldErrors<TFieldValues>) => void {
   /** The options, with their defaults. */
   const {
-    getLabel,
+    fields,
     notiOptions,
+    renderAction = defaultAction,
     renderMessage = defaultMessage,
-    routes,
     severities = ["error", "warning"],
   } = options;
   /** The Noti methods. */
@@ -220,6 +228,10 @@ export default function useFormErrorNotifier<
   const shown = useRef<(string | number)[]>([]);
 
   useEffect(() => {
+    store.setDefinitions(fields);
+  }, [fields, store]);
+
+  useEffect(() => {
     if (!isSubmitSuccessful) return;
     shown.current.forEach((key) => closeNoti(key));
     shown.current = [];
@@ -234,11 +246,7 @@ export default function useFormErrorNotifier<
   const reveal = useCallback(
     (name: string, id: string) => {
       /** The field's page. */
-      const route =
-        typeof routes === "function"
-          ? // The names come from the form's errors and severities.
-            routes(name as FieldPath<TFieldValues>)
-          : routes?.[name.split(".")[0]];
+      const route = store.getDefinition(name)?.route;
       /** The current page. */
       const pathname = router?.pathname ?? window.location.pathname;
       if (route === undefined || route === pathname) {
@@ -249,7 +257,7 @@ export default function useFormErrorNotifier<
         window.location.assign(`${route}#${id}`);
       }
     },
-    [router, routes]
+    [router, store]
   );
 
   return useCallback(
@@ -276,6 +284,19 @@ export default function useFormErrorNotifier<
        * @returns Its id, as it last rendered.
        */
       const idOf = (name: string) => store.getField(name)?.id ?? fieldId(name);
+      /** The order of the definitions, for fields not on the page. */
+      const order = Object.keys(fields);
+      /**
+       * Where a field's definition is.
+       *
+       * @param name - The field's name.
+       * @returns Its index, or the end when it has none.
+       */
+      const indexOf = (name: string) => {
+        /** The definition's index. */
+        const index = order.indexOf(formFieldKey(name));
+        return index < 0 ? order.length : index;
+      };
 
       entries
         .sort(
@@ -285,40 +306,40 @@ export default function useFormErrorNotifier<
             byPagePosition(
               document.getElementById(idOf(a.name)),
               document.getElementById(idOf(b.name))
-            )
+            ) ||
+            indexOf(a.name) - indexOf(b.name)
         )
         // The NotiProvider closes the oldest to make room, so add the first last.
         .reverse()
         .forEach((entry) => {
           /** The field's id. */
           const id = idOf(entry.name);
+          /** The field's notification. */
+          const notification: FormNotification = {
+            ...entry,
+            label: store.getDefinition(entry.name)?.label ?? entry.name,
+            reveal: isRoot(entry.name)
+              ? undefined
+              : () => reveal(entry.name, id),
+          };
           shown.current.push(
-            addNoti(
-              renderMessage({
-                ...entry,
-                label:
-                  getLabel?.(entry.name) ??
-                  store.getField(entry.name)?.label ??
-                  entry.name,
-                reveal: isRoot(entry.name)
-                  ? undefined
-                  : () => reveal(entry.name, id),
-              }),
-              {
-                autoHideDuration: null,
-                ...notiOptions,
-                variant: entry.severity,
-              }
-            )
+            addNoti(renderMessage(notification), {
+              ...(typeof notiOptions === "function"
+                ? notiOptions(entry.severity)
+                : notiOptions),
+              action: renderAction(notification),
+              variant: entry.severity,
+            })
           );
         });
     },
     [
       addNoti,
       closeNoti,
+      fields,
       formErrors,
-      getLabel,
       notiOptions,
+      renderAction,
       renderMessage,
       reveal,
       severities,

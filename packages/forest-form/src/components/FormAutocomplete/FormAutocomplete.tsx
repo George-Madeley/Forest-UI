@@ -60,7 +60,8 @@ export type FormAutocompleteInputSlotProps<
 
 /**
  * Props for the parts of a `FormAutocomplete`: the `Autocomplete`'s slots,
- * its `textField`, and the field's `infoLabel`, `label` and `helperText`.
+ * its `textField`, and the field's `infoLabel`, `label`, `helperText`,
+ * `reset` and `gutter`.
  */
 export type FormAutocompleteSlotProps<
   Value,
@@ -219,6 +220,11 @@ export interface FormAutocompleteProps<
     >,
     FormAutocompleteInputProps<Value, Multiple, DisableClearable, FreeSolo> {
   /**
+   * Makes the input fill the field's column.
+   * @default true
+   */
+  fullWidth?: boolean;
+  /**
    * The value, under `disableController`. Otherwise react-hook-form's value
    * is shown.
    */
@@ -301,6 +307,7 @@ function FormAutocomplete<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -320,6 +327,7 @@ function FormAutocomplete<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -368,12 +376,14 @@ function FormAutocomplete<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormAutocompleteRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

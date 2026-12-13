@@ -17,7 +17,7 @@ import formPasswordFieldClasses, {
 
 /**
  * Props for the parts of a `FormPasswordField`: the `TextField`'s slots,
- * and the field's `infoLabel`, `label` and `helperText`.
+ * and the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormPasswordFieldSlotProps = NonNullable<
   PasswordFieldProps["slotProps"]
@@ -124,6 +124,7 @@ function FormPasswordField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -144,6 +145,7 @@ function FormPasswordField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -208,12 +210,14 @@ function FormPasswordField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormPasswordFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

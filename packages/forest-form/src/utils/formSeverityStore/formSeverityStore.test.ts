@@ -93,3 +93,45 @@ describe("getFormSeverityStore", () => {
     expect(getFormSeverityStore(other)).not.toBe(getFormSeverityStore(control));
   });
 });
+
+describe("the store's field checks", () => {
+  it("warns once of a field missing from the definitions, or on another page", () => {
+    /** The console's warnings. */
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    /** The store. */
+    const store = createFormSeverityStore();
+
+    store.registerField("ssid", { id: "ssid", label: "SSID", pathname: "/" });
+    store.registerField("users.0.name", { id: "u", pathname: "/lan" });
+    expect(warn).not.toHaveBeenCalled();
+    store.setDefinitions({
+      "users.*.name": { label: "User", route: "/users" },
+    });
+    store.registerField("ssid", { id: "ssid", label: "SSID", pathname: "/" });
+
+    expect(warn.mock.calls).toEqual([
+      ["@forest/form: \"ssid\" isn't in the form's field definitions"],
+      [
+        '@forest/form: "users.0.name" renders on /lan, but its definition\'s route is /users',
+      ],
+    ]);
+    expect(store.getDefinition("users.3.name")?.label).toBe("User");
+    store.setDefinitions(undefined);
+    store.registerField("other", { id: "other" });
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
+  it("throws for a strict field, and leaves labels it can't compare", () => {
+    /** The store. */
+    const store = createFormSeverityStore();
+    store.setDefinitions({ ssid: { label: "SSID" } });
+
+    expect(() =>
+      store.registerField("ssid", { id: "ssid", label: "Name", strict: true })
+    ).toThrow('@forest/form: "ssid" is labelled "Name"');
+    expect(() =>
+      store.registerField("ssid", { id: "ssid", label: null, strict: true })
+    ).not.toThrow();
+  });
+});

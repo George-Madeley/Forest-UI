@@ -55,8 +55,8 @@ export interface FormRadioGroupOptionSlotProps {
 
 /**
  * Props for the parts of a `FormRadioGroup`: each option's `radio` and
- * `formControlLabel`, and the field's `infoLabel`, `label` and
- * `helperText`.
+ * `formControlLabel`, and the field's `infoLabel`, `label`, `helperText`,
+ * `reset` and `gutter`.
  */
 export type FormRadioGroupSlotProps = FormRadioGroupOptionSlotProps &
   FormFieldSlotProps;
@@ -167,6 +167,7 @@ export function renderRadioGroup<
       <RadioGroup
         {...groupProps}
         aria-describedby={describedBy}
+        aria-invalid={severity === "error" || undefined}
         aria-labelledby={ids.labelId}
         id={ids.inputId}
         name={field?.name ?? name}
@@ -204,7 +205,8 @@ export function renderRadioGroup<
 /**
  * MUI's `RadioGroup`, bound to a react-hook-form field, with a `Radio`
  * for each option, in an `InfoLabel` with a helper text under it. The
- * label names the group, and focusing the field focuses the first radio.
+ * label names the group, and focusing the field focuses the chosen radio, else
+ * the first.
  * The field takes the chosen option's `value`, a number or a string.
  *
  * @example
@@ -236,6 +238,7 @@ function FormRadioGroup<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -256,6 +259,7 @@ function FormRadioGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -304,12 +308,14 @@ function FormRadioGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormRadioGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

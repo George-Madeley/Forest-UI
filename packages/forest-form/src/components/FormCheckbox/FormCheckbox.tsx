@@ -117,6 +117,7 @@ function FormCheckbox<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -135,6 +136,7 @@ function FormCheckbox<
   /** The field's slot props, and the `Checkbox`'s. */
   const {
     formControlLabel: formControlLabelProps,
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -164,7 +166,7 @@ function FormCheckbox<
       labelAlign={labelAlign}
       name={name}
       ref={ref}
-      render={({ field, ids, describedBy, severity, disabled }) => {
+      render={({ field, ids, describedBy, error, severity, disabled }) => {
         /** The checkbox. */
         const input = (
           <Checkbox
@@ -183,6 +185,7 @@ function FormCheckbox<
               ...inputSlotProps,
               input: mergeSlotProps(inputSlotProps.input, {
                 "aria-describedby": describedBy,
+                "aria-invalid": error || undefined,
                 ref: field?.ref,
               }),
             }}
@@ -204,12 +207,14 @@ function FormCheckbox<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormCheckboxRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

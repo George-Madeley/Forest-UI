@@ -59,6 +59,11 @@ export interface FormEnumAutocompleteProps<
     >,
     FormEnumFieldProps<TValue> {
   /**
+   * Makes the input fill the field's column.
+   * @default true
+   */
+  fullWidth?: boolean;
+  /**
    * The value, under `disableController`. Otherwise react-hook-form's
    * value is shown.
    */
@@ -139,6 +144,7 @@ function FormEnumAutocomplete<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -159,6 +165,7 @@ function FormEnumAutocomplete<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -262,12 +269,14 @@ function FormEnumAutocomplete<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormEnumAutocompleteRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

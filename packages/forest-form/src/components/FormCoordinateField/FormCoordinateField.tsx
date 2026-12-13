@@ -25,8 +25,8 @@ import formCoordinateFieldClasses, {
 
 /**
  * Props for the parts of a `FormCoordinateField`: the `TextField`'s slots
- * (decimal format only), and the field's `infoLabel`, `label` and
- * `helperText`.
+ * (decimal format only), and the field's `infoLabel`, `label`, `helperText`,
+ * `reset` and `gutter`.
  */
 export type FormCoordinateFieldSlotProps = NonNullable<
   CoordinateFieldProps<"decimal">["slotProps"]
@@ -66,6 +66,11 @@ export interface FormCoordinateFieldProps<
       | "sx"
       | "value"
     > {
+  /**
+   * Makes the input fill the field's column.
+   * @default true
+   */
+  fullWidth?: boolean;
   /**
    * The coordinate, under `disableController`. Otherwise react-hook-form's
    * value is shown.
@@ -146,6 +151,7 @@ function FormCoordinateField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -166,6 +172,7 @@ function FormCoordinateField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -250,12 +257,14 @@ function FormCoordinateField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormCoordinateFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

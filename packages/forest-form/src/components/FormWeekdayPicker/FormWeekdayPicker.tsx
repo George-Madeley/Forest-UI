@@ -66,7 +66,8 @@ const FormWeekdayPickerRoot = styled(FormField, {
 /**
  * Forest UI's `WeekdayPicker`, bound to a react-hook-form field holding a
  * list of days, in an `InfoLabel` with a helper text under it. The label
- * names the group of days, and focusing the field focuses the first day.
+ * names the group of days, and focusing the field focuses the first chosen day,
+ * else the first.
  * `severity` colours the chosen days.
  *
  * @example
@@ -99,6 +100,7 @@ function FormWeekdayPicker<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -166,6 +168,7 @@ function FormWeekdayPicker<
       showDirty={showDirty}
       slotProps={slotProps}
       slots={{ root: FormWeekdayPickerRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

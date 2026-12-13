@@ -1,6 +1,6 @@
 import { createTheme } from "@mui/material/styles";
 import { useForm } from "react-hook-form";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import { renderForm } from "../../../tests/utils/form";
@@ -247,6 +247,7 @@ describe("Controller", () => {
     expect(store.getField("wifi.ssid")).toEqual({
       id: "wifi_ssid",
       label: "SSID",
+      pathname: "/",
     });
     /** The input. */
     const input = screen.getByRole("textbox", { name: "SSID" });
@@ -254,7 +255,7 @@ describe("Controller", () => {
     act(() =>
       store.set("wifi.ssid", { severity: "warning", message: "Hidden SSID" })
     );
-    expect(input).toHaveAccessibleDescription("Hidden SSID");
+    expect(input).toHaveAccessibleDescription("Warning Hidden SSID");
     expect(container.querySelector("#wifi_ssid")).toHaveClass(
       formFieldClasses.severityWarning
     );
@@ -262,15 +263,18 @@ describe("Controller", () => {
 
     act(() => store.set("wifi.ssid", { severity: "error" }));
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("The network's name");
+    expect(input).toHaveAccessibleDescription("Error The network's name");
 
     act(() => store.set("wifi.ssid", { severity: "info", message: "Note" }));
     await userEvent.clear(input);
     await act(() => form().trigger());
-    expect(input).toHaveAccessibleDescription("Enter the SSID");
+    expect(input).toHaveAccessibleDescription("Error Enter the SSID");
     expect(container.querySelector("#wifi_ssid")).toHaveClass(
       formFieldClasses.severityError
     );
+
+    act(() => form().setError("wifi.ssid", { type: "required" }));
+    expect(input).toHaveAccessibleDescription("Error The network's name");
   });
 
   it("takes default props from the theme", () => {
@@ -349,11 +353,35 @@ describe("FormFieldController", () => {
     expect(input).toHaveValue("unbound");
     expect(input).toBeDisabled();
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Taken");
+    expect(input).toHaveAccessibleDescription("Error Taken");
     expect(container.querySelector("#wifi_ssid")).toHaveClass(
       formFieldClasses.severityError
     );
     await expectNoA11yViolations(container);
+  });
+
+  it("takes default props from the theme with disableController", () => {
+    /** The render result. */
+    const { container } = renderWithProviders(
+      <FormFieldController
+        disableController
+        info={null}
+        label="SSID"
+        name="ssid"
+        render={({ ids }) => <input id={ids.inputId} />}
+      />,
+      {
+        theme: createTheme({
+          components: {
+            ForestController: { defaultProps: { severity: "warning" } },
+          },
+        }),
+      }
+    );
+
+    expect(container.querySelector("#ssid")).toHaveClass(
+      formFieldClasses.severityWarning
+    );
   });
 
   it("takes the store's severity with disableController and control", () => {
@@ -378,10 +406,37 @@ describe("FormFieldController", () => {
       })
     );
 
-    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Saved");
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
+      "Success Saved"
+    );
     expect(container.querySelector("#ssid")).toHaveClass(
       formFieldClasses.severitySuccess
     );
+  });
+
+  it("throws with strictFields when its label differs from its definition", () => {
+    /** The console's errors, from React's report of the throw. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    /** The render result and the form. */
+    const { form } = renderForm<Values>((control) => (
+      <Controller
+        control={control}
+        info={null}
+        label="SSID"
+        name="wifi.ssid"
+        render={({ field, ids }) => <input {...field} id={ids.inputId} />}
+        strictFields
+      />
+    ));
+
+    expect(() =>
+      act(() =>
+        getFormSeverityStore(form().control).setDefinitions({
+          "wifi.ssid": { label: "Network name" },
+        })
+      )
+    ).toThrow('"wifi.ssid" is labelled "SSID"');
+    error.mockRestore();
   });
 
   it("generates its utility classes", () => {

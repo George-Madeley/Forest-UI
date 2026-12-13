@@ -23,7 +23,7 @@ import formIpAddressFieldClasses, {
 
 /**
  * Props for the parts of a `FormIpAddressField`: the `TextField`'s slots,
- * and the field's `infoLabel`, `label` and `helperText`.
+ * and the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormIpAddressFieldSlotProps = NonNullable<
   IpAddressFieldProps["slotProps"]
@@ -128,6 +128,7 @@ function FormIpAddressField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     ipv6 = false,
@@ -150,6 +151,7 @@ function FormIpAddressField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -242,12 +244,14 @@ function FormIpAddressField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormIpAddressFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

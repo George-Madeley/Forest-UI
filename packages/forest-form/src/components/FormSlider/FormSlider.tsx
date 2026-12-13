@@ -38,7 +38,7 @@ export type FormSliderInputProps = ExplicitOmit<
 
 /**
  * Props for the parts of a `FormSlider`: the `Slider`'s slots, and the
- * field's `infoLabel`, `label` and `helperText`.
+ * field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormSliderSlotProps = NonNullable<SliderProps["slotProps"]> &
   FormFieldSlotProps;
@@ -207,6 +207,7 @@ function FormSlider<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -226,6 +227,7 @@ function FormSlider<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -271,12 +273,14 @@ function FormSlider<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormSliderRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

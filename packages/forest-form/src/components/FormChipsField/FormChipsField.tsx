@@ -17,9 +17,9 @@ import formChipsFieldClasses, {
 } from "./formChipsFieldClasses";
 
 /**
- * Props for the parts of a `FormChipsField`: the `ChipsField`'s
- * `textField` and `chip`, and the field's `infoLabel`, `label` and
- * `helperText`.
+ * Props for the parts of a `FormChipsField`: the `ChipsField`'s `textField` and
+ * `chip`, and the field's `infoLabel`, `label`, `helperText`, `reset` and
+ * `gutter`.
  */
 export type FormChipsFieldSlotProps = ChipsFieldSlotProps & FormFieldSlotProps;
 
@@ -117,6 +117,7 @@ function FormChipsField<
     fullWidth = true,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -136,6 +137,7 @@ function FormChipsField<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -209,12 +211,14 @@ function FormChipsField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormChipsFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

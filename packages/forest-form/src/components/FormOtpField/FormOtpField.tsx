@@ -16,7 +16,7 @@ import formOtpFieldClasses, { formOtpFieldName } from "./formOtpFieldClasses";
 
 /**
  * Props for the parts of a `FormOtpField`: the `OtpField`'s `input`, and
- * the field's `infoLabel`, `label` and `helperText`.
+ * the field's `infoLabel`, `label`, `helperText`, `reset` and `gutter`.
  */
 export type FormOtpFieldSlotProps = NonNullable<OtpFieldProps["slotProps"]> &
   FormFieldSlotProps;
@@ -105,6 +105,7 @@ function FormOtpField<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -124,6 +125,7 @@ function FormOtpField<
   } = themedProps;
   /** The field's slot props, and the `OtpField`'s. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -184,12 +186,14 @@ function FormOtpField<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormOtpFieldRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

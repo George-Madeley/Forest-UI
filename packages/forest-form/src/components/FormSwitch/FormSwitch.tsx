@@ -117,6 +117,7 @@ function FormSwitch<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -135,6 +136,7 @@ function FormSwitch<
   /** The field's slot props, and the `Switch`'s. */
   const {
     formControlLabel: formControlLabelProps,
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -162,7 +164,7 @@ function FormSwitch<
       labelAlign={labelAlign}
       name={name}
       ref={ref}
-      render={({ field, ids, describedBy, severity, disabled }) => {
+      render={({ field, ids, describedBy, error, severity, disabled }) => {
         /** The switch. */
         const input = (
           <Switch
@@ -181,6 +183,7 @@ function FormSwitch<
               ...inputSlotProps,
               input: mergeSlotProps(inputSlotProps.input, {
                 "aria-describedby": describedBy,
+                "aria-invalid": error || undefined,
                 ref: field?.ref,
               }),
             }}
@@ -202,12 +205,14 @@ function FormSwitch<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormSwitchRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );

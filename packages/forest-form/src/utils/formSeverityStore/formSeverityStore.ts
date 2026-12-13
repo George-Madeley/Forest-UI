@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { Control, FieldValues } from "react-hook-form";
 
 import { FieldSeverity } from "../../components/FormHelperText";
+import { FormFieldDefinition, formFieldKey } from "../formFields";
 
 /**
  * A field's severity, set outside react-hook-form, e.g. a server's warning.
@@ -34,6 +35,13 @@ export interface RegisteredField {
   id: string;
   /** The field's label. */
   label?: ReactNode;
+  /** The page the field rendered on. */
+  pathname?: string;
+  /**
+   * Throws, rather than logs, when the field differs from its definition.
+   * @default false
+   */
+  strict?: boolean;
 }
 
 /**
@@ -107,7 +115,65 @@ export interface FormSeverityStore {
    * @returns Its id and label.
    */
   getField: (name: string) => RegisteredField | undefined;
+  /**
+   * Sets the form's field definitions, from `defineFormFields`. Each field
+   * that renders is checked against its own: a missing definition, another
+   * label or another page is logged, or thrown with `strictFields`.
+   *
+   * @param definitions - The definitions, by key; `undefined` stops the
+   * checks.
+   */
+  setDefinitions: (
+    definitions: Readonly<Record<string, FormFieldDefinition>> | undefined
+  ) => void;
+  /**
+   * A field's definition.
+   *
+   * @param name - The field's name; array indexes match `*`.
+   * @returns Its definition, if any.
+   */
+  getDefinition: (name: string) => FormFieldDefinition | undefined;
 }
+
+/**
+ * Whether a label can be compared with another.
+ *
+ * @param label - The label.
+ * @returns True for text and numbers.
+ */
+const isComparable = (label: ReactNode): label is string | number =>
+  typeof label === "string" || typeof label === "number";
+
+/**
+ * How a field differs from its definition.
+ *
+ * @param name - The field's name.
+ * @param field - The field as it rendered.
+ * @param definition - Its definition, if any.
+ * @returns The difference, if any.
+ */
+const fieldProblem = (
+  name: string,
+  field: RegisteredField,
+  definition: FormFieldDefinition | undefined
+) => {
+  if (!definition) return `"${name}" isn't in the form's field definitions`;
+  if (
+    isComparable(field.label) &&
+    isComparable(definition.label) &&
+    field.label !== definition.label
+  ) {
+    return `"${name}" is labelled "${field.label}", but its definition says "${definition.label}"`;
+  }
+  if (
+    definition.route !== undefined &&
+    field.pathname !== undefined &&
+    field.pathname !== definition.route
+  ) {
+    return `"${name}" renders on ${field.pathname}, but its definition's route is ${definition.route}`;
+  }
+  return undefined;
+};
 
 /** The severities, most severe first. */
 const severityRank: readonly FieldSeverity[] = [
@@ -152,6 +218,29 @@ export function createFormSeverityStore(): FormSeverityStore {
   const listeners = new Set<() => void>();
   /** The fields that have rendered. */
   const fields = new Map<string, RegisteredField>();
+  /** The form's field definitions, by key. */
+  let definitions: Readonly<Record<string, FormFieldDefinition>> | undefined;
+  /** The problems already logged. */
+  const logged = new Set<string>();
+
+  /**
+   * Reports how a field differs from its definition: throws when the field
+   * is strict, else logs it once.
+   *
+   * @param name - The field's name.
+   * @param field - The field as it rendered.
+   * @throws When the field is strict and differs.
+   */
+  const check = (name: string, field: RegisteredField) => {
+    if (!definitions) return;
+    /** The difference, if any. */
+    const problem = fieldProblem(name, field, definitions[formFieldKey(name)]);
+    if (!problem) return;
+    if (field.strict) throw new Error(`@forest/form: ${problem}`);
+    if (logged.has(problem)) return;
+    logged.add(problem);
+    console.warn(`@forest/form: ${problem}`);
+  };
 
   /** Picks each field's winning entry and tells the subscribers. */
   const update = () => {
@@ -218,10 +307,20 @@ export function createFormSeverityStore(): FormSeverityStore {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    /** Records a field. */
-    registerField: (name, field) => fields.set(name, field),
+    /** Records a field and checks it. */
+    registerField: (name, field) => {
+      fields.set(name, field);
+      check(name, field);
+    },
     /** Reads a field. */
     getField: (name) => fields.get(name),
+    /** Sets the definitions and checks the fields that rendered. */
+    setDefinitions: (next) => {
+      definitions = next;
+      fields.forEach((field, name) => check(name, field));
+    },
+    /** Reads a field's definition. */
+    getDefinition: (name) => definitions?.[formFieldKey(name)],
   };
 }
 

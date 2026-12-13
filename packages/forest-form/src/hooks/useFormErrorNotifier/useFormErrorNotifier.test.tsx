@@ -12,6 +12,7 @@ import {
   waitFor,
 } from "../../../tests/utils/render";
 import FormTextField from "../../components/FormTextField";
+import { defineFormFields, FormFields } from "../../utils/formFields";
 import { FieldSeverityEntry } from "../../utils/formSeverityStore";
 import useFormSeverity, { FormSeverityName } from "../useFormSeverity";
 import useFormErrorNotifier, {
@@ -31,12 +32,21 @@ interface Values {
   };
 }
 
+/** The form's fields, all on the current page. */
+const settingsFields = defineFormFields<Values>()({
+  "wifi.ssid": { label: "SSID" },
+  "wifi.channel": { label: "Channel" },
+  hostname: { label: "Device name" },
+});
+
 /**
  * SettingsForm props.
  */
 interface SettingsFormProps {
   /** The notifier's options. */
-  options?: UseFormErrorNotifierOptions<Values>;
+  options?: Partial<UseFormErrorNotifierOptions<Values>>;
+  /** The form's fields. */
+  fields?: FormFields<Values>;
   /** Severities to set as the form mounts. */
   severities?: [FormSeverityName<Values>, FieldSeverityEntry][];
 }
@@ -48,7 +58,11 @@ interface SettingsFormProps {
  * @param props - The component props.
  * @returns The form.
  */
-function SettingsForm({ options, severities = [] }: SettingsFormProps) {
+function SettingsForm({
+  fields = settingsFields,
+  options,
+  severities = [],
+}: SettingsFormProps) {
   /** The form. */
   const methods = useForm<Values>({
     defaultValues: { hostname: "", wifi: { ssid: "", channel: "13" } },
@@ -60,6 +74,7 @@ function SettingsForm({ options, severities = [] }: SettingsFormProps) {
   /** Notifies the errors. */
   const notify = useFormErrorNotifier<Values>({
     control: methods.control,
+    fields,
     ...options,
   });
 
@@ -166,7 +181,9 @@ describe("useFormErrorNotifier", () => {
       ])
     );
     await expectNoA11yViolations(baseElement);
-    await userEvent.click(screen.getByRole("button", { name: "Device name" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Go to Device name" })
+    );
     expect(screen.getByRole("textbox", { name: "Device name" })).toHaveFocus();
   });
 
@@ -205,14 +222,17 @@ describe("useFormErrorNotifier", () => {
   });
 
   it("reads the form's errors when given none, and takes its options", async () => {
+    /** The options per severity. */
+    const notiOptions = vi.fn(() => ({ autoHideDuration: 5000 }));
     renderSettings({
       severities: [
         ["wifi.channel", { severity: "info", message: "Auto" }],
         ["root", { severity: "info", message: "Saved offline" }],
       ],
       options: {
-        /** Names a field in capitals. */
-        getLabel: (name) => name.toUpperCase(),
+        notiOptions,
+        /** Shows the field's name. */
+        renderAction: ({ name }) => <span>{name}</span>,
         /** Puts the severity first. */
         renderMessage: ({ label, message, reveal, severity }) => (
           <span>
@@ -227,10 +247,12 @@ describe("useFormErrorNotifier", () => {
 
     await waitFor(() =>
       expect(notifications()).toEqual([
-        "info WIFI.CHANNEL Auto ↗",
-        "info ROOT Saved offline ",
+        "info Channel Auto ↗",
+        "info root Saved offline ",
       ])
     );
+    expect(screen.getByText("wifi.channel")).toBeInTheDocument();
+    expect(notiOptions).toHaveBeenCalledWith("info");
   });
 
   it("takes the user to a field on another page", async () => {
@@ -239,7 +261,11 @@ describe("useFormErrorNotifier", () => {
     renderSettings(
       {
         severities: [["hostname", { severity: "warning", message: "Taken" }]],
-        options: { routes: { hostname: "/device", wifi: "/" } },
+        fields: defineFormFields<Values>()({
+          ...settingsFields,
+          hostname: { label: "Device name", route: "/device" },
+          "wifi.ssid": { label: "SSID", route: "/" },
+        }),
       },
       navigate
     );
@@ -247,33 +273,56 @@ describe("useFormErrorNotifier", () => {
     await userEvent.click(screen.getByRole("button", { name: "Wi-Fi" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     await userEvent.click(
-      await screen.findByRole("button", { name: "Device name" })
+      await screen.findByRole("button", { name: "Go to Device name" })
     );
     expect(navigate).toHaveBeenCalledWith("/device#hostname");
-    await userEvent.click(screen.getByRole("button", { name: "SSID" }));
+    await userEvent.click(screen.getByRole("button", { name: "Go to SSID" }));
 
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("textbox", { name: "SSID" })).toHaveFocus();
   });
 
-  it("takes routes from a function", async () => {
-    /** The stub router's navigate. */
-    const navigate = vi.fn();
-    renderSettings(
-      {
-        options: {
-          routes: (name) => (name === "hostname" ? "/device" : undefined),
-        },
-      },
-      navigate
-    );
+  it("orders fields off the page as they are defined", async () => {
+    renderSettings({
+      severities: [
+        ["wifi.channel", { severity: "warning", message: "Not in the US" }],
+        ["hostname", { severity: "warning", message: "Taken" }],
+      ],
+      fields: defineFormFields<Values>()({
+        hostname: { label: "Device name" },
+        "wifi.channel": { label: "Channel" },
+        "wifi.ssid": { label: "SSID" },
+      }),
+      options: { severities: ["warning"] },
+    });
 
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Device name" })
-    );
+    await userEvent.click(screen.getByRole("button", { name: "Wi-Fi" }));
+    await userEvent.click(screen.getByRole("button", { name: "Check" }));
 
-    expect(navigate).toHaveBeenCalledWith("/device#hostname");
+    await waitFor(() =>
+      expect(notifications()).toEqual([
+        "Channel: Not in the US",
+        "Device name: Taken",
+      ])
+    );
+  });
+
+  it("warns of a field whose label differs from its definition", async () => {
+    /** The console's warnings. */
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderSettings({
+      fields: defineFormFields<Values>()({
+        ...settingsFields,
+        "wifi.ssid": { label: "Network name" },
+      }),
+    });
+
+    await waitFor(() =>
+      expect(warn).toHaveBeenCalledWith(
+        '@forest/form: "wifi.ssid" is labelled "SSID", but its definition says "Network name"'
+      )
+    );
+    warn.mockRestore();
   });
 
   it("closes its notifications on a successful submit", async () => {
@@ -315,7 +364,7 @@ describe("useFormErrorNotifier without the form", () => {
     await userEvent.click(screen.getByRole("button", { name: "Check" }));
 
     await waitFor(() =>
-      expect(notifications()).toEqual(["hostname: Enter a hostname"])
+      expect(notifications()).toEqual(["Device name: Enter a hostname"])
     );
   });
 });
@@ -326,7 +375,7 @@ describe("useFormErrorNotifier without the form", () => {
  * @returns Nothing.
  */
 function Bare() {
-  useFormErrorNotifier();
+  useFormErrorNotifier({ fields: settingsFields });
   return null;
 }
 
@@ -337,7 +386,7 @@ function Bare() {
  */
 function CheckButton() {
   /** Notifies the errors. */
-  const notify = useFormErrorNotifier();
+  const notify = useFormErrorNotifier({ fields: settingsFields });
   return (
     <button onClick={() => notify()} type="button">
       Check

@@ -52,9 +52,9 @@ export interface FormCheckboxGroupOptionSlotProps {
 }
 
 /**
- * Props for the parts of a `FormCheckboxGroup`: each option's `checkbox`
- * and `formControlLabel`, and the field's `infoLabel`, `label` and
- * `helperText`.
+ * Props for the parts of a `FormCheckboxGroup`: each option's `checkbox` and
+ * `formControlLabel`, and the field's `infoLabel`, `label`, `helperText`,
+ * `reset` and `gutter`.
  */
 export type FormCheckboxGroupSlotProps = FormCheckboxGroupOptionSlotProps &
   FormFieldSlotProps;
@@ -180,6 +180,7 @@ export function renderCheckboxGroup<
             {...slotProps?.formControlLabel}
             control={
               <Checkbox
+                {...slotProps?.checkbox}
                 checked={checked.includes(option.value)}
                 color={severity}
                 name={field?.name ?? name}
@@ -195,7 +196,6 @@ export function renderCheckboxGroup<
                   field?.onChange(next);
                   onChange?.(event, next);
                 }}
-                {...slotProps?.checkbox}
               />
             }
             disabled={disabled || option.disabled}
@@ -212,7 +212,7 @@ export function renderCheckboxGroup<
  * MUI's `Checkbox`es in a `FormGroup`, one for each option, bound to a
  * react-hook-form field holding the checked values, in an `InfoLabel` with
  * a helper text under it. The label names the group, and focusing the
- * field focuses the first checkbox.
+ * field focuses the first checked checkbox, else the first.
  *
  * @example
  * ```tsx
@@ -243,6 +243,7 @@ function FormCheckboxGroup<
     gutterPosition,
     helperText,
     hideReset,
+    strictFields,
     id,
     info,
     label,
@@ -263,6 +264,7 @@ function FormCheckboxGroup<
   } = themedProps;
   /** The field's slot props, and the input's. */
   const {
+    gutter: gutterSlotProps,
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
@@ -311,12 +313,14 @@ function FormCheckboxGroup<
       shouldUnregister={shouldUnregister}
       showDirty={showDirty}
       slotProps={{
+        gutter: gutterSlotProps,
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
         reset: resetSlotProps,
       }}
       slots={{ root: FormCheckboxGroupRoot }}
+      strictFields={strictFields}
       sx={sx}
     />
   );
