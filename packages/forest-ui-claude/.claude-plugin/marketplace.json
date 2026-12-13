@@ -10,7 +10,7 @@
     {
       "name": "forest-ui",
       "source": "./",
-      "description": "Skills for using Forest UI (@forest/ui) and Forest GeoMap (@forest/geomap) in your app."
+      "description": "Skills for using Forest UI (@forest/ui), Forest GeoMap (@forest/geomap) and Forest Form (@forest/form) in your app."
     }
   ]
 }

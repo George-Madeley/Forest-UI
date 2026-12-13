@@ -3,7 +3,7 @@
   "bin": {
     "forest-ui-claude": "dist/scripts/connect.js"
   },
-  "description": "Claude Code plugin for @forest/ui and @forest/geomap: skills, docs and hooks for the projects that use them.",
+  "description": "Claude Code plugin for @forest/ui, @forest/geomap and @forest/form: skills, docs and hooks for the projects that use them.",
   "homepage": "https://github.com/George-Madeley/Forest-UI",
   "repository": {
     "type": "git",

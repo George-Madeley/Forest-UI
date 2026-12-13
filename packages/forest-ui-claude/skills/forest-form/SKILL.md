@@ -1,0 +1,51 @@
+---
+name: forest-form
+description: How to use Forest Form (@forest/form), react-hook-form fields built on @forest/ui. Use when writing, reviewing or debugging code that imports @forest/form, or when the user builds a form with react-hook-form, Controller, InfoLabel and FormHelperText.
+---
+
+# Forest Form (`@forest/form`)
+
+react-hook-form fields for @forest/ui: each binds itself, sits in an `InfoLabel` with a helper text under it, and takes
+the colour of its severity. It comes the same way as @forest/ui: from the same forest-ui submodule, through the `@forest/form`
+alias, or as the `@forest/form` npm package. Everything in the forest-ui skill applies here too.
+
+## Reference
+
+Look up @forest/form before writing code with it:
+
+- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- `references/api/<category>/<module>.md` (e.g. `api/components/FormTextField.md`) has each export's import line,
+  description, props, signatures and CSS classes.
+
+In a submodule the reference is generated, not committed. If `references/index.md` doesn't exist, tell the user to
+run `/forest-ui:init`, and until then read the TSDoc in the submodule's source instead. The npm package ships it.
+
+## Rules
+
+- Never edit the forest-ui submodule or the installed `@forest` packages. Changes belong upstream in the forest-ui repo.
+- Peer: `react-hook-form` 7.55 or later.
+- Don't wire react-hook-form's `Controller`, `InfoLabel`, the input and `FormHelperText` by hand. Use `FormTextField`,
+  `FormSelect`, `FormSwitch` or `FormCheckbox`, and for any other input `Controller` from `@forest/form`, whose `render`
+  gets `field`, `ids`, `describedBy`, `error`, `severity`, `disabled` and `helperText`. Put `ids.inputId` and
+  `describedBy` (as `aria-describedby`) on the input, pass `error` on, and `field.ref` to the input element.
+- `info` is required on every field and on `Controller`; pass `info={null}` only where there is no info to give, e.g.
+  with `disableLabel`.
+- Pass props to the field's parts through `slotProps`: `infoLabel` (`InfoLabel`, e.g. `variant`, `size`), `label`
+  (the `<label>`) and `helperText` (`FormHelperText`). On a `Form*` field the same `slotProps` takes the MUI input's
+  slots too, and on `FormSwitch`/`FormCheckbox` `formControlLabel`. `labelAlign="start"` tops the label for tall
+  fields such as multiline text.
+- When `Controller` renders an @forest/ui field that shows its own validation message (e.g. `IpAddressField`), pass
+  `helperText={false}` to the field so only one message shows.
+- Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
+  errors set `error` themselves; pass `severity` for the others.
+- `FormSelect` takes `options`: a labels collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of
+  `{ value, label, disabled }`.
+- `disableController` uses a field without react-hook-form (pass `value`/`checked` and `onChange`);
+  `disableLabel` leaves out the `InfoLabel` and shows `label` on the input itself.
+- A field's root id is its `name` with `.` replaced by `_`; give fields an `id` when two forms on a page share names.
+
+## Theme
+
+Type Form's theme entries with `import type {} from "@forest/form/themeCssVarsAugmentation";` in the file that creates
+the theme, or one component at a time, e.g.
+`import type {} from "@forest/form/components/FormTextField/formTextFieldOverrides";`.
