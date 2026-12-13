@@ -31,6 +31,8 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 - A severity on every field, `error`, `warning`, `info` or `success`, that colours its outline, label, InfoLabel and
   helper text alike.
 - A stable id on every field, derived from its name, with ids for its input, label and helper text.
+- Deep links: `#` and a field's id, or `revealField(id)`, scrolls to the field, focuses it and highlights it.
+- `showDirty`, which marks a changed field and gives it a button that resets it alone.
 - `disableController` to use a field without react-hook-form, and `disableLabel` to leave out the `InfoLabel`.
 - Theme default props, style overrides and utility classes on every component, as in Forest UI.
 

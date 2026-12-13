@@ -1,7 +1,9 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
+import DeepLinksExample from "./_examples/Controller-deepLinks?example";
 import DisableControllerExample from "./_examples/Controller-disableController?example";
+import ShowDirtyExample from "./_examples/Controller-showDirty?example";
 import UsageExample from "./_examples/Controller-usage?example";
 
 # Controller
@@ -76,6 +78,7 @@ move them when it appears.
 | `infoLabel`  | `InfoLabel`      | `{ variant: "tooltip", size: "small", nested: 1 }` |
 | `label`      | `<label>`        | `{ className: "required" }`                        |
 | `helperText` | `FormHelperText` | `{ sx: { whiteSpace: "pre-line" } }`               |
+| `reset`      | `IconButton`     | `{ "aria-label": "Réinitialiser le champ" }`       |
 
 On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such as a `TextField`'s `htmlInput`.
 
@@ -95,6 +98,36 @@ On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such 
 The field's root takes `id`, by default its `name` with each `.` replaced by `_`, so `wifi.ssid` becomes `wifi_ssid`.
 Its parts' ids derive from it: `wifi_ssid-input`, `wifi_ssid-label` and `wifi_ssid-helper-text` (`getFieldIds`). Keep
 ids unique on the page: two forms with the same field names need their own `id`s.
+
+### Deep links
+
+A link to `#` and the field's id, such as `#wifi_ssid`, reveals the field: it scrolls to the field, focuses its input and
+pulses the field in its severity's colour (the theme's primary colour when it has none) for a moment. Under reduced
+motion the page jumps to the field and the pulse is a still outline. It works on load, and whenever the hash changes.
+
+Routers that change the URL with `history.pushState`, such as Next's `Link`, don't fire `hashchange`; call
+`revealField(id)` after such a navigation, or from anywhere else, such as a list of errors.
+
+<DeepLinksExample />
+
+`disableDeepLink` turns it off for a field, e.g. one whose id clashes with a heading's.
+
+### Changed fields
+
+`showDirty` marks a field whose value differs from its default with a bar beside the input, and shows a button that
+resets the field alone: `resetField(name)`, then focus on the input. The reset needs the form's `FormProvider`; without
+it the field shows the bar only. The space for the button is kept while the field is unchanged, so the input doesn't
+move. Inputs that keep state of their own are remounted on reset.
+
+<ShowDirtyExample />
+
+To mark every field of an app, set it in the theme:
+
+```ts
+createTheme({
+  components: { ForestFormField: { defaultProps: { showDirty: true } } },
+});
+```
 
 ### Without react-hook-form
 
@@ -129,6 +162,11 @@ To bind an input that has no `Form*` field, render it with `Controller`, or with
 | `ForestFormField-helperText`       | The helper text.                                                                                         |
 | `ForestFormField-labelAlignCenter` | The root with `labelAlign="center"`, and likewise `labelAlignStart`.                                     |
 | `ForestFormField-severityError`    | The root with an `error` severity, and likewise `severityWarning`, `severityInfo` and `severitySuccess`. |
+| `ForestFormField-dirty`            | The root while its value differs from its default, with `showDirty`.                                     |
+| `ForestFormField-highlighted`      | The root while a deep link highlights it.                                                                |
+| `ForestFormField-dirtyMarker`      | The bar that marks a changed value.                                                                      |
+| `ForestFormField-resetSlot`        | The space beside the input that holds the reset button.                                                  |
+| `ForestFormField-reset`            | The reset button.                                                                                        |
 
 ## Accessibility
 
@@ -137,6 +175,10 @@ To bind an input that has no `Form*` field, render it with `Controller`, or with
 - **Help and errors:** the helper text is linked to the input with `aria-describedby` (`describedBy`), and an error's
   message replaces it. It isn't a live region, so a new message isn't announced as it appears.
 - **Focus:** with `field.ref` on the input, submitting an invalid form focuses the first field with an error.
+- **Deep links:** a revealed field's input takes focus, so screen readers announce it; the pulse is decoration only.
+- **Changed fields:** the bar is hidden from screen readers. The reset button is named "Reset" and the field's label,
+  e.g. "Reset SSID"; pass `slotProps.reset["aria-label"]` to name it in another language. After a reset, focus moves to
+  the input.
 - **Your responsibility:** use `ids.inputId` and `describedBy` on the input, and pass `error` on so it sets
   `aria-invalid`.
 

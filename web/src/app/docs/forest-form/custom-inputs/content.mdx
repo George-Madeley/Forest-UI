@@ -157,6 +157,7 @@ export default function FormColorField<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -172,6 +173,7 @@ export default function FormColorField<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps,
     sx,
     value,
@@ -187,6 +189,7 @@ export default function FormColorField<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -228,6 +231,7 @@ export default function FormColorField<
       )}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={slotProps}
       slots={{ root: FormColorFieldRoot }}
       sx={sx}
@@ -295,6 +299,7 @@ fraction shows as a percentage:
 - Leaving the input marks the field touched.
 - `disabled` on the field, or on the form, disables the input.
 - With `disableController`, the field works from `value` and `onChange`.
+- With `showDirty`, resetting the field puts the input back to its default value and focuses it.
 - Run axe over each state in your tests, e.g. with `vitest-axe`.
 
 <SeeMore href="/docs/forest-form/custom-inputs" />
