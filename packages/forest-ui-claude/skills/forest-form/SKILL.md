@@ -47,6 +47,15 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `helperText={false}` to the field so only one message shows.
 - Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
   errors set `error` themselves; pass `severity` for the others.
+- For severities decided outside the form's values (server warnings, non-blocking errors), wrap the form in
+  `FormSeverityProvider` (`@forest/form/providers/FormSeverityProvider`) and call
+  `useFormSeverity().setSeverity(name, severity, message)` / `clearSeverity(name?)`; don't keep severity state per field
+  by hand. Precedence: react-hook-form error, then the provider, then the `severity` prop. A provider `error` doesn't
+  block `handleSubmit`; use `setError` for that. Custom inputs read theirs with `useFieldSeverity(name)`.
+- To tell the user what failed on submit, pass `useFormErrorNotifier({ control })` to `handleSubmit` as `onInvalid`
+  (needs @forest/ui's `NotiProvider`): one notification per severity, listing fields in page order; clicking one reveals
+  the field. Pass `getId` when fields set their own `id`. `flattenFormErrors` (`@forest/form/utils/errors`) lists
+  react-hook-form's errors by dotted name.
 - `FormSelect`, `FormRadioGroup`, `FormCheckboxGroup` and `FormToggleButtonGroup` take `options`: a labels
   collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
 - For an enum, prefer the `FormEnum*` fields: `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`,
