@@ -204,7 +204,9 @@ function FormSlider<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -243,7 +245,9 @@ function FormSlider<
       disabled={disabled}
       exact={exact}
       group
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

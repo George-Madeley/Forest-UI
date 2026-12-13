@@ -118,8 +118,10 @@ function FormEnumSlider<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     filter,
     helperText,
+    hideReset,
     hideMarkLabels = false,
     id,
     info,
@@ -175,7 +177,9 @@ function FormEnumSlider<
       disabled={disabled}
       exact={exact}
       group
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

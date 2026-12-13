@@ -27,6 +27,7 @@ import {
   useState,
 } from "react";
 
+import FormGutter, { formGutterClasses, FormGutterProps } from "../FormGutter";
 import FormHelperText, {
   FieldSeverity,
   FormHelperTextProps,
@@ -117,6 +118,12 @@ export interface FormFieldSlotProps {
    */
   reset?: Partial<IconButtonProps>;
   /**
+   * Props for the `FormGutter` around the field, with `showDirty`.
+   */
+  gutter?: Partial<
+    ExplicitOmit<FormGutterProps, "active" | "position" | "severity">
+  >;
+  /**
    * Props for the `FormHelperText` under the field.
    */
   helperText?: Partial<
@@ -163,12 +170,24 @@ export interface FormFieldLayoutProps {
    */
   severity?: FieldSeverity;
   /**
-   * Marks the field while its value differs from its default, with a
-   * button that resets it. Set it for every field with the theme's
-   * `ForestFormField` default props.
+   * Puts the field in a `FormGutter`, whose bar marks it while its value
+   * differs from its default, or it has an error, in its severity's colour;
+   * a changed field also gets a button beside the info button that resets
+   * it. Set it for every field with the theme's `ForestFormField` default
+   * props.
    * @default false
    */
   showDirty?: boolean;
+  /**
+   * Leaves out the reset button of `showDirty`, keeping the bar.
+   * @default false
+   */
+  hideReset?: boolean;
+  /**
+   * The side of the field the bar of `showDirty` is on.
+   * @default "left"
+   */
+  gutterPosition?: "left" | "right";
   /**
    * Stops a URL hash of the field's id, or `revealField`, from scrolling
    * to the field, focusing it and highlighting it.
@@ -177,7 +196,7 @@ export interface FormFieldLayoutProps {
   disableDeepLink?: boolean;
   /**
    * Props for the field's parts: the `InfoLabel`, the `<label>`, the reset
-   * button and the `FormHelperText`.
+   * button, the `FormGutter` and the `FormHelperText`.
    */
   slotProps?: FormFieldSlotProps;
 }
@@ -246,8 +265,8 @@ interface FormFieldOwnerState {
   labelAlign: NonNullable<FormFieldLayoutProps["labelAlign"]>;
   /** Whether the `InfoLabel` shows a label. */
   hasLabel: boolean;
-  /** Whether the field marks a changed value. */
-  showDirty: boolean;
+  /** Whether the reset button sits beside the input, without an `InfoLabel`. */
+  inlineReset: boolean;
 }
 
 /**
@@ -272,11 +291,13 @@ const highlightPulse = keyframes({
  * @returns The selector.
  */
 const infoLabelSelector = (sizes: ("medium" | "small")[]) =>
-  sizes
-    .flatMap((size) => [
-      `& > .${infoLabelClasses.root}.${infoLabelClasses[size]}`,
-      `& > .${infoLabelClasses.stack} > .${infoLabelClasses.root}.${infoLabelClasses[size]}`,
-    ])
+  ["& > ", `& > .${formGutterClasses.root} > .${formGutterClasses.content} > `]
+    .flatMap((parent) =>
+      sizes.flatMap((size) => [
+        `${parent}.${infoLabelClasses.root}.${infoLabelClasses[size]}`,
+        `${parent}.${infoLabelClasses.stack} > .${infoLabelClasses.root}.${infoLabelClasses[size]}`,
+      ])
+    )
     .join(", ");
 
 /**
@@ -305,7 +326,7 @@ const FormFieldRoot = styled("div", {
       outlineOffset: 4,
     },
   },
-  ...(ownerState.showDirty && {
+  ...(ownerState.inlineReset && {
     [`& .${formFieldClasses.input}`]: {
       display: "flex",
       alignItems: "center",
@@ -367,23 +388,6 @@ const FormFieldInput = styled("div", {
 })({});
 
 /**
- * The bar beside the input that marks a changed value.
- */
-const FormFieldDirtyMarker = styled("span", {
-  name: formFieldName,
-  slot: "dirtyMarker",
-})(({ theme }) => ({
-  alignSelf: "stretch",
-  width: 4,
-  marginBlock: theme.spacing(0.5),
-  borderRadius: 2,
-  backgroundColor: (theme.vars ?? theme).palette.text.secondary,
-  opacity: 0,
-  transition: theme.transitions.create("opacity"),
-  [`.${formFieldClasses.dirty} &`]: { opacity: 1 },
-}));
-
-/**
  * Keeps the reset button's place, so the field doesn't move when it shows.
  */
 const FormFieldResetSlot = styled("span", {
@@ -438,6 +442,8 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
     labelAlign = "center",
     dirty = false,
     disableDeepLink = false,
+    gutterPosition = "left",
+    hideReset = false,
     onReset,
     ref: refProp,
     severity,
@@ -453,6 +459,8 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
   const [highlighted, setHighlighted] = useState(false);
   /** Whether the field shows its changed state. */
   const marked = showDirty && dirty;
+  /** Whether the field has a reset button's place. */
+  const showReset = showDirty && !hideReset;
 
   useEffect(() => {
     if (disableDeepLink) return;
@@ -508,38 +516,44 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
   /** The id of the reset button's text. */
   const resetTextId = `${id}-reset`;
 
+  /** The reset button's place, and the button while the field changed. */
+  const reset = showReset && (
+    <FormFieldResetSlot className={classes.resetSlot}>
+      {marked && onReset && (
+        <IconButton
+          aria-labelledby={
+            slotProps?.reset?.["aria-label"]
+              ? undefined
+              : disableLabel || label === undefined
+                ? resetTextId
+                : `${resetTextId} ${labelId}`
+          }
+          disabled={disabled}
+          onClick={onReset}
+          size="small"
+          {...slotProps?.reset}
+          className={[classes.reset, slotProps?.reset?.className]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <RestoreIcon fontSize="small" />
+          <FormFieldResetText id={resetTextId}>Reset</FormFieldResetText>
+        </IconButton>
+      )}
+    </FormFieldResetSlot>
+  );
+
   /** The field and its helper text. */
   const field = (
     <>
       <FormFieldInput className={classes.input}>
-        {showDirty && (
-          <FormFieldDirtyMarker aria-hidden className={classes.dirtyMarker} />
-        )}
-        {showDirty ? <FormFieldControl>{children}</FormFieldControl> : children}
-        {showDirty && (
-          <FormFieldResetSlot className={classes.resetSlot}>
-            {marked && onReset && (
-              <IconButton
-                aria-labelledby={
-                  slotProps?.reset?.["aria-label"]
-                    ? undefined
-                    : disableLabel || label === undefined
-                      ? resetTextId
-                      : `${resetTextId} ${labelId}`
-                }
-                disabled={disabled}
-                onClick={onReset}
-                size="small"
-                {...slotProps?.reset}
-                className={[classes.reset, slotProps?.reset?.className]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                <RestoreIcon fontSize="small" />
-                <FormFieldResetText id={resetTextId}>Reset</FormFieldResetText>
-              </IconButton>
-            )}
-          </FormFieldResetSlot>
+        {disableLabel && reset ? (
+          <>
+            <FormFieldControl>{children}</FormFieldControl>
+            {reset}
+          </>
+        ) : (
+          children
         )}
       </FormFieldInput>
       {hasHelperText(helperText) && (
@@ -558,6 +572,36 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
     </>
   );
 
+  /** The `InfoLabel` around the field, or the field alone. */
+  const content = disableLabel ? (
+    field
+  ) : (
+    <InfoLabel
+      disabled={disabled}
+      {...slotProps?.infoLabel}
+      actions={reset || slotProps?.infoLabel?.actions}
+      info={info}
+      label={
+        label !== undefined && (
+          <FormFieldLabel
+            {...slotProps?.label}
+            as={group ? "span" : undefined}
+            className={[classes.label, slotProps?.label?.className]
+              .filter(Boolean)
+              .join(" ")}
+            htmlFor={group ? undefined : inputId}
+            id={labelId}
+          >
+            {label}
+          </FormFieldLabel>
+        )
+      }
+      severity={severity ?? slotProps?.infoLabel?.severity}
+    >
+      {field}
+    </InfoLabel>
+  );
+
   return (
     <FormFieldRoot
       className={[
@@ -573,36 +617,28 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
         .filter(Boolean)
         .join(" ")}
       id={id}
-      ownerState={{ labelAlign, hasLabel: label !== undefined, showDirty }}
+      ownerState={{
+        labelAlign,
+        hasLabel: label !== undefined,
+        inlineReset: disableLabel && showReset,
+      }}
       ref={ref}
       sx={sx}
     >
-      {disableLabel ? (
-        field
-      ) : (
-        <InfoLabel
-          disabled={disabled}
-          {...slotProps?.infoLabel}
-          info={info}
-          label={
-            label !== undefined && (
-              <FormFieldLabel
-                {...slotProps?.label}
-                as={group ? "span" : undefined}
-                className={[classes.label, slotProps?.label?.className]
-                  .filter(Boolean)
-                  .join(" ")}
-                htmlFor={group ? undefined : inputId}
-                id={labelId}
-              >
-                {label}
-              </FormFieldLabel>
-            )
-          }
-          severity={severity ?? slotProps?.infoLabel?.severity}
+      {showDirty ? (
+        <FormGutter
+          {...slotProps?.gutter}
+          active={marked || severity === "error"}
+          className={[classes.gutter, slotProps?.gutter?.className]
+            .filter(Boolean)
+            .join(" ")}
+          position={gutterPosition}
+          severity={severity}
         >
-          {field}
-        </InfoLabel>
+          {content}
+        </FormGutter>
+      ) : (
+        content
       )}
     </FormFieldRoot>
   );

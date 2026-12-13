@@ -124,8 +124,10 @@ function FormIpAddressField<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     ipv6 = false,
@@ -179,7 +181,9 @@ function FormIpAddressField<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

@@ -297,8 +297,10 @@ function FormAutocomplete<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -339,7 +341,9 @@ function FormAutocomplete<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

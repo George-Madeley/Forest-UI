@@ -141,9 +141,11 @@ function FormCoordinateField<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     format,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -188,7 +190,9 @@ function FormCoordinateField<
       disabled={disabled}
       exact={exact}
       group={group}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

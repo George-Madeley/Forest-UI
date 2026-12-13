@@ -72,8 +72,10 @@ function FormSelect<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -111,7 +113,9 @@ function FormSelect<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

@@ -114,7 +114,9 @@ function FormCheckbox<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -153,7 +155,9 @@ function FormCheckbox<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

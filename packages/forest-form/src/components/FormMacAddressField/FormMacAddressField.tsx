@@ -123,8 +123,10 @@ function FormMacAddressField<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -169,7 +171,9 @@ function FormMacAddressField<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

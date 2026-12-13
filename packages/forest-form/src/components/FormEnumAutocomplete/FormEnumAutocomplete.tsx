@@ -134,9 +134,11 @@ function FormEnumAutocomplete<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     filter,
     fullWidth = true,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -226,7 +228,9 @@ function FormEnumAutocomplete<
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

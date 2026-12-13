@@ -10,6 +10,7 @@ import {
   screen,
   userEvent,
 } from "../../../tests/utils/render";
+import { formGutterClasses } from "../FormGutter";
 import FormField, {
   getFieldIds,
   hasHelperText,
@@ -358,8 +359,14 @@ describe("FormField changed state", () => {
     );
 
     expect(onReset).toHaveBeenCalledOnce();
+    expect(container.querySelector(`.${formFieldClasses.gutter}`)).toHaveClass(
+      formGutterClasses.active,
+      formGutterClasses.positionLeft
+    );
     expect(
-      container.querySelector(`.${formFieldClasses.dirtyMarker}`)
+      screen
+        .getByRole("button", { name: "Reset Hostname" })
+        .closest(`.${infoLabelClasses.actions}`)
     ).toBeInTheDocument();
     await expectNoA11yViolations(container);
   });
@@ -385,9 +392,58 @@ describe("FormField changed state", () => {
     expect(container.querySelector("#host")).not.toHaveClass(
       formFieldClasses.dirty
     );
+    expect(container.querySelector(`.${formFieldClasses.gutter}`)).toBeNull();
+  });
+
+  it("marks an error in its colour while the field is unchanged", () => {
+    /** The render result. */
+    const { container } = renderHost({
+      gutterPosition: "right",
+      severity: "error",
+      showDirty: true,
+    });
+
+    expect(container.querySelector(`.${formFieldClasses.gutter}`)).toHaveClass(
+      formGutterClasses.active,
+      formGutterClasses.severityError,
+      formGutterClasses.positionRight
+    );
+  });
+
+  it("leaves out the reset button with hideReset", () => {
+    /** The render result. */
+    const { container } = renderHost({
+      dirty: true,
+      hideReset: true,
+      onReset: vi.fn(),
+      showDirty: true,
+    });
+
+    expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
     expect(
-      container.querySelector(`.${formFieldClasses.dirtyMarker}`)
+      container.querySelector(`.${formFieldClasses.resetSlot}`)
     ).toBeNull();
+    expect(container.querySelector(`.${formFieldClasses.gutter}`)).toHaveClass(
+      formGutterClasses.active
+    );
+  });
+
+  it("puts the reset button beside the input with disableLabel", async () => {
+    /** The render result. */
+    const { container } = renderHost({
+      dirty: true,
+      disableLabel: true,
+      info: null,
+      onReset: vi.fn(),
+      showDirty: true,
+    });
+
+    expect(
+      container.querySelector(
+        `.${formFieldClasses.input} > .${formFieldClasses.resetSlot}`
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
   });
 
   it("names the reset button from slotProps.reset", () => {

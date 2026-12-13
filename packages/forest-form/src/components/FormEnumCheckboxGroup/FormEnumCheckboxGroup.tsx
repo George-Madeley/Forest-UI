@@ -98,8 +98,10 @@ function FormEnumCheckboxGroup<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     filter,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -141,7 +143,9 @@ function FormEnumCheckboxGroup<
       disabled={disabled}
       exact={exact}
       group
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

@@ -60,9 +60,14 @@ export interface FormFieldClasses {
    */
   highlighted: string;
   /**
-   * The bar beside the input that marks a changed value
+   * The `FormGutter` around the field, with `showDirty`
    */
-  dirtyMarker: string;
+  gutter: string;
+  /**
+   * The wrapper around the input, beside the reset button, with `showDirty`
+   * and `hideInfo`
+   */
+  control: string;
   /**
    * The space beside the input that holds the reset button, with `showDirty`
    */
@@ -105,7 +110,8 @@ const formFieldClasses: FormFieldClasses = generateUtilityClasses(
     "severitySuccess",
     "dirty",
     "highlighted",
-    "dirtyMarker",
+    "gutter",
+    "control",
     "resetSlot",
     "reset",
   ] satisfies FormFieldClassKey[]

@@ -96,8 +96,10 @@ function FormEnumRadioGroup<
     disabled,
     disableLabel,
     exact,
+    gutterPosition,
     filter,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -139,7 +141,9 @@ function FormEnumRadioGroup<
       disabled={disabled}
       exact={exact}
       group
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

@@ -24,6 +24,8 @@ export { default as FormEnumToggleButtonGroup } from "./FormEnumToggleButtonGrou
 export * from "./FormEnumToggleButtonGroup";
 export { default as FormField } from "./FormField";
 export * from "./FormField";
+export { default as FormGutter } from "./FormGutter";
+export * from "./FormGutter";
 export { default as FormHelperText } from "./FormHelperText";
 export * from "./FormHelperText";
 export { default as FormIpAddressField } from "./FormIpAddressField";

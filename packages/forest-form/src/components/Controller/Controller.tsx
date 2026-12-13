@@ -340,7 +340,9 @@ export function FormFieldController<
     group,
     disableDeepLink,
     disableLabel,
+    gutterPosition,
     helperText,
+    hideReset,
     id = fieldId(props.name),
     info,
     label,
@@ -366,7 +368,9 @@ export function FormFieldController<
       disableLabel={disableLabel}
       disabled={disabled}
       group={group}
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}

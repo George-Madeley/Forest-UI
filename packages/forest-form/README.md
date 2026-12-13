@@ -51,11 +51,14 @@ Form* fields: MUI inputs, enum fields and Forest UI field wrappers
 | `FormHelperText`      | A message under any field, coloured by severity.                                                | MUI's `FormHelperText`: takes `severity` instead of `error`, and `contained` to indent it.                      |
 
 A react-hook-form error makes the field's severity `error` and replaces its helper text with the error's message.
-`slotProps` passes props to the `InfoLabel`, the `<label>`, the `FormHelperText` and the reset button (`infoLabel`,
-`label`, `helperText`, `reset`), and on a `Form*` field, to the MUI input's own slots too.
+`slotProps` passes props to the `InfoLabel`, the `<label>`, the `FormHelperText`, the reset button and the
+`FormGutter` (`infoLabel`, `label`, `helperText`, `reset`, `gutter`), and on a `Form*` field, to the MUI input's own
+slots too.
 
 A link to `#` and a field's id (e.g. `#wifi_ssid`), or `revealField(id)`, scrolls to the field, focuses it and
-highlights it. `showDirty` marks a changed field and shows a button that resets it alone (inside a `FormProvider`).
+highlights it. `showDirty` puts the field in a `FormGutter`, whose bar marks a changed value or an error, and shows a
+button beside the info button that resets it alone (inside a `FormProvider`); `hideReset` and `gutterPosition` adjust
+it. `FormGutter` also marks content of your own.
 
 ## Forest UI fields
 

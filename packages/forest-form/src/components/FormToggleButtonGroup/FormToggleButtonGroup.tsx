@@ -250,7 +250,9 @@ function FormToggleButtonGroup<
     disableDeselect,
     disableLabel,
     exact,
+    gutterPosition,
     helperText,
+    hideReset,
     id,
     info,
     label,
@@ -292,7 +294,9 @@ function FormToggleButtonGroup<
       disabled={disabled}
       exact={exact}
       group
+      gutterPosition={gutterPosition}
       helperText={helperText}
+      hideReset={hideReset}
       id={id}
       info={info}
       label={label}
