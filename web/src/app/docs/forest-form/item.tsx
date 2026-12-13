@@ -9,6 +9,7 @@ import { formEnumFieldsNavItem } from "./enum-fields/item";
 import { formFieldsNavItem } from "./fields/item";
 import { formInstallationNavItem } from "./getting-started/Installation/item";
 import { formOverviewNavItem } from "./getting-started/Overview/item";
+import { formGutterNavItem } from "./gutter/item";
 import { formSeverityNavItem } from "./severity/item";
 import { formUiFieldsNavItem } from "./ui-fields/item";
 
@@ -18,6 +19,7 @@ import { formUiFieldsNavItem } from "./ui-fields/item";
 export const formGuideItems: NavigationItemExt<Route>[] = [
   formControllerNavItem,
   formSeverityNavItem,
+  formGutterNavItem,
   formFieldsNavItem,
   formEnumFieldsNavItem,
   formUiFieldsNavItem,
@@ -36,6 +38,7 @@ export const formDocs = createDocsLibrary(
     { kind: "header", title: "Forest Form" },
     formControllerNavItem,
     formSeverityNavItem,
+    formGutterNavItem,
     formCustomInputsNavItem,
     ...toHeaderSection(formFieldsNavItem),
     ...toHeaderSection(formEnumFieldsNavItem),

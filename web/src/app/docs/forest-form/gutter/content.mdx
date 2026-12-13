@@ -1,0 +1,59 @@
+import SeeMore from "~/components/SeeMore";
+
+import FieldsExample from "./_examples/FormGutter-fields?example";
+import UsageExample from "./_examples/FormGutter-usage?example";
+
+# Form Gutter
+
+`FormGutter` puts a bar beside its content, as tall as it, that marks it: a field whose value changed, or one with an
+error. Every field with `showDirty` sits in one; use it on its own to mark content of your own the same way.
+
+## Usage
+
+`active` shows the bar. `severity` colours it with the severity's palette colour; without one it takes the secondary
+text colour. `position` puts it on the `"left"` (the default) or the `"right"`:
+
+<UsageExample />
+
+## On fields
+
+`showDirty` puts the field, with its `InfoLabel` and helper text, in a `FormGutter`, so the bar is as tall as the whole
+field, including when the label sits above it (`size="small"`). The bar shows while the value differs from its
+default, or while the field has an error, in the field's severity colour.
+
+- `gutterPosition` puts the bar on the `"left"` (the default) or the `"right"`.
+- A changed field also gets a reset button, beside the info button through the `InfoLabel`'s `actions`. `hideReset`
+  leaves it out and keeps the bar.
+- `slotProps.gutter` passes props, such as `className` or `sx`, to the `FormGutter`.
+
+The reset needs the form's `FormProvider`. Change, clear or reset the fields below:
+
+<FieldsExample />
+
+To mark every field of an app, set `showDirty` in the theme:
+
+```ts
+createTheme({
+  components: { ForestFormField: { defaultProps: { showDirty: true } } },
+});
+```
+
+## Classes
+
+| Class                            | Applied to                                                                                            |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ForestFormGutter-root`          | The root, around the bar and the content.                                                             |
+| `ForestFormGutter-bar`           | The bar.                                                                                              |
+| `ForestFormGutter-content`       | The wrapper around the content.                                                                       |
+| `ForestFormGutter-active`        | The root while the bar shows.                                                                         |
+| `ForestFormGutter-positionLeft`  | The root with the bar on the left, and likewise `positionRight`.                                      |
+| `ForestFormGutter-severityError` | The root with an `error` severity, and likewise `severityWarning`, `severityInfo`, `severitySuccess`. |
+
+## Accessibility
+
+- **Decoration only:** the bar is hidden from screen readers (`aria-hidden`), and colour alone carries its meaning.
+  Say what it marks in words too: a field's error is in its helper text, and its reset button is named "Reset" and the
+  field's label.
+- **Your responsibility:** when you mark content of your own, give the change or problem a text equivalent.
+
+<SeeMore href="/docs/forest-form/gutter" />

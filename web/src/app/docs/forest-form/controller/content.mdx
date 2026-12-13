@@ -79,6 +79,7 @@ move them when it appears.
 | `label`      | `<label>`        | `{ className: "required" }`                        |
 | `helperText` | `FormHelperText` | `{ sx: { whiteSpace: "pre-line" } }`               |
 | `reset`      | `IconButton`     | `{ "aria-label": "Réinitialiser le champ" }`       |
+| `gutter`     | `FormGutter`     | `{ sx: { mr: 1 } }`                                |
 
 On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such as a `TextField`'s `htmlInput`.
 
@@ -114,10 +115,14 @@ Routers that change the URL with `history.pushState`, such as Next's `Link`, don
 
 ### Changed fields
 
-`showDirty` marks a field whose value differs from its default with a bar beside the input, and shows a button that
-resets the field alone: `resetField(name)`, then focus on the input. The reset needs the form's `FormProvider`; without
-it the field shows the bar only. The space for the button is kept while the field is unchanged, so the input doesn't
-move. Inputs that keep state of their own are remounted on reset.
+`showDirty` puts the field in a [Form Gutter](/docs/forest-form/gutter), whose bar marks it while its value differs from
+its default or it has an error, in its severity's colour. A changed field also shows a button beside the info button
+that resets it alone: `resetField(name)`, then focus on the input. The reset needs the form's `FormProvider`; without
+it the field shows the bar only. The button's space is kept while the field is unchanged, so nothing moves. Inputs that
+keep state of their own are remounted on reset.
+
+- `hideReset` leaves out the button and keeps the bar.
+- `gutterPosition` puts the bar on the `"left"` (the default) or the `"right"`.
 
 <ShowDirtyExample />
 
@@ -164,8 +169,8 @@ To bind an input that has no `Form*` field, render it with `Controller`, or with
 | `ForestFormField-severityError`    | The root with an `error` severity, and likewise `severityWarning`, `severityInfo` and `severitySuccess`. |
 | `ForestFormField-dirty`            | The root while its value differs from its default, with `showDirty`.                                     |
 | `ForestFormField-highlighted`      | The root while a deep link highlights it.                                                                |
-| `ForestFormField-dirtyMarker`      | The bar that marks a changed value.                                                                      |
-| `ForestFormField-resetSlot`        | The space beside the input that holds the reset button.                                                  |
+| `ForestFormField-gutter`           | The `FormGutter` around the field, with `showDirty`.                                                     |
+| `ForestFormField-resetSlot`        | The reset button's space, beside the info button.                                                        |
 | `ForestFormField-reset`            | The reset button.                                                                                        |
 
 ## Accessibility
