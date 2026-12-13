@@ -4,10 +4,28 @@ import InfoLabel, {
   infoLabelClasses,
   InfoLabelProps,
 } from "@forest/ui/components/InfoLabel";
+import visuallyHidden from "@forest/ui/styles/visuallyHidden";
 import type { ExplicitOmit } from "@forest/ui/types/utility";
 import { mergeClasses } from "@forest/ui/utils/classes";
-import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ComponentProps, PropsWithChildren, ReactNode, Ref } from "react";
+import RestoreIcon from "@mui/icons-material/Restore";
+import IconButton, { IconButtonProps } from "@mui/material/IconButton";
+import {
+  keyframes,
+  styled,
+  SxProps,
+  Theme,
+  useThemeProps,
+} from "@mui/material/styles";
+import { useForkRef } from "@mui/material/utils";
+import {
+  ComponentProps,
+  PropsWithChildren,
+  ReactNode,
+  Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import FormHelperText, {
   FieldSeverity,
@@ -46,6 +64,29 @@ export function getFieldIds(id: string): FieldIds {
 }
 
 /**
+ * The event `revealField` sends, which the field with the id in its
+ * `detail` answers.
+ */
+export const revealFieldEvent = "forest-form:reveal-field";
+
+/**
+ * Scrolls to a field, focuses its input and highlights it, as a URL hash of
+ * its id does, e.g. from an error summary. Fields with `disableDeepLink`
+ * ignore it.
+ *
+ * @param id - The field's id: by default its name with each `.` replaced
+ * by `_` (`fieldId`).
+ */
+export function revealField(id: string) {
+  window.dispatchEvent(new CustomEvent(revealFieldEvent, { detail: id }));
+}
+
+/**
+ * How long a revealed field stays highlighted, in milliseconds.
+ */
+export const highlightDuration = 1600;
+
+/**
  * Whether a field has a message to show under it.
  *
  * @param helperText - The field's helper text.
@@ -69,6 +110,12 @@ export interface FormFieldSlotProps {
    * Props for the `<label>` inside the `InfoLabel`.
    */
   label?: ExplicitOmit<ComponentProps<"label">, "children" | "htmlFor" | "id">;
+  /**
+   * Props for the button that resets a changed value. Its name is "Reset"
+   * and the field's label; pass `aria-label` to replace it, e.g. in
+   * another language.
+   */
+  reset?: Partial<IconButtonProps>;
   /**
    * Props for the `FormHelperText` under the field.
    */
@@ -116,8 +163,21 @@ export interface FormFieldLayoutProps {
    */
   severity?: FieldSeverity;
   /**
-   * Props for the field's parts: the `InfoLabel`, the `<label>` and the
-   * `FormHelperText`.
+   * Marks the field while its value differs from its default, with a
+   * button that resets it. Set it for every field with the theme's
+   * `ForestFormField` default props.
+   * @default false
+   */
+  showDirty?: boolean;
+  /**
+   * Stops a URL hash of the field's id, or `revealField`, from scrolling
+   * to the field, focusing it and highlighting it.
+   * @default false
+   */
+  disableDeepLink?: boolean;
+  /**
+   * Props for the field's parts: the `InfoLabel`, the `<label>`, the reset
+   * button and the `FormHelperText`.
    */
   slotProps?: FormFieldSlotProps;
 }
@@ -150,6 +210,17 @@ export interface FormFieldProps extends FormFieldLayoutProps {
    */
   group?: boolean;
   /**
+   * Whether the value differs from its default. With `showDirty`, marks
+   * the field.
+   * @default false
+   */
+  dirty?: boolean;
+  /**
+   * Resets the value. With `showDirty`, a changed field shows a button
+   * that calls it.
+   */
+  onReset?: () => void;
+  /**
    * Classes added to the component's slots, next to their utility classes.
    */
   classes?: Partial<FormFieldClasses>;
@@ -175,7 +246,23 @@ interface FormFieldOwnerState {
   labelAlign: NonNullable<FormFieldLayoutProps["labelAlign"]>;
   /** Whether the `InfoLabel` shows a label. */
   hasLabel: boolean;
+  /** Whether the field marks a changed value. */
+  showDirty: boolean;
 }
+
+/**
+ * A highlight that fades out from around the field.
+ */
+const highlightPulse = keyframes({
+  from: {
+    backgroundColor: "var(--ForestFormField-highlightBackground)",
+    boxShadow: "0 0 0 8px var(--ForestFormField-highlightBackground)",
+  },
+  to: {
+    backgroundColor: "transparent",
+    boxShadow: "0 0 0 8px transparent",
+  },
+});
 
 /**
  * Selects the field's `InfoLabel` root in the given sizes, in the alert
@@ -204,6 +291,27 @@ const FormFieldRoot = styled("div", {
   name: formFieldName,
   slot: "root",
 })<{ ownerState: FormFieldOwnerState }>(({ theme, ownerState }) => ({
+  "--ForestFormField-highlight": (theme.vars ?? theme).palette.primary.main,
+  "--ForestFormField-highlightBackground": theme.alpha(
+    (theme.vars ?? theme).palette.primary.main,
+    0.2
+  ),
+  borderRadius: (theme.vars ?? theme).shape.borderRadius,
+  [`&.${formFieldClasses.highlighted}`]: {
+    animation: `${highlightPulse} ${highlightDuration}ms ease-out`,
+    "@media (prefers-reduced-motion: reduce)": {
+      animation: "none",
+      outline: "2px solid var(--ForestFormField-highlight)",
+      outlineOffset: 4,
+    },
+  },
+  ...(ownerState.showDirty && {
+    [`& .${formFieldClasses.input}`]: {
+      display: "flex",
+      alignItems: "center",
+      gap: theme.spacing(1),
+    },
+  }),
   [infoLabelSelector(ownerState.hasLabel ? ["medium"] : ["medium", "small"])]: {
     display: "grid",
     gridTemplateColumns: ownerState.hasLabel
@@ -237,6 +345,8 @@ const FormFieldRoot = styled("div", {
       return [
         `&.${formFieldClasses[classKey]}`,
         {
+          "--ForestFormField-highlight": color,
+          "--ForestFormField-highlightBackground": theme.alpha(color, 0.2),
           [`& .${infoLabelClasses.label}, & .MuiInputLabel-root, & .MuiFormControlLabel-label`]:
             { color },
           "& .MuiOutlinedInput-notchedOutline": { borderColor: color },
@@ -255,6 +365,43 @@ const FormFieldInput = styled("div", {
   name: formFieldName,
   slot: "input",
 })({});
+
+/**
+ * The bar beside the input that marks a changed value.
+ */
+const FormFieldDirtyMarker = styled("span", {
+  name: formFieldName,
+  slot: "dirtyMarker",
+})(({ theme }) => ({
+  alignSelf: "stretch",
+  width: 4,
+  marginBlock: theme.spacing(0.5),
+  borderRadius: 2,
+  backgroundColor: (theme.vars ?? theme).palette.text.secondary,
+  opacity: 0,
+  transition: theme.transitions.create("opacity"),
+  [`.${formFieldClasses.dirty} &`]: { opacity: 1 },
+}));
+
+/**
+ * Keeps the reset button's place, so the field doesn't move when it shows.
+ */
+const FormFieldResetSlot = styled("span", {
+  name: formFieldName,
+  slot: "resetSlot",
+})({ flex: "none", width: 40, display: "flex" });
+
+/**
+ * Holds the input beside the marker and the reset button, in the space they
+ * leave.
+ */
+const FormFieldControl = styled("div", {
+  name: formFieldName,
+  slot: "control",
+})({ flex: 1, minWidth: 0 });
+
+/** The reset button's name, read by screen readers. */
+const FormFieldResetText = styled("span")(visuallyHidden);
 
 /**
  * The `<label>` that names the field's input.
@@ -289,20 +436,112 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
     info,
     label,
     labelAlign = "center",
-    ref,
+    dirty = false,
+    disableDeepLink = false,
+    onReset,
+    ref: refProp,
     severity,
+    showDirty = false,
     slotProps,
     sx,
   } = themedProps;
+  /** The root element. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** The root ref, forked to the consumer's. */
+  const ref = useForkRef(rootRef, refProp);
+  /** Whether a deep link highlights the field. */
+  const [highlighted, setHighlighted] = useState(false);
+  /** Whether the field shows its changed state. */
+  const marked = showDirty && dirty;
+
+  useEffect(() => {
+    if (disableDeepLink) return;
+    /** Ends the highlight. */
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    /** Scrolls to the field, focuses its input and highlights it. */
+    const reveal = () => {
+      /** The root. */
+      const root = rootRef.current;
+      if (!root) return;
+      root.scrollIntoView?.({
+        block: "center",
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
+          .matches
+          ? "auto"
+          : "smooth",
+      });
+      root
+        .querySelector<HTMLElement>(
+          `.${formFieldClasses.input} :is(input:not([type="hidden"]), select, textarea, button, [tabindex]):not([disabled]):not([tabindex="-1"])`
+        )
+        ?.focus({ preventScroll: true });
+      setHighlighted(false);
+      requestAnimationFrame(() => setHighlighted(true));
+      clearTimeout(timer);
+      timer = setTimeout(() => setHighlighted(false), highlightDuration);
+    };
+    /** Reveals the field when the URL hash is its id. */
+    const onHashChange = () => {
+      if (decodeURIComponent(window.location.hash.slice(1)) === id) reveal();
+    };
+    /**
+     * Reveals the field when `revealField` names it.
+     *
+     * @param event - The event, with the field's id as its `detail`.
+     */
+    const onReveal = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail === id) reveal();
+    };
+    onHashChange();
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener(revealFieldEvent, onReveal);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener(revealFieldEvent, onReveal);
+    };
+  }, [disableDeepLink, id]);
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(formFieldClasses, classesProp);
   /** The ids of the field's parts. */
   const { inputId, labelId, helperTextId } = getFieldIds(id);
+  /** The id of the reset button's text. */
+  const resetTextId = `${id}-reset`;
 
   /** The field and its helper text. */
   const field = (
     <>
-      <FormFieldInput className={classes.input}>{children}</FormFieldInput>
+      <FormFieldInput className={classes.input}>
+        {showDirty && (
+          <FormFieldDirtyMarker aria-hidden className={classes.dirtyMarker} />
+        )}
+        {showDirty ? <FormFieldControl>{children}</FormFieldControl> : children}
+        {showDirty && (
+          <FormFieldResetSlot className={classes.resetSlot}>
+            {marked && onReset && (
+              <IconButton
+                aria-labelledby={
+                  slotProps?.reset?.["aria-label"]
+                    ? undefined
+                    : disableLabel || label === undefined
+                      ? resetTextId
+                      : `${resetTextId} ${labelId}`
+                }
+                disabled={disabled}
+                onClick={onReset}
+                size="small"
+                {...slotProps?.reset}
+                className={[classes.reset, slotProps?.reset?.className]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                <RestoreIcon fontSize="small" />
+                <FormFieldResetText id={resetTextId}>Reset</FormFieldResetText>
+              </IconButton>
+            )}
+          </FormFieldResetSlot>
+        )}
+      </FormFieldInput>
       {hasHelperText(helperText) && (
         <FormHelperText
           {...slotProps?.helperText}
@@ -324,6 +563,8 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
       className={[
         classes.root,
         severity && classes[severityClassKeys[severity]],
+        marked && classes.dirty,
+        highlighted && classes.highlighted,
         labelAlign === "start"
           ? classes.labelAlignStart
           : classes.labelAlignCenter,
@@ -332,7 +573,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
         .filter(Boolean)
         .join(" ")}
       id={id}
-      ownerState={{ labelAlign, hasLabel: label !== undefined }}
+      ownerState={{ labelAlign, hasLabel: label !== undefined, showDirty }}
       ref={ref}
       sx={sx}
     >

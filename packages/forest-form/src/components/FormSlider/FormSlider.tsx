@@ -200,6 +200,7 @@ function FormSlider<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -215,6 +216,7 @@ function FormSlider<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -225,6 +227,7 @@ function FormSlider<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
 
@@ -235,6 +238,7 @@ function FormSlider<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -261,10 +265,12 @@ function FormSlider<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormSliderRoot }}
       sx={sx}

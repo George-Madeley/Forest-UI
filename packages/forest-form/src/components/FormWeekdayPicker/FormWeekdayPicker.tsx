@@ -92,6 +92,7 @@ function FormWeekdayPicker<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -107,6 +108,7 @@ function FormWeekdayPicker<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps,
     sx,
     value,
@@ -122,6 +124,7 @@ function FormWeekdayPicker<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -156,6 +159,7 @@ function FormWeekdayPicker<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={slotProps}
       slots={{ root: FormWeekdayPickerRoot }}
       sx={sx}

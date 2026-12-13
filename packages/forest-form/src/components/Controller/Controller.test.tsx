@@ -1,4 +1,5 @@
 import { createTheme } from "@mui/material/styles";
+import { useForm } from "react-hook-form";
 import { describe, expect, it } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
@@ -131,6 +132,89 @@ describe("Controller", () => {
       "id",
       "ssid-input"
     );
+  });
+
+  it("marks a changed field and resets it with showDirty", async () => {
+    /** The render result and the form. */
+    const { container, form } = renderSsid({ showDirty: true });
+    /** The input. */
+    const input = screen.getByRole("textbox", { name: "SSID" });
+    expect(screen.queryByRole("button", { name: "Reset SSID" })).toBeNull();
+
+    await userEvent.type(input, "-5g");
+    expect(container.querySelector("#wifi_ssid")).toHaveClass(
+      formFieldClasses.dirty
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Reset SSID" }));
+
+    expect(form().getValues("wifi.ssid")).toBe("home");
+    expect(form().formState.dirtyFields).toEqual({});
+    expect(screen.getByRole("textbox", { name: "SSID" })).toHaveFocus();
+    expect(container.querySelector("#wifi_ssid")).not.toHaveClass(
+      formFieldClasses.dirty
+    );
+    await expectNoA11yViolations(container);
+  });
+
+  it("remounts the input on reset, for inputs with state of their own", async () => {
+    renderSsid({
+      showDirty: true,
+      /**
+       * Renders an uncontrolled input.
+       *
+       * @param args - The field's render arguments.
+       * @param args.field - The binding.
+       * @param args.ids - The field's ids.
+       * @returns The input.
+       */
+      render: ({ field, ids }) => (
+        <input
+          defaultValue={field.value}
+          id={ids.inputId}
+          name={field.name}
+          onChange={(event) => field.onChange(event)}
+          ref={field.ref}
+        />
+      ),
+    });
+
+    await userEvent.type(screen.getByRole("textbox"), "-5g");
+    await userEvent.click(screen.getByRole("button", { name: "Reset SSID" }));
+
+    expect(screen.getByRole("textbox")).toHaveValue("home");
+  });
+
+  it("offers no reset outside the form's FormProvider", async () => {
+    /**
+     * A form without a `FormProvider`.
+     *
+     * @returns The form.
+     */
+    function Form() {
+      /** The form's methods. */
+      const { control } = useForm<Values>({
+        defaultValues: { wifi: { ssid: "home" } },
+      });
+      return (
+        <Controller
+          control={control}
+          info={null}
+          label="SSID"
+          name="wifi.ssid"
+          render={({ field, ids }) => <input {...field} id={ids.inputId} />}
+          showDirty
+        />
+      );
+    }
+    /** The render result. */
+    const { container } = renderWithProviders(<Form />);
+
+    await userEvent.type(screen.getByRole("textbox"), "-5g");
+
+    expect(container.querySelector("#wifi_ssid")).toHaveClass(
+      formFieldClasses.dirty
+    );
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("takes default props from the theme", () => {

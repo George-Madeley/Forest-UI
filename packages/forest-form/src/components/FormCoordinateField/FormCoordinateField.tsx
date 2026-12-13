@@ -137,6 +137,7 @@ function FormCoordinateField<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -154,6 +155,7 @@ function FormCoordinateField<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -165,6 +167,7 @@ function FormCoordinateField<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
   /** Whether the format has several inputs. */
@@ -180,6 +183,7 @@ function FormCoordinateField<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -240,10 +244,12 @@ function FormCoordinateField<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormCoordinateFieldRoot }}
       sx={sx}

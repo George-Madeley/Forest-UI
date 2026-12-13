@@ -114,6 +114,7 @@ function FormEnumSlider<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -132,6 +133,7 @@ function FormEnumSlider<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -142,6 +144,7 @@ function FormEnumSlider<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
   /** The enum's entries, in order. */
@@ -167,6 +170,7 @@ function FormEnumSlider<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -211,10 +215,12 @@ function FormEnumSlider<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormEnumSliderRoot }}
       sx={sx}

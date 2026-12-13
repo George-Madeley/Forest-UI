@@ -2,7 +2,16 @@
 
 import type { ExplicitOmit } from "@forest/ui/types/utility";
 import { styled, SxProps, Theme, useThemeProps } from "@mui/material/styles";
-import { ComponentType, PropsWithChildren, ReactNode, Ref } from "react";
+import {
+  ComponentType,
+  Fragment,
+  PropsWithChildren,
+  ReactNode,
+  Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ControllerFieldState,
   ControllerRenderProps,
@@ -12,6 +21,8 @@ import {
   RefCallBack,
   useController,
   UseControllerProps,
+  useFormContext,
+  UseFormReturn,
   UseFormStateReturn,
   Validate,
 } from "react-hook-form";
@@ -207,6 +218,28 @@ function Controller<
   const disabled = field.disabled ?? false;
   /** The ids of the field's parts. */
   const ids = getFieldIds(id);
+  /** The form, when the field is inside its `FormProvider`. */
+  const form: UseFormReturn<TFieldValues, unknown, TTransformedValues> | null =
+    useFormContext();
+  /** Whether to focus the remounted input. */
+  const focusAfterReset = useRef(false);
+  /** Counts the resets, to remount inputs that keep state of their own. */
+  const [resets, setResets] = useState(0);
+  /** Resets the field to its default value and focuses it. */
+  const onReset =
+    form && (!control || control === form.control)
+      ? () => {
+          form.resetField(name);
+          setResets((count) => count + 1);
+          focusAfterReset.current = true;
+        }
+      : undefined;
+
+  useEffect(() => {
+    if (!focusAfterReset.current) return;
+    focusAfterReset.current = false;
+    form?.setFocus(name);
+  });
 
   return (
     <Root
@@ -214,22 +247,26 @@ function Controller<
       className={[controllerClasses.root, layoutProps.className]
         .filter(Boolean)
         .join(" ")}
+      dirty={fieldState.isDirty}
       disabled={disabled}
       helperText={helperText}
       id={id}
+      onReset={onReset}
       severity={severity}
     >
-      {render({
-        field,
-        fieldState,
-        formState,
-        ids,
-        describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
-        severity,
-        error,
-        disabled,
-        helperText,
-      })}
+      <Fragment key={resets}>
+        {render({
+          field,
+          fieldState,
+          formState,
+          ids,
+          describedBy: hasHelperText(helperText) ? ids.helperTextId : undefined,
+          severity,
+          error,
+          disabled,
+          helperText,
+        })}
+      </Fragment>
     </Root>
   );
 }
@@ -301,6 +338,7 @@ export function FormFieldController<
     containedHelperText,
     disabled = false,
     group,
+    disableDeepLink,
     disableLabel,
     helperText,
     id = fieldId(props.name),
@@ -310,6 +348,7 @@ export function FormFieldController<
     ref,
     render,
     severity,
+    showDirty,
     slotProps,
     slots,
     sx,
@@ -323,6 +362,7 @@ export function FormFieldController<
       className={className}
       classes={classes}
       containedHelperText={containedHelperText}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       group={group}
@@ -333,6 +373,7 @@ export function FormFieldController<
       labelAlign={labelAlign}
       ref={ref}
       severity={severity}
+      showDirty={showDirty}
       slotProps={slotProps}
       sx={sx}
     >

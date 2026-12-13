@@ -3,6 +3,7 @@ import { ReactNode, useEffect } from "react";
 import {
   Control,
   FieldValues,
+  FormProvider,
   useForm,
   UseFormProps,
   UseFormReturn,
@@ -17,7 +18,8 @@ interface FormRef<TFieldValues extends FieldValues> {
 }
 
 /**
- * Renders fields in a react-hook-form form, with the theme.
+ * Renders fields in a react-hook-form form and its `FormProvider`, with the
+ * theme.
  *
  * @param fields - Renders the fields, given the form's `control`.
  * @param options - `useForm`'s options, e.g. `defaultValues`.
@@ -43,7 +45,11 @@ export function renderForm<TFieldValues extends FieldValues>(
     useEffect(() => {
       formRef.current = methods;
     });
-    return <form aria-label="Form">{fields(methods.control)}</form>;
+    return (
+      <FormProvider {...methods}>
+        <form aria-label="Form">{fields(methods.control)}</form>
+      </FormProvider>
+    );
   }
 
   return {

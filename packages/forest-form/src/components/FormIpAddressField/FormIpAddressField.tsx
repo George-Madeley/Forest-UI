@@ -120,6 +120,7 @@ function FormIpAddressField<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -138,6 +139,7 @@ function FormIpAddressField<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -149,6 +151,7 @@ function FormIpAddressField<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
   /** The message of a text that isn't an address. */
@@ -172,6 +175,7 @@ function FormIpAddressField<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -232,10 +236,12 @@ function FormIpAddressField<
       )}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormIpAddressFieldRoot }}
       sx={sx}

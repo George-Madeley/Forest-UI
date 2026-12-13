@@ -109,6 +109,7 @@ function FormChipsField<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableLabel,
     exact,
@@ -125,6 +126,7 @@ function FormChipsField<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -135,6 +137,7 @@ function FormChipsField<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
   /** The `TextField`'s props. */
@@ -150,6 +153,7 @@ function FormChipsField<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -199,10 +203,12 @@ function FormChipsField<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormChipsFieldRoot }}
       sx={sx}

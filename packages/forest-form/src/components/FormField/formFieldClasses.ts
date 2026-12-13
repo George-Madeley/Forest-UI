@@ -51,6 +51,26 @@ export interface FormFieldClasses {
    * The root of a field with a `success` severity
    */
   severitySuccess: string;
+  /**
+   * The root while its value differs from its default, with `showDirty`
+   */
+  dirty: string;
+  /**
+   * The root while a deep link highlights it
+   */
+  highlighted: string;
+  /**
+   * The bar beside the input that marks a changed value
+   */
+  dirtyMarker: string;
+  /**
+   * The space beside the input that holds the reset button, with `showDirty`
+   */
+  resetSlot: string;
+  /**
+   * The button that resets a changed value
+   */
+  reset: string;
 }
 
 /**
@@ -83,6 +103,11 @@ const formFieldClasses: FormFieldClasses = generateUtilityClasses(
     "severityWarning",
     "severityInfo",
     "severitySuccess",
+    "dirty",
+    "highlighted",
+    "dirtyMarker",
+    "resetSlot",
+    "reset",
   ] satisfies FormFieldClassKey[]
 );
 

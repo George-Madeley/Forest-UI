@@ -1,11 +1,21 @@
 import { infoLabelClasses } from "@forest/ui/components/InfoLabel";
 import { createTheme } from "@mui/material/styles";
 import { createRef } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
-import { renderWithProviders, screen } from "../../../tests/utils/render";
-import FormField, { getFieldIds, hasHelperText } from "./FormField";
+import {
+  act,
+  renderWithProviders,
+  screen,
+  userEvent,
+} from "../../../tests/utils/render";
+import FormField, {
+  getFieldIds,
+  hasHelperText,
+  highlightDuration,
+  revealField,
+} from "./FormField";
 import formFieldClasses, {
   formFieldName,
   getFormFieldUtilityClass,
@@ -223,5 +233,174 @@ describe("FormField", () => {
 
   it("generates its utility classes", () => {
     expect(getFormFieldUtilityClass("root")).toBe(formFieldClasses.root);
+  });
+});
+
+/**
+ * Renders a hostname field.
+ *
+ * @param props - Extra `FormField` props.
+ * @returns The render result.
+ */
+const renderHost = (props: Partial<Parameters<typeof FormField>[0]> = {}) =>
+  renderWithProviders(
+    <FormField
+      id="host"
+      info="The device's name on the network."
+      label="Hostname"
+      {...props}
+    >
+      <input id="host-input" />
+    </FormField>
+  );
+
+describe("FormField deep links", () => {
+  /** Records the scrolls. */
+  const scrollIntoView = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+    scrollIntoView.mockReset();
+    vi.useRealTimers();
+  });
+
+  it("reveals the field the URL's hash names on mount", () => {
+    window.history.replaceState(null, "", "/#host");
+    /** The render result. */
+    const { container } = renderHost();
+    /** The root. */
+    const root = container.querySelector("#host");
+
+    act(() => vi.advanceTimersToNextFrame());
+
+    expect(screen.getByRole("textbox", { name: "Hostname" })).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: "center",
+      behavior: "smooth",
+    });
+    expect(root).toHaveClass(formFieldClasses.highlighted);
+    act(() => vi.advanceTimersByTime(highlightDuration));
+    expect(root).not.toHaveClass(formFieldClasses.highlighted);
+  });
+
+  it("reveals the field when the hash changes to its id", () => {
+    renderHost();
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+
+    act(() => {
+      window.history.replaceState(null, "", "/#host");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
+
+  it("reveals the field revealField names", () => {
+    renderHost();
+
+    act(() => revealField("other"));
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+    act(() => revealField("host"));
+
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
+
+  it("scrolls at once under reduced motion", () => {
+    renderHost();
+    vi.mocked(window.matchMedia).mockReturnValueOnce({
+      matches: true,
+      media: "(prefers-reduced-motion: reduce)",
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    } satisfies MediaQueryList);
+
+    act(() => revealField("host"));
+
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: "center",
+      behavior: "auto",
+    });
+  });
+
+  it("ignores deep links with disableDeepLink", () => {
+    window.history.replaceState(null, "", "/#host");
+    renderHost({ disableDeepLink: true });
+
+    act(() => revealField("host"));
+
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});
+
+describe("FormField changed state", () => {
+  it("marks a changed field and resets it from its button", async () => {
+    /** Records the resets. */
+    const onReset = vi.fn();
+    /** The render result. */
+    const { container } = renderHost({ dirty: true, onReset, showDirty: true });
+
+    expect(container.querySelector("#host")).toHaveClass(
+      formFieldClasses.dirty
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reset Hostname" })
+    );
+
+    expect(onReset).toHaveBeenCalledOnce();
+    expect(
+      container.querySelector(`.${formFieldClasses.dirtyMarker}`)
+    ).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+
+  it("keeps the reset button's place while the field is unchanged", async () => {
+    /** The render result. */
+    const { container } = renderHost({ onReset: vi.fn(), showDirty: true });
+
+    expect(container.querySelector("#host")).not.toHaveClass(
+      formFieldClasses.dirty
+    );
+    expect(screen.queryByRole("button", { name: /Reset/ })).toBeNull();
+    expect(
+      container.querySelector(`.${formFieldClasses.resetSlot}`)
+    ).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+
+  it("shows no marker without showDirty", () => {
+    /** The render result. */
+    const { container } = renderHost({ dirty: true, onReset: vi.fn() });
+
+    expect(container.querySelector("#host")).not.toHaveClass(
+      formFieldClasses.dirty
+    );
+    expect(
+      container.querySelector(`.${formFieldClasses.dirtyMarker}`)
+    ).toBeNull();
+  });
+
+  it("names the reset button from slotProps.reset", () => {
+    renderHost({
+      dirty: true,
+      disableLabel: true,
+      onReset: vi.fn(),
+      showDirty: true,
+      slotProps: { reset: { "aria-label": "Réinitialiser" } },
+    });
+
+    expect(
+      screen.getByRole("button", { name: "Réinitialiser" })
+    ).toBeInTheDocument();
   });
 });

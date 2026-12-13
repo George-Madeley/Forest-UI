@@ -245,6 +245,7 @@ function FormToggleButtonGroup<
     control,
     defaultValue,
     disableController,
+    disableDeepLink,
     disabled,
     disableDeselect,
     disableLabel,
@@ -262,6 +263,7 @@ function FormToggleButtonGroup<
     rules,
     severity,
     shouldUnregister,
+    showDirty,
     slotProps = {},
     sx,
     value,
@@ -272,6 +274,7 @@ function FormToggleButtonGroup<
     helperText: helperTextSlotProps,
     infoLabel: infoLabelSlotProps,
     label: labelSlotProps,
+    reset: resetSlotProps,
     ...inputSlotProps
   } = slotProps;
 
@@ -284,6 +287,7 @@ function FormToggleButtonGroup<
       control={control}
       defaultValue={defaultValue}
       disableController={disableController}
+      disableDeepLink={disableDeepLink}
       disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
@@ -312,10 +316,12 @@ function FormToggleButtonGroup<
       rules={rules}
       severity={severity}
       shouldUnregister={shouldUnregister}
+      showDirty={showDirty}
       slotProps={{
         helperText: helperTextSlotProps,
         infoLabel: infoLabelSlotProps,
         label: labelSlotProps,
+        reset: resetSlotProps,
       }}
       slots={{ root: FormToggleButtonGroupRoot }}
       sx={sx}
