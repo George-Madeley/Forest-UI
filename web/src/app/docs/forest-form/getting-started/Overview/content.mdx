@@ -31,8 +31,9 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 - A severity on every field, `error`, `warning`, `info` or `success`, that colours its outline, label, InfoLabel and
   helper text alike, set by a prop, by react-hook-form's errors, by name with `useFormSeverity`, or by a Standard Schema (Zod,
   Valibot, ArkType) per severity.
-- `useFormErrorNotifier`, which shows a notification for each field with an error or warning after a failed submit,
-  named by its label, that leads to the field, on its page when the form spans pages.
+- `defineFormFields`, which defines every field's label and page once, type-checked, and `useFormErrorNotifier`,
+  which shows a notification for each field with an error or warning after a failed submit, with a button that takes
+  the user to the field, on its page when the form spans pages.
 - A stable id on every field, derived from its name, with ids for its input, label and helper text.
 - Deep links: `#` and a field's id, or `revealField(id)`, scrolls to the field, focuses it and highlights it.
 - `showDirty`, which marks a changed field or an error with a `FormGutter` bar, and gives a changed field a button

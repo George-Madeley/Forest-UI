@@ -249,6 +249,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-form/notifications": [
           "hooks/useFormErrorNotifier",
           "utils/errors",
+          "utils/formFields",
         ],
         "/docs/forest-form/severity": [
           "components/FormHelperText",

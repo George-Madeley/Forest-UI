@@ -2,6 +2,7 @@
 import FormSwitch from "@forest/form/components/FormSwitch";
 import FormTextField from "@forest/form/components/FormTextField";
 import useFormErrorNotifier from "@forest/form/hooks/useFormErrorNotifier";
+import { defineFormFields } from "@forest/form/utils/formFields";
 import useFormSeverity from "@forest/form/hooks/useFormSeverity";
 import NotiProvider from "@forest/ui/providers/NotiProvider";
 import Button from "@mui/material/Button";
@@ -16,12 +17,24 @@ interface DeviceSettings {
   gateway: string;
 }
 
+const deviceFields = defineFormFields<DeviceSettings>()({
+  hostname: { label: "Device name" },
+  ssid: { label: "SSID" },
+  dhcp: { label: "DHCP" },
+  gateway: { label: "Gateway" },
+});
+
 function DeviceFields() {
   const { control, handleSubmit } = useForm<DeviceSettings>({
     defaultValues: { hostname: "", ssid: "", dhcp: false, gateway: "" },
   });
   const { setSeverity } = useFormSeverity({ control });
-  const notifyErrors = useFormErrorNotifier({ control });
+  const notifyErrors = useFormErrorNotifier({
+    control,
+    fields: deviceFields,
+    notiOptions: (severity) =>
+      severity === "error" ? { autoHideDuration: null } : {},
+  });
 
   useEffect(() => {
     setSeverity("dhcp", "warning", "Without DHCP, give each client an address");

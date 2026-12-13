@@ -42,11 +42,11 @@ and the layout's: `label`, `info` (the message behind the `InfoLabel`'s info but
 | ------------------------- | ----------------------------------------------------------------------------------- |
 | `field`                   | react-hook-form's binding: pass `value`, `onChange`, `onBlur`, `name` and `ref` on. |
 | `ids.inputId`             | The input's `id`, which the `<label>` points at.                                    |
-| `describedBy`             | The input's `aria-describedby`: the helper text's id while there is one.            |
+| `describedBy`             | The input's `aria-describedby`: the severity's name and the helper text's ids.      |
 | `error`                   | Whether the field has an error, for the input's `error` prop.                       |
-| `severity`                | The field's severity: `error` while it has one, else the `severity` prop.           |
+| `severity`                | `error` while it has one, else the form's severity store's, else the prop.          |
 | `disabled`                | Whether the field is disabled.                                                      |
-| `helperText`              | The message under the field: the error's, else the `helperText` prop.               |
+| `helperText`              | The error's message, else the store's, else the `helperText` prop.                  |
 | `fieldState`, `formState` | react-hook-form's state of the field and the form.                                  |
 
 <UsageExample />
@@ -93,12 +93,15 @@ On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such 
 - It renders the layout around the input: the `InfoLabel`, the `<label>` and the helper text. An error's message
   replaces `helperText` and makes the severity `error`.
 - `info` is required, and `label`, `helperText`, `severity`, `labelAlign` and `slotProps` are added.
+- `exact` is passed on to `useController`: its form state subscribes to the field's exact name only.
 
 ### Ids
 
 The field's root takes `id`, by default its `name` with each `.` replaced by `_`, so `wifi.ssid` becomes `wifi_ssid`.
-Its parts' ids derive from it: `wifi_ssid-input`, `wifi_ssid-label` and `wifi_ssid-helper-text` (`getFieldIds`). Keep
-ids unique on the page: two forms with the same field names need their own `id`s.
+`fieldId(name)` gives that default. Its parts' ids derive from it (`getFieldIds(id)`): `inputId` (`wifi_ssid-input`),
+`labelId` (`wifi_ssid-label`), `helperTextId` (`wifi_ssid-helper-text`) and `severityId` (`wifi_ssid-severity`, the
+hidden name of the severity read before the helper text). Keep ids unique on the page: two forms with the same field
+names need their own `id`s.
 
 ### Deep links
 
@@ -107,11 +110,19 @@ pulses the field in its severity's colour (the theme's primary colour when it ha
 motion the page jumps to the field and the pulse is a still outline. It works on load, and whenever the hash changes.
 
 Routers that change the URL with `history.pushState`, such as Next's `Link`, don't fire `hashchange`; call
-`revealField(id)` after such a navigation, or from anywhere else, such as a list of errors.
+`revealField(id)` after such a navigation, or from anywhere else, such as a list of errors. It dispatches
+`revealFieldEvent` on `window` with the id; the highlight lasts `highlightDuration` milliseconds. `focusFieldInput(root)`
+focuses a field's input on its own: its checked or pressed option in a group, else its first focusable element.
 
 <DeepLinksExample />
 
 `disableDeepLink` turns it off for a field, e.g. one whose id clashes with a heading's.
+
+### Field definitions
+
+Every field checks itself against the form's [field definitions](/docs/forest-form/notifications#field-definitions), when
+the form has them: a field with none, a different `label`, or rendered on another page than its `route` logs a warning.
+`strictFields` throws instead; set it for every field in the theme, under `ForestController`'s `defaultProps`.
 
 ### Changed fields
 
@@ -138,11 +149,12 @@ createTheme({
 
 `FormFieldController` is what every `Form*` field is built on: a `Controller`, or with `disableController`, a
 `FormField` that takes its state from props. Its `render` then gets no `field`, and `error` is `severity === "error"`.
-Every `Form*` field takes `disableController`, and then `value` and `onChange` like the MUI input it wraps:
+Every `Form*` field takes `disableController`, and then `value` (or `checked`) and `onChange` like the input it wraps:
 
 <DisableControllerExample />
 
 `FormField` is the layout on its own: the `InfoLabel`, a `<label>` for the input, the field, and a `FormHelperText`.
+It takes `id`, and for `showDirty`, `dirty` and `onReset` from you.
 
 ### Your own fields
 
@@ -150,9 +162,13 @@ To bind an input that has no `Form*` field, render it with `Controller`, or with
 `disableController` too. Four helpers cover what the `Form*` fields need:
 
 - `group`: for an input made of several, such as a code's boxes. The label becomes a `<span>` that names the group.
-- `focusFirstInput(field.ref)`: a ref for a group's root, so `handleSubmit` and `setFocus` focus its first input.
+- `focusFirstInput(field.ref)`: a ref for a group's root, so `handleSubmit` and `setFocus` focus its checked or pressed option, else its first input.
 - `withValidate(rules, "format", check)`: adds a check before the field's own `validate`.
 - `mapFieldValue(args, toInput, fromInput)`: converts the value for an input that holds it in another form.
+
+`containedHelperText` indents the helper text to line up with an outlined or filled input's text. For a layout of
+your own, `getDescribedBy(ids, helperText, severity)` builds `describedBy`, `severityNames` holds the severities'
+spoken names, and `hasHelperText(helperText)` tells whether there is a message to show.
 
 [Custom Inputs](/docs/forest-form/custom-inputs) shows each, and how to make a reusable `Form*` field of your own.
 
