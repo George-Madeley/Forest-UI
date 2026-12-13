@@ -4,20 +4,20 @@ import AddExample from "./_examples/Noti-add?example";
 import AddErrorExample from "./_examples/Noti-addError?example";
 import CloseExample from "./_examples/Noti-close?example";
 import DrawerExample from "./_examples/Noti-drawer?example";
+import VariantsExample from "./_examples/Noti-variants?example";
 
 # Noti
 
-Noti (the prefix of notification) is a notification system designed on top of Notistack provided the ability the _cache_
-already seen Notis (notifications).
+Noti (the prefix of notification) is a notification system built on Material UI's `Snackbar`, with the ability to
+_cache_ already seen Notis (notifications).
 
 ## API
 
 ### Setup
 
-The Noti system extends NotiStacks system by creating two areas: the staging area and the committed area. When a
-notification is fired, it lands in the staging area. This area should already be familiar with you if you've already
-used NotiStack or Material UI notifications. This is the area when notifications appear for a given amount of time then
-automatically disappear. Once the notification leaves the staging area, it is either discarded or it is sent to the
+The Noti system has two areas: the staging area and the committed area. When a notification is fired, it lands in the
+staging area. This area should already be familiar with you if you've already used Material UI snackbars. This is the
+area when notifications appear for a given amount of time then automatically disappear. Once the notification leaves the staging area, it is either discarded or it is sent to the
 committed area. The committed area stores all notification until a user manually clears it. This is useful if you want
 show a notification drawer to the user for important notification.
 
@@ -42,31 +42,67 @@ its "Notifications" title.
 
 <DrawerExample />
 
-#### Notistack
+#### Staging area
 
-This component wraps around Notistacks `SnackbarProvider` and also extends its props, therefore, if you are already
-using Notistacks `SnackbarProvider`, you can simple replace it with `NotiProvider` and all of the props will transfer
-across.
+The staging area shows at most `maxSnack` Notis at once, stacked at `anchorOrigin` with the newest furthest from the
+edge. A Noti added while it is full waits in a queue, and the oldest Noti on screen that isn't `persist` closes to make
+room. Each Noti closes by itself after `autoHideDuration`; hovering or focusing it, or leaving the window, pauses the
+timer. A Noti with an `action` stays open unless it sets its own `autoHideDuration`, so keyboard users have time to
+reach the action. Its dismiss button closes it, and so does Escape while focus is inside it. Errors are announced to
+screen readers straight away (`role="alert"`), other variants politely (`role="status"`). With reduced motion
+(`prefers-reduced-motion`), Notis appear and leave without sliding.
 
-<Alert severity="warning" title="SnackbarProvider excluded props">
-`NotiProvider` extends all the `SnackbarProvider` props apart from `ref` and `components`:
+`NotiProvider` takes these props:
 
-- `ref`: The `ref` instance is used by the `NotiProvider` component, however, the `ref` can be accessed by the
-  `useNoti` hook,
-- `components`: `NotiProvider` uses the `components` hook to replace the default Notistack notification style with a
-  Material UI `Alert`. This component is customizable via the Material UI theme.
-
-</Alert>
-
-In addition to providing the same props as the `SnackbarProvider`, `NotiProvider` also provides two additional props:
-
+- `maxSnack` (default `3`): the most Notis on screen at once.
+- `anchorOrigin` (default `{ vertical: "bottom", horizontal: "left" }`): where the Notis stack.
+- `autoHideDuration` (default `5000`): milliseconds before a Noti closes by itself; `null` keeps them open.
+- `preventDuplicate` (default `false`): if true, a Noti whose message equals one on screen or queued is not shown. It
+  is still committed when `commit` is set.
 - `disableCommitArea` if true, prevents all notifications from being added the commit area. toggling the value to tue
   will also erase all notifications in the committed area.
 - `disableNotiDrawer` if true, the in-built notification drawer will be disabled and never open. The developer can still
   use the in-built drawer state to manage the open state of their own notification drawer/menu.
+- `components`: the component that shows each variant's Notis, in place of `NotiAlert`. It gets `NotiAlertProps`; see
+  [Custom variants](#custom-variants).
 - `scrollOffset` Notification staging area positional offsets. Uses if you need to make sure the staging area does not
   overlap certain sections of the UI such as navigational bars. When unset, no scroll listener or DOM observer is
   attached.
+
+The staging area has the `ForestNotiProvider-container` class and each Noti in it `ForestNotiProvider-snack`
+(`notiProviderClasses`). Style them, or set default props, with `ForestNotiProvider` in the theme's `components`; each
+Noti is a `NotiAlert`, themed with `ForestNotiAlert`.
+
+<Alert severity="info" title="Coming from notistack">
+  `@forest/ui` no longer uses notistack. `NotiProvider` replaces
+  `SnackbarProvider` and keeps only the props above, and `addNoti()` replaces
+  `enqueueSnackbar()` with the options below. `components` replaces
+  `Components`; the other notistack options, such as `content`,
+  `TransitionComponent` and `SnackbarProps`, have no equivalent. notistack's
+  `"default"` variant is gone: use `"info"`, the default. `NotiAlert` takes
+  `notiKey` instead of `id`, the staging area's class is
+  `ForestNotiProvider-container`, `InfoLabel`'s `slotProps.noti` takes the
+  `addNoti()` options, and `staged` is read-only and includes the queued Notis.
+  A key already on screen or queued isn't shown again.
+</Alert>
+
+#### Custom variants
+
+Add your own variants, or remove built-in ones, by augmenting `NotiVariantOverrides`: set a name to `true` to add it,
+or a built-in variant to `false` to remove it. `addNoti()` then accepts the added variants, and `NotiProvider`'s
+`components` sets the component that shows each one. A variant without a component looks like `info`, on screen and in
+the drawer.
+
+```tsx
+declare module "@forest/ui/contexts/notiContext" {
+  interface NotiVariantOverrides {
+    upload: true;
+    warning: false;
+  }
+}
+```
+
+<VariantsExample />
 
 ### `useNoti`
 
@@ -78,16 +114,24 @@ provides the developer with the ability to added a notification. This function t
 
 <AddExample />
 
-`useNoti` takes in a second optional argument `options` which extends the `enqueueSnackbar()` options from Notistack.
-Therefore, if you already use `enqueueSnackbar` throughout your code, this can be easily replaced with `useNoti`. The
-`options` also provides additional options outside of those provided by NotiStack. These include:
+`addNoti()` takes in a second optional argument `options`:
+
+- `variant`: `"info"` (the default), `"success"`, `"warning"`, `"error"`, or one of your
+  [own variants](#custom-variants).
+- `key`: the Noti's unique identifier, returned by `addNoti()`. A random one is used when unset.
+- `autoHideDuration`: milliseconds before this Noti closes by itself, overriding the `NotiProvider`'s; `null` keeps it
+  open. A Noti with an `action` stays open unless this is set.
+- `persist`: if true, the Noti never closes by itself, and is only closed to make room when every Noti on screen is
+  `persist`.
+- `action`: shown beside the dismiss button, and in the drawer beside the Close button. Either a node, or a function
+  given the Noti's key that returns one.
+- `code`: shown before a text message, as `[Code: 504] - Timed out`.
 
 - `commit`: Whether to stage the notification in the stage area. This is used if you want to move notification s to a
   notification drawer after they have been displayed,
 - `onLeave`: A callback that gets called when the notification leaves the screen, once its exit transition has
   finished.
-- `onClick`: An onClick callback to call when the user clicks the notification. Works regardless if in the staging or
-  committed area.
+- `onClick`: A callback to call when the user clicks the notification in the staging area.
 - `html`: Renders a string message as HTML. Without it, strings are shown as plain text, even if they contain markup.
 
 <Alert severity="warning">
@@ -111,8 +155,9 @@ is always shown as plain text.
 
 Both `addNoti()` and `addErrorNoti()` return a unique identifier to the added Noti. This id can be passed to
 `closeNoti()` to programmatically close the Noti instead of the waiting for the user or the timeout. Closing a Noti just
-removes it from the staging area. To _remove_ a notification from the committed area, use `removeNoti()`. If not key is
-provided, all staged Notification will be closed.
+removes it from the staging area. To _remove_ a notification from the committed area, use `removeNoti()`. Closing waits for the
+exit transition, then calls `onLeave`, and a queued Noti takes its place. A Noti still waiting in the queue is dropped.
+If no key is provided, all staged Notis are closed and the queue is emptied.
 
 <CloseExample />
 

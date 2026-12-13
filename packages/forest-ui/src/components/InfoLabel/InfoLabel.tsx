@@ -14,7 +14,6 @@ import Stack from "@mui/material/Stack";
 import { styled, useTheme, useThemeProps } from "@mui/material/styles";
 import Tooltip, { TooltipProps } from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import type { ProviderContext } from "notistack";
 import {
   forwardRef,
   PropsWithChildren,
@@ -23,6 +22,7 @@ import {
   useState,
 } from "react";
 
+import { NotiContentOptions } from "../../contexts/notiContext";
 import useNoti from "../../hooks/useNoti";
 import { ExplicitOmit } from "../../types/utility";
 import { mergeClasses } from "../../utils/classes";
@@ -86,7 +86,7 @@ export interface InfoLabelSlotProps {
   /**
    * Props for the noti system. Only used if `variant` is `"noti"`
    */
-  noti?: Parameters<ProviderContext["enqueueSnackbar"]>[1];
+  noti?: Partial<NotiContentOptions>;
   /**
    * Props for the tooltip component. Only used if `variant` is `"tooltip"`
    */

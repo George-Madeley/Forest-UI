@@ -55,8 +55,12 @@ Use the `forest-ui` skill's API reference for each replacement, and keep behavio
   `@forest/ui` (`@forest/ui/providers/DialogsProvider`, `@forest/ui/hooks/useDialogs`, `@forest/ui/types/dialogs`). Its
   `DashboardLayout`, `PageContainer`, `Account` and `AppProvider` have `@forest/ui` counterparts; compare their props
   before swapping. Remove `@toolpad/core` when nothing imports it.
-- **notistack:** render one `NotiProvider` at the app's root and replace `useSnackbar`/`enqueueSnackbar` with
-  `useNoti`. Pass any `SnackbarProvider` props to `NotiProvider` and remove the `SnackbarProvider`.
+- **notistack:** render one `NotiProvider` at the app's root in place of the `SnackbarProvider`, and replace
+  `useSnackbar`/`enqueueSnackbar`/`closeSnackbar` with `useNoti`'s `addNoti`/`closeNoti`. `NotiProvider` keeps only
+  `maxSnack`, `anchorOrigin`, `autoHideDuration` and `preventDuplicate`, and `addNoti` only `variant`, `key`,
+  `autoHideDuration`, `persist` and `action` of notistack's options. Custom `Components` become `NotiProvider`'s
+  `components`, with any custom variant added to `NotiVariantOverrides`; rework anything else (`content`,
+  `TransitionComponent`, `SnackbarProps`, ...). `@forest/ui` doesn't use notistack: remove it when nothing imports it.
 - **Prototype helpers** (`Object.explicitKeys`, `x.toTitleCase()`, `Number.withUnits`, ...): replace each call with
   the plain function from `@forest/ui/utils/strings`, `utils/numbers` or `utils/collections`, then delete the app's own
   overrides file and its imports.

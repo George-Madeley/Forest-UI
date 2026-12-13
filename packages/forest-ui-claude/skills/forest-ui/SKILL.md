@@ -37,7 +37,6 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   | Import from                                                                                                         | Needs                                                                 |
   | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
   | `@forest/ui/components/AwesomeIcon`                                                                                 | `@fortawesome/fontawesome-svg-core`, `@fortawesome/react-fontawesome` |
-  | `@forest/ui/components/InfoLabel`, `NotiAlert`; `contexts/notiContext`; `hooks/useNoti`; `providers/NotiProvider`   | `notistack`                                                           |
   | `@forest/ui/components/PasswordField`                                                                               | `zxcvbn`                                                              |
   | `@forest/ui/components/PhoneField`                                                                                  | `react-international-phone`                                           |
   | `@forest/ui/contexts/blockerContext`, `hooks/useBlocker`, `providers/BlockerProvider`, `providers/DownloadProvider` | `react-router`                                                        |

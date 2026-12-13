@@ -1,7 +1,6 @@
 "use client";
 
-import { useSnackbar } from "notistack";
-import { ReactNode, useCallback, useContext, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 
 import notiContext, {
   Noti,
@@ -11,7 +10,7 @@ import notiContext, {
 /**
  * Notification methods and state returned by {@link useNoti}.
  */
-interface UseNotiReturn {
+export interface UseNotiReturn {
   /**
    * Add a notification of an error object. The function will infer the message,
    * error code, and stack to then add an error notification. Thrown strings
@@ -23,7 +22,8 @@ interface UseNotiReturn {
   /**
    * Adds a notification with the given message an options
    * @param message - The message to render
-   * @param options - Options associated with the notification
+   * @param options - Options associated with the notification; `key`
+   * defaults to a random unique number
    * @returns the noti unique identifier
    */
   addNoti: (
@@ -31,9 +31,10 @@ interface UseNotiReturn {
     options?: Partial<NotiContentOptions>
   ) => Noti["key"];
   /**
-   * Closes the Noti with the given key
-   * @param key - THe key of the noti to close. If no key is provided, all
-   * staged notis will be closed.
+   * Closes the Noti with the given key, after its exit transition. A Noti still
+   * waiting for room to show is dropped.
+   * @param key - The key of the noti to close. If no key is provided, all
+   * staged notis are closed and the waiting ones dropped.
    */
   closeNoti: (key?: Noti["key"]) => void;
   /**
@@ -70,11 +71,6 @@ interface UseNotiReturn {
  */
 export default function useNoti(): UseNotiReturn {
   /**
-   * Used to display the added notification
-   */
-  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
-
-  /**
    * Notification context
    */
   const context = useContext(notiContext);
@@ -86,93 +82,27 @@ export default function useNoti(): UseNotiReturn {
   }
 
   /** Notification state and setters from the provider. */
-  const { setStaged, setCommitted, committed, drawerOpen, toggleDrawerOpen } =
-    context;
+  const {
+    closeNoti,
+    committed,
+    drawerOpen,
+    enqueueNoti,
+    setCommitted,
+    toggleDrawerOpen,
+  } = context;
 
   /**
-   * Formats the notification prior to being displayed
-   */
-  const formatNotification = useCallback((notification: Noti) => {
-    /** The formatted notification text. */
-    let content = "";
-    if (
-      notification.code !== undefined &&
-      notification.code !== null &&
-      notification.code !== ""
-    ) {
-      content += `[Code: ${notification.code}] - `;
-    }
-    content += `${notification.message}`;
-    return content;
-  }, []);
-
-  /**
-   * Unstage the notification with the given key
-   * @param key - The key of the notification to unstage
-   */
-  const unstage = useCallback(
-    (key: Noti["key"]) => {
-      setStaged((prev) =>
-        prev.filter((notification) => notification.key !== key)
-      );
-    },
-    [setStaged]
-  );
-
-  /**
-   * Commit the notification with the given ID
-   * @param id - The ID of the notification to commit
-   */
-  const commit = useCallback(
-    (noti: Noti) => {
-      if (noti) {
-        setCommitted((prev) => [...prev, noti]);
-        unstage(noti.key);
-      }
-    },
-    [setCommitted, unstage]
-  );
-
-  /**
-   * Displays the notification
+   * Commits the notification when asked to, then shows it.
+   * @param notification - The notification to show
    */
   const display = useCallback(
     (notification: Noti) => {
-      /** The rendered notification content. */
-      let body: ReactNode | null = null;
-      if (notification.html && typeof notification.message === "string") {
-        body = (
-          <div dangerouslySetInnerHTML={{ __html: notification.message }} />
-        );
-      } else if (
-        typeof notification.message === "string" ||
-        typeof notification.message === "number" ||
-        typeof notification.message === "boolean"
-      ) {
-        body = formatNotification(notification);
-      } else {
-        body = notification.message;
-      }
-      enqueueSnackbar(body, {
-        ...notification,
-        /**
-         * Runs the caller's `onExited`, then `onLeave`.
-         *
-         * @param node - The exited snackbar element.
-         * @param key - The snackbar's key.
-         */
-        onExited: (node, key) => {
-          notification.onExited?.(node, key);
-          notification.onLeave?.();
-        },
-      });
       if (notification.commit) {
-        commit(notification);
-      } else {
-        unstage(notification.key);
+        setCommitted((prev) => [...prev, notification]);
       }
+      enqueueNoti(notification);
     },
-    [commit, enqueueSnackbar, formatNotification, unstage]
+    [enqueueNoti, setCommitted]
   );
 
   /**
@@ -185,21 +115,18 @@ export default function useNoti(): UseNotiReturn {
       message: Noti["message"],
       options?: Partial<NotiContentOptions>
     ): Noti["key"] => {
-      /** Unique key of the new notification. */
-      const identifier = Date.now() + Math.random();
       /** The notification to stage and display. */
       const notification: Noti = {
         date: Date.now(),
         message,
-        key: identifier,
+        key: Date.now() + Math.random(),
         variant: "info",
         ...options,
       };
-      setStaged((prev) => [notification, ...prev]);
       display(notification);
-      return identifier;
+      return notification.key;
     },
-    [display, setStaged]
+    [display]
   );
 
   /**
@@ -241,21 +168,10 @@ export default function useNoti(): UseNotiReturn {
           key: identifier,
         };
       }
-      setStaged((prev) => [notification, ...prev]);
       display(notification);
       return identifier;
     },
-    [display, setStaged]
-  );
-
-  /**
-   * Closes the Noti with the given key
-   * @param key - THe key of the noti to close. If no key is provided, all
-   * staged notis will be closed.
-   */
-  const close = useCallback(
-    (key?: Noti["key"]) => closeSnackbar(key),
-    [closeSnackbar]
+    [display]
   );
 
   /**
@@ -265,7 +181,7 @@ export default function useNoti(): UseNotiReturn {
    */
   const remove = useCallback(
     (key?: Noti["key"]) => {
-      if (key) {
+      if (key !== undefined) {
         setCommitted((prev) =>
           prev.filter((notification) => notification.key !== key)
         );
@@ -280,12 +196,12 @@ export default function useNoti(): UseNotiReturn {
     (): UseNotiReturn => ({
       addNoti: add,
       addErrorNoti: addError,
-      closeNoti: close,
+      closeNoti,
       removeNoti: remove,
       committedNoti: committed,
       drawerOpen,
       toggleDrawerOpen,
     }),
-    [add, addError, close, remove, committed, drawerOpen, toggleDrawerOpen]
+    [add, addError, closeNoti, remove, committed, drawerOpen, toggleDrawerOpen]
   );
 }

@@ -7,6 +7,8 @@ export { default as dialogsContext } from "./dialogsContext";
 export * from "./dialogsContext";
 export { default as downloadContext } from "./downloadContext";
 export * from "./downloadContext";
+export { default as notiContext } from "./notiContext";
+export * from "./notiContext";
 export { default as routerContext } from "./routerContext";
 export * from "./routerContext";
 export { default as sessionContext } from "./sessionContext";

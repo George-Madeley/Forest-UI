@@ -8,7 +8,7 @@ import NotiIllustration from "./illustration";
 export const notiNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-ui/modules/noti",
   title: "Noti",
-  description: "A modern system extending the notistack toast package.",
+  description: "Queued toast notifications, with a drawer of past ones.",
   icon: <NotificationsIcon />,
   illustration: NotiIllustration,
 };

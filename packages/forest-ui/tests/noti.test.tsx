@@ -1,8 +1,10 @@
 import { PropsWithChildren } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import useNoti from "../src/hooks/useNoti";
-import NotiProvider from "../src/providers/NotiProvider";
+import NotiProvider, {
+  notiProviderClasses,
+} from "../src/providers/NotiProvider";
 import {
   act,
   fireEvent,
@@ -207,10 +209,8 @@ describe("useNoti with NotiProvider", () => {
     const { result } = renderNoti();
     /** Callback for when the notification leaves. */
     const onLeave = vi.fn();
-    /** The caller's own exit callback, which must still run. */
-    const onExited = vi.fn();
     act(() => {
-      result.current.addNoti("Leaving", { onLeave, onExited });
+      result.current.addNoti("Leaving", { onLeave });
     });
 
     expect(
@@ -223,20 +223,6 @@ describe("useNoti with NotiProvider", () => {
     );
 
     await waitFor(() => expect(onLeave).toHaveBeenCalledOnce());
-    expect(onExited).toHaveBeenCalledOnce();
-  });
-
-  it("passes notistack props through", async () => {
-    /** The rendered hook. */
-    const { result } = renderNoti({ maxSnack: 1 });
-
-    act(() => {
-      result.current.addNoti("First");
-      result.current.addNoti("Second");
-    });
-
-    expect(await screen.findByText("First")).toBeInTheDocument();
-    expect(screen.queryByText("Second")).toBeNull();
   });
 
   it("renders no drawer with disableNotiDrawer", async () => {
@@ -282,7 +268,7 @@ describe("NotiProvider scrollOffset", () => {
   };
 
   /**
-   * Shows a notification, and returns notistack's staging container.
+   * Shows a notification, and returns the staging container.
    *
    * @param props - The provider props.
    * @returns The container.
@@ -294,7 +280,9 @@ describe("NotiProvider scrollOffset", () => {
       result.current.addNoti("Positioned");
     });
     await screen.findByText("Positioned");
-    return document.querySelector<HTMLElement>(".notistack-SnackbarContainer");
+    return document.querySelector<HTMLElement>(
+      `.${notiProviderClasses.container}`
+    );
   };
 
   /**
@@ -363,5 +351,432 @@ describe("NotiProvider scrollOffset", () => {
     scrollTo({ y: 40 });
 
     expect(container?.style.transform).toBe("");
+  });
+});
+
+describe("NotiProvider staging area", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** Longer than any enter or exit transition of the default theme. */
+  const transition = 300;
+
+  /**
+   * Advances the fake clock inside `act`.
+   *
+   * @param ms - Milliseconds to advance.
+   */
+  const advance = (ms: number) => {
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  };
+
+  /**
+   * Adds notifications with the hook, inside `act`.
+   *
+   * @param add - Adds them.
+   */
+  const add = (add: () => void) => {
+    act(add);
+  };
+
+  /**
+   * The messages on screen, in the order they were added.
+   *
+   * @returns The messages.
+   */
+  const shown = () =>
+    Array.from(
+      document.querySelectorAll(`.${notiProviderClasses.snack}`),
+      (snack) => snack.textContent
+    );
+
+  it("queues notifications beyond maxSnack, closing the oldest to make room", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 2 });
+
+    add(() => {
+      result.current.addNoti("First");
+      result.current.addNoti("Second");
+      result.current.addNoti("Third");
+    });
+    expect(shown()).toEqual(["First", "Second"]);
+
+    advance(transition);
+    expect(shown()).toEqual(["Second", "Third"]);
+  });
+
+  it("works through the queue one notification at a time", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 1 });
+
+    add(() => {
+      result.current.addNoti("First");
+      result.current.addNoti("Second");
+      result.current.addNoti("Third");
+    });
+    expect(shown()).toEqual(["First"]);
+
+    advance(transition);
+    expect(shown()).toEqual(["Second"]);
+
+    advance(transition);
+    advance(transition);
+    expect(shown()).toEqual(["Third"]);
+  });
+
+  it("closes the oldest notification that isn't persist to make room", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 2 });
+
+    add(() => {
+      result.current.addNoti("Pinned", { persist: true });
+      result.current.addNoti("Second");
+      result.current.addNoti("Third");
+    });
+    advance(transition);
+
+    expect(shown()).toEqual(["Pinned", "Third"]);
+  });
+
+  it("closes the oldest notification when all on screen are persist", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 1 });
+
+    add(() => {
+      result.current.addNoti("Pinned", { persist: true });
+      result.current.addNoti("Next");
+    });
+    advance(transition);
+
+    expect(shown()).toEqual(["Next"]);
+  });
+
+  it("hides notifications after autoHideDuration", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+    /** Callback for when the notification leaves. */
+    const onLeave = vi.fn();
+
+    add(() => {
+      result.current.addNoti("Brief", { onLeave });
+    });
+    advance(999);
+    expect(shown()).toEqual(["Brief"]);
+
+    advance(1);
+    expect(onLeave).not.toHaveBeenCalled();
+    advance(transition);
+    expect(shown()).toEqual([]);
+    expect(onLeave).toHaveBeenCalledOnce();
+  });
+
+  it("hides after 5 seconds by default", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+
+    add(() => {
+      result.current.addNoti("Default");
+    });
+    advance(4999);
+    expect(shown()).toEqual(["Default"]);
+
+    advance(1);
+    advance(transition);
+    expect(shown()).toEqual([]);
+  });
+
+  it("lets a notification's autoHideDuration override the provider's", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+
+    add(() => {
+      result.current.addNoti("Longer", { autoHideDuration: 3000 });
+      result.current.addNoti("Kept", { autoHideDuration: null });
+    });
+    advance(1000);
+    advance(transition);
+    expect(shown()).toEqual(["Longer", "Kept"]);
+
+    advance(2000);
+    advance(transition);
+    expect(shown()).toEqual(["Kept"]);
+  });
+
+  it("never hides persist notifications by themselves", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+
+    add(() => {
+      result.current.addNoti("Pinned", { persist: true });
+    });
+    advance(60_000);
+
+    expect(shown()).toEqual(["Pinned"]);
+  });
+
+  it("pauses the timer while the notification is hovered", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+    add(() => {
+      result.current.addNoti("Hovered");
+    });
+    /** The snack's root, which listens for the pointer. */
+    const snack = document.querySelector(`.${notiProviderClasses.snack}`)!;
+
+    fireEvent.mouseEnter(snack);
+    advance(5000);
+    expect(shown()).toEqual(["Hovered"]);
+
+    fireEvent.mouseLeave(snack);
+    advance(500);
+    advance(transition);
+    expect(shown()).toEqual([]);
+  });
+
+  it("drops a duplicate message with preventDuplicate", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ preventDuplicate: true });
+
+    add(() => {
+      result.current.addNoti("Same");
+      result.current.addNoti("Same", { commit: true });
+      result.current.addNoti("Other");
+    });
+
+    expect(shown()).toEqual(["Same", "Other"]);
+    expect(result.current.committedNoti).toHaveLength(1);
+  });
+
+  it("drops a duplicate of a queued message with preventDuplicate", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 1, preventDuplicate: true });
+
+    add(() => {
+      result.current.addNoti("First");
+      result.current.addNoti("Queued");
+      result.current.addNoti("Queued");
+    });
+    advance(transition);
+    expect(shown()).toEqual(["Queued"]);
+
+    act(() => result.current.closeNoti());
+    advance(transition);
+    expect(shown()).toEqual([]);
+  });
+
+  it("shows a message again once the first has closed with preventDuplicate", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ preventDuplicate: true });
+    /** The first notification's key. */
+    let key: number | string = "";
+
+    add(() => {
+      key = result.current.addNoti("Again");
+    });
+    act(() => result.current.closeNoti(key));
+    add(() => {
+      result.current.addNoti("Again");
+    });
+    advance(transition);
+
+    expect(shown()).toEqual(["Again"]);
+  });
+
+  it("shows duplicates without preventDuplicate", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+
+    add(() => {
+      result.current.addNoti("Same");
+      result.current.addNoti("Same");
+    });
+
+    expect(shown()).toEqual(["Same", "Same"]);
+  });
+
+  it("closeNoti closes only the notification with the key", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+    /** The first notification's key. */
+    let key: number | string = "";
+
+    add(() => {
+      key = result.current.addNoti("First");
+      result.current.addNoti("Second");
+    });
+    act(() => result.current.closeNoti(key));
+    advance(transition);
+
+    expect(shown()).toEqual(["Second"]);
+  });
+
+  it("closeNoti drops a queued notification with the key", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 1 });
+    /** The queued notification's key. */
+    let key: number | string = "";
+
+    add(() => {
+      result.current.addNoti("Shown", { persist: true });
+      key = result.current.addNoti("Queued");
+    });
+    act(() => result.current.closeNoti(key));
+    advance(transition);
+
+    expect(shown()).toEqual([]);
+    expect(screen.queryByText("Queued")).toBeNull();
+  });
+
+  it("closeNoti without a key closes every notification and empties the queue", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ maxSnack: 2 });
+    /** Callbacks for when each notification leaves. */
+    const onLeave = vi.fn();
+
+    add(() => {
+      result.current.addNoti("First", { onLeave, persist: true });
+      result.current.addNoti("Second", { onLeave, persist: true });
+      result.current.addNoti("Queued", { onLeave });
+    });
+    act(() => result.current.closeNoti());
+    expect(onLeave).not.toHaveBeenCalled();
+
+    advance(transition);
+    expect(shown()).toEqual([]);
+    expect(onLeave).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes on Escape but not on a click elsewhere", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+    add(() => {
+      result.current.addNoti("Escapable", { persist: true });
+    });
+
+    fireEvent.click(document.body);
+    advance(transition);
+    expect(shown()).toEqual(["Escapable"]);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    advance(transition);
+    expect(shown()).toEqual(["Escapable"]);
+
+    fireEvent.keyDown(screen.getByText("Escapable"), { key: "Escape" });
+    advance(transition);
+    expect(shown()).toEqual([]);
+  });
+
+  it("keeps a notification with an action open unless it sets a duration", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+
+    add(() => {
+      result.current.addNoti("Undo?", {
+        action: <button type="button">Undo</button>,
+      });
+      result.current.addNoti("Retry?", {
+        action: <button type="button">Retry</button>,
+        autoHideDuration: 1000,
+      });
+    });
+    advance(1000);
+    advance(transition);
+    advance(60_000);
+
+    expect(shown()).toEqual(["Undo?Undo"]);
+  });
+
+  it("doesn't animate with reduced motion", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+
+    add(() => {
+      result.current.addNoti("Still");
+    });
+    advance(1000);
+    advance(1);
+
+    expect(shown()).toEqual([]);
+    vi.mocked(window.matchMedia).mockRestore();
+  });
+
+  it("calls a notification's onClick when it is clicked", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+    /** The click callback. */
+    const onClick = vi.fn();
+    add(() => {
+      result.current.addNoti("Clickable", { onClick });
+    });
+
+    fireEvent.click(screen.getByText("Clickable"));
+
+    expect(onClick).toHaveBeenCalledOnce();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Dismiss notification" })
+    );
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("shows a key already on screen or queued only once", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+
+    add(() => {
+      result.current.addNoti("First", { key: "a" });
+      result.current.addNoti("Again", { key: "a" });
+      result.current.addNoti("Second", { key: "b" });
+      result.current.addNoti("Second again", { key: "b" });
+    });
+
+    expect(shown()).toEqual(["First", "Second"]);
+  });
+
+  it("announces errors as alerts and the rest as statuses", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti();
+
+    add(() => {
+      result.current.addNoti("Saved", { variant: "success" });
+      result.current.addErrorNoti(new Error("Failed"));
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
+    expect(screen.getByRole("alert")).toHaveTextContent("Failed");
+  });
+
+  it("commits to the drawer even after the notification has left", () => {
+    /** The rendered hook. */
+    const { result } = renderNoti({ autoHideDuration: 1000 });
+
+    add(() => {
+      result.current.addNoti("Kept for later", { commit: true });
+    });
+    advance(1000);
+    advance(transition);
+    expect(shown()).toEqual([]);
+
+    act(() => result.current.toggleDrawerOpen(true));
+    advance(transition);
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Kept for later");
   });
 });

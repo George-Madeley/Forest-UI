@@ -1,178 +1,164 @@
-import { createTheme, Theme, ThemeProvider } from "@mui/material/styles";
-import { OptionsObject, SnackbarProvider, useSnackbar } from "notistack";
-import { PropsWithChildren } from "react";
+import { createTheme } from "@mui/material/styles";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { expectNoA11yViolations } from "../../../tests/utils/axe";
 import {
-  act,
-  renderHook,
+  renderWithProviders,
   screen,
   userEvent,
-  waitFor,
 } from "../../../tests/utils/render";
-import NotiAlert from "./NotiAlert";
+import notiContext, { NotiContext } from "../../contexts/notiContext";
+import NotiAlert, { getNotiSeverity } from "./NotiAlert";
 import notiAlertClasses from "./notiAlertClasses";
 
-/**
- * Renders notistack with NotiAlert as the content of every variant.
- *
- * @param theme - The theme to render in.
- * @returns The function that queues a notification.
- */
-const renderSnackbar = (theme: Theme = createTheme()) => {
-  /**
-   * Provides the theme and notistack.
-   *
-   * @param props - The children.
-   * @returns The children inside both providers.
-   */
-  const wrapper = (props: PropsWithChildren) => (
-    <ThemeProvider theme={theme}>
-      <SnackbarProvider
-        Components={{
-          default: NotiAlert,
-          error: NotiAlert,
-          info: NotiAlert,
-          success: NotiAlert,
-          warning: NotiAlert,
-        }}
-      >
-        {props.children}
-      </SnackbarProvider>
-    </ThemeProvider>
-  );
-  /** The rendered hook. */
-  const { result } = renderHook(() => useSnackbar(), { wrapper });
-
-  return (message: string, options?: OptionsObject) => {
-    /** The new notification's key. */
-    let key: ReturnType<typeof result.current.enqueueSnackbar> | undefined;
-    act(() => {
-      key = result.current.enqueueSnackbar(message, options);
-    });
-    return key;
-  };
-};
+/** The dismiss button, if shown. */
+const dismissButton = () =>
+  screen.queryByRole("button", { name: "Dismiss notification" });
 
 describe("NotiAlert", () => {
-  it("shows the message in an alert with the classes", async () => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
-
-    enqueue("Device saved");
+  it("shows the message in a status with the classes", () => {
+    renderWithProviders(
+      <NotiAlert message="Device saved" notiKey={1} onClose={vi.fn()} />
+    );
 
     /** The alert. */
-    const alert = await screen.findByRole("alert");
+    const alert = screen.getByRole("status");
     expect(alert).toHaveTextContent("Device saved");
-    expect(alert).toHaveClass(notiAlertClasses.content);
+    expect(alert).toHaveClass(notiAlertClasses.content, "MuiAlert-colorInfo");
     expect(alert.closest(`.${notiAlertClasses.root}`)).not.toBeNull();
   });
 
   it.each([
-    ["default", "Info"],
-    ["info", "Info"],
-    ["success", "Success"],
-    ["warning", "Warning"],
-    ["error", "Error"],
-  ] as const)("shows variant %s as %s", async (variant, severity) => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
-
-    enqueue("Message", { variant });
-
-    expect(await screen.findByRole("alert")).toHaveClass(
-      `MuiAlert-color${severity}`
-    );
-  });
-
-  it("closes from the dismiss button", async () => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
-    enqueue("Closing", { persist: true });
-
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Dismiss notification" })
+    ["info", "status", "Info"],
+    ["success", "status", "Success"],
+    ["warning", "status", "Warning"],
+    ["error", "alert", "Error"],
+  ] as const)("shows variant %s as a %s", (variant, role, severity) => {
+    renderWithProviders(
+      <NotiAlert message="Message" notiKey={1} variant={variant} />
     );
 
-    await waitFor(() => expect(screen.queryByText("Closing")).toBeNull());
+    expect(screen.getByRole(role)).toHaveClass(`MuiAlert-color${severity}`);
   });
 
-  it("renders an action beside the dismiss button", async () => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
+  it("calls onClose with its key from the dismiss button", async () => {
+    /** Closes the notification. */
+    const onClose = vi.fn();
+    renderWithProviders(
+      <NotiAlert message="Closing" notiKey="k" onClose={onClose} />
+    );
 
-    enqueue("With action", {
-      action: (
-        <button className="undo" type="button">
-          Undo
-        </button>
-      ),
-    });
+    await userEvent.click(dismissButton()!);
 
-    /** The action. */
-    const undo = await screen.findByRole("button", { name: "Undo" });
-    expect(undo.parentElement).toHaveClass(notiAlertClasses.actions);
+    expect(onClose).toHaveBeenCalledWith("k");
+  });
+
+  it("closes through the surrounding provider without onClose", async () => {
+    /** The provider's close. */
+    const closeNoti = vi.fn();
+    /** A provider's context with only `closeNoti` in use. */
+    const context: NotiContext = {
+      closeNoti,
+      committed: [],
+      drawerOpen: false,
+      enqueueNoti: vi.fn(),
+      setCommitted: vi.fn(),
+      staged: [],
+      toggleDrawerOpen: vi.fn(),
+    };
+    renderWithProviders(
+      <notiContext.Provider value={context}>
+        <NotiAlert message="Closing" notiKey={7} />
+      </notiContext.Provider>
+    );
+
+    await userEvent.click(dismissButton()!);
+
+    expect(closeNoti).toHaveBeenCalledWith(7);
+  });
+
+  it("has no dismiss button with nothing to close", () => {
+    renderWithProviders(<NotiAlert message="Stays" notiKey={1} />);
+
+    expect(dismissButton()).toBeNull();
+  });
+
+  it("renders an action beside the dismiss button", () => {
+    renderWithProviders(
+      <NotiAlert
+        action={<button type="button">Undo</button>}
+        message="With action"
+        notiKey={1}
+        onClose={vi.fn()}
+      />
+    );
+
     expect(
-      screen.getByRole("button", { name: "Dismiss notification" })
-    ).toHaveClass(notiAlertClasses.closeButton);
+      screen.getByRole("button", { name: "Undo" }).parentElement
+    ).toHaveClass(notiAlertClasses.actions);
+    expect(dismissButton()).toHaveClass(notiAlertClasses.closeButton);
   });
 
-  it("calls a function action with the notification's key", async () => {
+  it("calls a function action with the notification's key", () => {
     /** Builds the action. */
     const action = vi.fn(() => <button type="button">Retry</button>);
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
+    renderWithProviders(
+      <NotiAlert action={action} message="With action" notiKey={42} />
+    );
 
-    /** The notification's key. */
-    const key = enqueue("With action", { action });
-
-    expect(
-      await screen.findByRole("button", { name: "Retry" })
-    ).toBeInTheDocument();
-    expect(action).toHaveBeenCalledWith(key);
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(action).toHaveBeenCalledWith(42);
   });
 
-  it("reads style overrides from the theme", async () => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar(
-      createTheme({
+  it("passes other props and the ref to the root", async () => {
+    /** Ref for the root. */
+    const ref = createRef<HTMLDivElement>();
+    /** Click handler. */
+    const onClick = vi.fn();
+    renderWithProviders(
+      <NotiAlert
+        className="mine"
+        message="Clickable"
+        notiKey={1}
+        onClick={onClick}
+        ref={ref}
+        style={{ opacity: 0.5 }}
+      />
+    );
+
+    expect(ref.current).toHaveClass(notiAlertClasses.root, "mine");
+    expect(ref.current).toHaveStyle({ opacity: "0.5" });
+    await userEvent.click(screen.getByText("Clickable"));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("reads style overrides from the theme", () => {
+    renderWithProviders(<NotiAlert message="Themed" notiKey={1} />, {
+      theme: createTheme({
         components: {
           ForestNotiAlert: {
             styleOverrides: { root: { marginTop: "7px" } },
           },
         },
-      })
-    );
-
-    enqueue("Themed");
+      }),
+    });
 
     expect(
-      (await screen.findByRole("alert")).closest(`.${notiAlertClasses.root}`)
+      screen.getByRole("status").closest(`.${notiAlertClasses.root}`)
     ).toHaveStyle({ marginTop: "7px" });
   });
 
-  it("has no accessibility violations", async () => {
-    /** Queues a notification. */
-    const enqueue = renderSnackbar();
-
-    enqueue("Device saved", { variant: "success" });
-    await screen.findByRole("alert");
-
-    await expectNoA11yViolations();
-  });
-
-  it("adds classes to its slots", async () => {
-    renderSnackbar(
-      createTheme({
+  it("adds classes to its slots", () => {
+    renderWithProviders(<NotiAlert message="Saved" notiKey={1} />, {
+      theme: createTheme({
         components: {
           ForestNotiAlert: {
             defaultProps: { classes: { root: "mine", content: "other" } },
           },
         },
-      })
-    )("Saved");
-    await screen.findByRole("alert");
+      }),
+    });
 
     expect(document.querySelector(`.${notiAlertClasses.root}`)).toHaveClass(
       "mine"
@@ -180,5 +166,48 @@ describe("NotiAlert", () => {
     expect(document.querySelector(`.${notiAlertClasses.content}`)).toHaveClass(
       "other"
     );
+  });
+
+  describe("accessibility", () => {
+    it("has no violations as a status with a dismiss button", async () => {
+      renderWithProviders(
+        <NotiAlert
+          message="Device saved"
+          notiKey={1}
+          onClose={vi.fn()}
+          variant="success"
+        />
+      );
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations as an alert with an action", async () => {
+      renderWithProviders(
+        <NotiAlert
+          action={<button type="button">Retry</button>}
+          message="Failed"
+          notiKey={1}
+          onClose={vi.fn()}
+          variant="error"
+        />
+      );
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations without a dismiss button", async () => {
+      renderWithProviders(<NotiAlert message="Stays" notiKey={1} />);
+
+      await expectNoA11yViolations();
+    });
+  });
+});
+
+describe("getNotiSeverity", () => {
+  it("keeps a built-in variant and shows the others as info", () => {
+    expect(getNotiSeverity("warning")).toBe("warning");
+    expect(getNotiSeverity("upload")).toBe("info");
+    expect(getNotiSeverity(undefined)).toBe("info");
   });
 });

@@ -13,7 +13,7 @@ The package is published to npmjs.org. Install it with its required peers:
 yarn add @forest/ui @mui/material @mui/icons-material @emotion/react @emotion/styled @emotion/cache
 ```
 
-Some modules need an optional peer as well, such as `notistack` for notifications; the
+Some modules need an optional peer as well, such as `zxcvbn` for `PasswordField`; the
 [Usage](https://github.com/George-Madeley/Forest-UI) page lists them.
 
 ## Use

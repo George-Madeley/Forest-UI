@@ -39,3 +39,4 @@ import type {} from "./components/ScrollToTop/scrollToTopOverrides";
 import type {} from "./components/ThemeSwitcher/themeSwitcherOverrides";
 import type {} from "./components/ToggleForm/toggleFormOverrides";
 import type {} from "./components/WeekdayPicker/weekdayPickerOverrides";
+import type {} from "./providers/NotiProvider/notiProviderOverrides";

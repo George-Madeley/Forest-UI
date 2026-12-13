@@ -37,12 +37,7 @@ export default function App() {
           info={<Typography>This is the Noti variant</Typography>}
           label="Noti"
           slotProps={{
-            noti: {
-              anchorOrigin: {
-                vertical: "top",
-                horizontal: "right",
-              },
-            },
+            noti: { persist: true },
           }}
           variant="noti"
         >

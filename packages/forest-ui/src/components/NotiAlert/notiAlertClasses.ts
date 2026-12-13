@@ -12,7 +12,7 @@ export const notiAlertName = "ForestNotiAlert" as const;
  */
 export interface NotiAlertClasses {
   /**
-   * The root `SnackbarContent` element of the `NotiAlert` component.
+   * The root element of the `NotiAlert` component.
    */
   root: string;
   /**

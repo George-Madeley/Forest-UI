@@ -15,6 +15,7 @@ import { useCallback, useId } from "react";
 import { Noti } from "../../contexts/notiContext";
 import useNoti from "../../hooks/useNoti";
 import { mergeClasses } from "../../utils/classes";
+import { getNotiSeverity } from "../NotiAlert";
 import notiDrawerClasses, {
   NotiDrawerClasses,
   notiDrawerName,
@@ -274,7 +275,7 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                 }
                 className={classes.item}
                 key={noti.key}
-                severity={noti.variant}
+                severity={getNotiSeverity(noti.variant)}
               >
                 <Stack className={classes.itemBody}>
                   <Typography
@@ -286,7 +287,6 @@ export default function NotiDrawer(inProps: NotiDrawerProps) {
                   </Typography>
                   <Typography
                     className={classes.itemTimestamp}
-                    sx={{ opacity: 0.8 }}
                     variant="caption"
                   >
                     {new Date(noti.date).toLocaleTimeString()}

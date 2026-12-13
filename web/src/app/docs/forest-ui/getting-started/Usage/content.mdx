@@ -55,18 +55,13 @@ install the package they need:
 | Import from                              | Needs                                                               |
 | ---------------------------------------- | ------------------------------------------------------------------- |
 | `@forest/ui/components/AwesomeIcon`      | `@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome` |
-| `@forest/ui/components/InfoLabel`        | `notistack`                                                         |
-| `@forest/ui/components/NotiAlert`        | `notistack`                                                         |
 | `@forest/ui/components/PasswordField`    | `zxcvbn`                                                            |
 | `@forest/ui/components/PhoneField`       | `react-international-phone`                                         |
 | `@forest/ui/contexts/blockerContext`     | `react-router`                                                      |
-| `@forest/ui/contexts/notiContext`        | `notistack`                                                         |
 | `@forest/ui/hooks/useBlocker`            | `react-router`                                                      |
-| `@forest/ui/hooks/useNoti`               | `notistack`                                                         |
 | `@forest/ui/modules/grpc`                | `nice-grpc-web, nice-grpc-common, @tanstack/react-query`            |
 | `@forest/ui/providers/BlockerProvider`   | `react-router`                                                      |
 | `@forest/ui/providers/DownloadProvider`  | `react-router`                                                      |
-| `@forest/ui/providers/NotiProvider`      | `notistack`                                                         |
 | `@forest/ui/styles/fonts`                | `@fontsource/roboto`                                                |
 | `@forest/ui/testing/renderWithProviders` | `@testing-library/react`                                            |
 | `@forest/ui/utils/zod`                   | `zod`                                                               |
@@ -78,7 +73,7 @@ Direct imports are recommended for everything else too, i.e.:
 Hooks, utilities, styles, contexts and providers work the same way: import one module from its folder, e.g.
 `@forest/ui/hooks/useToggle`, `@forest/ui/utils/coordinates` or `@forest/ui/providers/DialogsProvider`, or a whole category from
 `@forest/ui/hooks`, `@forest/ui/utils`, `@forest/ui/styles`, `@forest/ui/contexts` or `@forest/ui/providers`. Providers and contexts
-that need an optional peer, such as `NotiProvider`, are only available from their folder.
+that need an optional peer, such as `BlockerProvider`, are only available from their folder.
 
 As this will only grab the component your want, with no side-effects, and reduce your build bundle size. In fact,
 Material UI recommends this as well: [Minimizing bundle

@@ -23,7 +23,6 @@
     "next": "catalog:",
     "nice-grpc-common": "^2.0.2",
     "nice-grpc-web": "^3.3.8",
-    "notistack": "catalog:",
     "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -253,7 +252,6 @@
     "next": "^15.5.15 || ^16.0.0",
     "nice-grpc-common": "^2.0.2",
     "nice-grpc-web": "^3.3.8",
-    "notistack": "^3.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-international-phone": "^4.6.0",
@@ -287,9 +285,6 @@
       "optional": true
     },
     "nice-grpc-web": {
-      "optional": true
-    },
-    "notistack": {
       "optional": true
     },
     "react-international-phone": {

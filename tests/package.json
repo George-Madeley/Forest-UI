@@ -19,7 +19,6 @@
     "@react-router/serve": "^8",
     "isbot": "^5.1.36",
     "leaflet": "catalog:",
-    "notistack": "catalog:",
     "protomaps-leaflet": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

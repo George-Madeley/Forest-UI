@@ -40,7 +40,7 @@
       "ignoreUnresolved": ["./App", "./Dashboard"]
     },
     "tests": {
-      "ignoreDependencies": ["notistack", "protomaps-leaflet", "react-leaflet"]
+      "ignoreDependencies": ["protomaps-leaflet", "react-leaflet"]
     }
   }
 }

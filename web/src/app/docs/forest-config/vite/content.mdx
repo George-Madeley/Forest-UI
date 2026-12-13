@@ -59,9 +59,9 @@ the matching `paths` in your tsconfig (see the [Forest UI installation](/docs/fo
 ## Dedupe
 
 `dedupe` ([`resolve.dedupe`](https://vite.dev/config/shared-options#resolve-dedupe)) resolves React, React DOM, React
-Router, Emotion, MUI, TanStack Query, notistack, Leaflet and React Leaflet from the app's own `node_modules`. Sources
+Router, Emotion, MUI, TanStack Query, Leaflet and React Leaflet from the app's own `node_modules`. Sources
 imported from a checkout would otherwise load the checkout's copies: two copies of React fail with "Invalid hook call",
-and components from a second copy of a package that holds a context (Emotion, MUI, TanStack Query, notistack, React
+and components from a second copy of a package that holds a context (Emotion, MUI, TanStack Query, React
 Leaflet) don't see the app's provider. The list is exported as `dedupedPackages`.
 
 ## Base path

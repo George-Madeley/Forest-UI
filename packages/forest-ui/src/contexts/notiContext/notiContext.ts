@@ -1,17 +1,63 @@
 "use client";
 
-import {
-  OptionsObject,
-  ProviderContext,
-  SnackbarKey,
-  SnackbarProvider,
-} from "notistack";
-import { createContext, Dispatch, RefObject, SetStateAction } from "react";
+import { createContext, Dispatch, ReactNode, SetStateAction } from "react";
+
+/**
+ * Unique identifier of a notification.
+ */
+export type NotiKey = string | number;
+
+/* eslint-disable @typescript-eslint/no-empty-object-type -- augmented by apps */
+/**
+ * Adds variants to {@link NotiVariant}, or removes built-in ones. Set a name
+ * to `true` to add it, or a built-in variant to `false` to remove it:
+ *
+ * ```ts
+ * declare module "@forest/ui/contexts/notiContext" {
+ *   interface NotiVariantOverrides {
+ *     upload: true;
+ *     warning: false;
+ *   }
+ * }
+ * ```
+ *
+ * Render an added variant with `NotiProvider`'s `components`; without one,
+ * it looks like `info`.
+ */
+export interface NotiVariantOverrides {}
+/* eslint-enable @typescript-eslint/no-empty-object-type */
+
+/**
+ * The names in {@link NotiVariantOverrides} set to `Value`.
+ */
+type OverriddenNotiVariants<Value extends boolean> = {
+  [Name in keyof NotiVariantOverrides]: NotiVariantOverrides[Name] extends Value
+    ? Name
+    : never;
+}[keyof NotiVariantOverrides];
+
+/**
+ * The variant of a notification, which sets how it looks: the built-in
+ * severities, which set its colour and icon, with the changes of
+ * {@link NotiVariantOverrides}.
+ */
+export type NotiVariant =
+  | Exclude<
+      "success" | "error" | "warning" | "info",
+      OverriddenNotiVariants<false>
+    >
+  | OverriddenNotiVariants<true>;
+
+/**
+ * Content shown beside a notification's dismiss button: a node, or a function
+ * given the notification's key that returns one.
+ */
+export type NotiAction = ReactNode | ((key: NotiKey) => ReactNode);
 
 /**
  * Options associated with the notification system
  */
-export type NotiContentOptions = {
+export interface NotiContentOptions {
   /**
    * Whether to commit the notification in the committed area. Use if you want to
    * move notifications to a notification drawer after they have displayed
@@ -27,18 +73,19 @@ export type NotiContentOptions = {
    */
   onLeave?: () => void;
   /**
-   * Callback to call when the user clicks the notification
+   * Callback to call when the user clicks the notification on screen
    */
   onClick?: () => void;
   /**
-   * Unique identifier to reference a snackbar.
-   * @default string random unique string
+   * Unique identifier of the notification. A notification whose key is
+   * already on screen or queued isn't shown again.
    */
-  key: SnackbarKey;
+  key: NotiKey;
   /**
    * The variant of the notification to show
+   * @default "info"
    */
-  variant?: Exclude<OptionsObject["variant"], "default">;
+  variant?: NotiVariant;
   /**
    * Renders a string `message` as HTML. Only set this for trusted content:
    * HTML from users or servers can inject scripts (XSS). Without it, strings
@@ -46,42 +93,63 @@ export type NotiContentOptions = {
    * @default false
    */
   html?: boolean;
-} & OptionsObject;
+  /**
+   * Milliseconds before the notification closes by itself, overriding the
+   * `NotiProvider`'s `autoHideDuration`. `null` keeps it open. A notification
+   * with an `action` stays open unless this is set, so keyboard users have
+   * time to reach the action.
+   */
+  autoHideDuration?: number | null;
+  /**
+   * If true, the notification never closes by itself, nor to make room for a
+   * newer one while another can be closed instead.
+   * @default false
+   */
+  persist?: boolean;
+  /**
+   * Shown beside the dismiss button, and beside the Close button in the
+   * notification drawer.
+   */
+  action?: NotiAction;
+}
 
 /**
  * Notification Content
  */
-export type Noti = {
+export interface Noti extends NotiContentOptions {
   /**
    * Notification message
    */
-  message: Parameters<ProviderContext["enqueueSnackbar"]>[0];
+  message: ReactNode;
   /**
    * Datetime the notification was fired
    */
   date: number;
-} & NotiContentOptions;
+}
 
 /**
  * Notification Context
  */
 export interface NotiContext {
   /**
-   * Reference to the Snackbar provider
+   * Notifications on screen or waiting for room to show, oldest first
    */
-  snackbarRef: RefObject<SnackbarProvider | null>;
-  /**
-   * List of all staged notifications
-   */
-  staged: Noti[];
+  staged: readonly Noti[];
   /**
    * List of all committed notifications
    */
   committed: Noti[];
   /**
-   * Set the staged notification state
+   * Shows the notification, or queues it while `maxSnack` are on screen.
+   * Ignored when `preventDuplicate` is set and one with the same message is
+   * on screen or queued.
    */
-  setStaged: Dispatch<SetStateAction<Noti[]>>;
+  enqueueNoti: (noti: Noti) => void;
+  /**
+   * Closes the notification with the given key, or every staged notification
+   * when no key is given.
+   */
+  closeNoti: (key?: NotiKey) => void;
   /**
    * Set the committed notification state
    */

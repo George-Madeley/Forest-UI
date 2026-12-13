@@ -20,6 +20,8 @@ export { default as useLoading } from "./useLoading";
 export * from "./useLoading";
 export { default as useLocalStorage } from "./useLocalStorage";
 export * from "./useLocalStorage";
+export { default as useNoti } from "./useNoti";
+export * from "./useNoti";
 export { default as useOnMount } from "./useOnMount";
 export * from "./useOnMount";
 export { default as usePrevious } from "./usePrevious";

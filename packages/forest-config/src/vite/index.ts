@@ -85,7 +85,6 @@ export const dedupedPackages = [
   "@mui/material",
   "@mui/system",
   "@tanstack/react-query",
-  "notistack",
   "leaflet",
   "react-leaflet",
 ];

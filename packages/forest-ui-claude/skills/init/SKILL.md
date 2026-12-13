@@ -25,6 +25,6 @@ the reference for its version: say so and stop.
    from (`git -C <submodule root> rev-parse --short HEAD`).
 
 Types come from the project's `node_modules`, so modules that need an optional peer the project hasn't installed
-(e.g. `notistack` for `useNoti`) are documented with less detail. That's expected: the project doesn't use them.
+(e.g. `zxcvbn` for `PasswordField`) are documented with less detail. That's expected: the project doesn't use them.
 
 The generated references are ignored by the submodule's git, so it stays clean.
