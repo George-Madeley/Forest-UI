@@ -36,14 +36,29 @@ disconnects clients:
 ### Severities from outside the form
 
 react-hook-form only knows errors, which block submitting. For the other messages, such as a server's warnings after a
-save, or an error that shouldn't block it, set them by field name with `useFormSeverity`. Like react-hook-form, it needs
-no provider: the severities live with the form's `control`, which the fields already have.
+save, or an error that shouldn't block it, set them by field name with `useFormSeverity`. It needs no
+provider of its own: the severities live with the form's `control`, which it takes as `control` or from the form's
+`FormProvider`, and which the fields already have.
 
 - `setSeverity(name, severity, message?)` colours the field, and shows `message` in place of its helper text. `root`
   and `root.*` name the form's own, as for `setError`.
 - `clearSeverity(name)` clears a field's, and `clearSeverity()` every field's.
 - `severities` holds them all, by field name.
 - The setters keep their identity, so effects can depend on them.
+- `defaultSeverities` sets some from the first render, by field name, as `setSeverity` would, so the fields show them
+  at once with no effect. It fills only fields with no severity yet, once; `clearSeverity` clears them.
+
+```tsx
+useFormSeverity({
+  control,
+  defaultSeverities: {
+    "wifi.channel": {
+      severity: "info",
+      message: "Leave empty to pick the quietest channel",
+    },
+  },
+});
+```
 
 Pass `control` when the hook is outside the form's `FormProvider`, e.g. in the component that calls `useForm`:
 
@@ -51,7 +66,9 @@ Pass `control` when the hook is outside the form's `FormProvider`, e.g. in the c
 
 Every field and `Controller` reads its own with `useFieldSeverity(name, control)`, which re-renders the field only when
 its own entry changes; use it in inputs of your own. To set severities outside React, e.g. in a socket's handler, use
-the form's store: `getFormSeverityStore(control).set(name, { severity, message })`.
+the form's store: `getFormSeverityStore(control).set(name, { severity, message })`. The store also has `get(name)`,
+`getAll()`, `clear(source?)` and `subscribe(listener)`; `createFormSeverityStore()` makes one not tied to a form, e.g.
+for tests.
 
 ### Severity schemas
 
@@ -60,8 +77,9 @@ change. Each issue the schema finds sets its field's severity, with the issue's 
 Errors that should block submitting stay in react-hook-form's `resolver`.
 
 Any library that implements [Standard Schema](https://standardschema.dev) works: Zod 3.24 and later, Valibot, ArkType
-and others. `@forest/form` depends on none of them. Define the schemas outside the component, so they aren't checked again
-on every render. Set the channel above 11, or leave the name as it is:
+and others. `@forest/form` depends on none of them. Define each schema outside the component: a new schema on every render
+is checked again every render. `validateStandardSchema(schema, value)` (`@forest/form/utils/standardSchema`) runs the same
+check on its own, giving each field's first message by dotted name (`issueFieldName(path)`). Set the channel above 11, or leave the name as it is:
 
 <SchemasExample />
 
@@ -98,7 +116,8 @@ An `error` from `setSeverity` sets `aria-invalid` like a react-hook-form error, 
 ### FormHelperText
 
 `FormHelperText` is MUI's `FormHelperText` with `severity`, and `contained` to indent it in line with an outlined or
-filled field's text. Every field renders one; use it on its own under inputs of your own.
+filled field's text, in place of MUI's `error` prop (`severity="error"`). Every field renders one; use it on its own
+under inputs of your own.
 
 ```tsx
 import FormHelperText from "@forest/form/components/FormHelperText";

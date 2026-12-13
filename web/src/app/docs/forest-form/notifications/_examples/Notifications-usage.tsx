@@ -6,7 +6,6 @@ import useFormSeverity from "@forest/form/hooks/useFormSeverity";
 import NotiProvider from "@forest/ui/providers/NotiProvider";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 interface DeviceSettings {
@@ -20,7 +19,15 @@ function DeviceFields() {
   const { control, handleSubmit } = useForm<DeviceSettings>({
     defaultValues: { hostname: "", ssid: "", dhcp: false, gateway: "" },
   });
-  const { setSeverity } = useFormSeverity({ control });
+  useFormSeverity({
+    control,
+    defaultSeverities: {
+      dhcp: {
+        severity: "warning",
+        message: "Without DHCP, give each client an address",
+      },
+    },
+  });
   const notifyErrors = useFormErrorNotifier({
     control,
     fields: {
@@ -32,10 +39,6 @@ function DeviceFields() {
     notiOptions: (severity) =>
       severity === "error" ? { autoHideDuration: null } : {},
   });
-
-  useEffect(() => {
-    setSeverity("dhcp", "warning", "Without DHCP, give each client an address");
-  }, [setSeverity]);
 
   return (
     <Stack
