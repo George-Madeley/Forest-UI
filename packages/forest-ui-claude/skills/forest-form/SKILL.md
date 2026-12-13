@@ -62,8 +62,10 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - Deep links: `#<id>` in the URL, on load or on `hashchange`, scrolls to the field, focuses its input and highlights
   it. Routers that navigate with `pushState` (e.g. Next's `Link`) fire no `hashchange`: call `revealField(id)`
   (`@forest/form/components/FormField`) instead, e.g. from a list of errors. `disableDeepLink` turns it off per field.
-- `showDirty` marks a changed field and shows a reset button (`resetField`, then focus); the reset needs the form's
-  `FormProvider`. Set it for every field with `ForestFormField`'s theme `defaultProps`. Name the button in another
+- `showDirty` wraps the field in a `FormGutter` (bar on `gutterPosition` `"left"`/`"right"`, shown while dirty or in
+  error, in the severity colour) and shows a reset button beside the info button (InfoLabel `actions`; `resetField`,
+  then focus); `hideReset` keeps only the bar. The reset needs the form's `FormProvider`. Use `FormGutter` (`active`,
+  `severity`, `position`) to mark custom content the same way. Set it for every field with `ForestFormField`'s theme `defaultProps`. Name the button in another
   language with `slotProps.reset["aria-label"]`.
 
 ## Theme
