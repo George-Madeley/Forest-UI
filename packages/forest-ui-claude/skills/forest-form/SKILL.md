@@ -55,17 +55,19 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   the component; blocking errors stay in react-hook-form's `resolver`. Precedence: react-hook-form error, then the
   most severe of `setSeverity`'s and the schemas', then the `severity` prop. A `setSeverity` `error` doesn't block
   `handleSubmit`; use `setError` for that. Custom inputs read theirs with `useFieldSeverity(name, control)`.
-- To tell the user what failed on submit, define every field once with
-  `defineFormFields<Values>()({ "wifi.ssid": { label, route? }, "users.*.name": { … } })` (`@forest/form/utils/formFields`,
-  outside the component; array items as `*`; object-valued fields such as coordinates go in the second type argument)
-  and pass `useFormErrorNotifier({ control, fields })` to `handleSubmit` as `onInvalid` (needs @forest/ui's
-  `NotiProvider`). It shows one notification per field, named by the definition's label, with an arrow button that
-  reveals the field, navigating to its `route` through @forest/ui's router when on another page. Keep each field's
-  `label` and page in step with its definition: mismatches log a warning, or throw with `strictFields` (set it for all
-  fields in the theme under `ForestController.defaultProps`). `notiOptions` takes options or `(severity) => options`
-  (default: the `NotiProvider`'s, which auto-hide); `renderMessage` and `renderAction` customise a notification. Raise
-  the `NotiProvider`'s `maxSnack` when many fields may fail, as the extras close. `flattenFormErrors`
-  (`@forest/form/utils/errors`) lists react-hook-form's errors by dotted name.
+- To tell the user what failed on submit, pass `useFormErrorNotifier({ control, fields })` to `handleSubmit` as
+  `onInvalid` (needs @forest/ui's `NotiProvider`). `fields` defines every field once, inline, checked against the values
+  of `control`: `{ "wifi.ssid": { label, route? }, "users.*.name": { … } }` (array items as `*`; list object-valued
+  fields such as coordinates in `objectFields`; type shared definitions with `FormFieldDefinitions<Values, Objects>`
+  from `@forest/form/utils/formFields`). Inside a `FormProvider` without `control`, pass the values type:
+  `useFormErrorNotifier<Values>({ fields })`. It shows one notification per field, named by the definition's label;
+  each is an action area that reveals the field, navigating to its `route` through @forest/ui's router when on another
+  page. Keep each field's `label` and page in step with its definition: mismatches log a warning, or throw with
+  `strictFields` (set it for all fields in the theme under `ForestController.defaultProps`). `notiOptions` takes options
+  or `(severity) => options` (default: the `NotiProvider`'s, which auto-hide); `renderMessage` (which also names the
+  action area) and `renderAction` (extra buttons) customise a notification. Raise the `NotiProvider`'s `maxSnack` when
+  many fields may fail, as the extras close. `flattenFormErrors` (`@forest/form/utils/errors`) lists react-hook-form's
+  errors by dotted name.
 - `FormSelect`, `FormRadioGroup`, `FormCheckboxGroup` and `FormToggleButtonGroup` take `options`: a labels
   collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
 - For an enum, prefer the `FormEnum*` fields: `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`,
