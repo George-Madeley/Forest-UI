@@ -100,7 +100,7 @@ function FormOtpField<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -141,12 +141,12 @@ function FormOtpField<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -157,12 +157,12 @@ function FormOtpField<
       render={({ field, ids, describedBy, severity, error, disabled }) => (
         <OtpField
           aria-describedby={describedBy}
-          {...(!disableLabel && { "aria-labelledby": ids.labelId })}
+          {...(!hideInfo && { "aria-labelledby": ids.labelId })}
           {...otpProps}
           disabled={disabled}
           error={error}
           id={ids.inputId}
-          label={disableLabel ? label : undefined}
+          label={hideInfo ? label : undefined}
           onBlur={(event) => {
             field?.onBlur();
             onBlur?.(event);

@@ -139,7 +139,7 @@ function FormCoordinateField<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     format,
@@ -186,12 +186,12 @@ function FormCoordinateField<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group={group}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -211,7 +211,7 @@ function FormCoordinateField<
             fullWidth={fullWidth}
             id={ids.inputId}
             inputRef={group ? undefined : field?.ref}
-            label={disableLabel ? label : undefined}
+            label={hideInfo ? label : undefined}
             name={field?.name ?? name}
             onBlur={(event) => {
               field?.onBlur();
@@ -234,7 +234,7 @@ function FormCoordinateField<
         return group ? (
           <FormCoordinateFieldGroup
             aria-describedby={describedBy}
-            aria-labelledby={disableLabel ? undefined : ids.labelId}
+            aria-labelledby={hideInfo ? undefined : ids.labelId}
             className={formCoordinateFieldClasses.group}
             ref={focusFirstInput(field?.ref)}
             role="group"

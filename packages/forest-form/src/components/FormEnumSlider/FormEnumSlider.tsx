@@ -116,7 +116,7 @@ function FormEnumSlider<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     filter,
@@ -173,12 +173,12 @@ function FormEnumSlider<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -195,7 +195,7 @@ function FormEnumSlider<
             /** The value label: the entry's label. */
             valueLabelFormat: (index) => options[index]?.label,
             ...inputProps,
-            disableLabel,
+            hideInfo,
             label,
             marks: options.map((option, index) => ({
               value: index,

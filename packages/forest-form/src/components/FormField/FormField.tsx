@@ -48,20 +48,52 @@ export interface FieldIds {
   labelId: string;
   /** The helper text, which describes the input. */
   helperTextId: string;
+  /**
+   * The severity's name, hidden from sight, which describes the input before
+   * the helper text so the severity isn't told by colour alone.
+   */
+  severityId: string;
 }
 
 /**
  * Derives the ids of a field's parts from the field's id.
  *
  * @param id - The field's id, on its root.
- * @returns The ids of its input, label and helper text.
+ * @returns The ids of its input, label, helper text and severity name.
  */
 export function getFieldIds(id: string): FieldIds {
   return {
     inputId: `${id}-input`,
     labelId: `${id}-label`,
     helperTextId: `${id}-helper-text`,
+    severityId: `${id}-severity`,
   };
+}
+
+/** The name screen readers hear for each severity, before the helper text. */
+export const severityNames: Record<FieldSeverity, string> = {
+  error: "Error",
+  warning: "Warning",
+  info: "Note",
+  success: "Success",
+};
+
+/**
+ * The ids that describe a field's input: its severity's name and its helper
+ * text, when it has them.
+ *
+ * @param ids - The field's ids.
+ * @param helperText - The field's helper text.
+ * @param severity - The field's severity.
+ * @returns The `aria-describedby` value, or `undefined` without helper text.
+ */
+export function getDescribedBy(
+  ids: FieldIds,
+  helperText: ReactNode,
+  severity: FieldSeverity | undefined
+): string | undefined {
+  if (!hasHelperText(helperText)) return undefined;
+  return severity ? `${ids.severityId} ${ids.helperTextId}` : ids.helperTextId;
 }
 
 /**
@@ -80,6 +112,25 @@ export const revealFieldEvent = "forest-form:reveal-field";
  */
 export function revealField(id: string) {
   window.dispatchEvent(new CustomEvent(revealFieldEvent, { detail: id }));
+}
+
+/**
+ * Focuses a field's input: its checked or pressed option in a group, else its
+ * first focusable element.
+ *
+ * @param root - The field's root element.
+ * @returns Whether an element was focused.
+ */
+export function focusFieldInput(root: HTMLElement): boolean {
+  /** Focusable elements inside the field's input. */
+  const focusable = `.${formFieldClasses.input} :is(input:not([type="hidden"]), select, textarea, button, [tabindex]):not([disabled]):not([tabindex="-1"])`;
+  /** The element to focus. */
+  const target =
+    root.querySelector<HTMLElement>(
+      `${focusable}:is(:checked, [aria-checked="true"], [aria-pressed="true"])`
+    ) ?? root.querySelector<HTMLElement>(focusable);
+  target?.focus({ preventScroll: true });
+  return !!target;
 }
 
 /**
@@ -140,7 +191,7 @@ export interface FormFieldSlotProps {
 export interface FormFieldLayoutProps {
   /**
    * The field's label, shown by the `InfoLabel` beside the field, or by the
-   * field itself with `disableLabel`.
+   * field itself with `hideInfo`.
    */
   label?: ReactNode;
   /**
@@ -149,11 +200,12 @@ export interface FormFieldLayoutProps {
    */
   info: ReactNode;
   /**
-   * Leaves out the `InfoLabel`: the field shows `label` itself, e.g. as a
+   * Hides the info: the info button and its message, with the `InfoLabel`
+   * that holds them. The field shows `label` itself, e.g. as a
    * `TextField`'s floating label.
    * @default false
    */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /**
    * Lines the label and the info button up with the middle or the top of
    * the field. The helper text doesn't move them.
@@ -171,10 +223,10 @@ export interface FormFieldLayoutProps {
   severity?: FieldSeverity;
   /**
    * Puts the field in a `FormGutter`, whose bar marks it while its value
-   * differs from its default, or it has an error, in its severity's colour;
-   * a changed field also gets a button beside the info button that resets
-   * it. Set it for every field with the theme's `ForestFormField` default
-   * props.
+   * differs from its default, or it has an error, in its severity's colour; a
+   * changed field also gets a button beside the info button that resets it
+   * (inside the form's `FormProvider`). Set it for every field with the theme's
+   * `ForestFormField` default props.
    * @default false
    */
   showDirty?: boolean;
@@ -404,8 +456,8 @@ const FormFieldControl = styled("div", {
   slot: "control",
 })({ flex: 1, minWidth: 0 });
 
-/** The reset button's name, read by screen readers. */
-const FormFieldResetText = styled("span")(visuallyHidden);
+/** Text read by screen readers only: the reset button's and severity's names. */
+const FormFieldHiddenText = styled("span")(visuallyHidden);
 
 /**
  * The `<label>` that names the field's input.
@@ -434,7 +486,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
     containedHelperText = false,
     group = false,
     disabled = false,
-    disableLabel = false,
+    hideInfo = false,
     helperText,
     id,
     info,
@@ -478,11 +530,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
           ? "auto"
           : "smooth",
       });
-      root
-        .querySelector<HTMLElement>(
-          `.${formFieldClasses.input} :is(input:not([type="hidden"]), select, textarea, button, [tabindex]):not([disabled]):not([tabindex="-1"])`
-        )
-        ?.focus({ preventScroll: true });
+      focusFieldInput(root);
       setHighlighted(false);
       requestAnimationFrame(() => setHighlighted(true));
       clearTimeout(timer);
@@ -512,7 +560,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(formFieldClasses, classesProp);
   /** The ids of the field's parts. */
-  const { inputId, labelId, helperTextId } = getFieldIds(id);
+  const { inputId, labelId, helperTextId, severityId } = getFieldIds(id);
   /** The id of the reset button's text. */
   const resetTextId = `${id}-reset`;
 
@@ -524,7 +572,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
           aria-labelledby={
             slotProps?.reset?.["aria-label"]
               ? undefined
-              : disableLabel || label === undefined
+              : hideInfo || label === undefined
                 ? resetTextId
                 : `${resetTextId} ${labelId}`
           }
@@ -537,7 +585,9 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
             .join(" ")}
         >
           <RestoreIcon fontSize="small" />
-          <FormFieldResetText id={resetTextId}>Reset</FormFieldResetText>
+          {!slotProps?.reset?.["aria-label"] && (
+            <FormFieldHiddenText id={resetTextId}>Reset</FormFieldHiddenText>
+          )}
         </IconButton>
       )}
     </FormFieldResetSlot>
@@ -547,9 +597,11 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
   const field = (
     <>
       <FormFieldInput className={classes.input}>
-        {disableLabel && reset ? (
+        {hideInfo && reset ? (
           <>
-            <FormFieldControl>{children}</FormFieldControl>
+            <FormFieldControl className={classes.control}>
+              {children}
+            </FormFieldControl>
             {reset}
           </>
         ) : (
@@ -569,17 +621,29 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
           {helperText}
         </FormHelperText>
       )}
+      {hasHelperText(helperText) && severity && (
+        <FormFieldHiddenText id={severityId}>
+          {severityNames[severity]}
+        </FormFieldHiddenText>
+      )}
     </>
   );
 
   /** The `InfoLabel` around the field, or the field alone. */
-  const content = disableLabel ? (
+  const content = hideInfo ? (
     field
   ) : (
     <InfoLabel
       disabled={disabled}
       {...slotProps?.infoLabel}
-      actions={reset || slotProps?.infoLabel?.actions}
+      actions={
+        reset || slotProps?.infoLabel?.actions ? (
+          <>
+            {slotProps?.infoLabel?.actions}
+            {reset}
+          </>
+        ) : undefined
+      }
       info={info}
       label={
         label !== undefined && (
@@ -620,7 +684,7 @@ function FormField(inProps: PropsWithChildren<FormFieldProps>) {
       ownerState={{
         labelAlign,
         hasLabel: label !== undefined,
-        inlineReset: disableLabel && showReset,
+        inlineReset: hideInfo && showReset,
       }}
       ref={ref}
       sx={sx}

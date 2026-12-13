@@ -134,7 +134,7 @@ export function renderTextField<
   args: FieldBindingArgs<TFieldValues, TName>,
   props: PropsWithChildren<
     ExplicitOmit<FormTextFieldInputProps, "variant"> & {
-      disableLabel?: boolean;
+      hideInfo?: boolean;
       label?: ReactNode;
       name?: string;
       onBlur?: FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
@@ -151,7 +151,7 @@ export function renderTextField<
   const { field, ids, describedBy, severity, error, disabled } = args;
   /** The `TextField`'s own props. */
   const {
-    disableLabel,
+    hideInfo,
     label,
     name,
     onBlur,
@@ -170,7 +170,7 @@ export function renderTextField<
       error={error}
       id={ids.inputId}
       inputRef={field?.ref}
-      label={disableLabel ? label : undefined}
+      label={hideInfo ? label : undefined}
       name={field?.name ?? name}
       onBlur={(event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         field?.onBlur();
@@ -232,7 +232,7 @@ function FormTextField<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     fullWidth = true,
@@ -273,11 +273,11 @@ function FormTextField<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -288,7 +288,7 @@ function FormTextField<
       render={(args) =>
         renderTextField(args, {
           ...textFieldProps,
-          disableLabel,
+          hideInfo,
           fullWidth,
           label,
           name,

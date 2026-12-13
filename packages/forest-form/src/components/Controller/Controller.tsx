@@ -339,7 +339,7 @@ export function FormFieldController<
     disabled = false,
     group,
     disableDeepLink,
-    disableLabel,
+    hideInfo,
     gutterPosition,
     helperText,
     hideReset,
@@ -365,11 +365,11 @@ export function FormFieldController<
       classes={classes}
       containedHelperText={containedHelperText}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       group={group}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}

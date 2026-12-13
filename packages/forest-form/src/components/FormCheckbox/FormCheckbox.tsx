@@ -21,7 +21,7 @@ export type FormCheckboxSlotProps = NonNullable<CheckboxProps["slotProps"]> &
   FormFieldSlotProps & {
     /**
      * Props for the `FormControlLabel` that shows `label` with
-     * `disableLabel`.
+     * `hideInfo`.
      */
     formControlLabel?: Partial<
       ExplicitOmit<FormControlLabelProps, "control" | "label">
@@ -72,7 +72,7 @@ export interface FormCheckboxProps<
   /**
    * Props for the `Checkbox`'s slots, for the field's `InfoLabel`, `<label>`
    * and `FormHelperText`, and for the `FormControlLabel` that shows `label`
-   * with `disableLabel`.
+   * with `hideInfo`.
    */
   slotProps?: FormCheckboxSlotProps;
 }
@@ -87,7 +87,7 @@ const FormCheckboxRoot = styled(FormField, {
 
 /**
  * MUI's `Checkbox`, bound to a boolean react-hook-form field, in an
- * `InfoLabel` with a helper text under it. With `disableLabel`, `label` sits
+ * `InfoLabel` with a helper text under it. With `hideInfo`, `label` sits
  * beside the checkbox instead.
  *
  * @example
@@ -112,7 +112,7 @@ function FormCheckbox<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -152,11 +152,11 @@ function FormCheckbox<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -188,7 +188,7 @@ function FormCheckbox<
             }}
           />
         );
-        return disableLabel ? (
+        return hideInfo ? (
           <FormControlLabel
             {...formControlLabelProps}
             control={input}

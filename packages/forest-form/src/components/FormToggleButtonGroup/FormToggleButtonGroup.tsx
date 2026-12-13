@@ -80,10 +80,10 @@ export interface FormToggleButtonGroupRenderProps<
   disableDeselect?: boolean;
   /** Props for each option's parts. */
   slotProps?: FormToggleButtonGroupOptionSlotProps;
-  /** The field's label, shown above the group with `disableLabel`. */
+  /** The field's label, shown above the group with `hideInfo`. */
   label?: ReactNode;
   /** Shows `label` above the group, as there is no `InfoLabel`. */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /** The field's name, under `disableController`. */
   name?: string;
 }
@@ -162,7 +162,7 @@ export function renderToggleButtonGroup<
   const {
     color,
     disableDeselect = false,
-    disableLabel,
+    hideInfo,
     exclusive = true,
     label,
     name,
@@ -178,7 +178,7 @@ export function renderToggleButtonGroup<
 
   return (
     <>
-      {disableLabel && <FormLabel id={ids.labelId}>{label}</FormLabel>}
+      {hideInfo && <FormLabel id={ids.labelId}>{label}</FormLabel>}
       <ToggleButtonGroup
         {...groupProps}
         aria-describedby={describedBy}
@@ -248,7 +248,7 @@ function FormToggleButtonGroup<
     disableDeepLink,
     disabled,
     disableDeselect,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -290,12 +290,12 @@ function FormToggleButtonGroup<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -307,7 +307,7 @@ function FormToggleButtonGroup<
         renderToggleButtonGroup(args, {
           ...inputProps,
           disableDeselect,
-          disableLabel,
+          hideInfo,
           label,
           name,
           onBlur,

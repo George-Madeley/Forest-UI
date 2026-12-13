@@ -115,7 +115,7 @@ describe("FormAutocomplete", () => {
 
     /** The input. */
     const input = screen.getByRole("combobox", { name: "Site" });
-    expect(input).toHaveAccessibleDescription("Pick a site");
+    expect(input).toHaveAccessibleDescription("Error Pick a site");
     expect(input).toHaveAttribute("aria-invalid", "true");
     await waitFor(() => expect(input).toHaveFocus());
     await expectNoA11yViolations(container);
@@ -128,7 +128,7 @@ describe("FormAutocomplete", () => {
     const { container } = renderWithProviders(
       <FormAutocomplete
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Site"
         name="site"

@@ -94,7 +94,7 @@ function FormEnumRadioGroup<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     filter,
@@ -137,12 +137,12 @@ function FormEnumRadioGroup<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -153,7 +153,7 @@ function FormEnumRadioGroup<
       render={(args) =>
         renderRadioGroup(args, {
           ...inputProps,
-          disableLabel,
+          hideInfo,
           label,
           name,
           onBlur,

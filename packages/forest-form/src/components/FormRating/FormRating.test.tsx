@@ -61,7 +61,7 @@ describe("FormRating", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("shows a validation error and focuses the first star", async () => {
+  it("shows a validation error and focuses the checked radio", async () => {
     /** The render result and the form. */
     const { container, form } = renderForm<Values>(
       (control) => (
@@ -79,11 +79,12 @@ describe("FormRating", () => {
     await act(() => form().trigger());
     act(() => form().setFocus("signal"));
 
+    expect(screen.getByRole("radiogroup", { name: "Signal" })).toBeInvalid();
     expect(
       screen.getByRole("radiogroup", { name: "Signal" })
-    ).toHaveAccessibleDescription("Rate the signal");
+    ).toHaveAccessibleDescription("Error Rate the signal");
     await waitFor(() =>
-      expect(screen.getByRole("radio", { name: "1 Star" })).toHaveFocus()
+      expect(screen.getByRole("radio", { name: "Empty" })).toHaveFocus()
     );
     await expectNoA11yViolations(container);
   });
@@ -95,7 +96,7 @@ describe("FormRating", () => {
     const { container } = renderWithProviders(
       <FormRating
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Signal"
         name="signal"

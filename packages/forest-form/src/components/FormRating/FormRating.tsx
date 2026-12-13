@@ -51,10 +51,10 @@ export interface FormRatingRenderProps extends FormRatingInputProps {
   onChange?: (event: SyntheticEvent, value: number | null) => void;
   /** Props for the `Rating`'s slots. */
   slotProps?: RatingProps["slotProps"];
-  /** The field's label, shown above the input with `disableLabel`. */
+  /** The field's label, shown above the input with `hideInfo`. */
   label?: ReactNode;
   /** Shows `label` above the input, as there is no `InfoLabel`. */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /** The field's name, under `disableController`. */
   name?: string;
 }
@@ -114,7 +114,7 @@ export function renderRating<
   const { field, ids, describedBy, disabled } = args;
   /** The rating's own props. */
   const {
-    disableLabel,
+    hideInfo,
     label,
     name,
     onBlur,
@@ -126,7 +126,7 @@ export function renderRating<
 
   return (
     <>
-      {disableLabel && <FormLabel id={ids.labelId}>{label}</FormLabel>}
+      {hideInfo && <FormLabel id={ids.labelId}>{label}</FormLabel>}
       <Rating
         {...ratingProps}
         aria-describedby={describedBy}
@@ -177,7 +177,7 @@ function FormRating<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -216,12 +216,12 @@ function FormRating<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -232,7 +232,7 @@ function FormRating<
       render={(args) =>
         renderRating(args, {
           ...inputProps,
-          disableLabel,
+          hideInfo,
           label,
           name,
           onBlur,

@@ -118,7 +118,7 @@ function FormPasswordField<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     fullWidth = true,
@@ -161,11 +161,11 @@ function FormPasswordField<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -183,7 +183,7 @@ function FormPasswordField<
           helperText={false}
           id={ids.inputId}
           inputRef={field?.ref}
-          label={disableLabel ? label : undefined}
+          label={hideInfo ? label : undefined}
           name={field?.name ?? name}
           onBlur={(event) => {
             field?.onBlur();

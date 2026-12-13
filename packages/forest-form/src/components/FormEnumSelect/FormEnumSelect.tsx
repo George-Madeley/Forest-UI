@@ -110,7 +110,7 @@ function FormEnumSelect<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     filter,
@@ -158,11 +158,11 @@ function FormEnumSelect<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -178,7 +178,7 @@ function FormEnumSelect<
               {option.label}
             </MenuItem>
           )),
-          disableLabel,
+          hideInfo,
           fullWidth,
           label,
           name,

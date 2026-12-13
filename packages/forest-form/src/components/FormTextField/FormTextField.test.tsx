@@ -84,7 +84,7 @@ describe("FormTextField", () => {
     const input = screen.getByRole("textbox", { name: "Hostname" });
 
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Enter a hostname");
+    expect(input).toHaveAccessibleDescription("Error Enter a hostname");
     await expectNoA11yViolations(container);
   });
 
@@ -160,13 +160,13 @@ describe("FormTextField", () => {
     );
   });
 
-  it("shows the label itself with disableLabel", async () => {
+  it("shows the label itself with hideInfo", async () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
         <FormTextField
           control={control}
-          disableLabel
+          hideInfo
           info={null}
           label="Hostname"
           name="hostname"

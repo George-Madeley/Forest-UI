@@ -70,7 +70,7 @@ function FormSelect<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     fullWidth = true,
@@ -110,11 +110,11 @@ function FormSelect<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -137,7 +137,7 @@ function FormSelect<
             )),
             ...Children.toArray(children),
           ],
-          disableLabel,
+          hideInfo,
           fullWidth,
           label,
           name,

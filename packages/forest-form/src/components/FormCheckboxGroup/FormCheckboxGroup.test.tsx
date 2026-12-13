@@ -94,7 +94,7 @@ describe("FormCheckboxGroup", () => {
 
     expect(
       screen.getByRole("group", { name: "Bands" })
-    ).toHaveAccessibleDescription("Pick a band");
+    ).toHaveAccessibleDescription("Error Pick a band");
     await waitFor(() =>
       expect(screen.getByRole("checkbox", { name: "Low" })).toHaveFocus()
     );
@@ -108,7 +108,7 @@ describe("FormCheckboxGroup", () => {
     const { container } = renderWithProviders(
       <FormCheckboxGroup
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Bands"
         name="bands"

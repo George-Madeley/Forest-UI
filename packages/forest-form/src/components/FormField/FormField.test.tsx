@@ -28,6 +28,7 @@ describe("getFieldIds", () => {
       inputId: "wifi_ssid-input",
       labelId: "wifi_ssid-label",
       helperTextId: "wifi_ssid-helper-text",
+      severityId: "wifi_ssid-severity",
     });
   });
 });
@@ -78,12 +79,12 @@ describe("FormField", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("leaves out the InfoLabel with disableLabel", async () => {
+  it("leaves out the InfoLabel with hideInfo", async () => {
     /** The render result. */
     const { container } = renderWithProviders(
       <FormField
-        disableLabel
         helperText="Help"
+        hideInfo
         id="host"
         info={null}
         label="Hostname"
@@ -428,11 +429,27 @@ describe("FormField changed state", () => {
     );
   });
 
-  it("puts the reset button beside the input with disableLabel", async () => {
+  it("shows the infoLabel's actions beside the reset button", () => {
+    renderHost({
+      dirty: true,
+      onReset: vi.fn(),
+      showDirty: true,
+      slotProps: {
+        infoLabel: { actions: <button type="button">Copy</button> },
+      },
+    });
+
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Reset Hostname" })
+    ).toBeInTheDocument();
+  });
+
+  it("puts the reset button beside the input with hideInfo", async () => {
     /** The render result. */
     const { container } = renderHost({
       dirty: true,
-      disableLabel: true,
+      hideInfo: true,
       info: null,
       onReset: vi.fn(),
       showDirty: true,
@@ -443,20 +460,23 @@ describe("FormField changed state", () => {
         `.${formFieldClasses.input} > .${formFieldClasses.resetSlot}`
       )
     ).toBeInTheDocument();
+    expect(
+      container.querySelector(`.${formFieldClasses.control} > #host-input`)
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reset" })).toBeInTheDocument();
   });
 
   it("names the reset button from slotProps.reset", () => {
     renderHost({
       dirty: true,
-      disableLabel: true,
+      hideInfo: true,
       onReset: vi.fn(),
       showDirty: true,
       slotProps: { reset: { "aria-label": "Réinitialiser" } },
     });
 
     expect(
-      screen.getByRole("button", { name: "Réinitialiser" })
-    ).toBeInTheDocument();
+      screen.getByRole("button", { name: "Réinitialiser" }).textContent
+    ).toBe("");
   });
 });

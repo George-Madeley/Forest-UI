@@ -94,7 +94,7 @@ function FormWeekdayPicker<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -127,12 +127,12 @@ function FormWeekdayPicker<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -143,7 +143,7 @@ function FormWeekdayPicker<
       render={({ field, ids, describedBy, severity, disabled }) => (
         <WeekdayPicker
           aria-describedby={describedBy}
-          {...(!disableLabel && { "aria-labelledby": ids.labelId })}
+          {...(!hideInfo && { "aria-labelledby": ids.labelId })}
           {...pickerProps}
           color={severity ?? color}
           disabled={disabled}

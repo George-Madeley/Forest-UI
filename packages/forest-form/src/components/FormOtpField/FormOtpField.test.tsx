@@ -86,13 +86,13 @@ describe("FormOtpField", () => {
     await expectNoA11yViolations(container);
   });
 
-  it("shows its own label with disableLabel", async () => {
+  it("shows its own label with hideInfo", async () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
         <FormOtpField
           control={control}
-          disableLabel
+          hideInfo
           info={null}
           label="Code"
           name="code"

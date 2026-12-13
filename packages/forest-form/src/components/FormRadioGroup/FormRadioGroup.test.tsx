@@ -88,9 +88,10 @@ describe("FormRadioGroup", () => {
     await act(() => form().trigger());
     act(() => form().setFocus("band"));
 
+    expect(screen.getByRole("radiogroup", { name: "Band" })).toBeInvalid();
     expect(
       screen.getByRole("radiogroup", { name: "Band" })
-    ).toHaveAccessibleDescription("Pick a band");
+    ).toHaveAccessibleDescription("Error Pick a band");
     await waitFor(() =>
       expect(screen.getByRole("radio", { name: "Low" })).toHaveFocus()
     );
@@ -104,7 +105,7 @@ describe("FormRadioGroup", () => {
     const { container } = renderWithProviders(
       <FormRadioGroup
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Band"
         name="band"

@@ -53,10 +53,10 @@ export interface FormSliderRenderProps extends FormSliderInputProps {
   onChange?: SliderProps["onChange"];
   /** Props for the `Slider`'s slots. */
   slotProps?: SliderProps["slotProps"];
-  /** The field's label, shown above the input with `disableLabel`. */
+  /** The field's label, shown above the input with `hideInfo`. */
   label?: ReactNode;
   /** Shows `label` above the input, as there is no `InfoLabel`. */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /** The field's name, under `disableController`. */
   name?: string;
 }
@@ -122,7 +122,7 @@ export function renderSlider<
   const { field, ids, describedBy, severity, disabled } = args;
   /** The slider's own props. */
   const {
-    disableLabel,
+    hideInfo,
     label,
     min = 0,
     name,
@@ -139,7 +139,7 @@ export function renderSlider<
 
   return (
     <>
-      {disableLabel && <FormLabel id={ids.labelId}>{label}</FormLabel>}
+      {hideInfo && <FormLabel id={ids.labelId}>{label}</FormLabel>}
       <Slider
         {...sliderProps}
         aria-labelledby={ids.labelId}
@@ -202,7 +202,7 @@ function FormSlider<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -241,12 +241,12 @@ function FormSlider<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -257,7 +257,7 @@ function FormSlider<
       render={(args) =>
         renderSlider(args, {
           ...inputProps,
-          disableLabel,
+          hideInfo,
           label,
           name,
           onBlur,

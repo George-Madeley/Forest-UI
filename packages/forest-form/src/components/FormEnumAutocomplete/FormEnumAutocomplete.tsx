@@ -132,7 +132,7 @@ function FormEnumAutocomplete<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     filter,
@@ -225,11 +225,11 @@ function FormEnumAutocomplete<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -245,7 +245,7 @@ function FormEnumAutocomplete<
           isOptionEqualToValue: (option, chosen) =>
             option.value === chosen.value,
           ...inputProps,
-          disableLabel,
+          hideInfo,
           fullWidth,
           label,
           name,

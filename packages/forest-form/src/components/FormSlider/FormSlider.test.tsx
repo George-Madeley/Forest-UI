@@ -108,7 +108,7 @@ describe("FormSlider", () => {
 
     /** The slider's thumb. */
     const slider = screen.getByRole("slider", { name: "Volume" });
-    expect(slider).toHaveAccessibleDescription("Turn it up");
+    expect(slider).toHaveAccessibleDescription("Error Turn it up");
     await waitFor(() => expect(slider).toHaveFocus());
     await expectNoA11yViolations(container);
   });
@@ -120,7 +120,7 @@ describe("FormSlider", () => {
     const { container } = renderWithProviders(
       <FormSlider
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Volume"
         name="volume"

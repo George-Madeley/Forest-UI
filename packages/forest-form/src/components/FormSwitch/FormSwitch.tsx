@@ -21,7 +21,7 @@ export type FormSwitchSlotProps = NonNullable<SwitchProps["slotProps"]> &
   FormFieldSlotProps & {
     /**
      * Props for the `FormControlLabel` that shows `label` with
-     * `disableLabel`.
+     * `hideInfo`.
      */
     formControlLabel?: Partial<
       ExplicitOmit<FormControlLabelProps, "control" | "label">
@@ -72,7 +72,7 @@ export interface FormSwitchProps<
   /**
    * Props for the `Switch`'s slots, for the field's `InfoLabel`, `<label>`
    * and `FormHelperText`, and for the `FormControlLabel` that shows `label`
-   * with `disableLabel`.
+   * with `hideInfo`.
    */
   slotProps?: FormSwitchSlotProps;
 }
@@ -87,7 +87,7 @@ const FormSwitchRoot = styled(FormField, {
 
 /**
  * MUI's `Switch`, bound to a boolean react-hook-form field, in an
- * `InfoLabel` with a helper text under it. With `disableLabel`, `label` sits
+ * `InfoLabel` with a helper text under it. With `hideInfo`, `label` sits
  * beside the switch instead.
  *
  * @example
@@ -112,7 +112,7 @@ function FormSwitch<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -150,11 +150,11 @@ function FormSwitch<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -186,7 +186,7 @@ function FormSwitch<
             }}
           />
         );
-        return disableLabel ? (
+        return hideInfo ? (
           <FormControlLabel
             {...formControlLabelProps}
             control={input}

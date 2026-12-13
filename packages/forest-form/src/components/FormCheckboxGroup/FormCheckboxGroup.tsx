@@ -73,10 +73,10 @@ export interface FormCheckboxGroupRenderProps<
   onChange?: (event: ChangeEvent<HTMLInputElement>, value: TValue[]) => void;
   /** Props for each option's parts. */
   slotProps?: FormCheckboxGroupOptionSlotProps;
-  /** The field's label, shown above the group with `disableLabel`. */
+  /** The field's label, shown above the group with `hideInfo`. */
   label?: ReactNode;
   /** Shows `label` above the group, as there is no `InfoLabel`. */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /** The field's name, under `disableController`. */
   name?: string;
 }
@@ -145,7 +145,7 @@ export function renderCheckboxGroup<
   const { field, ids, describedBy, severity, disabled } = args;
   /** The group's own props. */
   const {
-    disableLabel,
+    hideInfo,
     label,
     name,
     onBlur,
@@ -162,7 +162,7 @@ export function renderCheckboxGroup<
 
   return (
     <>
-      {disableLabel && <FormLabel id={ids.labelId}>{label}</FormLabel>}
+      {hideInfo && <FormLabel id={ids.labelId}>{label}</FormLabel>}
       <FormGroup
         {...groupProps}
         aria-describedby={describedBy}
@@ -238,7 +238,7 @@ function FormCheckboxGroup<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     helperText,
@@ -280,12 +280,12 @@ function FormCheckboxGroup<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -296,7 +296,7 @@ function FormCheckboxGroup<
       render={(args) =>
         renderCheckboxGroup(args, {
           ...inputProps,
-          disableLabel,
+          hideInfo,
           label,
           name,
           onBlur,

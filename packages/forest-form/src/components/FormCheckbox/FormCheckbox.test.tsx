@@ -76,20 +76,23 @@ describe("FormCheckbox", () => {
     /** The input. */
     const input = screen.getByRole("checkbox", { name: "Accept the terms" });
 
-    expect(input).toHaveAccessibleDescription("Accept the terms to go on");
+    expect(input).toHaveAccessibleDescription(
+      "Error Accept the terms to go on"
+    );
+    expect(input).toBeInvalid();
     await waitFor(() => expect(input).toHaveFocus());
     await userEvent.tab();
     expect(form().getFieldState("accepted").isTouched).toBe(true);
     await expectNoA11yViolations(container);
   });
 
-  it("puts the label beside the checkbox with disableLabel", async () => {
+  it("puts the label beside the checkbox with hideInfo", async () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
         <FormCheckbox
           control={control}
-          disableLabel
+          hideInfo
           info={null}
           label="Accept the terms"
           name="accepted"

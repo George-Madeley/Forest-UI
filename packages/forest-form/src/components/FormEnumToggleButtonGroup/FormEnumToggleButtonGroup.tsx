@@ -131,7 +131,7 @@ function FormEnumToggleButtonGroup<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     exclusive,
@@ -175,12 +175,12 @@ function FormEnumToggleButtonGroup<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       group
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -192,7 +192,7 @@ function FormEnumToggleButtonGroup<
         renderToggleButtonGroup(args, {
           ...inputProps,
           disableDeselect: true,
-          disableLabel,
+          hideInfo,
           exclusive,
           label,
           name,

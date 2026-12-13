@@ -76,20 +76,21 @@ describe("FormSwitch", () => {
     /** The input. */
     const input = screen.getByRole("switch", { name: "Enabled" });
 
-    expect(input).toHaveAccessibleDescription("Turn it on");
+    expect(input).toHaveAccessibleDescription("Error Turn it on");
+    expect(input).toBeInvalid();
     await waitFor(() => expect(input).toHaveFocus());
     await userEvent.tab();
     expect(form().getFieldState("enabled").isTouched).toBe(true);
     await expectNoA11yViolations(container);
   });
 
-  it("puts the label beside the switch with disableLabel", async () => {
+  it("puts the label beside the switch with hideInfo", async () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
         <FormSwitch
           control={control}
-          disableLabel
+          hideInfo
           info={null}
           label="Enabled"
           name="enabled"

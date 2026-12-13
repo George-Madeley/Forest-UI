@@ -109,17 +109,17 @@ describe("FormSelect", () => {
 
     expect(
       screen.getByRole("combobox", { name: "Mode" })
-    ).toHaveAccessibleDescription("Choose a mode");
+    ).toHaveAccessibleDescription("Error Choose a mode");
     await expectNoA11yViolations(container);
   });
 
-  it("shows the label itself with disableLabel", async () => {
+  it("shows the label itself with hideInfo", async () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
         <FormSelect
           control={control}
-          disableLabel
+          hideInfo
           info={null}
           label="Mode"
           name="mode"

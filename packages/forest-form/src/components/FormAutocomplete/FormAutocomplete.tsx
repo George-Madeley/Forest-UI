@@ -105,10 +105,10 @@ export interface FormAutocompleteRenderProps<
     DisableClearable,
     FreeSolo
   >;
-  /** The field's label, shown in the `TextField` with `disableLabel`. */
+  /** The field's label, shown in the `TextField` with `hideInfo`. */
   label?: ReactNode;
   /** Shows `label` in the `TextField`, as there is no `InfoLabel`. */
-  disableLabel?: boolean;
+  hideInfo?: boolean;
   /** The input's name, under `disableController`. */
   name?: string;
 }
@@ -141,7 +141,7 @@ export function renderAutocomplete<
   const { field, ids, describedBy, severity, error, disabled } = args;
   /** The `Autocomplete`'s own props. */
   const {
-    disableLabel,
+    hideInfo,
     label,
     multiple,
     name,
@@ -174,7 +174,7 @@ export function renderAutocomplete<
           color={severity}
           error={error}
           inputRef={field?.ref}
-          label={disableLabel ? label : undefined}
+          label={hideInfo ? label : undefined}
           name={field?.name ?? name}
           slotProps={{
             ...textField?.slotProps,
@@ -295,7 +295,7 @@ function FormAutocomplete<
     disableController,
     disableDeepLink,
     disabled,
-    disableLabel,
+    hideInfo,
     exact,
     gutterPosition,
     fullWidth = true,
@@ -338,11 +338,11 @@ function FormAutocomplete<
       defaultValue={defaultValue}
       disableController={disableController}
       disableDeepLink={disableDeepLink}
-      disableLabel={disableLabel}
       disabled={disabled}
       exact={exact}
       gutterPosition={gutterPosition}
       helperText={helperText}
+      hideInfo={hideInfo}
       hideReset={hideReset}
       id={id}
       info={info}
@@ -353,7 +353,7 @@ function FormAutocomplete<
       render={(args) =>
         renderAutocomplete(args, {
           ...inputProps,
-          disableLabel,
+          hideInfo,
           fullWidth,
           label,
           name,

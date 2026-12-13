@@ -135,7 +135,7 @@ describe("FormToggleButtonGroup", () => {
 
     expect(
       screen.getByRole("group", { name: "Band" })
-    ).toHaveAccessibleDescription("Pick a band");
+    ).toHaveAccessibleDescription("Error Pick a band");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Low" })).toHaveFocus()
     );
@@ -149,7 +149,7 @@ describe("FormToggleButtonGroup", () => {
     const { container } = renderWithProviders(
       <FormToggleButtonGroup
         disableController
-        disableLabel
+        hideInfo
         info={null}
         label="Band"
         name="band"
