@@ -1,6 +1,7 @@
 import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
+import ActionsExample from "./_examples/InfoLabel-actions?example";
 import AlertPositionExample from "./_examples/InfoLabel-alertPosition?example";
 import IconsExample from "./_examples/InfoLabel-icons?example";
 import LabelExample from "./_examples/InfoLabel-label?example";
@@ -104,6 +105,14 @@ UI API. This prop is the `position` prop which dictates whether the `Alert` appe
 
 <AlertPositionExample />
 
+### Actions
+
+`actions` puts buttons of your own before the info button, such as a field's copy or reset button. They stay on the
+label's line at every size, so with `size="small"` they sit above the field beside the info button, not beside the
+field. Without a label, they sit beside the field. Give each button an accessible name.
+
+<ActionsExample />
+
 ### Icons
 
 `InfoLabel` has a `slots` props that allows you to replace the default active and cancel icons for all the different
@@ -119,6 +128,7 @@ variants.
   for `"noti"`). The names are fixed English and the same for every `InfoLabel` on the page.
 - **Alert variant**: the information is a Material UI `Alert` (`role="alert"`) in a `Collapse`. It's mounted while
   hidden, so screen readers may not announce it when it opens.
+- **Actions**: `actions` come before the info button in the tab order. Name each one, e.g. with `aria-label`.
 - **Your responsibility**: `label` is plain text, not a `<label>`, so give the field in `children` its own accessible
   name (e.g. the field's `label` prop).
 - **Known gap**: with the `"tooltip"` variant and a string `info`, the tooltip isn't linked to the button, so screen
