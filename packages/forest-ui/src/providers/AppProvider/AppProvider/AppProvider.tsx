@@ -39,13 +39,13 @@ export interface AppProviderProps extends PropsWithChildren {
   /**
    * Storage key used to persist the selected color scheme.
    *
-   * @defaultValue "data-toolpad-color-scheme"
+   * @defaultValue "forest-color-scheme"
    */
   colorSchemeStorageKey?: string;
   /**
    * Storage key used to persist the light/dark mode.
    *
-   * @defaultValue "toolpad-mode"
+   * @defaultValue "forest-mode"
    */
   modeStorageKey?: string;
   /**
@@ -70,9 +70,9 @@ export interface AppProviderProps extends PropsWithChildren {
 export default function AppProvider(props: AppProviderProps) {
   /** Color scheme storage key, falling back to the default. */
   const colorSchemeStorageKey =
-    props.colorSchemeStorageKey ?? "data-toolpad-color-scheme";
+    props.colorSchemeStorageKey ?? "forest-color-scheme";
   /** Mode storage key, falling back to the default. */
-  const modeStorageKey = props.modeStorageKey ?? "toolpad-mode";
+  const modeStorageKey = props.modeStorageKey ?? "forest-mode";
 
   return (
     <windowContext.Provider value={props.appWindow}>

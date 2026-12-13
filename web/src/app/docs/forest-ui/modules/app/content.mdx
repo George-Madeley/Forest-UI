@@ -27,7 +27,8 @@ each one:
   scheme from the first paint. Give the theme a `class` or `data-*` selector, such as `data-forest-color-scheme`, so users
   can pick a mode; with the default `media` selector the page follows the system preference and needs no script.
 - **Color scheme persistence** — the resolved mode and color scheme are persisted to storage using the
-  `colorSchemeStorageKey` and `modeStorageKey` props, and re-hydrated on load to avoid flashes of incorrect theme.
+  `colorSchemeStorageKey` and `modeStorageKey` props (`forest-color-scheme` and `forest-mode` by default), and re-hydrated on
+  load to avoid flashes of incorrect theme.
 - **Routing abstraction** — exposes a minimal `Router` context (`pathname`, `searchParams`, `navigate`, and an optional
   `Link` component) that other components in the library consume via the `useRouter` hook, without needing to know which
   routing framework is in use.

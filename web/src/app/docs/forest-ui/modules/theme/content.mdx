@@ -24,7 +24,7 @@ use it directly. Render it yourself for a tree that needs the theme but not the 
 - wraps the tree in MUI's `ThemeProvider` and `CssBaseline`, with `enableColorScheme` so native controls and scrollbars
   follow the mode;
 - persists the mode and the colour scheme in local storage under `modeStorageKey` and `colorSchemeStorageKey`
-  (required here; `AppProvider` defaults them to `toolpad-mode` and `data-toolpad-color-scheme`);
+  (required here; `AppProvider` defaults them to `forest-mode` and `forest-color-scheme`);
 - with a CSS variables theme whose `cssVariables.colorSchemeSelector` is a `class` or `data-*` attribute, renders MUI's
   `InitColorSchemeScript`, which applies the stored scheme before hydration so server-rendered pages don't flash. With
   the default `media` selector, the page follows the system preference and needs no script;
