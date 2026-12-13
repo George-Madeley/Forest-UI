@@ -34,12 +34,9 @@ export const geoMapDocs = createDocsLibrary(
     geoMapInstallationNavItem,
     { kind: "divider" },
     { kind: "header", title: "Forest GeoMap" },
-    geoMapMapNavItem,
-    geoMapLayersNavItem,
-    geoMapDevicesNavItem,
-    geoMapShapesNavItem,
-    geoMapControlsNavItem,
-    geoMapOfflineNavItem,
+    { title: "Contents", href: "/docs/forest-geomap" },
+    { kind: "header", title: "Guides" },
+    ...geoMapGuideItems,
   ],
   "geomap"
 );

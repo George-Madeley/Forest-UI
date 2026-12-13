@@ -29,6 +29,26 @@ export const formGuideItems: NavigationItemExt<Route>[] = [
 ];
 
 /**
+ * The Form guide pages that aren't field sections, in reading order.
+ */
+export const formGuidePages: NavigationItemExt<Route>[] = [
+  formControllerNavItem,
+  formSeverityNavItem,
+  formNotificationsNavItem,
+  formGutterNavItem,
+  formCustomInputsNavItem,
+];
+
+/**
+ * The Form field sections, each a page of fields.
+ */
+export const formFieldSections: NavigationItemExt<Route>[] = [
+  formFieldsNavItem,
+  formEnumFieldsNavItem,
+  formUiFieldsNavItem,
+];
+
+/**
  * Navigation and search of the Forest Form docs.
  */
 export const formDocs = createDocsLibrary(
@@ -38,14 +58,10 @@ export const formDocs = createDocsLibrary(
     formInstallationNavItem,
     { kind: "divider" },
     { kind: "header", title: "Forest Form" },
-    formControllerNavItem,
-    formSeverityNavItem,
-    formNotificationsNavItem,
-    formGutterNavItem,
-    formCustomInputsNavItem,
-    ...toHeaderSection(formFieldsNavItem),
-    ...toHeaderSection(formEnumFieldsNavItem),
-    ...toHeaderSection(formUiFieldsNavItem),
+    { title: "Contents", href: "/docs/forest-form" },
+    { kind: "header", title: "Guides" },
+    ...formGuidePages,
+    ...formFieldSections.flatMap(toHeaderSection),
   ],
   "form"
 );

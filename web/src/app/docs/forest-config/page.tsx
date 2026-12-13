@@ -3,14 +3,14 @@ import type { Route } from "next";
 import ContentsSection from "~/components/ContentsSection";
 import { NavigationItemExt } from "~/types/global";
 
-import { configGuideItems } from "./item";
+import { configPresetItems } from "./item";
 
-const guidesSection: NavigationItemExt<Route> = {
+const presetsSection: NavigationItemExt<Route> = {
   href: "/docs/forest-config",
-  title: "Guides",
-  children: configGuideItems,
+  title: "Presets",
+  children: configPresetItems,
 };
 
 export default function Page() {
-  return <ContentsSection section={guidesSection} />;
+  return <ContentsSection section={presetsSection} />;
 }

@@ -12,10 +12,9 @@ import { configViteNavItem } from "./vite/item";
 import { configVitestNavItem } from "./vitest/item";
 
 /**
- * The Forest Config pages, in reading order.
+ * The Forest Config preset pages, in reading order.
  */
-export const configGuideItems: NavigationItemExt<Route>[] = [
-  configInstallationNavItem,
+export const configPresetItems: NavigationItemExt<Route>[] = [
   configEslintNavItem,
   configPrettierNavItem,
   configKnipNavItem,
@@ -31,11 +30,8 @@ export const configDocs = createDocsLibrary([
   { kind: "header", title: "Getting Started" },
   configInstallationNavItem,
   { kind: "divider" },
+  { kind: "header", title: "Forest Config" },
+  { title: "Contents", href: "/docs/forest-config" },
   { kind: "header", title: "Presets" },
-  configEslintNavItem,
-  configPrettierNavItem,
-  configKnipNavItem,
-  configTypeScriptNavItem,
-  configViteNavItem,
-  configVitestNavItem,
+  ...configPresetItems,
 ]);
