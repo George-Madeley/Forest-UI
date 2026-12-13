@@ -265,10 +265,16 @@ export default function GeoMapShowcase() {
         <Grid size={{ xs: 12, md: 8 }}>
           <Paper
             aria-labelledby={`geomap-showcase-tab-${selected.id}`}
-            elevation={8}
+            elevation={0}
             id="geomap-showcase-panel"
             role="tabpanel"
-            sx={{ borderRadius: 4, overflow: "hidden" }}
+            sx={{
+              borderRadius: 4,
+              overflow: "hidden",
+              borderColor: "divider",
+              borderWidth: "1px",
+              borderStyle: "solid",
+            }}
           >
             <Box ref={mapRef} sx={{ height: { xs: 360, sm: 480, md: 540 } }}>
               {mapSeen ? (

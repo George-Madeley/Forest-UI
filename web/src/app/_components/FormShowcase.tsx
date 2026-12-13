@@ -434,6 +434,55 @@ export default function FormShowcase() {
         </Typography>
       </Stack>
       <Grid container spacing={{ xs: 2, md: 4 }}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Paper
+            aria-labelledby={`form-showcase-tab-${selected.id}`}
+            elevation={0}
+            id="form-showcase-panel"
+            role="tabpanel"
+            sx={{
+              borderRadius: 4,
+              borderColor: "divider",
+              borderWidth: "1px",
+              borderStyle: "solid",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+              height: "100%",
+            }}
+          >
+            <Box sx={{ flex: 1, minHeight: { md: 520 } }}>
+              <Demo key={selected.id} />
+            </Box>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              sx={{
+                gap: 1,
+                px: 2,
+                py: 1.5,
+                alignItems: { sm: "center" },
+                justifyContent: "space-between",
+                borderTop: 1,
+                borderColor: "divider",
+              }}
+            >
+              <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
+                <TouchAppIcon color="action" fontSize="small" />
+                <Typography color="text.secondary" variant="body2">
+                  {selected.hint}
+                </Typography>
+              </Stack>
+              <Button
+                component={NextLink}
+                endIcon={<ArrowForwardIcon />}
+                href={selected.href}
+                size="small"
+              >
+                {selected.title} guide
+              </Button>
+            </Stack>
+          </Paper>
+        </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <Stack sx={{ gap: 1.5, height: "100%" }}>
             <Stack
@@ -511,52 +560,6 @@ export default function FormShowcase() {
               Explore Forest Form
             </Button>
           </Stack>
-        </Grid>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Paper
-            aria-labelledby={`form-showcase-tab-${selected.id}`}
-            elevation={8}
-            id="form-showcase-panel"
-            role="tabpanel"
-            sx={{
-              borderRadius: 4,
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-              height: "100%",
-            }}
-          >
-            <Box sx={{ flex: 1, minHeight: { md: 520 } }}>
-              <Demo key={selected.id} />
-            </Box>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              sx={{
-                gap: 1,
-                px: 2,
-                py: 1.5,
-                alignItems: { sm: "center" },
-                justifyContent: "space-between",
-                borderTop: 1,
-                borderColor: "divider",
-              }}
-            >
-              <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                <TouchAppIcon color="action" fontSize="small" />
-                <Typography color="text.secondary" variant="body2">
-                  {selected.hint}
-                </Typography>
-              </Stack>
-              <Button
-                component={NextLink}
-                endIcon={<ArrowForwardIcon />}
-                href={selected.href}
-                size="small"
-              >
-                {selected.title} guide
-              </Button>
-            </Stack>
-          </Paper>
         </Grid>
       </Grid>
     </Stack>
