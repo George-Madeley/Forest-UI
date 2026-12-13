@@ -1,5 +1,6 @@
 import SeeMore from "~/components/SeeMore";
 
+import ActionAreaExample from "./_examples/Noti-actionArea?example";
 import AddExample from "./_examples/Noti-add?example";
 import AddErrorExample from "./_examples/Noti-addError?example";
 import CloseExample from "./_examples/Noti-close?example";
@@ -132,12 +133,27 @@ provides the developer with the ability to added a notification. This function t
 - `onLeave`: A callback that gets called when the notification leaves the screen, once its exit transition has
   finished.
 - `onClick`: A callback to call when the user clicks the notification in the staging area.
+- `actionArea`: makes the notification on screen an [action area](#action-area), called with its key when pressed.
 - `html`: Renders a string message as HTML. Without it, strings are shown as plain text, even if they contain markup.
 
 <Alert severity="warning">
   Only set `html` for content you control. Rendering strings from users or
   servers as HTML lets them inject scripts.
 </Alert>
+
+#### Action area
+
+Give `actionArea` to make the whole notification one button, for a notification that leads somewhere, such as the field
+an error is about. Pressing anywhere on it, or Enter or Space once it has focus, calls `actionArea` with its key. It
+highlights and ripples like a button, and lifts with a shadow on hover and focus (without moving under
+`prefers-reduced-motion`). Its message names the button, so keep it short, plain text (a link or button in it can't be
+pressed), and say where it leads. `action` and the dismiss button stay buttons of their own, and don't trigger it. Press
+the notification below:
+
+<ActionAreaExample />
+
+The button carries the `ForestNotiAlert-actionArea` class. Unlike `onClick`, which only listens for clicks on the
+notification, an action area can be focused and used from the keyboard.
 
 #### Add Error Notification
 
