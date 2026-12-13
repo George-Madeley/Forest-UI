@@ -2,7 +2,8 @@ import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
 import FormExample from "./_examples/Severity-form?example";
-import ProviderExample from "./_examples/Severity-provider?example";
+import SchemasExample from "./_examples/Severity-schemas?example";
+import SetExample from "./_examples/Severity-set?example";
 import UsageExample from "./_examples/Severity-usage?example";
 
 # Severity
@@ -35,27 +36,64 @@ disconnects clients:
 ### Severities from outside the form
 
 react-hook-form only knows errors, which block submitting. For the other messages, such as a server's warnings after a
-save, or an error that shouldn't block it, put the form in a `FormSeverityProvider` and set them by field name with
-`useFormSeverity`:
+save, or an error that shouldn't block it, set them by field name with `useFormSeverity`. Like react-hook-form, it needs
+no provider: the severities live with the form's `control`, which the fields already have.
 
-- `setSeverity(name, severity, message?)` colours the field, and shows `message` in place of its helper text.
+- `setSeverity(name, severity, message?)` colours the field, and shows `message` in place of its helper text. `root`
+  and `root.*` name the form's own, as for `setError`.
 - `clearSeverity(name)` clears a field's, and `clearSeverity()` every field's.
 - `severities` holds them all, by field name.
+- The setters keep their identity, so effects can depend on them.
 
-<ProviderExample />
+Pass `control` when the hook is outside the form's `FormProvider`, e.g. in the component that calls `useForm`:
 
-Every field and `Controller` reads its own with `useFieldSeverity(name)`, which re-renders the field only when its own
-entry changes; use it in inputs of your own. A field's severity comes from, in order:
+<SetExample />
+
+Every field and `Controller` reads its own with `useFieldSeverity(name, control)`, which re-renders the field only when
+its own entry changes; use it in inputs of your own. To set severities outside React, e.g. in a socket's handler, use
+the form's store: `getFormSeverityStore(control).set(name, { severity, message })`.
+
+### Severity schemas
+
+The `schemas` option checks the form's values against a schema per severity, `warning`, `info` or `success`, on every
+change. Each issue the schema finds sets its field's severity, with the issue's message, and clears when it's fixed.
+Errors that should block submitting stay in react-hook-form's `resolver`.
+
+Any library that implements [Standard Schema](https://standardschema.dev) works: Zod 3.24 and later, Valibot, ArkType
+and others. `@forest/form` depends on none of them. Define the schemas outside the component, so they aren't checked again
+on every render. Set the channel above 11, or leave the name as it is:
+
+<SchemasExample />
+
+```tsx
+import { z } from "zod";
+
+const schemas = {
+  warning: z.object({
+    radioChannel: z
+      .string()
+      .refine(
+        (channel) => Number(channel) <= 11,
+        "Channels above 11 aren't allowed in the US"
+      ),
+  }),
+};
+
+useFormSeverity({ control, schemas });
+```
+
+### Precedence
+
+A field's severity comes from, in order:
 
 1. a react-hook-form error, as `error`,
-2. the `FormSeverityProvider`,
+2. the most severe of `setSeverity`'s and the schemas'; `setSeverity`'s wins a tie,
 3. the field's `severity` prop.
 
-An `error` from the provider sets `aria-invalid` like a react-hook-form error, but doesn't stop `handleSubmit`; use
-`setError` for one that should. To set severities from outside React, e.g. a socket's handler, make the store with
-`createFormSeverityStore()` and pass it as the provider's `store`.
+An `error` from `setSeverity` sets `aria-invalid` like a react-hook-form error, but doesn't stop `handleSubmit`; use
+`setError` for one that should.
 
-[Notifications](/docs/forest-form/notifications) lists the errors and severities when a submit fails.
+[Notifications](/docs/forest-form/notifications) shows the errors and severities when a submit fails.
 
 ### FormHelperText
 

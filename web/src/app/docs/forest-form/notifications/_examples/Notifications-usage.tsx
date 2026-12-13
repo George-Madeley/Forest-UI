@@ -3,14 +3,13 @@ import FormSwitch from "@forest/form/components/FormSwitch";
 import FormTextField from "@forest/form/components/FormTextField";
 import useFormErrorNotifier from "@forest/form/hooks/useFormErrorNotifier";
 import useFormSeverity from "@forest/form/hooks/useFormSeverity";
-import FormSeverityProvider from "@forest/form/providers/FormSeverityProvider";
 import NotiProvider from "@forest/ui/providers/NotiProvider";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 
-interface DeviceForm {
+interface DeviceSettings {
   hostname: string;
   ssid: string;
   dhcp: boolean;
@@ -18,10 +17,10 @@ interface DeviceForm {
 }
 
 function DeviceFields() {
-  const { control, handleSubmit } = useForm<DeviceForm>({
+  const { control, handleSubmit } = useForm<DeviceSettings>({
     defaultValues: { hostname: "", ssid: "", dhcp: false, gateway: "" },
   });
-  const { setSeverity } = useFormSeverity();
+  const { setSeverity } = useFormSeverity({ control });
   const notifyErrors = useFormErrorNotifier({ control });
 
   useEffect(() => {
@@ -38,7 +37,7 @@ function DeviceFields() {
       <FormTextField
         control={control}
         info="The device's name on the network."
-        label="Hostname"
+        label="Device name"
         name="hostname"
         rules={{ required: "Enter a hostname" }}
         size="small"
@@ -74,10 +73,8 @@ function DeviceFields() {
 
 export default function App() {
   return (
-    <NotiProvider>
-      <FormSeverityProvider>
-        <DeviceFields />
-      </FormSeverityProvider>
+    <NotiProvider maxSnack={4}>
+      <DeviceFields />
     </NotiProvider>
   );
 }

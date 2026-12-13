@@ -4,10 +4,11 @@ import UsageExample from "./_examples/Notifications-usage?example";
 
 # Notifications
 
-When a submit fails, `useFormErrorNotifier` lists what needs the user's attention in notifications: one for the
-errors, and one for each other severity from the [`FormSeverityProvider`](/docs/forest-form/severity), such as warnings.
-Each lists the fields in the order they are on the page, by their labels. Clicking one reveals the field, as a
-[deep link](/docs/forest-form/controller#deep-links) does: the page scrolls to it, focuses it and highlights it.
+When a submit fails, `useFormErrorNotifier` shows a notification for each field that needs the user's attention: its
+react-hook-form error, or another severity set with [`useFormSeverity`](/docs/forest-form/severity), such as a warning.
+Errors come first, then warnings, each in the order the fields are on the page. Each names its field by the field's
+label; clicking it reveals the field, as a [deep link](/docs/forest-form/controller#deep-links) does: the page scrolls to
+it, focuses it and highlights it.
 
 ## Usage
 
@@ -25,19 +26,69 @@ const notifyErrors = useFormErrorNotifier({ control });
 - Each call replaces the notifications it showed before, and a successful submit closes them.
 - They stay until dismissed (`autoHideDuration: null`); pass `notiOptions` to change that, or to commit them to the
   notification drawer.
+- The first field's notification is added last, so it's furthest from the screen's edge. The `NotiProvider` shows at most `maxSnack` at once (3 by default) and
+  closes the oldest to make room, so when more fields need attention, the last fields' close; raise `maxSnack`, or
+  pass `notiOptions: { commit: true }` to keep them in the notification drawer.
 - Called with no errors, e.g. from a button, it reads the form's current ones.
-- The form's own errors, from `setError("root.server", …)`, are listed as text, as they belong to no field.
+- The form's own errors, from `setError("root.server", …)`, show their message alone, as they belong to no field.
+
+## Labels
+
+A notification names a field by the `label` it last rendered with, not by its name, so it reads as the form does, and
+follows the label when it changes. Fields keep their label after they unmount, e.g. on a page the user has left. A
+field that has never rendered goes by its name; `getLabel` overrides both, e.g. to translate them.
+
+## Forms across pages
+
+When one form spans pages, e.g. a settings form whose `useForm` lives in a layout, `routes` gives the page of each field.
+Clicking a field on another page navigates to `route#id` through Forest UI's `RouterProvider` (else the browser),
+and the field reveals itself as it mounts. Give a route for every top-level key of the form's values; TypeScript
+flags a missing one:
+
+```tsx
+const notifyErrors = useFormErrorNotifier({
+  control,
+  routes: {
+    wifi: "/settings/wifi",
+    lan: "/settings/lan",
+    users: "/settings/users",
+  },
+});
+```
+
+For finer control, pass a function of the field's name that returns its route, or `undefined` for the current page:
+
+```tsx
+routes: (name) => (name.startsWith("users.") ? "/settings/users" : undefined);
+```
+
+## Custom notifications
+
+`renderMessage` renders each notification's message from the field's `name`, `label`, `message` and `severity`, and
+`reveal`, which takes the user to it (`undefined` for the form's own errors):
+
+```tsx
+useFormErrorNotifier({
+  control,
+  renderMessage: ({ label, message, reveal }) => (
+    <>
+      <strong>{label}</strong> {message}
+      {reveal && <Button onClick={reveal}>Show</Button>}
+    </>
+  ),
+});
+```
 
 ## Options
 
-| Option        | Default                           | What it does                                                         |
-| ------------- | --------------------------------- | -------------------------------------------------------------------- |
-| `control`     | the `FormProvider`'s              | The form, when the hook is used outside its `FormProvider`.          |
-| `severities`  | `["error", "warning"]`            | The `FormSeverityProvider`'s severities to list.                     |
-| `getId`       | `fieldId`                         | The field's id, to find and reveal it. Pass it when fields set `id`. |
-| `getLabel`    | the label's text, else the name   | The name to list a field by.                                         |
-| `title`       | "2 fields have errors", and so on | The notification's title, e.g. to translate it.                      |
-| `notiOptions` | `{ autoHideDuration: null }`      | Options for every notification.                                      |
+| Option          | Default                               | What it does                                                |
+| --------------- | ------------------------------------- | ----------------------------------------------------------- |
+| `control`       | the `FormProvider`'s                  | The form, when the hook is used outside its `FormProvider`. |
+| `severities`    | `["error", "warning"]`                | The severities to notify beside react-hook-form's errors.   |
+| `routes`        | every field on the current page       | The page of each field: per top-level key, or a function.   |
+| `getLabel`      | the field's `label`, else its name    | The name to show a field by.                                |
+| `renderMessage` | the label as a link, then the message | The notification's message.                                 |
+| `notiOptions`   | `{ autoHideDuration: null }`          | Options for every notification.                             |
 
 ## flattenFormErrors
 
@@ -56,9 +107,9 @@ A field array's own error (react-hook-form's `root`) takes the array's name.
 ## Accessibility
 
 - **Announced:** the notifications are Forest UI's, announced as they appear.
-- **Keyboard:** each field in the list is a button; Enter or Space reveals the field and moves focus to its input.
-- **Names:** a button reads the field's label and its message, e.g. "SSID: Enter the network's name".
-- **Your responsibility:** translate the titles with `title`. The fields' own messages stay under them, so the list
-  isn't the only place they are shown.
+- **Keyboard:** each notification's label is a button; Enter or Space reveals the field and moves focus to its input.
+- **Names:** the button reads the field's label; the message follows it in the notification.
+- **Your responsibility:** keep labels short, as they name the buttons. The fields' own messages stay under them, so
+  the notifications aren't the only place they are shown.
 
 <SeeMore href="/docs/forest-form/notifications" />

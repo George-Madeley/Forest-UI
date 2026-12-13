@@ -254,7 +254,8 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/FormHelperText",
           "hooks/useFieldSeverity",
           "hooks/useFormSeverity",
-          "providers/FormSeverityProvider",
+          "utils/formSeverityStore",
+          "utils/standardSchema",
         ],
         "/docs/forest-form/ui-fields/FormChipsField": [
           "components/FormChipsField",

@@ -1,7 +1,6 @@
 "use client";
 import FormTextField from "@forest/form/components/FormTextField";
 import useFormSeverity from "@forest/form/hooks/useFormSeverity";
-import FormSeverityProvider from "@forest/form/providers/FormSeverityProvider";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useForm } from "react-hook-form";
@@ -11,11 +10,11 @@ interface RadioForm {
   radioChannel: string;
 }
 
-function RadioFields() {
+export default function App() {
   const { control, getValues } = useForm<RadioForm>({
     defaultValues: { radioName: "Radio 1", radioChannel: "13" },
   });
-  const { setSeverity, clearSeverity } = useFormSeverity();
+  const { setSeverity, clearSeverity } = useFormSeverity({ control });
 
   // Stands in for a check on the server, which answers with notes per field.
   const check = () => {
@@ -62,13 +61,5 @@ function RadioFields() {
         </Button>
       </Stack>
     </Stack>
-  );
-}
-
-export default function App() {
-  return (
-    <FormSeverityProvider>
-      <RadioFields />
-    </FormSeverityProvider>
   );
 }
