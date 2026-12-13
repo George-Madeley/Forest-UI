@@ -29,7 +29,8 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider` or `FormRating`.
 - For any other input use `Controller` from `@forest/form`, whose `render` gets `field`, `ids`, `describedBy`, `error`,
   `severity`, `disabled` and `helperText`. Put `ids.inputId` and `describedBy` (as `aria-describedby`) on the input,
-  pass `error` on, and `field.ref` to the input element. For a field reused across forms, build it on
+  pass `error` on, and `field.ref` to the input element. Don't spread `field` onto @forest/ui fields: their `onChange`
+  is `(event, value)`, so pass `value={field.value}` and `onChange={(_, value) => field.onChange(value)}`. For a field reused across forms, build it on
   `FormFieldController` (supports `disableController`) with a styled `FormField` as `slots.root`, `useThemeProps`,
   classes and overrides, as the docs' Custom Inputs guide shows.
 - `info` is required on every field and on `Controller`; pass `info={null}` only where there is no info to give, e.g.
@@ -41,7 +42,8 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - For @forest/ui fields use the wrappers: `FormPasswordField`, `FormPhoneField`, `FormIpAddressField`,
   `FormMacAddressField`, `FormChipsField`, `FormOtpField`, `FormWeekdayPicker`, `FormCoordinateField`. Import
   `FormPasswordField` and `FormPhoneField` by path (`@forest/form/components/FormPhoneField`), never from the barrel.
-  The IP and MAC wrappers already validate the format; add `required` for empty values. For a group input without a
+  They need @forest/ui's optional peers `zxcvbn` (`FormPasswordField`) and `react-international-phone`
+  (`FormPhoneField`). The IP and MAC wrappers already validate the format; add `required` for empty values. For a group input without a
   wrapper, use `Controller` with `group`, `aria-labelledby={ids.labelId}` and `ref={focusFirstInput(field.ref)}`.
 - When `Controller` renders an @forest/ui field that shows its own validation message (e.g. `IpAddressField`), pass
   `helperText={false}` to the field so only one message shows.
@@ -49,34 +51,40 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   errors set `error` themselves; pass `severity` for the others.
 - For severities decided outside the form's values (server warnings, non-blocking errors), call
   `useFormSeverity({ control }).setSeverity(name, severity, message)` / `clearSeverity(name?)`; no provider is
-  needed, as severities live with the form's `control` (outside React: `getFormSeverityStore(control)`). Don't keep
+  needed, as severities live with the form's `control` (outside React: `getFormSeverityStore(control)`). For severities known at first render, pass
+  `defaultSeverities: { name: { severity, message } }` rather than calling `setSeverity` in an effect. Don't keep
   severity state per field by hand. For warnings, notes or confirmations derived from the values, pass
   `schemas: { warning, info, success }` with Standard Schema objects (Zod 3.24+, Valibot, ArkType), defined outside
   the component; blocking errors stay in react-hook-form's `resolver`. Precedence: react-hook-form error, then the
   most severe of `setSeverity`'s and the schemas', then the `severity` prop. A `setSeverity` `error` doesn't block
   `handleSubmit`; use `setError` for that. Custom inputs read theirs with `useFieldSeverity(name, control)`.
 - To tell the user what failed on submit, pass `useFormErrorNotifier({ control, fields })` to `handleSubmit` as
-  `onInvalid` (needs @forest/ui's `NotiProvider`). `fields` defines every field once, inline, checked against the values
-  of `control`: `{ "wifi.ssid": { label, route? }, "users.*.name": { … } }` (array items as `*`; list object-valued
+  `onInvalid` (needs @forest/ui's `NotiProvider`), or call it with no arguments to notify the form's current errors and
+  severities. It notifies `severities` (default `["error", "warning"]`), and closes its notifications once a submit
+  succeeds. `fields` defines every field once, inline, checked against the values
+  of `control`: `{ "wifi.ssid": { label, route? }, "users.*.name": { ... } }` (array items as `*`; list object-valued
   fields such as coordinates in `objectFields`; type shared definitions with `FormFieldDefinitions<Values, Objects>`
   from `@forest/form/utils/formFields`). Inside a `FormProvider` without `control`, pass the values type:
   `useFormErrorNotifier<Values>({ fields })`. It shows one notification per field, named by the definition's label;
   each is an action area that reveals the field, navigating to its `route` through @forest/ui's router when on another
-  page. Keep each field's `label` and page in step with its definition: mismatches log a warning, or throw with
+  page. A field rendered without a definition, or whose `label` or page differs from it, logs a warning, or throws with
   `strictFields` (set it for all fields in the theme under `ForestController.defaultProps`). `notiOptions` takes options
-  or `(severity) => options` (default: the `NotiProvider`'s, which auto-hide); `renderMessage` (which also names the
+  or `(severity) => options` (default: the `NotiProvider`'s, which auto-hide, but a notification with `renderAction` buttons stays until
+  closed unless the options set `autoHideDuration`); `renderMessage` (which also names the
   action area) and `renderAction` (extra buttons) customise a notification. Raise the `NotiProvider`'s `maxSnack` when
   many fields may fail, as the extras close. `flattenFormErrors` (`@forest/form/utils/errors`) lists react-hook-form's
   errors by dotted name.
 - `FormSelect`, `FormRadioGroup`, `FormCheckboxGroup` and `FormToggleButtonGroup` take `options`: a labels
-  collection from `getEnumLabel` (`@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
+  collection from a label factory's `getEnumLabel` (`createLabelFactory`, the default export of
+  `@forest/ui/modules/labels`) or a list of `{ value, label, disabled }` (`FormOption`).
 - For an enum, prefer the `FormEnum*` fields: `FormEnumSelect`, `FormEnumRadioGroup`, `FormEnumCheckboxGroup`,
-  `FormEnumToggleButtonGroup`, `FormEnumAutocomplete`, `FormEnumSlider`. They take `labels` (from `getEnumLabel`),
+  `FormEnumToggleButtonGroup`, `FormEnumAutocomplete`, `FormEnumSlider`. They take `labels` (from the factory's `getEnumLabel`),
   hold the enum's values, and offer every entry, `UNSPECIFIED` included; pass
   `filter={(detail) => !isUnspecified(detail)}` (`@forest/form/utils/options`) to leave it out. `FormEnumToggleButtonGroup` and `FormEnumSlider` always hold a value: their `name` must be a field typed as the enum's value (not `| null`), with a default in `useForm`.
 - Helpers from `@forest/form/components/Controller`: `focusFirstInput` (group focus), `withValidate` (a built-in check
   before the field's own `validate`) and `mapFieldValue` (convert the value for an input, e.g. with `renderSlider`).
-  Each MUI field exports its `render*` function for reuse.
+  `FormTextField`, `FormAutocomplete`, `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider`
+  and `FormRating` export their `render*` function for reuse.
 - `disableController` uses a field without react-hook-form (pass `value`/`checked` and `onChange`);
   `hideInfo` leaves out the `InfoLabel` and shows `label` on the input itself.
 - A field's root id is its `name` with `.` replaced by `_`; give fields an `id` when two forms on a page share names.
