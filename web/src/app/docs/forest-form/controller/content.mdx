@@ -109,33 +109,14 @@ Every `Form*` field takes `disableController`, and then `value` and `onChange` l
 ### Your own fields
 
 To bind an input that has no `Form*` field, render it with `Controller`, or with `FormFieldController` to support
-`disableController` too. Three helpers cover what the Forest UI field wrappers need:
+`disableController` too. Four helpers cover what the `Form*` fields need:
 
-- `group`: for an input made of several, such as a code's boxes. The label becomes a `<span>` that names the group;
-  give the group `role="group"`, `aria-labelledby={ids.labelId}` and `aria-describedby={describedBy}`.
+- `group`: for an input made of several, such as a code's boxes. The label becomes a `<span>` that names the group.
 - `focusFirstInput(field.ref)`: a ref for a group's root, so `handleSubmit` and `setFocus` focus its first input.
-- `withValidate(rules, "format", check)`: adds a check before the field's own `validate`, e.g. the format check of
-  `FormIpAddressField`. `check` returns `true` or the error's message.
+- `withValidate(rules, "format", check)`: adds a check before the field's own `validate`.
+- `mapFieldValue(args, toInput, fromInput)`: converts the value for an input that holds it in another form.
 
-```tsx
-<Controller
-  control={control}
-  group
-  info={null}
-  label="Code"
-  name="code"
-  render={({ field, ids, describedBy, error }) => (
-    <OtpField
-      aria-describedby={describedBy}
-      aria-labelledby={ids.labelId}
-      error={error}
-      onChange={(_, code) => field.onChange(code)}
-      ref={focusFirstInput(field.ref)}
-      value={field.value}
-    />
-  )}
-/>
-```
+[Custom Inputs](/docs/forest-form/custom-inputs) shows each, and how to make a reusable `Form*` field of your own.
 
 ### Classes
 

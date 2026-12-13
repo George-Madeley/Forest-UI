@@ -4,6 +4,7 @@ import { NavigationItemExt } from "~/types/global";
 import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
 
 import { formControllerNavItem } from "./controller/item";
+import { formCustomInputsNavItem } from "./custom-inputs/item";
 import { formEnumFieldsNavItem } from "./enum-fields/item";
 import { formFieldsNavItem } from "./fields/item";
 import { formInstallationNavItem } from "./getting-started/Installation/item";
@@ -20,6 +21,7 @@ export const formGuideItems: NavigationItemExt<Route>[] = [
   formFieldsNavItem,
   formEnumFieldsNavItem,
   formUiFieldsNavItem,
+  formCustomInputsNavItem,
 ];
 
 /**
@@ -34,6 +36,7 @@ export const formDocs = createDocsLibrary(
     { kind: "header", title: "Forest Form" },
     formControllerNavItem,
     formSeverityNavItem,
+    formCustomInputsNavItem,
     ...toHeaderSection(formFieldsNavItem),
     ...toHeaderSection(formEnumFieldsNavItem),
     ...toHeaderSection(formUiFieldsNavItem),

@@ -1,0 +1,300 @@
+import SeeMore from "~/components/SeeMore";
+
+import ControllerExample from "./_examples/CustomInputs-controller?example";
+import GroupExample from "./_examples/CustomInputs-group?example";
+import MapFieldValueExample from "./_examples/CustomInputs-mapFieldValue?example";
+
+# Custom Inputs
+
+An input with no `Form*` field, whether your own or from another library, gets the same label, help, ids, errors and
+theming by binding it the way the `Form*` fields do. Pick the lightest way that covers your use:
+
+| Way                                           | When                                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`Controller`](#one-input)                    | One form needs the input. Render it in `Controller`'s `render`.                                       |
+| [`FormFieldController`](#a-reusable-field)    | Several forms need it. Make a `Form*` field of your own, with `disableController`, classes and theme. |
+| [A `render*` function](#converting-the-value) | The input is an MUI one already wrapped, but the form holds its value in another form.                |
+
+## One input
+
+[Controller](/docs/forest-form/controller) puts the field's layout around what `render` returns, and passes it what the
+input needs. Wire up each of these, whatever the input calls them:
+
+- **`id={ids.inputId}`**, so the `<label>` names the input and clicking it focuses the input.
+- **`aria-describedby={describedBy}`**, so screen readers read the helper text, or the error's message, after the
+  label.
+- **`field.ref`** on the input element, so `handleSubmit` focuses the first field with an error, and `setFocus` works.
+  It needs an element with `focus()`; most libraries forward it as `ref` or `inputRef`.
+- **`field.onChange`** with the value. It also takes an event and reads `event.target.value`, so an input that calls
+  `onChange(event)` can take it as is; for anything else, pass the value.
+- **`field.onBlur`**, so the field is marked touched and `mode: "onBlur"` validates.
+- **`field.value`**, with a fallback such as `?? ""` if the input warns about switching to controlled.
+- **`error`, `severity` and `disabled`** on whichever props the input has for them, e.g. `aria-invalid` or `color`.
+
+<ControllerExample />
+
+Leave the input's own label empty: the `InfoLabel` shows `label`. If the input shows a message of its own when its
+value is invalid, turn it off so the field shows only one, the way `helperText={false}` does for Forest UI's
+`IpAddressField`.
+
+## A group of inputs
+
+An input made of several, such as a range's two ends, a code's boxes or a set of buttons, has no single element for
+the `<label>` to point at. Pass `group`: the label becomes a `<span>` with the id `ids.labelId`. Then, on the group's
+root:
+
+- **`role="group"`** (or `radiogroup`) and **`aria-labelledby={ids.labelId}`**, so the label names the group.
+- **`aria-describedby={describedBy}`**, so the helper text describes it.
+- **`ref={focusFirstInput(field.ref)}`**, so focusing the field focuses the group's first input, button, select or
+  textarea.
+
+<GroupExample />
+
+## Validation
+
+`rules` validates what the field holds, as in react-hook-form. A field that always checks something, such as a format,
+adds its check with `withValidate(rules, name, check)`: `check` gets the value and returns `true` or the error's
+message, and runs before the field's own `validate`, whose checks are kept. Leave an empty value to `required`, so an
+optional field stays valid while it's empty:
+
+```tsx
+rules={withValidate(rules, "format", (value) =>
+  typeof value !== "string" || value === "" || /^#[0-9a-f]{6}$/i.test(value) || "Enter a colour such as #1976d2"
+)}
+```
+
+## A reusable field
+
+A field used in several forms should be a `Form*` field of its own, built like the library's: `FormFieldController`
+renders a `Controller`, or with `disableController`, a `FormField` fed from props, so the field also works outside
+react-hook-form. A field needs four files, named after it:
+
+```text
+FormColorField/
+  formColorFieldClasses.ts     the component's theme name and classes
+  formColorFieldOverrides.d.ts its theme augmentation
+  FormColorField.tsx           the field
+  index.ts                     re-exports them
+```
+
+The classes give the field a theme name, and `ForestFormColorField-root` on its root:
+
+```ts
+import generateUtilityClasses from "@mui/material/generateUtilityClasses";
+
+export const formColorFieldName = "ForestFormColorField" as const;
+
+export interface FormColorFieldClasses {
+  root: string;
+}
+
+export type FormColorFieldClassKey = keyof FormColorFieldClasses;
+
+const formColorFieldClasses: FormColorFieldClasses = generateUtilityClasses(
+  formColorFieldName,
+  ["root"]
+);
+
+export default formColorFieldClasses;
+```
+
+The field takes `FormFieldControllerProps`, the field's layout and binding, and the input's own props. It merges the
+theme's default props with `useThemeProps`, and renders a styled `FormField` as its root, so the theme's
+`styleOverrides` apply:
+
+```tsx
+"use client";
+
+import {
+  FormFieldController,
+  FormFieldControllerProps,
+  withValidate,
+} from "@forest/form/components/Controller";
+import FormField from "@forest/form/components/FormField";
+import { styled, useThemeProps } from "@mui/material/styles";
+import { FieldPath, FieldValues } from "react-hook-form";
+
+import HexColorInput, { HexColorInputProps } from "some-color-library";
+
+import formColorFieldClasses, {
+  formColorFieldName,
+} from "./formColorFieldClasses";
+
+export interface FormColorFieldProps<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>
+  extends
+    Omit<
+      FormFieldControllerProps<TFieldValues, TName, TTransformedValues>,
+      "containedHelperText" | "group" | "render" | "slots"
+    >,
+    Omit<
+      HexColorInputProps,
+      "className" | "defaultValue" | "id" | "onChange" | "value"
+    > {
+  /** The colour, under `disableController`. */
+  value?: string;
+  /** Called with the new colour, after react-hook-form's `onChange`. */
+  onChange?: (value: string) => void;
+}
+
+const FormColorFieldRoot = styled(FormField, {
+  name: formColorFieldName,
+  slot: "root",
+})({});
+
+export default function FormColorField<
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+  TTransformedValues = TFieldValues,
+>(inProps: FormColorFieldProps<TFieldValues, TName, TTransformedValues>) {
+  const props = useThemeProps({ props: inProps, name: formColorFieldName });
+  const {
+    className,
+    classes,
+    control,
+    defaultValue,
+    disableController,
+    disabled,
+    disableLabel,
+    exact,
+    helperText,
+    id,
+    info,
+    label,
+    labelAlign,
+    name,
+    onBlur,
+    onChange,
+    ref,
+    rules,
+    severity,
+    shouldUnregister,
+    slotProps,
+    sx,
+    value,
+    ...inputProps
+  } = props;
+
+  return (
+    <FormFieldController
+      className={[formColorFieldClasses.root, className]
+        .filter(Boolean)
+        .join(" ")}
+      classes={classes}
+      control={control}
+      defaultValue={defaultValue}
+      disableController={disableController}
+      disableLabel={disableLabel}
+      disabled={disabled}
+      exact={exact}
+      helperText={helperText}
+      id={id}
+      info={info}
+      label={label}
+      labelAlign={labelAlign}
+      name={name}
+      ref={ref}
+      render={({ field, ids, describedBy, error, disabled }) => (
+        <HexColorInput
+          {...inputProps}
+          aria-describedby={describedBy}
+          aria-invalid={error}
+          disabled={disabled}
+          id={ids.inputId}
+          name={field?.name ?? name}
+          onBlur={(event) => {
+            field?.onBlur();
+            onBlur?.(event);
+          }}
+          onChange={(hex) => {
+            field?.onChange(hex);
+            onChange?.(hex);
+          }}
+          ref={field?.ref}
+          value={(field ? field.value : value) ?? ""}
+        />
+      )}
+      rules={withValidate<TFieldValues, TName>(
+        rules,
+        "format",
+        (hex) =>
+          typeof hex !== "string" ||
+          hex === "" ||
+          /^#[0-9a-f]{6}$/i.test(hex) ||
+          "Enter a colour such as #1976d2"
+      )}
+      severity={severity}
+      shouldUnregister={shouldUnregister}
+      slotProps={slotProps}
+      slots={{ root: FormColorFieldRoot }}
+      sx={sx}
+    />
+  );
+}
+```
+
+Under `disableController`, `render` gets no `field`, hence the `field?.`: the field takes `value`, `onChange`,
+`severity` and `helperText` from its props, like every `Form*` field.
+
+The overrides register the theme name, so `theme.components.ForestFormColorField` takes `defaultProps`, `styleOverrides`
+and `variants`. Import the file once, e.g. from your theme:
+
+```ts
+import {
+  ComponentsOverrides,
+  ComponentsVariants,
+  Theme as MuiTheme,
+} from "@mui/material/styles";
+
+import { FormColorFieldProps } from "./FormColorField";
+import { FormColorFieldClassKey } from "./formColorFieldClasses";
+
+type Theme = Omit<MuiTheme, "components">;
+
+declare module "@mui/material/styles" {
+  interface ComponentNameToClassKey {
+    ForestFormColorField: FormColorFieldClassKey;
+  }
+
+  interface ComponentsPropsList {
+    ForestFormColorField: Partial<FormColorFieldProps>;
+  }
+
+  interface Components {
+    ForestFormColorField?: {
+      defaultProps?: ComponentsPropsList["ForestFormColorField"];
+      styleOverrides?: ComponentsOverrides<Theme>["ForestFormColorField"];
+      variants?: ComponentsVariants["ForestFormColorField"];
+    };
+  }
+}
+```
+
+## Converting the value
+
+Every field built on an MUI input exports the function that renders it: `renderTextField`, `renderAutocomplete`,
+`renderRadioGroup`, `renderCheckboxGroup`, `renderToggleButtonGroup`, `renderSlider` and
+`renderRating`. Each takes `render`'s arguments and the input's props, so a field of your own can reuse the input with
+its ids, colours and binding.
+
+When the form holds the value in another form than the input, `mapFieldValue(args, toInput, fromInput)` converts it
+both ways. The [Enum Fields](/docs/forest-form/enum-fields) use it to show an enum's value as a slider's step; here a
+fraction shows as a percentage:
+
+<MapFieldValueExample />
+
+## Checklist
+
+- The `<label>` names the input, or with `group` the group: click the label, or check the name in the browser's
+  accessibility tree.
+- The helper text and the error's message describe the input.
+- Submitting the form with an error focuses the input, or the group's first input.
+- Leaving the input marks the field touched.
+- `disabled` on the field, or on the form, disables the input.
+- With `disableController`, the field works from `value` and `onChange`.
+- Run axe over each state in your tests, e.g. with `vitest-axe`.
+
+<SeeMore href="/docs/forest-form/custom-inputs" />
