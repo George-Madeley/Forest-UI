@@ -114,9 +114,14 @@ function SettingsForm({ options, severities = [] }: SettingsFormProps) {
  *
  * @param props - The form's props.
  * @param navigate - The stub router's `navigate`.
+ * @param maxSnack - The most notifications on screen.
  * @returns The render result.
  */
-const renderSettings = (props: SettingsFormProps = {}, navigate = vi.fn()) =>
+const renderSettings = (
+  props: SettingsFormProps = {},
+  navigate = vi.fn(),
+  maxSnack = 10
+) =>
   renderWithProviders(<SettingsForm {...props} />, {
     router: { navigate },
     /**
@@ -127,19 +132,19 @@ const renderSettings = (props: SettingsFormProps = {}, navigate = vi.fn()) =>
      * @returns The provider.
      */
     wrapper: ({ children }: PropsWithChildren) => (
-      <NotiProvider maxSnack={10}>{children}</NotiProvider>
+      <NotiProvider maxSnack={maxSnack}>{children}</NotiProvider>
     ),
   });
 
 /**
- * The text of the notifications on screen, in order.
+ * The text of the notifications on screen, from the top: the newest first.
  *
  * @returns Each notification's text.
  */
 const notifications = () =>
-  [...document.querySelectorAll(".ForestNotiAlert-root .MuiAlert-message")].map(
-    (message) => message.textContent
-  );
+  [...document.querySelectorAll(".ForestNotiAlert-root .MuiAlert-message")]
+    .map((message) => message.textContent)
+    .reverse();
 
 describe("useFormErrorNotifier", () => {
   it("notifies each field, errors then warnings in page order, and reveals one", async () => {
@@ -163,6 +168,27 @@ describe("useFormErrorNotifier", () => {
     await expectNoA11yViolations(baseElement);
     await userEvent.click(screen.getByRole("button", { name: "Device name" }));
     expect(screen.getByRole("textbox", { name: "Device name" })).toHaveFocus();
+  });
+
+  it("keeps the first fields on screen when they don't all fit", async () => {
+    renderSettings(
+      {
+        severities: [
+          ["wifi.channel", { severity: "warning", message: "Not in the US" }],
+        ],
+      },
+      vi.fn(),
+      2
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(notifications().sort()).toEqual([
+        "Device name: Enter a hostname",
+        "SSID: Enter the SSID",
+      ])
+    );
   });
 
   it("replaces its notifications each time", async () => {

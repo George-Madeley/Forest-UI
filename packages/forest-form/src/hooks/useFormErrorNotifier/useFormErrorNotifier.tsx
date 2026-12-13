@@ -156,8 +156,10 @@ const defaultMessage = ({ label, message, reveal }: FormNotification) =>
 
 /**
  * Shows a notification for each field that needs the user's attention:
- * errors first, then warnings, each in page order. Clicking a field's label
- * reveals it, on its page when the form spans pages: the page scrolls to
+ * errors first, then warnings, each in page order. The first field's is
+ * added last, furthest from the screen's edge; when they outnumber the
+ * `NotiProvider`'s `maxSnack`, the last fields' close. Clicking a field's
+ * label reveals it, on its page when the form spans pages: the page scrolls to
  * it, focuses it and highlights it. Pass the function it returns to
  * `handleSubmit` as `onInvalid`; it also notifies the severities set with
  * `useFormSeverity`, such as warnings. A successful submit closes them.
@@ -285,6 +287,8 @@ export default function useFormErrorNotifier<
               document.getElementById(idOf(b.name))
             )
         )
+        // The NotiProvider closes the oldest to make room, so add the first last.
+        .reverse()
         .forEach((entry) => {
           /** The field's id. */
           const id = idOf(entry.name);
