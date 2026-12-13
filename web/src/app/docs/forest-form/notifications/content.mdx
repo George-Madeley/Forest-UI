@@ -1,0 +1,64 @@
+import SeeMore from "~/components/SeeMore";
+
+import UsageExample from "./_examples/Notifications-usage?example";
+
+# Notifications
+
+When a submit fails, `useFormErrorNotifier` lists what needs the user's attention in notifications: one for the
+errors, and one for each other severity from the [`FormSeverityProvider`](/docs/forest-form/severity), such as warnings.
+Each lists the fields in the order they are on the page, by their labels. Clicking one reveals the field, as a
+[deep link](/docs/forest-form/controller#deep-links) does: the page scrolls to it, focuses it and highlights it.
+
+## Usage
+
+Pass the function it returns to `handleSubmit` as `onInvalid`. It needs a `NotiProvider` from Forest UI, and the
+form's `control`, or its `FormProvider` when it's used inside one. Save the form below without filling it in:
+
+<UsageExample />
+
+```tsx
+const notifyErrors = useFormErrorNotifier({ control });
+
+<form onSubmit={handleSubmit(save, notifyErrors)}>…</form>;
+```
+
+- Each call replaces the notifications it showed before, and a successful submit closes them.
+- They stay until dismissed (`autoHideDuration: null`); pass `notiOptions` to change that, or to commit them to the
+  notification drawer.
+- Called with no errors, e.g. from a button, it reads the form's current ones.
+- The form's own errors, from `setError("root.server", …)`, are listed as text, as they belong to no field.
+
+## Options
+
+| Option        | Default                           | What it does                                                         |
+| ------------- | --------------------------------- | -------------------------------------------------------------------- |
+| `control`     | the `FormProvider`'s              | The form, when the hook is used outside its `FormProvider`.          |
+| `severities`  | `["error", "warning"]`            | The `FormSeverityProvider`'s severities to list.                     |
+| `getId`       | `fieldId`                         | The field's id, to find and reveal it. Pass it when fields set `id`. |
+| `getLabel`    | the label's text, else the name   | The name to list a field by.                                         |
+| `title`       | "2 fields have errors", and so on | The notification's title, e.g. to translate it.                      |
+| `notiOptions` | `{ autoHideDuration: null }`      | Options for every notification.                                      |
+
+## flattenFormErrors
+
+react-hook-form's errors nest like the form's values. `flattenFormErrors(errors)` lists them by the dotted names of
+their fields, e.g. for a summary of your own:
+
+```ts
+import { flattenFormErrors } from "@forest/form/utils/errors";
+
+flattenFormErrors(formState.errors);
+// [{ name: "wifi.ssid", type: "required", message: "Enter the network's name" }]
+```
+
+A field array's own error (react-hook-form's `root`) takes the array's name.
+
+## Accessibility
+
+- **Announced:** the notifications are Forest UI's, announced as they appear.
+- **Keyboard:** each field in the list is a button; Enter or Space reveals the field and moves focus to its input.
+- **Names:** a button reads the field's label and its message, e.g. "SSID: Enter the network's name".
+- **Your responsibility:** translate the titles with `title`. The fields' own messages stay under them, so the list
+  isn't the only place they are shown.
+
+<SeeMore href="/docs/forest-form/notifications" />

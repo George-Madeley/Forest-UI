@@ -29,7 +29,8 @@ import { FormSelect, FormSwitch, FormTextField } from "@forest/form";
 - `Controller` and `FormFieldController`, to give any other input the same layout and state, and helpers to build
   `Form*` fields of your own.
 - A severity on every field, `error`, `warning`, `info` or `success`, that colours its outline, label, InfoLabel and
-  helper text alike.
+  helper text alike, set by a prop, by react-hook-form's errors, or by name through a `FormSeverityProvider`.
+- `useFormErrorNotifier`, which lists a failed submit's errors and warnings in notifications that lead to each field.
 - A stable id on every field, derived from its name, with ids for its input, label and helper text.
 - Deep links: `#` and a field's id, or `revealField(id)`, scrolls to the field, focuses it and highlights it.
 - `showDirty`, which marks a changed field or an error with a `FormGutter` bar, and gives a changed field a button

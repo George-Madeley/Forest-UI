@@ -246,7 +246,16 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         "/docs/forest-form/fields/FormSwitch": ["components/FormSwitch"],
         "/docs/forest-form/fields/FormTextField": ["components/FormTextField"],
         "/docs/forest-form/gutter": ["components/FormGutter"],
-        "/docs/forest-form/severity": ["components/FormHelperText"],
+        "/docs/forest-form/notifications": [
+          "hooks/useFormErrorNotifier",
+          "utils/errors",
+        ],
+        "/docs/forest-form/severity": [
+          "components/FormHelperText",
+          "hooks/useFieldSeverity",
+          "hooks/useFormSeverity",
+          "providers/FormSeverityProvider",
+        ],
         "/docs/forest-form/ui-fields/FormChipsField": [
           "components/FormChipsField",
         ],

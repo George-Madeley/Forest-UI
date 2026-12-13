@@ -2,6 +2,7 @@ import MuiEnhancedChip from "~/components/MuiEnhancedChip";
 import SeeMore from "~/components/SeeMore";
 
 import FormExample from "./_examples/Severity-form?example";
+import ProviderExample from "./_examples/Severity-provider?example";
 import UsageExample from "./_examples/Severity-usage?example";
 
 # Severity
@@ -31,6 +32,31 @@ disconnects clients:
 
 <FormExample />
 
+### Severities from outside the form
+
+react-hook-form only knows errors, which block submitting. For the other messages, such as a server's warnings after a
+save, or an error that shouldn't block it, put the form in a `FormSeverityProvider` and set them by field name with
+`useFormSeverity`:
+
+- `setSeverity(name, severity, message?)` colours the field, and shows `message` in place of its helper text.
+- `clearSeverity(name)` clears a field's, and `clearSeverity()` every field's.
+- `severities` holds them all, by field name.
+
+<ProviderExample />
+
+Every field and `Controller` reads its own with `useFieldSeverity(name)`, which re-renders the field only when its own
+entry changes; use it in inputs of your own. A field's severity comes from, in order:
+
+1. a react-hook-form error, as `error`,
+2. the `FormSeverityProvider`,
+3. the field's `severity` prop.
+
+An `error` from the provider sets `aria-invalid` like a react-hook-form error, but doesn't stop `handleSubmit`; use
+`setError` for one that should. To set severities from outside React, e.g. a socket's handler, make the store with
+`createFormSeverityStore()` and pass it as the provider's `store`.
+
+[Notifications](/docs/forest-form/notifications) lists the errors and severities when a submit fails.
+
 ### FormHelperText
 
 `FormHelperText` is MUI's `FormHelperText` with `severity`, and `contained` to indent it in line with an outlined or
@@ -58,6 +84,8 @@ import FormHelperText from "@forest/form/components/FormHelperText";
 - **Colour isn't enough:** a severity is shown by colour alone. Say in the message what it is, e.g. "Saving
   disconnects every client", so it reads the same without colour.
 - **Errors:** only `error` sets `aria-invalid` on the input; the other severities don't change how it is announced.
+- **Changes aren't announced:** a severity set after a save changes the helper text, which isn't a live region. Say
+  that something changed where the user is looking, e.g. with a [notification](/docs/forest-form/notifications).
 - **Contrast:** the colours are the theme's `main` palette colours. Check the warning colour against your background,
   as MUI's default yellow is light.
 
