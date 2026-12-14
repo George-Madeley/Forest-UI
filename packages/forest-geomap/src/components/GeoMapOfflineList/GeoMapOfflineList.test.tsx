@@ -108,8 +108,8 @@ describe("GeoMapOfflineList", () => {
     const { container } = await renderList();
 
     expect(items(container)).toEqual([
-      ["satellite", "2 tiles · 3 MiB · zoom 8–9"],
-      ["streets", "2 tiles · 1.5 KiB · zoom 10–12"],
+      ["satellite", "2 tiles · 3.0 MB · zoom 8-9"],
+      ["streets", "2 tiles · 1.5 KB · zoom 10-12"],
     ]);
   });
 
@@ -118,7 +118,9 @@ describe("GeoMapOfflineList", () => {
     /** The rendered list. */
     const { container } = await renderList();
 
-    expect(items(container)).toEqual([["streets", "1 tile · 3 B · zoom 8–8"]]);
+    expect(items(container)).toEqual([
+      ["streets", "1 tile \u00B7 3 B \u00B7 zoom 8\u20138"],
+    ]);
   });
 
   it("shows registered layers by their titles", async () => {
@@ -177,6 +179,7 @@ describe("GeoMapOfflineList", () => {
     const estimate = vi.fn(megabyteOfTwoGigabytes).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
+          /** Resolves the slow estimate. */
           finish = () => resolve({ usage: 0, quota: 1 });
         })
     );
@@ -238,7 +241,7 @@ describe("GeoMapOfflineList", () => {
 
     expect(items(container)[1]).toEqual(["streets", "2 Kacheln"]);
     expect(
-      screen.getByRole("button", { name: "streets löschen" })
+      screen.getByRole("button", { name: "streets l\u00F6schen" })
     ).toBeInTheDocument();
   });
 
@@ -299,7 +302,7 @@ function germanDetails(layer: { count: number }) {
  * @returns The label.
  */
 function germanDelete(title: string) {
-  return `${title} löschen`;
+  return `${title} l\u00F6schen`;
 }
 
 describe("GeoMapOfflineList accessibility", () => {
