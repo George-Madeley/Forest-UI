@@ -4,7 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Yarn 4 workspaces (`web`, `packages/*`, `tests`).
+Yarn 4 workspaces (`web`, `packages/*`, `tests`). A dependency more than one workspace uses has its version in
+`.yarnrc.yml`'s `catalog:` and is listed as `"catalog:"`; `peerDependencies` keep their own ranges.
 
 - `yarn lint`: `lint:es` (ESLint), `lint:prettier`, `lint:knip` and `lint:packages`; build and bundle first.
   `yarn lint:fix` fixes ESLint and Prettier issues

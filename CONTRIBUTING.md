@@ -37,7 +37,7 @@ yarn workspace @forest/ui build      # typecheck and build @forest/ui
 yarn workspace @forest/geomap build  # the same for @forest/geomap
 yarn workspace web dev            # docs site on http://localhost:4000
 yarn workspace tests dev          # playground on http://localhost:5173
-yarn typecheck                    # typecheck every workspace
+yarn typecheck                    # typecheck every workspace, and the libraries' hand-written .d.ts
 yarn bundle                       # pack every published package, after a build
 yarn lint                         # every lint below, after a bundle; yarn lint:fix to fix
 yarn lint:es                      # ESLint
@@ -50,6 +50,10 @@ yarn test                         # every library's tests
 Both libraries build with the shared `scripts/vite.library.ts`: ESM and CJS, each with its own declarations
 (`.d.mts` / `.d.cts`). `yarn lint:packages` checks the packages as published: `publint`, `attw` for Node 16 resolution,
 and `size-limit` against each library's `.size-limit.json`. Raise a budget only for growth you meant.
+
+A dependency more than one workspace uses gets its version once, in the `catalog:` of `.yarnrc.yml`, and each
+workspace lists it as `"catalog:"`. Publishing replaces it with the range. `peerDependencies` keep their own ranges,
+which are what consumers may install.
 
 The docs site generates its API reference and dependency tables (`web/src/gen/`) every time it starts or builds, so
 there is no separate generate step.

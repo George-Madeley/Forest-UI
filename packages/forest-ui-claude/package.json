@@ -41,14 +41,15 @@
     "test:watch": "vitest",
     "bundle": "yarn pack -o package.tgz",
     "lint:package": "publint --strict",
-    "lint:knip": "knip --directory ../.. --workspace packages/forest-ui-claude --dependencies"
+    "lint:knip": "yarn run -T knip --directory ../.. --workspace packages/forest-ui-claude --dependencies"
   },
   "devDependencies": {
-    "@types/node": "^25.1.0",
-    "@vitest/coverage-v8": "^5.1.2",
-    "tsx": "^4.23.13",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.10",
-    "vitest": "^5.1.2"
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "publint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }
