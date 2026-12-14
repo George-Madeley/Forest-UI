@@ -327,11 +327,11 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
       ? resolvedBreadcrumbs.at(-2)
       : undefined;
 
-    /** The active page's icon, unless hidden or replaced by the back button. */
+    /** The current page's icon, unless hidden or replaced by the back button. */
     const titleIcon =
       props.hideTitleIcon || parentPage
         ? undefined
-        : activePage?.breadcrumbs.at(-1)?.icon;
+        : resolvedBreadcrumbs.at(-1)?.icon;
 
     /**
      * Breadcrumbs that can be shown, without the last one when it is hidden.

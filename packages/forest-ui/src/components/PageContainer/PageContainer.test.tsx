@@ -274,6 +274,25 @@ describe("PageContainer", () => {
     ).toBeNull();
   });
 
+  it("takes the icon from explicit breadcrumbs", () => {
+    renderAt("/devices", {
+      breadcrumbs: [
+        { href: "/", title: "Home" },
+        {
+          href: "/sites",
+          title: "Sites",
+          icon: <svg data-testid="sites-icon" />,
+        },
+      ],
+    });
+
+    expect(
+      document.querySelector(
+        `.${pageContainerClasses.titleIcon} [data-testid=sites-icon]`
+      )
+    ).not.toBeNull();
+  });
+
   it("links the back button to the parent page", () => {
     renderAt("/devices/42", { backButton: true });
 
