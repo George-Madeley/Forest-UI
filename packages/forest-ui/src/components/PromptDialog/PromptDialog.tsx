@@ -271,7 +271,11 @@ export default function PromptDialog(props: PromptDialogProps) {
       }}
       open={open}
     >
-      <PromptDialogForm aria-busy={loading} className={classes.form} onSubmit={handleSubmit}>
+      <PromptDialogForm
+        aria-busy={loading}
+        className={classes.form}
+        onSubmit={handleSubmit}
+      >
         <PromptDialogTitle className={classes.title}>{title}</PromptDialogTitle>
         <PromptDialogContent className={classes.content}>
           <PromptDialogMessage className={classes.message} id={`${id}-message`}>
