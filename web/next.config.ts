@@ -91,6 +91,12 @@ export default async function config(): Promise<NextConfig> {
         destination: "/docs/forest-ui/dialogs/EditorDialog",
         permanent: true,
       },
+      {
+        source:
+          "/docs/forest-ui/components/:name(CoordinateField|PasswordField|PhoneField)",
+        destination: "/docs/forest-ui/fields/:name",
+        permanent: true,
+      },
     ],
     webpack: (webpackConfig) => {
       for (const [index, rule] of webpackConfig.module.rules.entries()) {

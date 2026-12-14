@@ -23,14 +23,14 @@ import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import { ComponentType, ReactElement, ReactNode, useState } from "react";
 
+import DialogsExample from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage";
+import dialogsCode from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage?raw";
 import CoordinateExample from "~/app/docs/forest-ui/fields/CoordinateField/_examples/CoordinateField-usage";
 import coordinateCode from "~/app/docs/forest-ui/fields/CoordinateField/_examples/CoordinateField-usage?raw";
 import PasswordExample from "~/app/docs/forest-ui/fields/PasswordField/_examples/PasswordField-strength";
 import passwordCode from "~/app/docs/forest-ui/fields/PasswordField/_examples/PasswordField-strength?raw";
 import PhoneExample from "~/app/docs/forest-ui/fields/PhoneField/_examples/PhoneField-usage";
 import phoneCode from "~/app/docs/forest-ui/fields/PhoneField/_examples/PhoneField-usage?raw";
-import DialogsExample from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage";
-import dialogsCode from "~/app/docs/forest-ui/dialogs/ConfirmDialog/_examples/confirm-usage?raw";
 import NotiExample from "~/app/docs/forest-ui/modules/noti/_examples/Noti-add";
 import notiCode from "~/app/docs/forest-ui/modules/noti/_examples/Noti-add?raw";
 import CodeBlock from "~/components/code/CodeBlock";
