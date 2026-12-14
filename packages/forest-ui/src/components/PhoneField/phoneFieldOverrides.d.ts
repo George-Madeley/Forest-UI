@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { PhoneFieldProps } from "./phone-field";
+import { PhoneFieldProps } from "./PhoneField";
 import { PhoneFieldClassKey } from "./phoneFieldClasses";
 
 type Theme = Omit<MuiTheme, "components">;
