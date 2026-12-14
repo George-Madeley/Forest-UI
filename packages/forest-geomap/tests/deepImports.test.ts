@@ -35,7 +35,7 @@ const deepImports = fs
  * without a file extension.
  *
  * @param name - The package name.
- * @returns False when the package has no `exports` map, or isn't installed.
+ * @returns True when the package has an `exports` map or can't be resolved.
  */
 function hasExportsMap(name: string): boolean {
   try {
