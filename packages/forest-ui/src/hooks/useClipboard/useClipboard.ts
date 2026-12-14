@@ -95,13 +95,15 @@ function copyWithExecCommand(text: string): void {
     ? (active.parentElement ?? document.body)
     : document.body
   ).appendChild(textarea);
-  textarea.focus();
+  textarea.focus({ preventScroll: true });
   textarea.select();
+  // Older iOS Safari only selects a read-only field's text this way.
+  textarea.setSelectionRange(0, text.length);
   try {
     if (!document.execCommand("copy")) throw new Error("Copy failed");
   } finally {
     textarea.remove();
-    active?.focus();
+    active?.focus({ preventScroll: true });
   }
 }
 
