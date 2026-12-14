@@ -249,8 +249,8 @@ describe("PageContainer", () => {
     expect(screen.queryByRole("heading")).toBeNull();
   });
 
-  it("shows the active page's icon in the title", () => {
-    renderAt("/devices");
+  it("shows the active page's icon in the title with showTitleIcon", () => {
+    renderAt("/devices", { showTitleIcon: true });
 
     /** The title icon wrapper. */
     const icon = screen
@@ -260,15 +260,15 @@ describe("PageContainer", () => {
     expect(icon?.querySelector("[data-testid=devices-icon]")).not.toBeNull();
   });
 
-  it("leaves the icon out with hideTitleIcon, or when the page has none", () => {
+  it("leaves the icon out by default, or when the page has none", () => {
     /** Unmounts the first render. */
-    const { unmount } = renderAt("/devices", { hideTitleIcon: true });
+    const { unmount } = renderAt("/devices");
     expect(
       document.querySelector(`.${pageContainerClasses.titleIcon}`)
     ).toBeNull();
     unmount();
 
-    renderAt("/devices/42");
+    renderAt("/devices/42", { showTitleIcon: true });
     expect(
       document.querySelector(`.${pageContainerClasses.titleIcon}`)
     ).toBeNull();
@@ -286,7 +286,7 @@ describe("PageContainer", () => {
   });
 
   it("shows the icon instead of a back button on a top-level page", () => {
-    renderAt("/devices", { backButton: true });
+    renderAt("/devices", { backButton: true, showTitleIcon: true });
 
     expect(screen.queryByRole("link", { name: /^Back to/ })).toBeNull();
     expect(

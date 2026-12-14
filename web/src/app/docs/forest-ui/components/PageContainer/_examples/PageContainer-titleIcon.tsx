@@ -37,6 +37,7 @@ export default function App() {
         backButton
         maxWidth={false}
         navigation={navigation}
+        showTitleIcon
         sx={{ width: "100%", p: 2 }}
       >
         {pathname === "/projects" ? (

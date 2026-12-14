@@ -73,8 +73,8 @@ them against the current router pathname:
 
 ### Title icon and back button
 
-The title shows the active page's navigation `icon` before it, at the title's size. Screen readers skip it, and pages
-without an icon show just the title. Set `hideTitleIcon` to leave it out. The icon is the `titleIcon` slot, with the
+Set `showTitleIcon` to show the current page's navigation `icon` before the title, at the title's size. Screen readers
+skip it, and pages without an icon show just the title. The icon is the `titleIcon` slot, with the
 `ForestPageContainer-titleIcon` class.
 
 Set `backButton` to show, in place of the icon, a back button that links to the parent page: the breadcrumb before the
@@ -102,7 +102,7 @@ alongside the page title and is commonly used for buttons, filters, or page-leve
 | `slotProps.body`       | `HTMLAttributes<HTMLDivElement>` | —                       | Props forwarded to the body wrapper containing the component children.                                           |
 | `hideIcons`            | `boolean`                        | `false`                 | Hides icons from breadcrumb items.                                                                               |
 | `hideTitle`            | `boolean`                        | `false`                 | Hides the resolved or explicit page title.                                                                       |
-| `hideTitleIcon`        | `boolean`                        | `false`                 | Hides the active page's navigation icon before the title.                                                        |
+| `showTitleIcon`        | `boolean`                        | `false`                 | Shows the current page's navigation icon before the title.                                                       |
 | `backButton`           | `boolean`                        | `false`                 | Shows a back button to the parent page in place of the title icon.                                               |
 | `slots.backIcon`       | `ReactNode`                      | `<ArrowBackIcon />`     | Icon of the back button.                                                                                         |
 | `slotProps.backButton` | `Partial<IconButtonProps>`       | —                       | Props forwarded to the back button.                                                                              |
