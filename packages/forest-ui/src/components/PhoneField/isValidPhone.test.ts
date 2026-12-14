@@ -47,6 +47,21 @@ describe("isValidPhone", () => {
     );
   });
 
+  it("treats a number validate throws for as invalid", () => {
+    expect(
+      isValidPhone("+447700", {
+        /**
+         * Throws, as a parser does for a partial number.
+         *
+         * @returns Never.
+         */
+        validate: () => {
+          throw new Error("Too short");
+        },
+      })
+    ).toBe(false);
+  });
+
   it("doesn't call validate for a number without a known dial code", () => {
     /** Never expected to run. */
     const validate = vi.fn(() => true);

@@ -13,7 +13,8 @@ import ValidateExample from "./_examples/PhoneField-validation?example";
 />
 
 The `PhoneField` is an expansion upon the Material UI `TextField`. `PhoneField` extends all of the `TextField` props but
-adds the ability to show a dropdown to select the country area code.
+adds the ability to show a dropdown to select the country area code. It styles itself, so `react-international-phone`'s
+stylesheet is no longer needed; an existing `import "react-international-phone/style.css"` can be removed.
 
 ## API
 
@@ -42,7 +43,7 @@ as many digits as that country's format in the field. Use it as a form rule, her
 
 The length check suits countries whose numbers all have one length, such as the UK and the US. Where lengths vary, as in
 Germany, pass `validate` to check numbers exactly, for example with `google-libphonenumber` (about 550 KB). It gets the
-number in E.164 form and its country:
+number in E.164 form and its country, and a number it throws for, as a parser may for a partial number, is invalid:
 
 <LibphonenumberExample />
 

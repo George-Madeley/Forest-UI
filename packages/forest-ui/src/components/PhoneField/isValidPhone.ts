@@ -18,9 +18,11 @@ export interface IsValidPhoneOptions {
   /**
    * Checks the number exactly, in place of the length check, e.g. with
    * `google-libphonenumber`'s `isValidNumber`. Only called for a number with
-   * a known country's dial code.
+   * a known country's dial code. A number it throws for, as a parser may for
+   * a partial number, is invalid.
    * @param phone - The number in E.164 form, e.g. `+447700900123`.
    * @param country - The country its dial code belongs to.
+   * @returns Whether the number is valid.
    */
   validate?: (phone: string, country: ParsedCountry) => boolean;
 }
@@ -65,7 +67,13 @@ export default function isValidPhone(
     countries,
   });
   if (!country || !fullDialCodeMatch) return false;
-  if (validate) return validate(e164, country);
+  if (validate) {
+    try {
+      return validate(e164, country);
+    } catch {
+      return false;
+    }
+  }
   /** The digits after the dial code. */
   const national = digits.slice(country.dialCode.length);
   /** The country's format for this number; empty when it has none. */
