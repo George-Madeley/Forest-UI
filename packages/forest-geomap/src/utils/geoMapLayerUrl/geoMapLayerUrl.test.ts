@@ -16,6 +16,7 @@ describe("checkLayerUrl", () => {
     ["raster", "", "required"],
     ["wms", "   ", "required"],
     ["raster", "https://tile.example/{z}/{x}/{y}.png", undefined],
+    ["raster", "https://tile.example/{z}/{x}/{-y}.png", undefined],
     ["raster", "https://tile.example/{z}/{x}.png", "missingTileParams"],
     ["raster", "https://tile.example/tiles.png", "missingTileParams"],
     ["vector", "https://example.com/map.pmtiles", undefined],
@@ -135,6 +136,18 @@ describe("parseLayerUrl", () => {
     ).toMatchObject({ layers: "a:b", styles: "%E0%A4" });
   });
 
+  it("reads '+' in a value as a space", () => {
+    expect(
+      parseLayerUrl("wms", "https://wms.example/ows?layers=my+layer")
+    ).toMatchObject({ layers: "my layer" });
+  });
+
+  it("leaves out the URL's fragment", () => {
+    expect(
+      parseLayerUrl("wms", "https://wms.example/ows?layers=roads&a=b#top")
+    ).toMatchObject({ layers: "roads", url: "https://wms.example/ows?a=b" });
+  });
+
   it("keeps a value that contains '='", () => {
     expect(
       parseLayerUrl("wms", "https://wms.example/ows?layers=a&sig=x=y")
@@ -187,10 +200,23 @@ describe("parseLayerUrl", () => {
 
 describe("layerSourceTitle", () => {
   it.each<[GeoMapLayerKind, string, string]>([
-    ["raster", osmLayerSource.url, "Raster · tile.openstreetmap.org"],
-    ["vector", "https://x.example/a.pmtiles", "Vector · x.example"],
-    ["wms", " https://wms.example:8080/ows?layers=a", "WMS · wms.example:8080"],
-    ["wmts", "HTTP://WMTS.example?layer=a", "WMTS · WMTS.example"],
+    ["raster", osmLayerSource.url, "Raster \u00B7 tile.openstreetmap.org"],
+    ["vector", "https://x.example/a.pmtiles", "Vector \u00B7 x.example"],
+    [
+      "wms",
+      " https://wms.example:8080/ows?layers=a",
+      "WMS \u00B7 wms.example:8080 \u00B7 a",
+    ],
+    [
+      "wmts",
+      "HTTP://WMTS.example?layer=a",
+      "WMTS \u00B7 WMTS.example \u00B7 a",
+    ],
+    [
+      "raster",
+      "https://user:token@tiles.example/{z}/{x}/{y}.png",
+      "Raster \u00B7 tiles.example",
+    ],
     ["raster", "/tiles/{z}/{x}/{y}.png", "Raster"],
   ])("names a %s layer at %j", (type, url, title) => {
     expect(layerSourceTitle({ type, url })).toBe(title);
@@ -207,7 +233,7 @@ describe("layerSourceTitle", () => {
           wmts: "WMTS",
         }
       )
-    ).toBe("Service WMS · wms.example");
+    ).toBe("Service WMS \u00B7 wms.example");
   });
 
   it("falls back to 'Map' for an unknown type", () => {
@@ -219,7 +245,7 @@ describe("layerSourceTitle", () => {
         type: type as GeoMapLayerKind,
         url: "https://x.example",
       })
-    ).toBe("Map · x.example");
+    ).toBe("Map \u00B7 x.example");
   });
 });
 
@@ -241,7 +267,7 @@ describe("hashLayerSource", () => {
         ...osmLayerSource,
         url: ` ${osmLayerSource.url} `,
         title: "Streets",
-        attribution: "©",
+        attribution: "\u00A9",
       })
     ).toBe(hashLayerSource(osmLayerSource));
   });

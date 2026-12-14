@@ -10,6 +10,7 @@ import {
   GeoMapLayerSource,
   hashLayerSource,
   layerSourceTitle,
+  layerUrlHost,
   osmAttribution,
   osmLayerSource,
   parseLayerUrl,
@@ -21,6 +22,16 @@ import GeoMapRasterLayer, {
 } from "../GeoMapRasterLayer";
 import GeoMapWmsLayer, { GeoMapWmsLayerProps } from "../GeoMapWmsLayer";
 import GeoMapWmtsLayer, { GeoMapWmtsLayerProps } from "../GeoMapWmtsLayer";
+
+/**
+ * Checks whether a host is OpenStreetMap's, whose tiles need its attribution.
+ *
+ * @param host - The layer URL's host.
+ * @returns Whether it is openstreetmap.org or one of its subdomains.
+ */
+function isOsmHost(host: string | undefined): boolean {
+  return host === "openstreetmap.org" || !!host?.endsWith(".openstreetmap.org");
+}
 
 /**
  * Props `GeoMapLayers` passes to its `vector` slot, a subset of
@@ -65,7 +76,8 @@ export interface GeoMapLayersSlots {
 export interface GeoMapLayersProps {
   /**
    * The layers, each shown as a base layer in order. Layers whose URL
-   * `checkLayerUrl` rejects are skipped.
+   * `checkLayerUrl` rejects are skipped, so a list of only those shows no
+   * tiles: OpenStreetMap is only shown for an empty list.
    * @default [osmLayerSource]
    */
   layers?: GeoMapLayerSource[];
@@ -140,6 +152,8 @@ export default function GeoMapLayers(inProps: GeoMapLayersProps) {
   const sources = layers?.length ? layers : [osmLayerSource];
   /** Names already used, so a repeated source is shown once. */
   const names = new Set<string>();
+  /** How often each title is used, to number repeats. */
+  const titleCounts = new Map<string, number>();
   /** Whether a vector source is skipped for want of a `vector` slot. */
   const skippedVector =
     !Vector &&
@@ -155,14 +169,19 @@ export default function GeoMapLayers(inProps: GeoMapLayersProps) {
     const name = `${namePrefix}-${hashLayerSource(source)}`;
     if (names.has(name)) return [];
     names.add(name);
+    /** The title, which may be shared, e.g. by two layers on a host. */
+    const baseTitle = source.title ?? layerSourceTitle(source, typeLabels);
+    /** How many layers have used the title, this one included. */
+    const titleCount = (titleCounts.get(baseTitle) ?? 0) + 1;
+    titleCounts.set(baseTitle, titleCount);
     /** Props every layer component takes. */
     const common: GeoMapLayerProps = {
       name,
       offline,
-      title: source.title ?? layerSourceTitle(source, typeLabels),
+      title: titleCount > 1 ? `${baseTitle} (${titleCount})` : baseTitle,
       attribution:
         source.attribution ??
-        (parsed.url.includes("openstreetmap.org") ? osmAttribution : undefined),
+        (isOsmHost(layerUrlHost(parsed.url)) ? osmAttribution : undefined),
     };
     switch (parsed.kind) {
       case "raster":

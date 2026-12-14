@@ -9,10 +9,12 @@ import {
   defaultLayerUrlProblemMessages,
   GeoMapLayerSource,
 } from "@forest/geomap/utils/geoMapLayerUrl";
+import visuallyHidden from "@forest/ui/styles/visuallyHidden";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 
 export default function App() {
   const [layers, setLayers] = useState<GeoMapLayerSource[]>([
@@ -26,13 +28,19 @@ export default function App() {
   ]);
   const [url, setUrl] = useState("");
   const [touched, setTouched] = useState(false);
+  const [status, setStatus] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const problem = checkLayerUrl("raster", url);
 
   const add = (event: FormEvent) => {
     event.preventDefault();
     setTouched(true);
-    if (problem) return;
+    if (problem) {
+      inputRef.current?.focus();
+      return;
+    }
     setLayers([...layers, { type: "raster", url }]);
+    setStatus(`Layer added, ${layers.length + 1} layers`);
     setUrl("");
     setTouched(false);
   };
@@ -50,6 +58,7 @@ export default function App() {
           helperText={
             touched && problem ? defaultLayerUrlProblemMessages[problem] : " "
           }
+          inputRef={inputRef}
           label="Raster tile URL"
           onChange={(event) => setUrl(event.target.value)}
           placeholder="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
@@ -60,6 +69,9 @@ export default function App() {
           Add layer
         </Button>
       </Stack>
+      <Box role="status" sx={visuallyHidden}>
+        {status}
+      </Box>
     </Stack>
   );
 }

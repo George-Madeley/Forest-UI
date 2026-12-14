@@ -33,7 +33,7 @@ const wms: GeoMapLayerSource = {
   type: "wms",
   url: "https://wms.example/ows?LAYERS=roads&TRANSPARENT=true",
   title: "Roads",
-  attribution: "© Roads",
+  attribution: "\u00A9 Roads",
 };
 
 /** A vector layer. */
@@ -73,7 +73,7 @@ describe("GeoMapLayers", () => {
       await waitFor(() => expect(geoMap().layers).toHaveLength(1));
       expect(geoMap().layers[0]).toMatchObject({
         name: `map-${hashLayerSource(osmLayerSource)}`,
-        title: "Raster · tile.openstreetmap.org",
+        title: "Raster \u00B7 tile.openstreetmap.org",
         kind: "raster",
         base: true,
       });
@@ -98,7 +98,7 @@ describe("GeoMapLayers", () => {
     ).toEqual([
       {
         name: `app-${hashLayerSource(topo)}`,
-        title: "Raster · tile.opentopomap.org",
+        title: "Raster \u00B7 tile.opentopomap.org",
         kind: "raster",
       },
       { name: `app-${hashLayerSource(wms)}`, title: "Roads", kind: "wms" },
@@ -106,7 +106,7 @@ describe("GeoMapLayers", () => {
     /** The WMS Leaflet layer. */
     const layer = geoMap().layers[1].layer;
     if (!(layer instanceof TileLayer.WMS)) throw new Error("Not a WMS layer");
-    expect(layer.options).toMatchObject({ attribution: "© Roads" });
+    expect(layer.options).toMatchObject({ attribution: "\u00A9 Roads" });
     expect(layer.wmsParams).toMatchObject({
       layers: "roads",
       transparent: true,
@@ -114,6 +114,19 @@ describe("GeoMapLayers", () => {
     expect(
       await screen.findByRole("button", { name: "Layers" })
     ).toBeInTheDocument();
+  });
+
+  it("numbers a title an earlier layer already has", async () => {
+    /** The rendered map. */
+    const { geoMap } = renderLayers({
+      layers: [topo, { type: "raster", url: `${topo.url}?style=dark` }],
+    });
+
+    await waitFor(() => expect(geoMap().layers).toHaveLength(2));
+    expect(geoMap().layers.map(({ title }) => title)).toEqual([
+      "Raster \u00B7 tile.opentopomap.org",
+      "Raster \u00B7 tile.opentopomap.org (2)",
+    ]);
   });
 
   it("shows a WMTS layer", async () => {
@@ -130,8 +143,26 @@ describe("GeoMapLayers", () => {
     await waitFor(() => expect(geoMap().layers).toHaveLength(1));
     expect(geoMap().layers[0]).toMatchObject({
       kind: "wmts",
-      title: "WMTS · wmts.example",
+      title: "WMTS \u00B7 wmts.example \u00B7 roads",
     });
+  });
+
+  it("gives OpenStreetMap's attribution only to its own hosts", async () => {
+    /** The rendered map. */
+    const { geoMap } = renderLayers({
+      layers: [
+        {
+          type: "raster",
+          url: "https://tile.example/{z}/{x}/{y}.png?ref=openstreetmap.org",
+        },
+      ],
+    });
+
+    await waitFor(() => expect(geoMap().layers).toHaveLength(1));
+    /** The Leaflet layer. */
+    const layer = geoMap().layers[0].layer;
+    if (!(layer instanceof TileLayer)) throw new Error("Not a tile layer");
+    expect(layer.options.attribution).not.toBe(osmAttribution);
   });
 
   it("skips invalid and repeated layers", async () => {
@@ -180,7 +211,9 @@ describe("GeoMapLayers", () => {
     });
 
     await waitFor(() =>
-      expect(geoMap().layers[0]?.title).toBe("Tuiles · tile.opentopomap.org")
+      expect(geoMap().layers[0]?.title).toBe(
+        "Tuiles \u00B7 tile.opentopomap.org"
+      )
     );
   });
 
@@ -206,7 +239,7 @@ describe("GeoMapLayers", () => {
     expect(Vector).toHaveBeenCalledWith(
       expect.objectContaining({
         name: `map-${hashLayerSource(vector)}`,
-        title: "Vector · tiles.example",
+        title: "Vector \u00B7 tiles.example",
         url: vector.url,
       }),
       undefined

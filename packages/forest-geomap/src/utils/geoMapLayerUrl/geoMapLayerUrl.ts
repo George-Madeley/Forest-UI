@@ -18,12 +18,14 @@ export interface GeoMapLayerSource {
    */
   url: string;
   /**
-   * Label shown in the layer control.
+   * Label shown in the layer control. `GeoMapLayers` adds a number to a
+   * title that an earlier layer already has, e.g. "(2)".
    * @default layerSourceTitle(source)
    */
   title?: string;
   /**
-   * Attribution shown while the layer is visible.
+   * Attribution shown while the layer is visible. Leaflet renders it as HTML,
+   * so escape text a user entered before passing it.
    * @default osmAttribution for openstreetmap.org URLs
    */
   attribution?: string;
@@ -48,7 +50,8 @@ export const osmAttribution =
 /**
  * Why a layer URL can't be shown:
  * - `"required"`: the URL is empty.
- * - `"missingTileParams"`: a raster URL lacks `{z}`, `{x}` or `{y}`.
+ * - `"missingTileParams"`: a raster URL lacks `{z}`, `{x}` or `{y}` (or
+ *   `{-y}`, for TMS tiles).
  * - `"missingWmsLayers"`: a WMS URL has no `layers` query parameter.
  * - `"missingWmtsParams"`: a WMTS URL lacks the `layer` or `tilematrixset`
  *   query parameter.
@@ -234,7 +237,7 @@ const requestParams = {
  */
 function decode(value: string): string {
   try {
-    return decodeURIComponent(value);
+    return decodeURIComponent(value.replaceAll("+", " "));
   } catch {
     return value;
   }
@@ -248,8 +251,8 @@ function decode(value: string): string {
  * `key=value` pairs.
  */
 function splitQuery(url: string) {
-  /** The URL before and after the first `?`. */
-  const [base, query = ""] = url.split(/\?(.*)/s, 2);
+  /** The URL before and after the first `?`, without its fragment. */
+  const [base, query = ""] = url.split("#", 1)[0].split(/\?(.*)/s, 2);
   /** Decoded parameters by lower-case key. */
   const params = new Map<string, string>();
   /** Raw pairs, in order. */
@@ -296,7 +299,9 @@ export function checkLayerUrl(
   const { params } = splitQuery(trimmed);
   switch (type) {
     case "raster":
-      return ["{z}", "{x}", "{y}"].every((p) => trimmed.includes(p))
+      return trimmed.includes("{z}") &&
+        trimmed.includes("{x}") &&
+        /\{-?y\}/.test(trimmed)
         ? undefined
         : "missingTileParams";
     case "vector":
@@ -368,8 +373,20 @@ export function parseLayerUrl(
 }
 
 /**
- * Names a layer by its type and host, e.g. "Raster · tile.openstreetmap.org",
- * for the layer control. A leading `{s}.` is left out of the host.
+ * Reads the host of a layer URL, without any user info or leading `{s}.`.
+ * @param url - The layer URL.
+ * @returns The host and port, or `undefined` when the URL has none.
+ */
+export function layerUrlHost(url: string): string | undefined {
+  return /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/?#]*@)?(?:\{s\}\.)?([^/?#]+)/i.exec(
+    url.trim()
+  )?.[1];
+}
+
+/**
+ * Names a layer by its type, host and, for WMS and WMTS, its layer name, joined
+ * by middle dots (U+00B7), e.g. "Raster" and "tile.openstreetmap.org", for the
+ * layer control. A type without a label in `typeLabels` is called "Map".
  * @param source - The layer. Its `title` is ignored.
  * @param typeLabels - Labels for each type, e.g. translated. Defaults to
  * `defaultLayerTypeLabels`.
@@ -381,11 +398,18 @@ export function layerSourceTitle(
 ): string {
   /** The type's label. */
   const type = typeLabels[source.type] ?? "Map";
-  /** The URL's host. */
-  const host = /^[a-z][a-z0-9+.-]*:\/\/(?:\{s\}\.)?([^/?#]+)/i.exec(
-    source.url.trim()
-  )?.[1];
-  return host ? `${type} · ${host}` : type;
+  /** The URL's query parameters. */
+  const { params } = splitQuery(source.url.trim());
+  /** The WMS or WMTS layer name. */
+  const layer =
+    source.type === "wms"
+      ? params.get("layers")
+      : source.type === "wmts"
+        ? params.get("layer")
+        : undefined;
+  return [type, layerUrlHost(source.url), layer]
+    .filter(Boolean)
+    .join(" \u00B7 ");
 }
 
 /**

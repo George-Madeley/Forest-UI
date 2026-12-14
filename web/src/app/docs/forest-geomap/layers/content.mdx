@@ -82,9 +82,11 @@ Protomaps basemap schema. It switches between the light and dark `flavor` with t
 
 `GeoMapLayers` shows layers given as a `type` (`"raster"`, `"vector"`, `"wms"`, or `"wmts"`) and a `url`, such as layers
 users configure, each as a base layer. With no `layers` it shows OpenStreetMap (`osmLayerSource`). A layer's `title`
-defaults to its type and host, e.g. "Raster · tile.openstreetmap.org" (`layerSourceTitle`; pass `typeLabels` to
-translate it), and URLs on openstreetmap.org get `osmAttribution` unless the layer has an `attribution`. It adds a layer
-control when it shows more than one layer, unless `hideLayerControl` is set.
+defaults to its type, host and, for WMS and WMTS, layer name, e.g. "Raster &middot; tile.openstreetmap.org"
+(`layerSourceTitle`; pass `typeLabels` to translate it), and a title an earlier layer already has gets a number, e.g.
+"(2)", so the layer control tells them apart. URLs on openstreetmap.org get `osmAttribution` unless the layer has an
+`attribution`, which Leaflet renders as HTML: escape text that users enter before passing it. It adds a layer control
+when it shows more than one layer, unless `hideLayerControl` is set.
 
 WMS and WMTS URLs carry the layer's parameters in their query: `layers` (and optionally `styles`, `format`,
 `transparent`, and `version`) for WMS, and `layer` and `tilematrixset` (and optionally `style` and `format`) for WMTS,
@@ -99,7 +101,8 @@ Each layer is named `namePrefix` followed by `hashLayerSource` of its type and U
   <UrlsExample />
 </CodePreview>
 
-Layers whose URL is invalid are skipped. To check URLs in a form, `checkLayerUrl(type, url)` returns a problem code,
+Layers whose URL is invalid are skipped without a message, so check URLs that users enter and tell them about a
+problem, as the example below does. To check URLs in a form, `checkLayerUrl(type, url)` returns a problem code,
 such as `"missingTileParams"`, or `undefined` when the layer can be shown. `defaultLayerUrlProblemMessages` has an
 English message for each code; replace it to translate them.
 
