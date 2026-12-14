@@ -69,9 +69,12 @@ describe("useDialogs with DialogsProvider", () => {
     /**
      * Opens a confirmation with a checkbox held in the dialog's state.
      *
+     * @param onClose - Called before the dialog closes.
      * @returns The pending confirmation.
      */
-    const confirmWithCheckbox = () =>
+    const confirmWithCheckbox = (
+      onClose?: (result: { deleteFiles: boolean } | null) => Promise<void>
+    ) =>
       dialogs.confirm(
         ({ state, setState }) => (
           <label>
@@ -85,7 +88,7 @@ describe("useDialogs with DialogsProvider", () => {
             Also delete its files
           </label>
         ),
-        { initialState: { deleteFiles: false }, okText: "Delete" }
+        { initialState: { deleteFiles: false }, okText: "Delete", onClose }
       );
 
     it("re-renders the message as its state changes", async () => {
@@ -110,6 +113,20 @@ describe("useDialogs with DialogsProvider", () => {
       await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
       await expect(result).resolves.toEqual({ deleteFiles: true });
+    });
+
+    it("passes the state to onClose", async () => {
+      renderDialogs();
+      /** Called before the dialog closes. */
+      const onClose = vi.fn(async () => {});
+      /** The pending confirmation. */
+      const result = confirmWithCheckbox(onClose);
+
+      await userEvent.click(await screen.findByRole("checkbox"));
+      await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+      await result;
+
+      expect(onClose).toHaveBeenCalledWith({ deleteFiles: true });
     });
 
     it("resolves to the initial state when confirmed untouched", async () => {

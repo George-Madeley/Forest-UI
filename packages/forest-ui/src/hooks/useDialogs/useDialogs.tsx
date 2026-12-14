@@ -17,6 +17,7 @@ import dialogsContext, {
   ConfirmStateOptions,
   OpenAlertDialog,
   OpenConfirmDialog,
+  OpenConfirmStateDialog,
   OpenDialog,
   OpenEditorDialog,
   OpenProgressDialog,
@@ -33,7 +34,7 @@ import dialogsContext, {
 function createConfirm(
   open: OpenDialog,
   Confirm: ComponentType<ConfirmDialogProps>
-): OpenConfirmDialog {
+): OpenConfirmDialog & OpenConfirmStateDialog {
   function confirm(msg: ReactNode, options?: ConfirmOptions): Promise<boolean>;
   function confirm<S>(
     msg: ConfirmContent<S>,
@@ -49,13 +50,17 @@ function createConfirm(
    */
   function confirm<S>(
     msg: ReactNode | ConfirmContent<S>,
-    options: Partial<ConfirmStateOptions<S>> = {}
+    options: ConfirmOptions | Partial<ConfirmStateOptions<S>> = {}
   ): Promise<boolean | S | null> {
-    /** The open options, the initial state and the dialog's options. */
-    const { onClose, initialState, ...rest } = options;
     if (typeof msg !== "function") {
+      /** The open options and the dialog's options. */
+      const { onClose, ...rest } = options as ConfirmOptions;
       return open(Confirm, { ...rest, msg }, { onClose });
     }
+    /** The open options, the initial state and the dialog's options. */
+    const { onClose, initialState, ...rest } = options as Partial<
+      ConfirmStateOptions<S>
+    >;
     /** The state when the user answers. */
     let latest = initialState as S;
     /** The dialog's answer. */
@@ -74,7 +79,7 @@ function createConfirm(
           </ConfirmDialogState>
         ),
       },
-      { onClose }
+      { onClose: onClose && ((ok) => onClose(ok ? latest : null)) }
     );
     return confirmed.then((ok) => (ok ? latest : null));
   }
@@ -92,7 +97,7 @@ export interface DialogHook {
   /**
    * Method to open a Confirm dialog
    */
-  confirm: OpenConfirmDialog;
+  confirm: OpenConfirmDialog & OpenConfirmStateDialog;
   /**
    * Method to open a Prompt dialog
    */

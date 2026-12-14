@@ -21,6 +21,7 @@ import {
   PromptOptions,
 } from "../../components/PromptDialog";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
+import { ExplicitOmit } from "../../types/utility";
 
 /**
  * Dialog component type. This is the type the custom dialogs must satisfy
@@ -44,38 +45,46 @@ export type OpenAlertDialog = (
  * Options of a stateful `dialogs.confirm`, whose message is a function of
  * state held in the dialog.
  */
-export interface ConfirmStateOptions<S> extends ConfirmOptions {
+export interface ConfirmStateOptions<S> extends ExplicitOmit<
+  ConfirmOptions,
+  "onClose"
+> {
   /**
    * The state the message starts with, and the type the dialog resolves to.
    */
   initialState: S;
+  /**
+   * Runs before the dialog closes, with the state if the user confirms, or
+   * `null` if the user cancels.
+   */
+  onClose?: (result: S | null) => Promise<void>;
 }
 
 /**
- * Opens a confirmation dialog.
+ * Open a confirmation dialog. Returns a promise that resolves to true if
+ * the user confirms, false if the user cancels.
+ *
+ * @param msg The message to show in the dialog.
+ * @param options Additional options for the dialog.
+ * @returns A promise that resolves to true if the user confirms, false if the user cancels.
  */
-export interface OpenConfirmDialog {
-  /**
-   * Opens a confirmation dialog with a fixed message.
-   *
-   * @param msg The message to show in the dialog.
-   * @param options Additional options for the dialog.
-   * @returns A promise that resolves to true if the user confirms, false if the user cancels.
-   */
-  (msg: React.ReactNode, options?: ConfirmOptions): Promise<boolean>;
-  /**
-   * Opens a confirmation dialog whose message renders from state held in the
-   * dialog, e.g. a checkbox for an extra choice.
-   *
-   * @param msg Renders the message from the state and its setter.
-   * @param options Additional options, with the initial state.
-   * @returns A promise that resolves to the state if the user confirms, or `null` if the user cancels.
-   */
-  <S>(
-    msg: ConfirmContent<S>,
-    options: ConfirmStateOptions<S>
-  ): Promise<S | null>;
-}
+export type OpenConfirmDialog = (
+  msg: React.ReactNode,
+  options?: ConfirmOptions
+) => Promise<boolean>;
+
+/**
+ * Open a confirmation dialog whose message renders from state held in the
+ * dialog, e.g. a checkbox for an extra choice.
+ *
+ * @param msg Renders the message from the state and its setter.
+ * @param options Additional options, with the initial state.
+ * @returns A promise that resolves to the state if the user confirms, or `null` if the user cancels.
+ */
+export type OpenConfirmStateDialog = <S>(
+  msg: ConfirmContent<S>,
+  options: ConfirmStateOptions<S>
+) => Promise<S | null>;
 
 /**
  * Open a prompt dialog to request user input. Returns a promise that resolves to the input
