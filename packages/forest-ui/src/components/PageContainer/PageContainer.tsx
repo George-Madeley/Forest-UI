@@ -110,17 +110,17 @@ export interface PageContainerProps<TRoute extends string = string>
    */
   hideTitle?: boolean;
   /**
-   * Shows the current page's navigation icon before the title, at the
+   * Hides the active page's navigation icon, shown before the title at the
    * title's size.
    *
    * @defaultValue false
    */
-  showTitleIcon?: boolean;
+  hideTitleIcon?: boolean;
   /**
    * Shows a back button before the title, in place of the page's icon, that
    * links to the parent page: the breadcrumb before the current page, not the
    * previous page in the browser history. Top-level pages, which have no
-   * parent, show their icon instead when `showTitleIcon` is set.
+   * parent, show their icon instead.
    *
    * @defaultValue false
    */
@@ -327,11 +327,11 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
       ? resolvedBreadcrumbs.at(-2)
       : undefined;
 
-    /** The current page's icon, when shown and not replaced by the back button. */
+    /** The active page's icon, unless hidden or replaced by the back button. */
     const titleIcon =
-      props.showTitleIcon && !parentPage
-        ? resolvedBreadcrumbs.at(-1)?.icon
-        : undefined;
+      props.hideTitleIcon || parentPage
+        ? undefined
+        : activePage?.breadcrumbs.at(-1)?.icon;
 
     /**
      * Breadcrumbs that can be shown, without the last one when it is hidden.
