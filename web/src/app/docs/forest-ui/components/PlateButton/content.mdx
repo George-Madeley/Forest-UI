@@ -27,9 +27,9 @@ set to any icon from the Material UI library.
 ### Colors
 
 The `PlateButton` provides a `color` prop allowing the developer to change the background color. It takes a theme
-palette colour such as `"error"`, or any hex, `rgb()`, `hsl()` or `color()` colour, such as `"#00838f"`. The shades and
-contrast text of a colour outside the palette come from `theme.palette.augmentColor`, so CSS colour names and variables
-can't be used.
+palette colour such as `"error"`, or any hex, `rgb()`, `hsl()` or `color()` colour, such as `"#00838f"`. The shades of a colour
+outside the palette come from `theme.palette.augmentColor`, and its text is white or black, whichever contrasts more
+across the mesh. CSS colour names and variables can't be parsed, so the button falls back to `"primary"` for them.
 
 <ColorExample />
 

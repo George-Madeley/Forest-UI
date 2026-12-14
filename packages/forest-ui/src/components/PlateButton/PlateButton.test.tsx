@@ -83,6 +83,18 @@ describe("PlateButton", () => {
     });
   });
 
+  it("falls back to the primary colour for a colour it can't parse", () => {
+    renderWithProviders(
+      <PlateButton color="red" seed={0.3}>
+        Devices
+      </PlateButton>
+    );
+
+    expect(button()).toHaveStyle({
+      backgroundColor: createTheme().palette.primary.light,
+    });
+  });
+
   it("uses the primary colour by default", () => {
     renderWithProviders(<PlateButton seed={0.3}>Devices</PlateButton>);
 

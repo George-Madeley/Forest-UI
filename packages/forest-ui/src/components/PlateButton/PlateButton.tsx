@@ -3,6 +3,7 @@
 import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import {
+  getContrastRatio,
   PaletteColor,
   styled,
   Theme,
@@ -41,9 +42,10 @@ export interface PlateButtonProps extends Omit<
   /**
    * The colour of the button's mesh background, content, and hover state: a
    * palette colour, or any hex, `rgb()`, `hsl()` or `color()` colour, whose
-   * shades and contrast text come from `theme.palette.augmentColor`. CSS
-   * colour names and variables can't be used, as their shades can't be
-   * computed.
+   * shades come from `theme.palette.augmentColor`, and whose text is white or
+   * black, whichever contrasts more with the mesh. CSS colour names and
+   * variables can't be used, as their shades can't be computed: the button
+   * falls back to `"primary"`.
    * @default "primary"
    */
   color?: PlateButtonPaletteColor | (string & {});
@@ -70,6 +72,11 @@ interface PlateButtonOwnerState extends PlateButtonProps {
   resolvedColor: NonNullable<PlateButtonProps["color"]>;
 }
 
+/** Text colours for computed shades, as in MUI's palette. */
+const white = "#fff";
+/** Dark text colour for computed shades. */
+const black = "rgba(0, 0, 0, 0.87)";
+
 /**
  * Gets the shades of a palette colour, or computes them for any other colour.
  *
@@ -87,7 +94,29 @@ function getPlateColor(
   if (typeof paletteColor?.main === "string") {
     return (theme.vars ?? theme).palette[color as PlateButtonPaletteColor];
   }
-  return theme.palette.augmentColor({ color: { main: color } });
+  /** The computed shades, with the theme's contrast text. */
+  let shades: PaletteColor;
+  try {
+    shades = theme.palette.augmentColor({ color: { main: color } });
+  } catch {
+    return (theme.vars ?? theme).palette.primary;
+  }
+  /**
+   * The text's lowest contrast across the mesh, which runs from `main` to
+   * `dark`.
+   *
+   * @param text - The text colour.
+   * @returns The contrast ratio.
+   */
+  const contrast = (text: string) =>
+    Math.min(
+      getContrastRatio(text, shades.main),
+      getContrastRatio(text, shades.dark)
+    );
+  return {
+    ...shades,
+    contrastText: contrast(white) >= contrast(black) ? white : black,
+  };
 }
 
 /**
