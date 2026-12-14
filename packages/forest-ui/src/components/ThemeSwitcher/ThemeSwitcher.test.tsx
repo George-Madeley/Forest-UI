@@ -71,6 +71,14 @@ describe("ThemeSwitcher", () => {
     expect(ref.current).toBe(button);
   });
 
+  it("shows a given aria-label in the tooltip too", async () => {
+    renderSwitcher({}, { "aria-label": "Theme" });
+
+    await userEvent.hover(screen.getByRole("button", { name: "Theme" }));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Theme");
+  });
+
   it("runs onClick first, which can cancel the switch", async () => {
     /** The mode setter. */
     const setThemeMode = renderSwitcher(

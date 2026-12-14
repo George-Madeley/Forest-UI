@@ -78,6 +78,11 @@ export interface AccountProps
   sx?: SxProps<Theme>;
   /** Ref to the root element. */
   ref?: Ref<HTMLButtonElement>;
+  /**
+   * Runs before the root button's own action, opening the menu or signing in;
+   * call `event.preventDefault()` to skip that action.
+   */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 /** Default text of `Account`. */

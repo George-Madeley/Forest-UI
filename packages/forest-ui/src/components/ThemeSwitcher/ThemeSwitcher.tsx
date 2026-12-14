@@ -29,6 +29,11 @@ export interface ThemeSwitcherProps extends Omit<
    * Ref to the button.
    */
   ref?: Ref<HTMLButtonElement>;
+  /**
+   * Runs before the mode switches; call `event.preventDefault()` to keep the
+   * current mode.
+   */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 /**
@@ -84,10 +89,10 @@ export default function ThemeSwitcher(inProps: ThemeSwitcherProps) {
     setThemeMode(themeMode === "dark" ? "light" : "dark");
   };
 
-  /** Describes what the button switches to. */
-  const label = isSsr
-    ? "Switch mode"
-    : `${themeMode === "dark" ? "Light" : "Dark"} mode`;
+  /** Describes what the button switches to; a consumer's `aria-label` wins. */
+  const label =
+    buttonProps["aria-label"] ??
+    (isSsr ? "Switch mode" : `${themeMode === "dark" ? "Light" : "Dark"} mode`);
 
   return isDualTheme ? (
     <Tooltip enterDelay={1000} title={label}>
