@@ -1,6 +1,6 @@
 "use client";
 
-import Button, { ButtonProps } from "@mui/material/Button";
+import Button, { buttonClasses, ButtonProps } from "@mui/material/Button";
 import {
   Breakpoint,
   styled,
@@ -51,7 +51,8 @@ export type ResponsiveButtonProps = Omit<
   /**
    * Draws the button in the theme's primary text colour instead of `color`,
    * for actions that shouldn't stand out. The outlined variant's border uses
-   * the divider colour. Follows the colour scheme, so it works in dark mode.
+   * the divider colour, and the contained variant fills with the theme's
+   * selected-action colour. Follows the colour scheme, so it works in dark mode.
    *
    * @defaultValue false
    */
@@ -88,14 +89,19 @@ const ResponsiveButtonRoot = styled(Button, {
   }),
   ...(ownerState.neutral && {
     color: (theme.vars ?? theme).palette.text.primary,
-    ...(ownerState.variant === "outlined" && {
-      borderColor: (theme.vars ?? theme).palette.divider,
-    }),
     "&:hover": {
       backgroundColor: (theme.vars ?? theme).palette.action.hover,
-      ...(ownerState.variant === "outlined" && {
-        borderColor: (theme.vars ?? theme).palette.text.primary,
-      }),
+    },
+    // Class selectors also catch a variant set in the theme's defaultProps.
+    [`&.${buttonClasses.outlined}`]: {
+      borderColor: (theme.vars ?? theme).palette.divider,
+      "&:hover": { borderColor: (theme.vars ?? theme).palette.text.primary },
+    },
+    [`&.${buttonClasses.contained}`]: {
+      backgroundColor: (theme.vars ?? theme).palette.action.selected,
+      "&:hover": {
+        backgroundColor: (theme.vars ?? theme).palette.action.focus,
+      },
     },
   }),
 }));
