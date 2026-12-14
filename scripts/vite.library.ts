@@ -1,12 +1,14 @@
-import react from "@vitejs/plugin-react";
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
+
+import react from "@vitejs/plugin-react";
 import { glob } from "glob";
 import preserveDirectives from "rollup-preserve-directives";
 import { defineConfig, type UserConfig } from "vite";
@@ -146,6 +148,13 @@ export default function libraryConfig(root: string): UserConfig {
   return defineConfig({
     root,
     plugins: [
+      {
+        // `emptyOutDir` only empties Rollup's folders, and every file left in
+        // `dist/types` is shipped as a `.d.mts` and `.d.cts`.
+        name: "forest:empty-types",
+        configResolved: () =>
+          rmSync(join(root, "dist/types"), { recursive: true, force: true }),
+      },
       preserveDirectives(),
       react({ jsxRuntime: "automatic" }),
       dts({
