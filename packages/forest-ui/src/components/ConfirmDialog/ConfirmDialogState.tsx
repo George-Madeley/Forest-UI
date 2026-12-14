@@ -69,7 +69,9 @@ export default function ConfirmDialogState<S>({
   /** The content's state. */
   const [state, setState] = useState(initialState);
 
-  useEffect(() => onChange(state), [onChange, state]);
+  useEffect(() => {
+    onChange(state);
+  }, [onChange, state]);
 
   return children({ state, setState });
 }
