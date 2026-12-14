@@ -3,6 +3,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    // The hook tests spawn Node and git and write temp projects; a busy CI
+    // agent has stalled them past the 5 s default.
+    testTimeout: 30_000,
     include: ["{hooks,scripts}/**/*.test.ts"],
     coverage: {
       provider: "v8",
