@@ -10,7 +10,7 @@ out, and returns its result, or the error it last threw.
 ### Usage
 
 ```ts
-import { exponentialBackoff, retryAsync } from "@forest/ui/utils/retryAsync";
+import retryAsync, { exponentialBackoff } from "@forest/ui/utils/retryAsync";
 
 const status = await retryAsync(() => fetchStatus(deviceId), {
   retries: 5,
@@ -20,12 +20,12 @@ const status = await retryAsync(() => fetchStatus(deviceId), {
 });
 ```
 
-| Option        | Type                                   | Default     | Description                                                                     |
-| ------------- | -------------------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| `retries`     | `number`                               | `3`         | The max number of attempts; `fn` is always called once, even when it is below 1 |
-| `delay`       | `number \| (attempt, error) => number` | `0`         | Milliseconds to wait after each failed attempt; `attempt` counts from 1         |
-| `signal`      | `AbortSignal`                          |             | Stops the retries: rejects with its reason before the next attempt, or at once  |
-| `shouldRetry` | `(error) => boolean`                   | Retries all | Whether an error is retried; one that isn't is thrown at once                   |
+| Option        | Type                                   | Default     | Description                                                                                                                                              |
+| ------------- | -------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retries`     | `number`                               | `3`         | The max number of attempts; `fn` is always called once, even when it is below 1                                                                          |
+| `delay`       | `number \| (attempt, error) => number` | `0`         | Milliseconds to wait after each failed attempt; `attempt` counts from 1                                                                                  |
+| `signal`      | `AbortSignal`                          |             | Stops the retries: rejects with its reason before the next attempt, or at once while waiting; an attempt that fails after the abort throws its own error |
+| `shouldRetry` | `(error) => boolean`                   | Retries all | Whether an error is retried; one that isn't is thrown at once                                                                                            |
 
 The older positional form, `retryAsync(fn, retries, delayMs)`, still works.
 

@@ -16,7 +16,8 @@ export interface RetryAsyncOptions {
   delay?: number | ((attempt: number, error: unknown) => number);
   /**
    * Stops the retries when aborted: `retryAsync` rejects with the signal's
-   * reason before the next attempt, or at once while waiting.
+   * reason before the next attempt, or at once while waiting. An attempt that
+   * fails after the abort throws its own error.
    */
   signal?: AbortSignal;
   /**
@@ -131,8 +132,9 @@ export default function retryAsync<T>(
  *
  * @param fn - the asynchronous function to call
  * @param retries - the max number of attempts to use. `fn` is always called
- * at least once, even when this is less than 1.
- * @param delayMs - optional delay (in milliseconds) between each failed attempt
+ * at least once, even when this is less than 1. Defaults to 3.
+ * @param delayMs - optional delay (in milliseconds) between each failed attempt.
+ * Defaults to 0.
  * @returns the result of the asynchronous function or error thrown by the
  * function
  */
