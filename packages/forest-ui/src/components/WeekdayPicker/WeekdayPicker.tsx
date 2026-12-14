@@ -8,8 +8,7 @@ import ToggleButtonGroup, {
   ToggleButtonGroupProps,
 } from "@mui/material/ToggleButtonGroup";
 import Tooltip from "@mui/material/Tooltip";
-import { useControlled } from "@mui/material/utils";
-import { ReactElement, Ref, SyntheticEvent, useMemo } from "react";
+import { ReactElement, Ref, SyntheticEvent, useMemo, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
 import weekdayPickerClasses, {
@@ -59,9 +58,11 @@ export interface WeekdayPickerProps extends Omit<
   | "ref"
 > {
   /**
-   * The selected days, for a controlled component. Any order is accepted.
+   * The selected days, for a controlled component. Any order is accepted. Passing the
+   * prop at all, even as `undefined`, controls the picker; leave it out to let
+   * the picker keep its own value, starting from `defaultValue`.
    */
-  value?: Weekday[];
+  value?: Weekday[] | undefined;
   /**
    * The days selected at first, for an uncontrolled component.
    *
@@ -103,6 +104,8 @@ export interface WeekdayPickerProps extends Omit<
   /**
    * The locale of the day names, a BCP 47 tag such as `"fr-FR"`. Days show
    * the name in `dayFormat` and take the full name as their accessible name.
+   * Pass it in server-rendered apps, or the server's names may not match the
+   * browser's and break hydration.
    *
    * @defaultValue The browser's locale.
    */
@@ -281,6 +284,11 @@ const WeekdayPickerCircle = styled("span", {
     transition: theme.transitions.create(["background-color", "color"], {
       duration: theme.transitions.duration.shortest,
     }),
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+    ".Mui-focusVisible &": {
+      outline: `2px solid ${palette.main}`,
+      outlineOffset: 2,
+    },
     [`.${checkboxClasses.disabled} &`]: {
       borderColor: (theme.vars ?? theme).palette.action.disabled,
       color: (theme.vars ?? theme).palette.action.disabled,
@@ -379,11 +387,18 @@ export default function WeekdayPicker(inProps: WeekdayPickerProps) {
   const labels = { ...defaultWeekdayPickerLabels, ...labelsProp };
 
   /** The selected days. */
-  const [value, setValue] = useControlled<Weekday[]>({
-    controlled: valueProp,
-    default: defaultValue ?? noDays,
-    name: "WeekdayPicker",
-  });
+  /**
+   * Whether `value` controls the picker, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(
+    defaultValue ?? noDays
+  );
+  /** The selected days. */
+  const value = controlled ? (valueProp ?? noDays) : uncontrolledValue;
 
   /** Full day names and the text shown, in the locale. */
   const names = useMemo(
@@ -405,7 +420,7 @@ export default function WeekdayPicker(inProps: WeekdayPickerProps) {
   const handleChange = (event: SyntheticEvent, selected: Weekday[]) => {
     /** The selected days, in order from Monday. */
     const ordered = weekdays.filter((day) => selected.includes(day));
-    setValue(ordered);
+    if (!controlled) setUncontrolledValue(ordered);
     onChange?.(event, ordered);
   };
 

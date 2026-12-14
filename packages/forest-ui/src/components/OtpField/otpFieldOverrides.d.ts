@@ -11,10 +11,17 @@ type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
+    /**
+     * Registers `ForestOtpField` slots for `theme.components` styling.
+     */
     ForestOtpField: OtpFieldClassKey;
   }
 
   interface ComponentsPropsList {
+    /**
+     * Default props applicable to the `OtpField` component via
+     * `theme.components.ForestOtpField.defaultProps`.
+     */
     ForestOtpField: Partial<OtpFieldProps>;
   }
 

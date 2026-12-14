@@ -69,8 +69,12 @@ export interface ChipsFieldProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   "onChange" | "defaultValue" | "children" | "color" | "placeholder"
 > {
-  /** The chips, when controlled. */
-  value?: string[];
+  /**
+   * The chips, when controlled with `onChange`. Passing the
+   * prop at all, even as `undefined`, controls the field; leave it out to let
+   * the field keep its own value, starting from `defaultValue`.
+   */
+  value?: string[] | undefined;
   /**
    * The initial chips, when uncontrolled.
    *
@@ -297,11 +301,18 @@ export default function ChipsField(inProps: ChipsFieldProps) {
   const labels = { ...defaultChipsFieldLabels, ...labelsProp };
 
   /** The chips. */
-  const [value, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue ?? noChips,
-    name: "ChipsField",
-  });
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(
+    defaultValue ?? noChips
+  );
+  /** The chips. */
+  const value = controlled ? (valueProp ?? noChips) : uncontrolledValue;
   /** The text in the input. */
   const [inputValue, setInputValueState] = useControlled({
     controlled: inputValueProp,
@@ -326,7 +337,7 @@ export default function ChipsField(inProps: ChipsFieldProps) {
    * @param next - The new chips.
    */
   const setValue = (event: SyntheticEvent, next: string[]) => {
-    setValueState(next);
+    if (!controlled) setUncontrolledValue(next);
     onChange?.(event, next);
   };
 
@@ -412,6 +423,8 @@ export default function ChipsField(inProps: ChipsFieldProps) {
   ) => {
     if (reason === "input" || reason === "clear") setEntryError(undefined);
     if (reason === "input") {
+      // MUI doesn't report the highlight it drops when the options filter.
+      highlightedRef.current = false;
       /** The text split at the separators; the last part is still typed. */
       const parts = splitEntries(next, separators);
       if (parts.length > 1) {
@@ -447,7 +460,13 @@ export default function ChipsField(inProps: ChipsFieldProps) {
     if (reason === "removeOption" || reason === "clear") {
       setValue(event, next);
     } else if (details) {
-      addEntries(event, [details.option]);
+      /** The entry, when `validate` or `maxChips` refused it. */
+      const rejected = addEntries(event, [details.option]).join(joiner);
+      // MUI has already cleared the input; a refused entry goes back in it.
+      if (rejected) {
+        setInputValueState(rejected);
+        onInputChange?.(event, rejected, "reset");
+      }
     }
   };
 
@@ -523,11 +542,6 @@ export default function ChipsField(inProps: ChipsFieldProps) {
 
   /** The consumer's `TextField` props. */
   const textFieldProps = slotProps?.textField;
-  /** The consumer's `htmlInput` slot props, when given as an object. */
-  const htmlInputProps =
-    typeof textFieldProps?.slotProps?.htmlInput === "object"
-      ? textFieldProps.slotProps.htmlInput
-      : undefined;
 
   return (
     <ChipsFieldRoot<string, true, false, true>
@@ -567,7 +581,33 @@ export default function ChipsField(inProps: ChipsFieldProps) {
           slotProps={{
             ...textFieldProps?.slotProps,
             ...params.slotProps,
-            htmlInput: { ...htmlInputProps, ...params.slotProps.htmlInput },
+            /**
+             * Adds the alert role while an entry is refused, then the
+             * consumer's helper text props.
+             *
+             * @param helperOwnerState - The `TextField`'s owner state.
+             * @returns The helper text's props.
+             */
+            formHelperText: (helperOwnerState) => ({
+              ...(entryError ? { role: "alert" } : {}),
+              ...(typeof textFieldProps?.slotProps?.formHelperText ===
+              "function"
+                ? textFieldProps.slotProps.formHelperText(helperOwnerState)
+                : textFieldProps?.slotProps?.formHelperText),
+            }),
+            /**
+             * Applies the consumer's props of the input element, then the
+             * Autocomplete's.
+             *
+             * @param htmlInputOwnerState - The `TextField`'s owner state.
+             * @returns The input element's props.
+             */
+            htmlInput: (htmlInputOwnerState) => ({
+              ...(typeof textFieldProps?.slotProps?.htmlInput === "function"
+                ? textFieldProps.slotProps.htmlInput(htmlInputOwnerState)
+                : textFieldProps?.slotProps?.htmlInput),
+              ...params.slotProps.htmlInput,
+            }),
           }}
         />
       )}

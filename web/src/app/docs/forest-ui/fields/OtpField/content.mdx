@@ -24,7 +24,7 @@ clearing a box moves the later characters back.
 
 Like other inputs, the field is controlled with `value` and `onChange`, which is called with the event and the new
 code, or keeps its own value, starting from `defaultValue`. `onComplete` is called with the code when a change fills
-every box, for example to submit it.
+every box, for example to submit it. Passing `value` at all, even as `undefined` while a form has no value yet, controls the field, so leave the prop out for an uncontrolled one.
 
 <UsageExample />
 

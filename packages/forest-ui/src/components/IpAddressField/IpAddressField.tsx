@@ -2,7 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { useControlled, useForkRef } from "@mui/material/utils";
+import { useForkRef } from "@mui/material/utils";
 import {
   ChangeEvent,
   FocusEvent,
@@ -62,10 +62,11 @@ export interface IpAddressFieldProps extends Omit<
    */
   classes?: Partial<IpAddressFieldClasses>;
   /**
-   * The value, when controlled with `onChange`. Leave it out to let the field
-   * keep its own value, starting from `defaultValue`.
+   * The value, when controlled with `onChange`. Passing the
+   * prop at all, even as `undefined`, controls the field; leave it out to let
+   * the field keep its own value, starting from `defaultValue`.
    */
-  value?: string;
+  value?: string | undefined;
   /**
    * The starting value while uncontrolled.
    *
@@ -116,7 +117,25 @@ export interface IpAddressFieldProps extends Omit<
 const IpAddressFieldRoot = styled(TextField, {
   name: ipAddressFieldName,
   slot: "root",
-})({});
+  /**
+   * Keeps `ownerState` off the `TextField`.
+   *
+   * @param prop - Prop name being forwarded.
+   * @returns Whether to forward it.
+   */
+  shouldForwardProp: (prop) => prop !== "ownerState",
+  /**
+   * Applies the `root` style overrides, and `invalid` while the error shows.
+   *
+   * @param props - The root's props.
+   * @param styles - The theme's style overrides.
+   * @returns The overrides to apply.
+   */
+  overridesResolver: (props, styles) => [
+    styles.root,
+    props.ownerState.invalid && styles.invalid,
+  ],
+})<{ ownerState: { invalid: boolean } }>({});
 
 /**
  * Removes the characters that can't be part of an address or, with
@@ -134,6 +153,32 @@ function filterText(text: string, allowCidr: boolean, ipv6: boolean): string {
   /** The text between slashes. */
   const [address, ...prefix] = kept.split("/");
   return prefix.length ? `${address}/${prefix.join("")}` : address;
+}
+
+/**
+ * Cuts inserted text down to its first run of address characters, so a paste
+ * such as `fe80::1%eth0` or `[2001:db8::1]:8080` keeps the address rather
+ * than joining it to the characters after the junk.
+ *
+ * @param text - The text with the insert.
+ * @param allowCidr - Whether a `/` is allowed.
+ * @param ipv6 - Whether hex digits and `:` are allowed too.
+ * @returns The first run of allowed characters.
+ */
+function firstAddressRun(
+  text: string,
+  allowCidr: boolean,
+  ipv6: boolean
+): string {
+  /** A run of allowed characters. */
+  const run = ipv6
+    ? allowCidr
+      ? /[\da-f.:/]+/i
+      : /[\da-f.:]+/i
+    : allowCidr
+      ? /[\d./]+/
+      : /[\d.]+/;
+  return filterText(run.exec(text)?.[0] ?? "", allowCidr, ipv6);
 }
 
 /**
@@ -212,12 +257,16 @@ export default function IpAddressField(inProps: IpAddressFieldProps) {
   /** Text of the component. */
   const labels = { ...defaultIpAddressFieldLabels, ...labelsProp };
 
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   /** The text: `value` when controlled, else the field's own. */
-  const [value, setValue] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: "IpAddressField",
-  });
+  const value = controlled ? (valueProp ?? "") : uncontrolledValue;
   /** Whether the field has lost focus since it mounted. */
   const [blurred, setBlurred] = useState(false);
   /** The `<input>`, to place the caret after a reformat. */
@@ -267,10 +316,16 @@ export default function IpAddressField(inProps: IpAddressFieldProps) {
     const raw = input.value;
     /** The caret in the typed text. */
     const rawCaret = input.selectionStart ?? raw.length;
+    /** Whether several characters were inserted at once, as by a paste. */
+    const inserted = raw.length > value.length + 1;
     /** The text without the characters an address can't hold. */
-    let next = filterText(raw, allowCidr, ipv6);
+    let next = inserted
+      ? firstAddressRun(raw, allowCidr, ipv6)
+      : filterText(raw, allowCidr, ipv6);
     /** The caret in the filtered text. */
-    let caret = filterText(raw.slice(0, rawCaret), allowCidr, ipv6).length;
+    let caret = inserted
+      ? next.length
+      : filterText(raw.slice(0, rawCaret), allowCidr, ipv6).length;
     if (!disableAutoFormat) {
       if (ipv6) {
         next = next.toLowerCase();
@@ -283,7 +338,7 @@ export default function IpAddressField(inProps: IpAddressFieldProps) {
     input.setSelectionRange(caret, caret);
     if (next === value) return;
     pendingCaret.current = caret;
-    setValue(next);
+    if (!controlled) setUncontrolledValue(next);
     onChange?.(event, next);
   };
 
@@ -308,10 +363,6 @@ export default function IpAddressField(inProps: IpAddressFieldProps) {
       ? labels.invalidCidr
       : labels.invalid;
 
-  /** The consumer's `htmlInput` slot props, when given as an object. */
-  const htmlInputProps =
-    typeof slotProps?.htmlInput === "object" ? slotProps.htmlInput : undefined;
-
   return (
     <IpAddressFieldRoot
       {...textFieldProps}
@@ -323,15 +374,39 @@ export default function IpAddressField(inProps: IpAddressFieldProps) {
       inputRef={handleInputRef}
       onBlur={handleBlur}
       onChange={handleChange}
+      ownerState={{ invalid: showInvalid }}
       slotProps={{
         ...slotProps,
-        htmlInput: {
-          inputMode: ipv6 ? "text" : "decimal",
+        /**
+         * Announces the field's own message, which appears after focus leaves,
+         * then applies the consumer's helper text props.
+         *
+         * @param helperOwnerState - The `TextField`'s owner state.
+         * @returns The helper text's props.
+         */
+        formHelperText: (helperOwnerState) => ({
+          ...(helperText === undefined && showInvalid ? { role: "alert" } : {}),
+          ...(typeof slotProps?.formHelperText === "function"
+            ? slotProps.formHelperText(helperOwnerState)
+            : slotProps?.formHelperText),
+        }),
+        /**
+         * Sets the keyboard and turns off autocomplete, then applies the
+         * consumer's props of the input element.
+         *
+         * @param htmlInputOwnerState - The `TextField`'s owner state.
+         * @returns The input element's props.
+         */
+        htmlInput: (htmlInputOwnerState) => ({
+          // Phone number pads have no `/`.
+          inputMode: ipv6 || allowCidr ? "text" : "decimal",
           autoComplete: "off",
           autoCapitalize: "off",
           spellCheck: false,
-          ...htmlInputProps,
-        },
+          ...(typeof slotProps?.htmlInput === "function"
+            ? slotProps.htmlInput(htmlInputOwnerState)
+            : slotProps?.htmlInput),
+        }),
       }}
       value={value}
     />

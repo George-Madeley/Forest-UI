@@ -147,6 +147,30 @@ describe("WeekdayPicker", () => {
     );
   });
 
+  it("stays controlled when value is undefined", async () => {
+    /** Spy for the change handler. */
+    const onChange = vi.fn();
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(
+      <WeekdayPicker locale="en-GB" onChange={onChange} value={undefined} />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Monday" }));
+
+    expect(onChange).toHaveBeenCalledWith(expect.anything(), ["monday"]);
+    expect(screen.getByRole("button", { name: "Monday" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    );
+
+    rerender(<WeekdayPicker locale="en-GB" value={["monday"]} />);
+
+    expect(screen.getByRole("button", { name: "Monday" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+  });
+
   it("toggles days with the keyboard", async () => {
     /** Spy for the change handler. */
     const onChange = vi.fn();

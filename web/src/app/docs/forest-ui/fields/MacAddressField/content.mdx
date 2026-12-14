@@ -20,10 +20,10 @@ user types. It takes every `TextField` prop except `multiline`; other props and 
 ### Usage
 
 Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value. `onChange` is called
-with the input's change event and the formatted text, as MUI's inputs are.
+with the input's change event and the formatted text, as MUI's inputs are. Passing `value` at all, even as `undefined` while a form has no value yet, controls the field, so leave the prop out for an uncontrolled one.
 
 As the user types, only hex digits are kept, in upper case, in pairs joined by a separator, up to 12 digits. Pasted text
-in any common notation, such as `aa-bb-cc-dd-ee-ff`, `aabb.ccdd.eeff` or `AABBCCDDEEFF`, is formatted the same way. The
+in any common notation, such as `aa-bb-cc-dd-ee-ff`, `aabb.ccdd.eeff` or `AABBCCDDEEFF`, is formatted the same way, and a leading `0x` is dropped. A paste with more than 12 digits, such as an EUI-64, is ignored rather than cut short. The
 caret stays after the same digit when editing in the middle, and Backspace or Delete next to a separator deletes the
 digit beyond it, so the separator never gets in the way. Typing into a complete address does nothing. Browser
 autocomplete and spellcheck are off, and touch keyboards start in capitals.

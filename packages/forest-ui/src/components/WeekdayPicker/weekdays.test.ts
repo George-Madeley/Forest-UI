@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { maskToWeekdays, weekdays, weekdaysToMask } from "./weekdays";
+import { maskToWeekdays, Weekday, weekdays, weekdaysToMask } from "./weekdays";
 
 describe("weekdaysToMask", () => {
   it("gives each day its bit, from Monday as 1 to Sunday as 64", () => {
@@ -11,6 +11,13 @@ describe("weekdaysToMask", () => {
 
   it("combines days in any order and counts repeats once", () => {
     expect(weekdaysToMask(["friday", "monday", "monday"])).toBe(17);
+  });
+
+  it("skips a day it doesn't know", () => {
+    /** Days from untyped input, with one misspelt. */
+    const days: Weekday[] = JSON.parse('["monday", "fryday"]');
+
+    expect(weekdaysToMask(days)).toBe(1);
   });
 
   it("gives 0 for no days and 127 for every day", () => {

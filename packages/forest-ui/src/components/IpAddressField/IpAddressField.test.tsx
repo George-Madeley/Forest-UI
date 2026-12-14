@@ -104,6 +104,19 @@ describe("IpAddressField", () => {
     expect(onChange).toHaveBeenLastCalledWith("192.168.0.1", "192.168.0.1");
   });
 
+  it.each([
+    ["192.168.0.1/24", {}, "192.168.0.1"],
+    ["fe80::1%eth0", { ipv6: true }, "fe80::1"],
+    ["[2001:db8::1]:8080", { ipv6: true }, "2001:db8::1"],
+  ])("keeps only the address of pasted %s", async (text, props, expected) => {
+    renderControlled("", props);
+
+    await userEvent.click(input());
+    await userEvent.paste(text);
+
+    expect(input()).toHaveValue(expected);
+  });
+
   it("accepts one slash with allowCidr", async () => {
     renderControlled("", { allowCidr: true });
 
@@ -254,6 +267,12 @@ describe("IpAddressField", () => {
 
     expect(input()).toHaveValue("2001:db8::/18");
     expect(input()).toHaveAttribute("aria-invalid", "false");
+  });
+
+  it("uses a text keyboard with allowCidr, for the slash", () => {
+    renderControlled("", { allowCidr: true });
+
+    expect(input()).toHaveAttribute("inputmode", "text");
   });
 
   it("uses a text keyboard with ipv6", () => {
@@ -446,6 +465,86 @@ describe("IpAddressField", () => {
     await userEvent.type(input(), "10.0.0.0/8");
 
     expect(input()).toHaveValue("10.0.0.0/8");
+  });
+});
+
+describe("IpAddressField controlled mode and slots", () => {
+  it("stays controlled when value is undefined", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(
+      <IpAddressField label="Address" onChange={onChange} value={undefined} />
+    );
+
+    await userEvent.type(input(), "1");
+
+    expect(onChange).toHaveBeenCalled();
+    expect(input()).toHaveValue("");
+
+    rerender(<IpAddressField label="Address" onChange={onChange} value="" />);
+
+    expect(input()).toHaveValue("");
+  });
+
+  it("announces its own error as an alert", async () => {
+    renderControlled("");
+
+    await userEvent.type(input(), "300.1");
+    await userEvent.tab();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a valid IPv4 address"
+    );
+  });
+
+  it("doesn't announce the consumer's helperText as an alert", async () => {
+    renderControlled("", { helperText: "Hint" });
+
+    await userEvent.type(input(), "300.1");
+    await userEvent.tab();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("calls the consumer's slot props given as functions", () => {
+    renderControlled("", {
+      slotProps: {
+        /**
+         * Tags the helper text.
+         *
+         * @returns The helper text's props.
+         */
+        formHelperText: () => ({ "data-testid": "helper" }),
+        /**
+         * Tags the input.
+         *
+         * @returns The input's props.
+         */
+        htmlInput: () => ({ "data-testid": "field-input" }),
+      },
+      helperText: "Hint",
+    });
+
+    expect(screen.getByTestId("field-input")).toBe(input());
+    expect(screen.getByTestId("helper")).toHaveTextContent("Hint");
+  });
+
+  it("applies the theme's invalid style overrides while the error shows", async () => {
+    /** Theme that styles the invalid state. */
+    const theme = createTheme({
+      components: {
+        [ipAddressFieldName]: { styleOverrides: { invalid: { opacity: 0.5 } } },
+      },
+    });
+    renderWithProviders(<IpAddressField label="Address" />, { theme });
+    expect(root()).not.toHaveStyle({ opacity: "0.5" });
+
+    await userEvent.type(input(), "300.1");
+    await userEvent.tab();
+
+    expect(root()).toHaveStyle({ opacity: "0.5" });
+    expect(root()).toHaveClass(ipAddressFieldClasses.invalid);
   });
 });
 

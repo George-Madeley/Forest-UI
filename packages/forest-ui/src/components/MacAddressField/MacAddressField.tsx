@@ -2,7 +2,7 @@
 
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { useControlled, useForkRef } from "@mui/material/utils";
+import { useForkRef } from "@mui/material/utils";
 import {
   ChangeEvent,
   FocusEvent,
@@ -57,10 +57,11 @@ export interface MacAddressFieldProps extends Omit<
    */
   classes?: Partial<MacAddressFieldClasses>;
   /**
-   * The value, when controlled with `onChange`. Leave it out to let the field
-   * keep its own value, starting from `defaultValue`.
+   * The value, when controlled with `onChange`. Passing the
+   * prop at all, even as `undefined`, controls the field; leave it out to let
+   * the field keep its own value, starting from `defaultValue`.
    */
-  value?: string;
+  value?: string | undefined;
   /**
    * The starting value while uncontrolled.
    *
@@ -94,7 +95,25 @@ export interface MacAddressFieldProps extends Omit<
 const MacAddressFieldRoot = styled(TextField, {
   name: macAddressFieldName,
   slot: "root",
-})({});
+  /**
+   * Keeps `ownerState` off the `TextField`.
+   *
+   * @param prop - Prop name being forwarded.
+   * @returns Whether to forward it.
+   */
+  shouldForwardProp: (prop) => prop !== "ownerState",
+  /**
+   * Applies the `root` style overrides, and `invalid` while the error shows.
+   *
+   * @param props - The root's props.
+   * @param styles - The theme's style overrides.
+   * @returns The overrides to apply.
+   */
+  overridesResolver: (props, styles) => [
+    styles.root,
+    props.ownerState.invalid && styles.invalid,
+  ],
+})<{ ownerState: { invalid: boolean } }>({});
 
 /**
  * Counts the hex digits in a text.
@@ -172,12 +191,16 @@ export default function MacAddressField(inProps: MacAddressFieldProps) {
   /** Text of the component. */
   const labels = { ...defaultMacAddressFieldLabels, ...labelsProp };
 
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   /** The text: `value` when controlled, else the field's own. */
-  const [value, setValue] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: "MacAddressField",
-  });
+  const value = controlled ? (valueProp ?? "") : uncontrolledValue;
   /** Whether the field has lost focus since it mounted. */
   const [blurred, setBlurred] = useState(false);
   /** The `<input>`, to place the caret after a reformat. */
@@ -239,10 +262,24 @@ export default function MacAddressField(inProps: MacAddressFieldProps) {
       }
     }
 
-    /** Whether digits were added to a complete address, which is kept. */
+    /** Whether several characters were inserted at once, as by a paste. */
+    const inserted = text.length > value.length + 1;
+    if (inserted) {
+      /** The inserted text up to a leading `0x`, which isn't part of it. */
+      const hexPrefix = /^(\s*)0x/i.exec(text.slice(0, rawCaret));
+      if (hexPrefix) {
+        text = hexPrefix[1] + text.slice(hexPrefix[0].length);
+        rawCaret -= 2;
+      }
+    }
+    /**
+     * Whether there are too many digits for an address, which keeps the old
+     * value: digits added to a complete address, or a longer paste such as an
+     * EUI-64, which truncating would turn into a different address.
+     */
     const overflow =
       countHexDigits(text) > macAddressDigits &&
-      countHexDigits(value) >= macAddressDigits;
+      (inserted || countHexDigits(value) >= macAddressDigits);
     /** The formatted text. */
     const next = overflow ? value : formatMacAddress(text, separator);
     /** The hex digits before the caret. */
@@ -259,7 +296,7 @@ export default function MacAddressField(inProps: MacAddressFieldProps) {
     input.setSelectionRange(caret, caret);
     if (next === value) return;
     pendingCaret.current = caret;
-    setValue(next);
+    if (!controlled) setUncontrolledValue(next);
     onChange?.(event, next);
   };
 
@@ -275,10 +312,6 @@ export default function MacAddressField(inProps: MacAddressFieldProps) {
     onBlur?.(event);
   };
 
-  /** The consumer's `htmlInput` slot props, when given as an object. */
-  const htmlInputProps =
-    typeof slotProps?.htmlInput === "object" ? slotProps.htmlInput : undefined;
-
   return (
     <MacAddressFieldRoot
       {...textFieldProps}
@@ -290,15 +323,38 @@ export default function MacAddressField(inProps: MacAddressFieldProps) {
       inputRef={handleInputRef}
       onBlur={handleBlur}
       onChange={handleChange}
+      ownerState={{ invalid: showInvalid }}
       slotProps={{
         ...slotProps,
-        htmlInput: {
+        /**
+         * Announces the field's own message, which appears after focus leaves,
+         * then applies the consumer's helper text props.
+         *
+         * @param helperOwnerState - The `TextField`'s owner state.
+         * @returns The helper text's props.
+         */
+        formHelperText: (helperOwnerState) => ({
+          ...(helperText === undefined && showInvalid ? { role: "alert" } : {}),
+          ...(typeof slotProps?.formHelperText === "function"
+            ? slotProps.formHelperText(helperOwnerState)
+            : slotProps?.formHelperText),
+        }),
+        /**
+         * Sets the keyboard and turns off autocomplete, then applies the
+         * consumer's props of the input element.
+         *
+         * @param htmlInputOwnerState - The `TextField`'s owner state.
+         * @returns The input element's props.
+         */
+        htmlInput: (htmlInputOwnerState) => ({
           inputMode: "text",
           autoComplete: "off",
           spellCheck: false,
           autoCapitalize: "characters",
-          ...htmlInputProps,
-        },
+          ...(typeof slotProps?.htmlInput === "function"
+            ? slotProps.htmlInput(htmlInputOwnerState)
+            : slotProps?.htmlInput),
+        }),
       }}
       value={value}
     />

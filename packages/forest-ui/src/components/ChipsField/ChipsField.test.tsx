@@ -289,6 +289,40 @@ describe("ChipsField", () => {
     expect(input()).toHaveValue("");
   });
 
+  it("keeps a refused suggestion in the input with its message", async () => {
+    renderField({ options: ["Red", "Blue"], validate: notAllowed });
+
+    await userEvent.type(input(), "re");
+    await userEvent.click(screen.getByRole("option", { name: "Red" }));
+
+    expect(chips()).toEqual([]);
+    expect(input()).toHaveValue("Red");
+    expect(screen.getByRole("alert")).toHaveTextContent("Not allowed");
+  });
+
+  it("adds the typed text on Enter after a hovered suggestion is filtered out", async () => {
+    renderField({ options: ["Blue"], validate: digitsOnly });
+
+    await userEvent.type(input(), "b");
+    await userEvent.hover(screen.getByRole("option", { name: "Blue" }));
+    await userEvent.type(input(), "x{Enter}");
+
+    expect(chips()).toEqual([]);
+    expect(input()).toHaveValue("bx");
+    expect(input()).toHaveAccessibleDescription("Digits only");
+  });
+
+  it("stays controlled when value is undefined", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    renderField({ onChange, value: undefined });
+
+    await userEvent.type(input(), "y{Enter}");
+
+    expect(onChange).toHaveBeenLastCalledWith(expect.anything(), ["y"]);
+    expect(chips()).toEqual([]);
+  });
+
   it("chooses a highlighted suggestion with Enter", async () => {
     renderField({ options: ["Red", "Blue"] });
 

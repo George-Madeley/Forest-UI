@@ -30,10 +30,10 @@ A plain `TextField` takes any text. `IpAddressField` adds:
 ### Usage
 
 Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own value. `onChange` is called
-with the input's change event and the new text, as MUI's inputs are.
+with the input's change event and the new text, as MUI's inputs are. Passing `value` at all, even as `undefined` while a form has no value yet, controls the field, so leave the prop out for an uncontrolled one.
 
-Typing is limited to digits and dots, and characters that can't be part of an address are removed from pasted text. The
-input asks for a numeric keyboard on touch devices (`inputMode="decimal"`), and browser autocomplete, spellcheck and
+Typing is limited to digits and dots, and pasted text keeps only its first run of address characters, so `fe80::1%eth0` gives `fe80::1`. The
+input asks for a numeric keyboard on touch devices (`inputMode="decimal"`, or `"text"` with `allowCidr` or `ipv6`, for the `/` and hex digits), and browser autocomplete, spellcheck and
 capitalisation are off.
 
 <UsageExample />

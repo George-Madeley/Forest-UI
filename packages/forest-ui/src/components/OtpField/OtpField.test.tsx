@@ -79,10 +79,41 @@ describe("OtpField", () => {
     expect(boxes()[1]).toHaveAccessibleName("Digit 2/4");
   });
 
-  it("describes each box with the helper text", () => {
+  it("describes the group, not each box, with the helper text", () => {
     renderWithProviders(<OtpField helperText="Sent by text message" />);
 
-    expect(boxes()[2]).toHaveAccessibleDescription("Sent by text message");
+    expect(screen.getByRole("group")).toHaveAccessibleDescription(
+      "Sent by text message"
+    );
+    expect(boxes()[2]).not.toHaveAccessibleDescription();
+  });
+
+  it("announces the helper text as an alert only with `error`", () => {
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(<OtpField helperText="Hint" />);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    rerender(<OtpField error helperText="The code is wrong" />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("The code is wrong");
+  });
+
+  it("stays controlled when `value` is undefined", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(
+      <OtpField onChange={onChange} value={undefined} />
+    );
+
+    await userEvent.type(boxes()[0], "1");
+
+    expect(onChange).toHaveBeenLastCalledWith(expect.anything(), "1");
+    expect(boxValues()).toEqual(["", "", "", "", "", ""]);
+
+    rerender(<OtpField onChange={onChange} value="12" />);
+
+    expect(boxValues()).toEqual(["1", "2", "", "", "", ""]);
   });
 
   it("asks for a one-time code and a numeric keyboard", () => {

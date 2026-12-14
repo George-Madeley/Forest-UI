@@ -11,10 +11,17 @@ type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
+    /**
+     * Registers `ForestWeekdayPicker` slots for `theme.components` styling.
+     */
     ForestWeekdayPicker: WeekdayPickerClassKey;
   }
 
   interface ComponentsPropsList {
+    /**
+     * Default props applicable to the `WeekdayPicker` component via
+     * `theme.components.ForestWeekdayPicker.defaultProps`.
+     */
     ForestWeekdayPicker: Partial<WeekdayPickerProps>;
   }
 

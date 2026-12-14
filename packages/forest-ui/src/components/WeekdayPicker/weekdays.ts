@@ -29,7 +29,11 @@ export type Weekday = (typeof weekdays)[number];
  * ```
  */
 export function weekdaysToMask(days: readonly Weekday[]): number {
-  return days.reduce((mask, day) => mask | (1 << weekdays.indexOf(day)), 0);
+  return days.reduce((mask, day) => {
+    /** The day's bit, or -1 for a value that isn't a day. */
+    const index = weekdays.indexOf(day);
+    return index === -1 ? mask : mask | (1 << index);
+  }, 0);
 }
 
 /**

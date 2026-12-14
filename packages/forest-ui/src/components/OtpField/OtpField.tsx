@@ -13,7 +13,6 @@ import {
   useThemeProps,
 } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { useControlled } from "@mui/material/utils";
 import {
   ChangeEvent,
   ClipboardEvent,
@@ -25,6 +24,7 @@ import {
   SyntheticEvent,
   useId,
   useRef,
+  useState,
 } from "react";
 
 import { mergeClasses } from "../../utils/classes";
@@ -91,9 +91,11 @@ export interface OtpFieldProps extends Omit<
   length?: number;
   /**
    * The code, when controlled with `onChange`. Characters past `length` are
-   * ignored.
+   * ignored. Passing the
+   * prop at all, even as `undefined`, controls the field; leave it out to let
+   * the field keep its own value, starting from `defaultValue`.
    */
-  value?: string;
+  value?: string | undefined;
   /**
    * The starting code while uncontrolled.
    *
@@ -132,11 +134,23 @@ export interface OtpFieldProps extends Omit<
    * @defaultValue "text"
    */
   type?: "text" | "password";
-  /** Focuses the first box on mount. */
+  /**
+   * Focuses the first box on mount.
+   *
+   * @defaultValue false
+   */
   autoFocus?: boolean;
-  /** Disables every box. */
+  /**
+   * Disables every box.
+   *
+   * @defaultValue false
+   */
   disabled?: boolean;
-  /** Shows the label, boxes and helper text in the error state. */
+  /**
+   * Shows the label, boxes and helper text in the error state.
+   *
+   * @defaultValue false
+   */
   error?: boolean;
   /** Text below the boxes, which describes each of them. */
   helperText?: ReactNode;
@@ -258,12 +272,16 @@ export default function OtpField(inProps: OtpFieldProps) {
   /** The active theme, for its text direction. */
   const theme = useTheme();
   /** The code, from `value` or the internal state. */
-  const [storedValue, setStoredValue] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: "OtpField",
-    state: "value",
-  });
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  /** The code, from `value` or the internal state. */
+  const storedValue = controlled ? (valueProp ?? "") : uncontrolledValue;
   /** The code's characters, one per filled box. */
   const chars = Array.from(storedValue).slice(0, length);
   /** The input element of each box. */
@@ -306,7 +324,7 @@ export default function OtpField(inProps: OtpFieldProps) {
     /** The new code. */
     const nextValue = next.join("");
     if (nextValue === chars.join("")) return;
-    setStoredValue(nextValue);
+    if (!controlled) setUncontrolledValue(nextValue);
     onChange?.(event, nextValue);
     if (next.length === length) onComplete?.(nextValue);
   };
@@ -461,6 +479,8 @@ export default function OtpField(inProps: OtpFieldProps) {
 
   return (
     <OtpFieldRoot
+      // On the group, so the helper is read once rather than for every box.
+      aria-describedby={helperText ? helperTextId : undefined}
       aria-label={label ? undefined : labels.group}
       aria-labelledby={label ? labelId : undefined}
       role="group"
@@ -471,12 +491,7 @@ export default function OtpField(inProps: OtpFieldProps) {
       sx={sx}
     >
       {label ? (
-        <FormLabel
-          disabled={disabled}
-          error={error}
-          htmlFor={`${id}-0`}
-          id={labelId}
-        >
+        <FormLabel disabled={disabled} error={error} id={labelId}>
           {label}
         </FormLabel>
       ) : null}
@@ -508,7 +523,6 @@ export default function OtpField(inProps: OtpFieldProps) {
              * @returns The input element's props.
              */
             htmlInput: (htmlInputOwnerState) => ({
-              "aria-describedby": helperText ? helperTextId : undefined,
               "aria-label": labels.character(index, length),
               autoComplete: index === 0 ? "one-time-code" : "off",
               inputMode: validateChar ? "text" : "numeric",
@@ -522,7 +536,12 @@ export default function OtpField(inProps: OtpFieldProps) {
         />
       ))}
       {helperText ? (
-        <FormHelperText disabled={disabled} error={error} id={helperTextId}>
+        <FormHelperText
+          disabled={disabled}
+          error={error}
+          id={helperTextId}
+          role={error ? "alert" : undefined}
+        >
           {helperText}
         </FormHelperText>
       ) : null}

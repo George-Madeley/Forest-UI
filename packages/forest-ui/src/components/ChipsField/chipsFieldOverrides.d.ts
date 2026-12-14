@@ -11,10 +11,17 @@ type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
+    /**
+     * Registers `ForestChipsField` slots for `theme.components` styling.
+     */
     ForestChipsField: ChipsFieldClassKey;
   }
 
   interface ComponentsPropsList {
+    /**
+     * Default props applicable to the `ChipsField` component via
+     * `theme.components.ForestChipsField.defaultProps`.
+     */
     ForestChipsField: Partial<ChipsFieldProps>;
   }
 

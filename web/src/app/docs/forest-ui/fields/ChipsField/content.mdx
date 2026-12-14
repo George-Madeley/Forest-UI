@@ -30,7 +30,7 @@ chips with the mouse.
 
 Pass `value` and `onChange` to control the field, or `defaultValue` to let it keep its own chips. `inputValue` and
 `onInputChange` do the same for the text in the input; after entries become chips, `onInputChange` reports the cleared
-text with the reason `"reset"`.
+text with the reason `"reset"`. Passing `value` at all, even as `undefined` while a form has no value yet, controls the field, so leave the prop out for an uncontrolled one.
 
 <UsageExample />
 

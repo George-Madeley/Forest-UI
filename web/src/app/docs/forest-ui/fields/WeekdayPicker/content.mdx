@@ -23,7 +23,7 @@ its tooltip.
 ### Usage
 
 Use it controlled, with `value` and `onChange`, or uncontrolled, with `defaultValue`. Days are the strings
-`"monday"` to `"sunday"` (the `Weekday` type), and `onChange` always gives them in week order from Monday.
+`"monday"` to `"sunday"` (the `Weekday` type), and `onChange` always gives them in week order from Monday. Passing `value` at all, even as `undefined` while a form has no value yet, controls the picker, so leave the prop out for an uncontrolled one.
 
 <UsageExample />
 

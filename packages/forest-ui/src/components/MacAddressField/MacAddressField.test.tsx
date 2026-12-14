@@ -122,23 +122,36 @@ describe("MacAddressField", () => {
     expect(input().selectionStart).toBe(3);
   });
 
-  it.each(["aa-bb-cc-dd-ee-ff", "aabb.ccdd.eeff", "AABBCCDDEEFF"])(
-    "normalises pasted %s",
-    async (text) => {
-      /** The rendered field. */
-      const { onChange } = renderControlled("");
+  it("ignores a pasted EUI-64, which has too many digits", async () => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("");
 
-      await userEvent.click(input());
-      await userEvent.paste(text);
+    await userEvent.click(input());
+    await userEvent.paste("00:11:22:33:44:55:66:77");
 
-      expect(input()).toHaveValue("AA:BB:CC:DD:EE:FF");
-      expect(onChange).toHaveBeenLastCalledWith(
-        "AA:BB:CC:DD:EE:FF",
-        "AA:BB:CC:DD:EE:FF"
-      );
-      expect(input().selectionStart).toBe(17);
-    }
-  );
+    expect(input()).toHaveValue("");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "aa-bb-cc-dd-ee-ff",
+    "aabb.ccdd.eeff",
+    "AABBCCDDEEFF",
+    "0xAABBCCDDEEFF",
+  ])("normalises pasted %s", async (text) => {
+    /** The rendered field. */
+    const { onChange } = renderControlled("");
+
+    await userEvent.click(input());
+    await userEvent.paste(text);
+
+    expect(input()).toHaveValue("AA:BB:CC:DD:EE:FF");
+    expect(onChange).toHaveBeenLastCalledWith(
+      "AA:BB:CC:DD:EE:FF",
+      "AA:BB:CC:DD:EE:FF"
+    );
+    expect(input().selectionStart).toBe(17);
+  });
 
   it("keeps the caret after the same digit when typing in the middle", async () => {
     renderControlled("AA:BB:CC");
@@ -365,6 +378,88 @@ describe("MacAddressField", () => {
     await userEvent.type(input(), "aabbcc");
 
     expect(input()).toHaveValue("AA-BB-CC");
+  });
+});
+
+describe("MacAddressField controlled mode and slots", () => {
+  it("stays controlled when value is undefined", async () => {
+    /** Change callback. */
+    const onChange = vi.fn();
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(
+      <MacAddressField label="MAC" onChange={onChange} value={undefined} />
+    );
+
+    await userEvent.type(input(), "1");
+
+    expect(onChange).toHaveBeenCalled();
+    expect(input()).toHaveValue("");
+
+    rerender(<MacAddressField label="MAC" onChange={onChange} value="" />);
+
+    expect(input()).toHaveValue("");
+  });
+
+  it("announces its own error as an alert", async () => {
+    renderControlled("");
+
+    await userEvent.type(input(), "AA:BB");
+    await userEvent.tab();
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Enter a valid MAC address"
+    );
+  });
+
+  it("doesn't announce the consumer's helperText as an alert", async () => {
+    renderControlled("", { helperText: "Hint" });
+
+    await userEvent.type(input(), "AA:BB");
+    await userEvent.tab();
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("calls the consumer's slot props given as functions", () => {
+    renderControlled("", {
+      slotProps: {
+        /**
+         * Tags the helper text.
+         *
+         * @returns The helper text's props.
+         */
+        formHelperText: () => ({ "data-testid": "helper" }),
+        /**
+         * Tags the input.
+         *
+         * @returns The input's props.
+         */
+        htmlInput: () => ({ "data-testid": "field-input" }),
+      },
+      helperText: "Hint",
+    });
+
+    expect(screen.getByTestId("field-input")).toBe(input());
+    expect(screen.getByTestId("helper")).toHaveTextContent("Hint");
+  });
+
+  it("applies the theme's invalid style overrides while the error shows", async () => {
+    /** Theme that styles the invalid state. */
+    const theme = createTheme({
+      components: {
+        [macAddressFieldName]: {
+          styleOverrides: { invalid: { opacity: 0.5 } },
+        },
+      },
+    });
+    renderWithProviders(<MacAddressField label="MAC" />, { theme });
+    expect(root()).not.toHaveStyle({ opacity: "0.5" });
+
+    await userEvent.type(input(), "AA:BB");
+    await userEvent.tab();
+
+    expect(root()).toHaveStyle({ opacity: "0.5" });
+    expect(root()).toHaveClass(macAddressFieldClasses.invalid);
   });
 });
 

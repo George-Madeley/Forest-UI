@@ -163,7 +163,7 @@ export type IpVersion = 4 | 6;
  * `version` 6), a `/` and a prefix length, without leading zeros, from 0 to 32 for IPv4 or 0 to 128 for IPv6.
  *
  * @param value - The string to check.
- * @param version - The IP version of the address.
+ * @param version - The IP version of the address; 4 by default.
  * @returns `true` for a CIDR block such as `192.168.0.0/24`, or `2001:db8::/32` with `version` 6.
  *
  * @example
