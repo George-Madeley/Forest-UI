@@ -19,8 +19,9 @@ export interface CreateClientGeoMapOptions {
  * Wraps a component that renders a map so that it, and Leaflet with it, only
  * loads in the browser. Leaflet reads `window` as soon as it is imported, so
  * apps that render on the server (Next.js, React Router or Remix with SSR)
- * can't import a map directly. Works in any framework, and the wrapper itself
- * can be imported on the server.
+ * can't import a map directly. Works in any framework. With the Next.js app
+ * router, call it in a client module (`"use client"`); server components can
+ * then render the component it returns.
  *
  * Import it by its own path, `@forest/geomap/utils/createClientGeoMap`: the
  * library's barrels import Leaflet.

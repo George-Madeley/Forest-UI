@@ -32,6 +32,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   ```tsx
   "use client";
   import createClientGeoMap from "@forest/geomap/utils/createClientGeoMap";
+  import Skeleton from "@mui/material/Skeleton";
   const DeviceMap = createClientGeoMap(() => import("./DeviceMap"), {
     fallback: <Skeleton height={400} />,
   });

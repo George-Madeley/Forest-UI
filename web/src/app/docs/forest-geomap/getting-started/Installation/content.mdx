@@ -68,7 +68,8 @@ Import Leaflet's stylesheet once, for example in your root layout or entry file:
 import "@forest/geomap/styles/leaflet";
 ```
 
-It loads `leaflet/dist/leaflet.css`, which you can also import yourself.
+It loads `leaflet/dist/leaflet.css`, which you can also import yourself. Import that file instead with the Next.js pages
+router, which doesn't allow a package in `node_modules` to import global CSS.
 
 ## Theme
 
@@ -93,7 +94,8 @@ object, whose classes are added next to the utility classes of their slots. See
 
 Leaflet reads `window` as soon as it is imported, so maps must only render in the browser. Single-page apps need nothing
 extra. With Next.js, or React Router with server rendering, load the component containing your map on the client only
-with `createClientGeoMap`. It works in any framework, and renders its `fallback` on the server and until the map loads:
+with `createClientGeoMap`. It works in any framework, and renders its `fallback` on the server and until the map loads.
+With the Next.js app router, call it in a client module, as below; server components can then render `DeviceMap`:
 
 ```tsx
 "use client";
