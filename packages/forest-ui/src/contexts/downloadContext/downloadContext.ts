@@ -45,6 +45,7 @@ export type DownloadAdapter = (file: DownloadFile) => void | Promise<void>;
  * Download context
  */
 export interface DownloadContext {
+  // Method syntax keeps implementations taking only a URL string assignable.
   /**
    * Downloads a file without leaving the page.
    * @param source - The file's URL, a `Blob`, or bytes
@@ -53,11 +54,11 @@ export interface DownloadContext {
    * @returns True once the download has started, false when the provider has
    * unmounted
    */
-  handleDownload: (
+  handleDownload(
     source: DownloadSource,
     filename: string,
     options?: DownloadOptions
-  ) => boolean;
+  ): boolean;
 }
 
 /**

@@ -49,6 +49,7 @@ Inside a Capacitor, Electron or Tauri app, the browser's download doesn't reach 
 `Blob`; whatever it throws is logged to the console. Choose it per platform, and leave it `undefined` in a browser:
 
 ```tsx
+import { DownloadAdapter } from "@forest/ui/contexts/downloadContext";
 import { readFile } from "@forest/ui/utils/files";
 import { Directory, Filesystem } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
