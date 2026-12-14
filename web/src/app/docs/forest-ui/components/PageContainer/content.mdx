@@ -47,7 +47,7 @@ Breadcrumbs are rendered as links using the library's `Link` component. Each bre
 on its corresponding `NavigationPageItem`.
 
 Set `hideIcons` to hide navigation icons, `hideBreadcrumbs` to hide the entire breadcrumb row, or `hideLastBreadcrumb`
-to omit the final breadcrumb item.
+to omit the final breadcrumb item. When no breadcrumb is left to show, the row and its landmark aren't rendered.
 
 Use `breadcrumbLimit` to show only the most recent breadcrumb items. When the limit is exceeded, earlier items are
 collapsed behind an overflow button that users can toggle to reveal the full path. A breadcrumb hidden by

@@ -139,7 +139,8 @@ export interface PageContainerProps<TRoute extends string = string>
    */
   titleComponent?: ElementType;
   /**
-   * Hides the breadcrumb row when `true`.
+   * Hides the breadcrumb row when `true`. It is also left out when no
+   * breadcrumb is visible.
    */
   hideBreadcrumbs?: boolean;
   /**
@@ -383,7 +384,7 @@ const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
             .filter(Boolean)
             .join(" ")}
         >
-          {!props.hideBreadcrumbs && (
+          {!props.hideBreadcrumbs && visibleBreadcrumbs.length > 0 && (
             <Breadcrumbs aria-label="Breadcrumb">
               {startIndex > 0 && (
                 <Button

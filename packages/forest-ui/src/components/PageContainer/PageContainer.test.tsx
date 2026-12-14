@@ -143,6 +143,16 @@ describe("PageContainer", () => {
     expect(screen.queryByTestId("devices-icon")).toBeNull();
   });
 
+  it("renders no breadcrumb landmark when no breadcrumb is visible", () => {
+    /** The rendered container. */
+    const { unmount } = renderAt("/unknown");
+    expect(screen.queryByRole("navigation")).toBeNull();
+    unmount();
+
+    renderAt("/devices", { hideLastBreadcrumb: true });
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
   it("shows breadcrumb icons by default", () => {
     renderAt("/devices");
 
