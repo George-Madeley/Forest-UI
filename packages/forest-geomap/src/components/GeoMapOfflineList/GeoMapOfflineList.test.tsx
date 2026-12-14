@@ -170,6 +170,28 @@ describe("GeoMapOfflineList", () => {
     await waitFor(() => expect(items(container)).toHaveLength(2), refreshWait);
   });
 
+  it("refreshes again when tiles change during a refresh", async () => {
+    /** Ends the first, slow storage estimate. */
+    let finish = () => {};
+    /** The browser's storage estimate; the first call waits for `finish`. */
+    const estimate = vi.fn(megabyteOfTwoGigabytes).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ usage: 0, quota: 1 });
+        })
+    );
+    vi.stubGlobal("navigator", { storage: { estimate } });
+    /** The rendered list. */
+    const { container } = renderWithProviders(<GeoMapOfflineList />);
+
+    await saveLayers();
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    finish();
+
+    await waitFor(() => expect(items(container)).toHaveLength(2), refreshWait);
+    expect(estimate).toHaveBeenCalledTimes(2);
+  }, 10000);
+
   it("shows the browser's storage usage", async () => {
     vi.stubGlobal("navigator", {
       storage: { estimate: megabyteOfTwoGigabytes },
