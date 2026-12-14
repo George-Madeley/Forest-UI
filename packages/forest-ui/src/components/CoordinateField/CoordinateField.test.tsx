@@ -208,6 +208,15 @@ describe("CoordinateField", () => {
     expect(screen.getByLabelText("Degrees")).toHaveValue("-3");
   });
 
+  it("keeps its own value without value", async () => {
+    renderWithProviders(<CoordinateField direction="lat" format="DDM" />);
+
+    await userEvent.clear(screen.getByLabelText("Degrees"));
+    await userEvent.type(screen.getByLabelText("Degrees"), "8");
+
+    expect(screen.getByLabelText("Degrees")).toHaveValue("8");
+  });
+
   it("adds classes to its slots", () => {
     renderWithProviders(
       <CoordinateField

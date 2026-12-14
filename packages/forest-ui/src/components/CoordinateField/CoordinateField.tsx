@@ -45,7 +45,8 @@ export interface CoordinateFieldProps<
   direction: "lat" | "lng";
   /**
    * The value in the selected format, when controlled with `onChange`. Leave
-   * it out to let the field keep its own value, starting from `defaultValue`.
+   * it out to let the field keep its own value, starting from `defaultValue`;
+   * passing it, even as `undefined`, makes the field controlled.
    */
   value?: CoordinateFormatType<Format>;
   /**
@@ -88,8 +89,9 @@ const CoordinateFieldRoot = styled("div", {
 
 /**
  * Renders the correct coordinate field for the selected format. Throws when
- * `value` doesn't have exactly the shape of `format`, e.g. a DDM value with
- * `format="decimal"`.
+ * `value`, or else `defaultValue`, doesn't have exactly the shape of `format`,
+ * e.g. a DDM value with `format="decimal"`; keep `format` fixed while
+ * uncontrolled.
  *
  * @param inProps - The wrapper props.
  * @returns The appropriate coordinate input based on `format`.
@@ -126,6 +128,8 @@ export function CoordinateField<Format extends CoordinateFormat>(
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(coordinateFieldClasses, classesProp);
 
+  /** Whether `value` controls the field: the prop is given, even `undefined`. */
+  const controlled = "value" in props;
   /** The value whose shape must match `format`, if either is given. */
   const shape = value ?? defaultValue;
 
@@ -145,7 +149,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
           onChange={onChange as ((value: Ddm) => void) | undefined}
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
-          value={value as Ddm | undefined}
+          {...(controlled ? { value: value as Ddm | undefined } : {})}
         />
       </CoordinateFieldRoot>
     );
@@ -162,7 +166,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
           onChange={onChange as ((value: Dms) => void) | undefined}
           spacing={spacing}
           sx={{ ...textFieldProps.sx }}
-          value={value as Dms | undefined}
+          {...(controlled ? { value: value as Dms | undefined } : {})}
         />
       </CoordinateFieldRoot>
     );
@@ -178,7 +182,7 @@ export function CoordinateField<Format extends CoordinateFormat>(
           direction={direction}
           onChange={onChange as ((value: Decimal) => void) | undefined}
           sx={{ ...textFieldProps.sx }}
-          value={value as Decimal | undefined}
+          {...(controlled ? { value: value as Decimal | undefined } : {})}
         />
       </CoordinateFieldRoot>
     );

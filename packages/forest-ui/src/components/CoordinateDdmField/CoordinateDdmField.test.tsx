@@ -375,6 +375,23 @@ describe("CoordinateDdmField", () => {
     });
   });
 
+  it("stays controlled when value starts undefined, as a form may pass it", () => {
+    /** The rendered field. */
+    const { rerender } = renderWithProviders(
+      <CoordinateDdmField direction="lat" value={undefined} />
+    );
+    expect(degrees()).toHaveValue("0");
+
+    rerender(
+      <CoordinateDdmField
+        direction="lat"
+        value={{ degrees: 5, minutes: 1, cardinal: "N" }}
+      />
+    );
+
+    expect(degrees()).toHaveValue("5");
+  });
+
   it("adds classes to its slots", () => {
     renderWithProviders(
       <CoordinateDdmField

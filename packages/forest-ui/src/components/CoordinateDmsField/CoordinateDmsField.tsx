@@ -4,7 +4,6 @@ import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { useControlled } from "@mui/material/utils";
 import { ChangeEvent, forwardRef, useEffect, useRef, useState } from "react";
 
 import { mergeClasses } from "../../utils/classes";
@@ -30,7 +29,8 @@ export interface CoordinateDmsFieldProps extends Omit<
   direction: "lat" | "lng";
   /**
    * The value, when controlled with `onChange`. Leave it out to let the field
-   * keep its own value, starting from `defaultValue`.
+   * keep its own value, starting from `defaultValue`; passing it, even as
+   * `undefined`, makes the field controlled, as a form library may.
    */
   value?: Dms;
   /**
@@ -127,17 +127,25 @@ export const CoordinateDmsField = forwardRef<
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(coordinateDmsFieldClasses, classesProp);
 
+  /** The value before any is given: 0 degrees, north or east. */
+  const zero: Dms = {
+    degrees: 0,
+    minutes: 0,
+    seconds: 0,
+    cardinal: direction === "lat" ? "N" : "E",
+  };
+  /**
+   * Whether `value` controls the field, fixed at mount. A form library may
+   * pass `undefined` before it has a value, so the prop's presence decides.
+   */
+  // eslint-disable-next-line react/hook-use-state -- never changes
+  const [controlled] = useState(() => "value" in inProps);
+  /** The value while uncontrolled. */
+  const [uncontrolledValue, setUncontrolledValue] = useState(
+    defaultValue ?? zero
+  );
   /** The value: `value` when controlled, else the field's own. */
-  const [value, setValue] = useControlled<Dms>({
-    controlled: valueProp,
-    default: defaultValue ?? {
-      degrees: 0,
-      minutes: 0,
-      seconds: 0,
-      cardinal: direction === "lat" ? "N" : "E",
-    },
-    name: "CoordinateDmsField",
-  });
+  const value = controlled ? (valueProp ?? zero) : uncontrolledValue;
 
   /**
    * Keeps an uncontrolled value and reports the change.
@@ -145,7 +153,7 @@ export const CoordinateDmsField = forwardRef<
    * @param next - The new value.
    */
   const onChange = (next: Dms) => {
-    setValue(next);
+    if (!controlled) setUncontrolledValue(next);
     onChangeProp?.(next);
   };
 
