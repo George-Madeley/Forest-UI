@@ -144,11 +144,15 @@ export interface DashboardLayoutProps<
    * Whether the sidebar is collapsed: a mini rail on desktop, hidden on
    * smaller screens. Set it to control the sidebar, with
    * `onSidebarCollapsedChange`; `defaultSidebarCollapsed` is then ignored.
+   * Left undefined, the layout manages the sidebar itself. On tablets and
+   * phones `false` only expands the sidebar once the user opens it there.
    */
   sidebarCollapsed?: boolean;
   /**
    * Called when the menu button, a backdrop click or a navigation on mobile
-   * collapses or expands the sidebar, whether or not it is controlled.
+   * collapses or expands the sidebar, whether or not it is controlled. Check
+   * the viewport before saving the value as a preference, as closing the
+   * mobile drawer reports `true` too.
    *
    * @param collapsed - Whether the sidebar should now be collapsed.
    */
@@ -335,18 +339,32 @@ function toolbarHeightVars(theme: Theme) {
    */
   const length = (value: unknown) =>
     typeof value === "number" ? `${value}px` : String(value);
-  /** The declarations, with nested media queries. */
-  const vars: Record<string, string | Record<string, string>> = {};
-  for (const [key, value] of Object.entries(theme.mixins.toolbar)) {
-    if (key === "minHeight") {
-      vars[dashboardLayoutToolbarHeightVar] = length(value);
-    } else if (value && typeof value === "object" && "minHeight" in value) {
-      vars[key] = {
-        [dashboardLayoutToolbarHeightVar]: length(value.minHeight),
-      };
-    }
+  /** Declarations of the variable, nested like the mixin. */
+  interface Vars {
+    [key: string]: string | Vars;
   }
-  return vars;
+  /**
+   * Turns each `minHeight` into the variable, keeping the media queries
+   * around it, such as MUI's landscape height nested inside `up("xs")`.
+   *
+   * @param styles - A level of the mixin.
+   * @returns The variable's declarations at that level.
+   */
+  const convert = (styles: object): Vars => {
+    /** The declarations at this level. */
+    const vars: Vars = {};
+    for (const [key, value] of Object.entries(styles)) {
+      if (key === "minHeight") {
+        vars[dashboardLayoutToolbarHeightVar] = length(value);
+      } else if (value && typeof value === "object") {
+        /** The nested declarations. */
+        const nested = convert(value);
+        if (Object.keys(nested).length > 0) vars[key] = nested;
+      }
+    }
+    return vars;
+  };
+  return convert(theme.mixins.toolbar);
 }
 
 /**
@@ -661,11 +679,16 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
         : props.disableCollapsibleSidebar
           ? "expanded"
           : "mini";
+    /** The viewport the user expanded the drawer on, while it stays open. */
+    const [expandedOn, setExpandedOn] = useState<Viewport | null>(null);
     /**
-     * Primary drawer state.
+     * Primary drawer state. Off desktop a controlled sidebar only expands
+     * once the user opens it, so a remembered desktop preference doesn't open
+     * the drawer over the page on load.
      */
     const drawerState: DrawerState = controlled
-      ? props.sidebarCollapsed
+      ? props.sidebarCollapsed ||
+        (viewport !== "desktop" && expandedOn !== viewport)
         ? collapsedState
         : "expanded"
       : uncontrolledDrawerState;
@@ -707,8 +730,9 @@ const DashboardLayout = forwardRef<HTMLDivElement, DashboardLayoutProps>(
      * @param expanded - Whether the drawer should be expanded.
      */
     const setDrawerExpanded = (expanded: boolean) => {
-      if (expanded === drawerExpanded) return;
+      if ((expanded ? "expanded" : collapsedState) === drawerState) return;
       drawerChangedRef.current = true;
+      setExpandedOn(expanded ? viewport : null);
       props.onSidebarCollapsedChange?.(!expanded);
       if (!controlled)
         setUncontrolledDrawerState(expanded ? "expanded" : collapsedState);

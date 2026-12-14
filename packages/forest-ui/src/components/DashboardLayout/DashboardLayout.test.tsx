@@ -403,6 +403,32 @@ describe("DashboardLayout", () => {
     });
   });
 
+  it("sets the toolbar height variable inside nested media queries", () => {
+    /** A theme whose landscape height is nested, like MUI's default. */
+    const theme = createTheme({
+      mixins: {
+        toolbar: {
+          minHeight: 56,
+          "@media (min-width:0px)": {
+            "@media (orientation: landscape)": { minHeight: 48 },
+          },
+        },
+      },
+    });
+    renderWithProviders(
+      <DashboardLayout navigation={navigation}>Content</DashboardLayout>,
+      { theme }
+    );
+
+    expect(
+      [...document.querySelectorAll("style")].some((style) =>
+        /orientation: ?landscape\)\s*\{[^}]*--ForestDashboardLayout-toolbarHeight: ?48px/.test(
+          style.textContent ?? ""
+        )
+      )
+    ).toBe(true);
+  });
+
   it("sets the toolbar height variable from the theme's toolbar mixin", () => {
     /** A theme with taller toolbars. */
     const theme = createTheme({
@@ -496,6 +522,32 @@ describe("DashboardLayout", () => {
       renderLayout(800, { sidebarCollapsed: true });
 
       expect(state()).toBe("tablet:collapsed");
+    });
+
+    it("keeps an expanded sidebar closed on a phone until it is opened", async () => {
+      /** Receives the requested state. */
+      const onSidebarCollapsedChange = vi.fn();
+      renderLayout(400, { onSidebarCollapsedChange, sidebarCollapsed: false });
+      expect(state()).toBe("mobile:collapsed");
+
+      await userEvent.click(menuButton());
+
+      expect(onSidebarCollapsedChange).toHaveBeenCalledExactlyOnceWith(false);
+      expect(state()).toBe("mobile:expanded");
+    });
+
+    it("doesn't report a collapse when the sidebar can't collapse", async () => {
+      /** Receives the requested state. */
+      const onSidebarCollapsedChange = vi.fn();
+      renderLayout(1200, {
+        disableCollapsibleSidebar: true,
+        onSidebarCollapsedChange,
+        sidebarCollapsed: true,
+      });
+
+      expect(state()).toBe("desktop:expanded");
+      expect(menuButton).toThrow();
+      expect(onSidebarCollapsedChange).not.toHaveBeenCalled();
     });
 
     it("reports changes while uncontrolled too", async () => {
