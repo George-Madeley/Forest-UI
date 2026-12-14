@@ -7,6 +7,7 @@ import {
   renderMap,
   renderWithProviders,
   screen,
+  userEvent,
   waitFor,
 } from "../../../tests/utils/render";
 import GeoMapProvider from "../../providers/GeoMapProvider";
@@ -218,8 +219,35 @@ describe("GeoMapControl", () => {
     await screen.findByRole("button", { name: "Locate" });
 
     expect(document.querySelector(`.${geoMapControlClasses.root}`)).toHaveClass(
-      "mine"
+      "mine",
+      "leaflet-control"
     );
+  });
+
+  it("keeps its content mounted when its classes change", async () => {
+    /** The rendered map. */
+    const { rerenderMap } = renderMap(
+      <GeoMapControl classes={{ root: "one" }}>
+        <input aria-label="Search" />
+      </GeoMapControl>
+    );
+    /** The input, typed into before the class changes. */
+    const input = await screen.findByRole("textbox", { name: "Search" });
+    await userEvent.type(input, "abc");
+
+    rerenderMap(
+      <GeoMapControl classes={{ root: "two" }}>
+        <input aria-label="Search" />
+      </GeoMapControl>
+    );
+
+    await waitFor(() =>
+      expect(
+        document.querySelector(`.${geoMapControlClasses.root}`)
+      ).toHaveClass("two")
+    );
+    expect(screen.getByRole("textbox", { name: "Search" })).toBe(input);
+    expect(input).toHaveValue("abc");
   });
 });
 

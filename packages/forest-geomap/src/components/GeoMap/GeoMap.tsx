@@ -35,9 +35,11 @@ import geoMapClasses, { GeoMapClasses, geoMapName } from "./geoMapClasses";
  */
 export interface GeoMapProps {
   /**
-   * Classes added to the component's slots, next to their utility classes.
+   * Classes added to the map's slots, next to their utility classes. Drawing
+   * and handle classes are set by `GeoMapDraw` and `GeoMapHandle`, whose own
+   * `classes` props take them.
    */
-  classes?: Partial<GeoMapClasses>;
+  classes?: Partial<Pick<GeoMapClasses, "root" | "map" | "focused">>;
   /**
    * Initial centre of the map. Later changes are ignored; move the map through
    * `useGeoMap().map` instead.

@@ -9,7 +9,7 @@ import {
   DomUtil,
   Map as LeafletMap,
 } from "leaflet";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import useGeoMap from "../../hooks/useGeoMap";
@@ -87,6 +87,7 @@ export interface GeoMapControlProps {
   children?: ReactNode;
   /**
    * Classes added to the component's slots, next to their utility classes.
+   * With `position="none"` there is no container, so none apply.
    */
   classes?: Partial<GeoMapControlClasses>;
 }
@@ -113,6 +114,9 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
     themedProps.classes
   ).root;
 
+  /** The control's container, whose class follows `classes`. */
+  const containerRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!map || position === "none") return;
     addEdgePositions(map);
@@ -124,7 +128,8 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
      */
     control.onAdd = () => {
       /** The container element. */
-      const element = DomUtil.create("div", rootClassName);
+      const element = DomUtil.create("div");
+      containerRef.current = element;
       DomEvent.disableClickPropagation(element);
       DomEvent.disableScrollPropagation(element);
       return element;
@@ -137,7 +142,16 @@ export default function GeoMapControl(inProps: GeoMapControlProps) {
       control.remove();
       setContainer(null);
     };
-  }, [map, position, rootClassName]);
+  }, [map, position]);
+
+  // A separate effect, so a new class doesn't re-add the control and remount
+  // its content.
+  useEffect(() => {
+    containerRef.current?.setAttribute(
+      "class",
+      `leaflet-control ${rootClassName}`
+    );
+  }, [container, rootClassName]);
 
   if (position === "none") return themedProps.children;
   return container ? createPortal(themedProps.children, container) : null;
