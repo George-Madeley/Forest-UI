@@ -5,6 +5,7 @@ import {
 } from "@mui/material/styles";
 
 import { ResponsiveButtonProps } from "./ResponsiveButton";
+import { ResponsiveButtonClassKey } from "./responsiveButtonClasses";
 
 /**
  * Internal theme type with the MUI component map removed, used to type
@@ -17,7 +18,7 @@ type Theme = Omit<MuiTheme, "components">;
  */
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestResponsiveButton: "root" | "tooltip" | "icon";
+    ForestResponsiveButton: ResponsiveButtonClassKey;
   }
 
   interface ComponentsPropsList {

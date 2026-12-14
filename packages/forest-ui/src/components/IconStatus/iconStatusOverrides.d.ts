@@ -5,12 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import { IconStatusProps } from "./IconStatus";
+import { IconStatusClassKey } from "./iconStatusClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestIconStatus: "root" | "heading" | "caption" | "icon";
+    ForestIconStatus: IconStatusClassKey;
   }
 
   interface ComponentsPropsList {

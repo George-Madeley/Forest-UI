@@ -4,7 +4,7 @@ import {
   Theme as MuiTheme,
 } from "@mui/material/styles";
 
-import { PlateButtonProps } from "./plate-button";
+import { PlateButtonProps } from "./PlateButton";
 
 type Theme = Omit<MuiTheme, "components">;
 

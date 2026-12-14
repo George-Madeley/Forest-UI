@@ -5,32 +5,13 @@ import {
 } from "@mui/material/styles";
 
 import type { DashboardLayoutProps } from "./DashboardLayout";
+import { DashboardLayoutClassKey } from "./dashboardLayoutClasses";
 
 type Theme = Omit<MuiTheme, "components">;
 
 declare module "@mui/material/styles" {
   interface ComponentNameToClassKey {
-    ForestDashboardLayout:
-      | "root"
-      | "appBar"
-      | "toolbar"
-      | "titleArea"
-      | "titleLink"
-      | "titleLogo"
-      | "titleText"
-      | "actions"
-      | "navigationDrawer"
-      | "navigationNav"
-      | "skipLink"
-      | "main"
-      | "content"
-      | "footer"
-      | "menuButton"
-      | "drawerOpen"
-      | "drawerClosed"
-      | "viewportDesktop"
-      | "viewportTablet"
-      | "viewportMobile";
+    ForestDashboardLayout: DashboardLayoutClassKey;
   }
 
   interface ComponentsPropsList {

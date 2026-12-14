@@ -52,10 +52,16 @@ which theme overrides can style.
 Pass `sidebarCollapsed` to control the sidebar, e.g. to remember it between visits, and update it from
 `onSidebarCollapsedChange`, which the menu button, a click on the mobile backdrop and a navigation on mobile call with the
 state they ask for. It is also called while uncontrolled. Collapsed means the mini rail on desktop, and hidden on smaller
-screens.
+screens. On tablets and phones, `false` only expands the sidebar once the user opens it there, so a remembered desktop
+preference doesn't open the drawer over the page on load; closing the mobile drawer reports `true`, so check the viewport
+before saving it.
 
 `slots.footer` renders a `<footer>` at the bottom, such as the app's version, which stays in view while the content
-scrolls.
+scrolls. It has the `ForestDashboardLayout-footer` class.
+
+The root is a column: the app bar, then a `body` slot (`ForestDashboardLayout-body`) holding the sidebar and the content
+side by side, then the footer. Styles that targeted the content as a direct child of the root should target the `body`
+slot or the `main` class instead.
 
 By default the app bar and the footer span the whole layout, and the sidebar sits between them. Set `headerUnderlap` to
 run the sidebar up to the top, with the app bar beside it, and `footerUnderlap` to run it down to the bottom, with the
