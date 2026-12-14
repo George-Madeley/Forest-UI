@@ -7,6 +7,8 @@
 !packages/forest-ui/dist
 !packages/forest-geomap/dist
 **/build
+# Left by the CI's Bundle stage
+**/package.tgz
 **/*.log
 **/imports
 **/gen
