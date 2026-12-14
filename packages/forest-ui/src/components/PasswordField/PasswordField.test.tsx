@@ -147,6 +147,84 @@ describe("PasswordField", () => {
     expect(estimateStrength).toHaveBeenLastCalledWith("secret");
   });
 
+  it("exposes the strength as a meter while it's checked and once rated", async () => {
+    /** Resolves the pending estimate. */
+    let resolve: (score: 3) => void = () => {};
+    renderWithProviders(
+      <PasswordField
+        estimateStrength={() =>
+          new Promise((done) => {
+            resolve = done;
+          })
+        }
+        label="Password"
+        showStrength
+      />
+    );
+    /** The strength meter. */
+    const meter = screen.getByRole("meter", { name: "Password strength" });
+    expect(meter).toHaveAttribute("aria-valuetext", "No password");
+
+    fireEvent.change(input(), { target: { value: "secret" } });
+    expect(meter).toHaveAttribute("aria-valuetext", "Checking");
+
+    await act(async () => resolve(3));
+    expect(meter).toHaveAttribute("aria-valuenow", "3");
+    expect(meter).toHaveAttribute("aria-valuetext", "Good");
+  });
+
+  it("doesn't re-rate the password when the parent re-renders", async () => {
+    /** Rates every password 2. */
+    const rate = vi.fn<(password: string) => 2>(() => 2);
+    /** Re-renders with new props. */
+    const { rerender } = renderWithProviders(
+      <PasswordField
+        estimateStrength={(password) => rate(password)}
+        label="Password"
+        showStrength
+      />
+    );
+    fireEvent.change(input(), { target: { value: "secret" } });
+    await waitFor(() => expect(filledSegments()).toBe(3));
+
+    rerender(
+      <PasswordField
+        estimateStrength={(password) => rate(password)}
+        label="Password"
+        showStrength
+      />
+    );
+    await act(async () => {});
+
+    expect(rate).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs a failed estimate and reads it as unavailable", async () => {
+    /** Silences and records the logged error. */
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderWithProviders(
+      <PasswordField
+        estimateStrength={() => Promise.reject(new Error("No zxcvbn"))}
+        label="Password"
+        showStrength
+      />
+    );
+
+    fireEvent.change(input(), { target: { value: "secret" } });
+
+    await waitFor(() =>
+      expect(screen.getByRole("meter")).toHaveAttribute(
+        "aria-valuetext",
+        "Unavailable"
+      )
+    );
+    expect(error).toHaveBeenCalledWith(
+      "PasswordField: estimateStrength failed",
+      expect.any(Error)
+    );
+    error.mockRestore();
+  });
+
   it("doesn't estimate the strength without showStrength", () => {
     /** Never expected to run. */
     const estimateStrength = vi.fn(() => 4 as const);
@@ -236,7 +314,15 @@ describe("PasswordField", () => {
         );
         expect(filledSegments()).toBeGreaterThan(0);
       } else {
-        expect(filledSegments()).toBe(0);
+        await waitFor(() => expect(filledSegments()).toBe(1));
+        expect(
+          document.querySelectorAll(
+            scoreClasses
+              .filter(Boolean)
+              .map((name) => `.${name}`)
+              .join(",")
+          )
+        ).toHaveLength(0);
       }
     }
   );

@@ -14,6 +14,7 @@ import {
   ReactNode,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 
@@ -65,7 +66,9 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, "classes"> {
   /**
    * Rates the password for the strength segments, from 0 to 4, at once or
    * asynchronously. Replace it to use a lighter estimator, or a server's
-   * password policy; the default never loads then.
+   * password policy; the default never loads then. A new function each
+   * render doesn't re-rate the password. When it fails, the error is logged
+   * and the meter reads "Unavailable".
    * @default estimatePasswordStrength, which loads `zxcvbn` on first use
    */
   estimateStrength?: (
@@ -144,9 +147,12 @@ const PasswordFieldInput = styled(TextField, {
   },
 }));
 
+/** Each score's name, read out by screen readers. */
+const strengthTexts = ["Very weak", "Weak", "Fair", "Good", "Strong"] as const;
+
 /**
  * Container for the password strength segments, rendered as a `<div>` grid
- * of equally-sized bars underneath the input.
+ * of equally-sized bars underneath the input, with the `meter` role.
  */
 const PasswordFieldStrength = styled("div", {
   name: passwordFieldName,
@@ -252,11 +258,16 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       textFieldProps.value === undefined
         ? typed
         : String(textFieldProps.value ?? "");
-    /** The last estimate, with the password it rates. */
+    /** The last estimate, with the password it rates; `null` when it failed. */
     const [estimate, setEstimate] = useState<{
       password: string;
       score: PasswordStrength | null;
     } | null>(null);
+    /** The latest estimator, so an inline one doesn't re-run the estimate. */
+    const estimateRef = useRef(estimateStrength);
+    useEffect(() => {
+      estimateRef.current = estimateStrength;
+    });
     /** The strength of the current value, once estimated. */
     const passwordStrength =
       showStrength && password && estimate?.password === password
@@ -267,18 +278,19 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
       if (!showStrength || !password) return;
       /** Whether a newer value has replaced this one. */
       let stale = false;
-      Promise.resolve(estimateStrength(password)).then(
+      Promise.resolve(estimateRef.current(password)).then(
         (score) => {
           if (!stale) setEstimate({ password, score });
         },
-        () => {
+        (error: unknown) => {
+          console.error("PasswordField: estimateStrength failed", error);
           if (!stale) setEstimate({ password, score: null });
         }
       );
       return () => {
         stale = true;
       };
-    }, [showStrength, password, estimateStrength]);
+    }, [showStrength, password]);
 
     /** Styling state passed to the styled slots. */
     const ownerState: PasswordFieldOwnerState = {
@@ -332,6 +344,15 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             classes.colorSuccess,
             classes.colorSuccess_,
           ][passwordStrength];
+
+    /** The strength read out by screen readers. */
+    const strengthText = !password
+      ? "No password"
+      : estimate?.password !== password
+        ? "Checking"
+        : passwordStrength === null
+          ? "Unavailable"
+          : strengthTexts[passwordStrength];
 
     /** The consumer's `htmlInput` slot props, when given as an object. */
     const htmlInputProps =
@@ -388,8 +409,14 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
         />
         {showStrength && (
           <PasswordFieldStrength
+            aria-label="Password strength"
+            aria-valuemax={4}
+            aria-valuemin={0}
+            aria-valuenow={passwordStrength ?? 0}
+            aria-valuetext={strengthText}
             className={classes.strength}
             ownerState={ownerState}
+            role="meter"
           >
             {([0, 1, 2, 3, 4] as const).map((value) => (
               <PasswordFieldSegment
