@@ -45,19 +45,9 @@ import "@forest/ui/styles/fonts";
 
 ### TypeScript
 
-Forest-UI's types resolve with `"moduleResolution": "bundler"`, the default of Vite's and Next.js's templates. Set it in
-your `tsconfig.json` if your project uses something else:
-
-```json
-{
-  "compilerOptions": {
-    "module": "esnext",
-    "moduleResolution": "bundler"
-  }
-}
-```
-
-`node16` and `nodenext` aren't supported yet.
+Forest-UI's types resolve with `"moduleResolution"` set to `bundler` (the default of Vite's and Next.js's templates),
+`node16` or `nodenext`. Each build has its own declarations, so `import` gets the ESM types (`.d.mts`) and `require`
+the CommonJS ones (`.d.cts`).
 
 ### Upgrading
 
