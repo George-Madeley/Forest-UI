@@ -41,7 +41,8 @@ directly. Instead, a framework-specific wrapper supplies the `router` prop autom
 
 At a minimum, `AppProvider` requires a `theme`. When no `router` is supplied, components that rely on routing (such as
 navigation or breadcrumbs) will simply have no active page, and `Link` renders a native link. With a router, `Link`
-navigates client-side and keeps the link's query string and hash.
+navigates client-side and keeps the link's query string and hash. `Link` takes MUI `Link` props and a `classes` prop,
+and the theme can set its default props and style overrides under `ForestLink` (classes in `linkClasses`).
 
 <CodePreview code={usageExample} language="tsx" />
 

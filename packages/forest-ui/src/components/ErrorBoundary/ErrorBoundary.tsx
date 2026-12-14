@@ -44,6 +44,8 @@ export interface ErrorBoundaryProps {
   /**
    * Values that reset the boundary when any of them changes after an error,
    * compared with `Object.is`, e.g. `[pathname]` to recover on navigation.
+   * The children remount, so focus inside the fallback returns to the page;
+   * move it into the new content if users need to keep their place.
    */
   resetKeys?: readonly unknown[];
 }

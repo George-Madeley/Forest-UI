@@ -34,7 +34,8 @@ Wrap the app, or the part to guard. `onError` receives each error and its compon
 ### Resetting on change
 
 `resetKeys` resets the boundary after an error when any of its values changes, compared with `Object.is`. Pass the
-pathname to recover when the user navigates away from a broken page:
+pathname to recover when the user navigates away from a broken page. The children remount, so focus in the fallback
+returns to the page:
 
 ```tsx
 const { pathname } = useRouter();
