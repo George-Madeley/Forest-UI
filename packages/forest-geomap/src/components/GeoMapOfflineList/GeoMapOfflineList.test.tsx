@@ -108,8 +108,8 @@ describe("GeoMapOfflineList", () => {
     const { container } = await renderList();
 
     expect(items(container)).toEqual([
-      ["satellite", "2 tiles · 3.0 MB · zoom 8-9"],
-      ["streets", "2 tiles · 1.5 KB · zoom 10-12"],
+      ["satellite", "2 tiles \u00B7 3 MiB \u00B7 zoom 8\u20139"],
+      ["streets", "2 tiles \u00B7 1.5 KiB \u00B7 zoom 10\u201312"],
     ]);
   });
 
