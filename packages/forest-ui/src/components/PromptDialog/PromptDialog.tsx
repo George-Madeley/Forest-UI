@@ -8,7 +8,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
-import { FormEvent, ReactNode, useId, useState } from "react";
+import { FormEvent, ReactNode, useId, useRef, useState } from "react";
 
 import useLoading from "../../hooks/useLoading";
 import { DialogProps, OpenDialogOptions } from "../../types/dialogs";
@@ -195,6 +195,8 @@ export default function PromptDialog(props: PromptDialogProps) {
   const name = "input";
   /** Id prefix of the message and text field. */
   const id = useId();
+  /** The text field, focused again when `onSubmit` refuses the text. */
+  const inputRef = useRef<HTMLInputElement>(null);
   /** Why the text can't be submitted, or `null`. */
   const error = submitError ?? validate?.(input) ?? null;
 
@@ -220,6 +222,8 @@ export default function PromptDialog(props: PromptDialogProps) {
       }
       if (typeof refusal === "string") {
         setSubmitError(refusal);
+        // The disabled OK button dropped focus; keep keyboard users at the error.
+        inputRef.current?.focus();
         return;
       }
       await onClose(value);
@@ -240,6 +244,7 @@ export default function PromptDialog(props: PromptDialogProps) {
       open={open}
     >
       <PromptDialogForm
+        aria-busy={loading}
         className={promptDialogClasses.form}
         onSubmit={handleSubmit}
       >
@@ -260,6 +265,7 @@ export default function PromptDialog(props: PromptDialogProps) {
             fullWidth
             helperText={touched ? error : null}
             id={`${id}-input`}
+            inputRef={inputRef}
             margin="dense"
             name={name}
             onChange={(event) => {
@@ -269,7 +275,10 @@ export default function PromptDialog(props: PromptDialogProps) {
             }}
             placeholder={placeholder}
             required
-            slotProps={{ htmlInput: { "aria-labelledby": `${id}-message` } }}
+            slotProps={{
+              formHelperText: { role: "alert" },
+              htmlInput: { "aria-labelledby": `${id}-message` },
+            }}
             type="text"
             value={input}
             variant="standard"

@@ -297,7 +297,10 @@ describe("PromptDialog", () => {
 
         await userEvent.type(screen.getByRole("textbox"), "Sensor 1{Enter}");
 
-        expect(await screen.findByText("Name taken")).toBeInTheDocument();
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+          "Name taken"
+        );
+        expect(screen.getByRole("textbox")).toHaveFocus();
         expect(onClose).not.toHaveBeenCalled();
 
         await userEvent.type(screen.getByRole("textbox"), "0");
