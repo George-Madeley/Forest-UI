@@ -49,7 +49,9 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
   const handlingRef = useRef(false);
 
   /** The `beforeunload` listener while any blocker is registered. */
-  const unloadListenerRef = useRef<((event: Event) => void) | null>(null);
+  const unloadListenerRef = useRef<((event: BeforeUnloadEvent) => void) | null>(
+    null
+  );
 
   /**
    * Registers a blocker under a unique tag.
@@ -69,7 +71,10 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
        * @param event - The page's `beforeunload` event.
        */
       unloadListenerRef.current = function onBeforeUnload(event) {
-        if (blocksUnload(blockersRef.current)) event.preventDefault();
+        if (!blocksUnload(blockersRef.current)) return;
+        event.preventDefault();
+        // Older browsers only show the prompt when returnValue is set.
+        event.returnValue = true;
       };
       window.addEventListener("beforeunload", unloadListenerRef.current);
     }
@@ -85,6 +90,15 @@ export default function BlockerProvider({ children }: PropsWithChildren) {
       unloadListenerRef.current = null;
     }
   }, []);
+
+  useEffect(
+    () => () => {
+      if (!unloadListenerRef.current) return;
+      window.removeEventListener("beforeunload", unloadListenerRef.current);
+      unloadListenerRef.current = null;
+    },
+    []
+  );
 
   /**
    * Single React Router blocker predicate.

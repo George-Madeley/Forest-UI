@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useContext, useEffect, useState } from "react";
 import {
   createMemoryRouter,
   Link,
@@ -8,7 +8,7 @@ import {
 } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
-import { BlockerItem } from "../src/contexts/blockerContext";
+import blockerContext, { BlockerItem } from "../src/contexts/blockerContext";
 import useBlocker from "../src/hooks/useBlocker";
 import BlockerProvider from "../src/providers/BlockerProvider";
 import { render, renderHook, screen, userEvent, waitFor } from "./utils/render";
@@ -52,7 +52,7 @@ const renderRouter = (page: ReactNode) => {
       ],
     },
   ]);
-  render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} />);
 };
 
 /**
@@ -445,6 +445,30 @@ describe("useBlocker with BlockerProvider", () => {
       )?.[1];
       expect(listener).toBeDefined();
       expect(remove).toHaveBeenCalledWith("beforeunload", listener);
+    });
+
+    it("stops listening when the provider unmounts", () => {
+      /** Spies on the listeners removed from the window. */
+      const remove = vi.spyOn(window, "removeEventListener");
+      /**
+       * Registers a blocker and never removes it.
+       *
+       * @returns Nothing.
+       */
+      function Leaky() {
+        /** The provider's registry. */
+        const context = useContext(blockerContext);
+        useEffect(() => {
+          context?.add("leaky", { condition: always, onBlock: resetAlways });
+        }, [context]);
+        return null;
+      }
+      /** The rendered router. */
+      const { unmount } = renderRouter(<Leaky />);
+
+      unmount();
+
+      expect(remove).toHaveBeenCalledWith("beforeunload", expect.any(Function));
     });
   });
 });
