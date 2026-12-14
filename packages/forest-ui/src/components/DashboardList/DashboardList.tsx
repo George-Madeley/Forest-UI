@@ -550,6 +550,7 @@ const DashboardList = forwardRef<HTMLUListElement, DashboardListProps>(
               onClick={handlePageItemClick}
               renderNestedNavigation={(children) => (
                 <DashboardList
+                  classes={classesProp}
                   depth={depth + 1}
                   hideIcons={hideIcons}
                   isPopover={dashboard.drawerState === "mini" && depth + 1 > 0}

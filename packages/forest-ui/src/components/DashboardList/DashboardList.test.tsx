@@ -451,4 +451,15 @@ describe("DashboardList", () => {
       document.querySelector(`.${dashboardListClasses.header}`)
     ).toHaveClass("other");
   });
+
+  it("adds classes to nested lists", () => {
+    renderList(navigation, {
+      pathname: "/devices/list",
+      props: { classes: { depth1: "nested" } },
+    });
+
+    expect(
+      screen.getByText("List").closest(`.${dashboardListClasses.root}`)
+    ).toHaveClass("nested");
+  });
 });
