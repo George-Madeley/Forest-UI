@@ -198,9 +198,6 @@ const DashboardItemButton = styled(ListItemButton, {
     "& .MuiSvgIcon-root": {
       color: (theme.vars ?? theme).palette.primary.main,
     },
-    "& .MuiAvatar-root": {
-      backgroundColor: (theme.vars ?? theme).palette.primary.main,
-    },
     "& .MuiTouchRipple-child": {
       backgroundColor: (theme.vars ?? theme).palette.primary.main,
     },
@@ -210,9 +207,6 @@ const DashboardItemButton = styled(ListItemButton, {
   },
   "& .MuiSvgIcon-root": {
     color: (theme.vars ?? theme).palette.action.active,
-  },
-  "& .MuiAvatar-root": {
-    backgroundColor: (theme.vars ?? theme).palette.action.active,
   },
   ...(ownerState.size === "small"
     ? {
