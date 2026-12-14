@@ -110,6 +110,20 @@ describe("GeoMap", () => {
     await waitFor(() => expect(map().getZoom()).toBe(8));
   });
 
+  it("keeps the user's pan when only the zoom changes", async () => {
+    /** The rendered map. */
+    const { map, rerender } = await renderReady({
+      mapProps: { center: [10, 20], zoom: 4 },
+    });
+    map().setView([30, 40], 4, { animate: false });
+
+    rerender(<GeoMap center={[10, 20]} zoom={8} />);
+
+    await waitFor(() => expect(map().getZoom()).toBe(8));
+    expect(map().getCenter().lat).toBeCloseTo(30);
+    expect(map().getCenter().lng).toBeCloseTo(40);
+  });
+
   it("stays where the user moved it while the centre is unchanged", async () => {
     /** The rendered map. */
     const { map, rerender } = await renderReady({

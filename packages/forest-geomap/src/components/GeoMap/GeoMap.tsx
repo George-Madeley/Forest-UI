@@ -286,7 +286,11 @@ const GeoMapInner = forwardRef<HTMLDivElement, GeoMapProps>(
         previous.lng === next.lng
       )
         return;
-      map.setView([next.lat, next.lng], zoomChanged ? zoom : map.getZoom());
+      if (previous.lat === next.lat && previous.lng === next.lng) {
+        map.setZoom(zoom);
+      } else {
+        map.setView([next.lat, next.lng], zoomChanged ? zoom : map.getZoom());
+      }
     }, [map, center.lat, center.lng, zoom]);
 
     // MapContainer only reads `scrollWheelZoom` when the map is created.
