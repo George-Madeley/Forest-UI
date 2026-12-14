@@ -176,8 +176,8 @@ const { data: device } = useGrpcQuery("GetDevice", {
 });
 ```
 
-The query key is the method name, then the request's contents (as a string, so 64-bit `bigint` fields work), then any
-`queryKey` you pass. A new request with different contents is a different query, so the hook fetches again when it
+The query key is the method name, then the request's contents (as a string with its keys sorted, so 64-bit `bigint`
+fields work and field order doesn't matter; an empty request adds nothing), then any `queryKey` you pass. A new request with different contents is a different query, so the hook fetches again when it
 changes, and `queryClient.invalidateQueries({ queryKey: ["GetDevice"] })` invalidates every request to the method.
 
 Just like with `useGrpcMutation`, `useGrpcQuery`'s options extend the `useQuery` args and the `GrpcProvider` props.

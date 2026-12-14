@@ -10,6 +10,13 @@ describe("stableKey", () => {
     );
     expect(stableKey(undefined)).toBeUndefined();
   });
+
+  it("ignores the order of plain objects' keys", () => {
+    expect(stableKey({ b: 1, a: { d: 2, c: 3 } })).toBe(
+      stableKey({ a: { c: 3, d: 2 }, b: 1 })
+    );
+    expect(stableKey([2, 1])).toBe("[2,1]");
+  });
 });
 
 describe("useStableValue", () => {

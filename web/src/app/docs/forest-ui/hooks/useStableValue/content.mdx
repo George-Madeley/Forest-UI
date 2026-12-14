@@ -24,7 +24,8 @@ function Camera({ cameraId }: { cameraId: number }) {
 }
 ```
 
-Values are compared by their JSON, with bigints written as strings, so they must be serialisable. Pass a second
+Values are compared by their JSON, with bigints written as strings and object keys sorted, so they must be
+serialisable, and `{ a, b }` matches `{ b, a }`. Pass a second
 argument to compare by another key, such as `(value) => String(value.id)`. The same serialiser is exported as
 `stableKey`.
 

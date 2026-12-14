@@ -1,15 +1,26 @@
 import { useState } from "react";
 
 /**
- * Serialises a value for comparison: its JSON, with bigints as strings.
+ * Serialises a value for comparison: its JSON, with bigints as strings and
+ * plain objects' keys sorted, so key order doesn't change the key.
  *
  * @param value - The value.
  * @returns The key.
  */
 export function stableKey(value: unknown): string {
-  return JSON.stringify(value, (_, item: unknown) =>
-    typeof item === "bigint" ? `${item}n` : item
-  );
+  return JSON.stringify(value, (_, item: unknown) => {
+    if (typeof item === "bigint") return `${item}n`;
+    if (
+      item === null ||
+      typeof item !== "object" ||
+      Object.getPrototypeOf(item) !== Object.prototype
+    ) {
+      return item;
+    }
+    return Object.fromEntries(
+      Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    );
+  });
 }
 
 /**

@@ -256,7 +256,9 @@ function createQueryHooks<
       queryKey: [
         methodName,
         // A string, as query keys can't hash the bigints of 64-bit fields.
-        ...(request === undefined ? [] : [stableKey(request)]),
+        ...(request === undefined || stableKey(request) === "{}"
+          ? []
+          : [stableKey(request)]),
         ...(useQueryOptions.queryKey ?? []),
       ],
       /**
