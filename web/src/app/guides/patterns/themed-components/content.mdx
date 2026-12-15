@@ -1,0 +1,173 @@
+# Themed components
+
+MUI's components read the theme for more than colours: an app can change any component's default props, restyle each
+of its parts, and add variants, all from `createTheme`, without touching the component. A component you write can
+offer the same, so an app restyles it the way it restyles MUI's.
+
+MUI explains this fully in [Creating themed
+components](https://mui.com/material-ui/customization/creating-themed-components/). Read that first; this guide
+summarises it and shows how Forest UI applies it.
+
+## When to bother
+
+A themed component takes more code than a plain one. It's worth it for components shared between apps or used in many
+places, where callers will want a different default or look. For a component used once in one app, plain `sx` or
+`styled` is enough.
+
+## The parts
+
+A themed component has a **name**, under which the theme holds its settings, and **slots**, the parts the theme can
+style. Forest UI prefixes every name with `Atl`, so its components never clash with MUI's.
+
+### 1. Styled slots
+
+Each slot is a `styled` element with the component's `name` and the slot's `slot`. MUI applies the theme's
+`styleOverrides` for that slot to it:
+
+```tsx
+import Stack from "@mui/material/Stack";
+import { styled } from "@mui/material/styles";
+
+const StatCardRoot = styled(Stack, { name: "ForestStatCard", slot: "root" })(
+  ({ theme }) => ({
+    padding: theme.spacing(2),
+    borderRadius: theme.shape.borderRadius,
+    border: `1px solid ${theme.palette.divider}`,
+  })
+);
+
+const StatCardValue = styled("span", { name: "ForestStatCard", slot: "value" })(
+  ({ theme }) => ({ ...theme.typography.h4 })
+);
+```
+
+### 2. Theme default props
+
+The component reads its props through `useThemeProps`, which fills in any the caller left out from the theme's
+`defaultProps`:
+
+```tsx
+import { useThemeProps } from "@mui/material/styles";
+
+export default function StatCard(inProps: StatCardProps) {
+  const { label, value, ...rest } = useThemeProps({
+    props: inProps,
+    name: "ForestStatCard",
+  });
+  return (
+    <StatCardRoot className={statCardClasses.root} {...rest}>
+      <span>{label}</span>
+      <StatCardValue className={statCardClasses.value}>{value}</StatCardValue>
+    </StatCardRoot>
+  );
+}
+```
+
+### 3. Utility classes
+
+Each slot also gets a stable class name, such as `ForestStatCard-root`, so apps can target it from CSS or a parent's `sx`.
+Forest UI keeps them in a `*Classes.ts` file next to the component, generated with MUI's helpers:
+
+```ts
+// statCardClasses.ts
+import generateUtilityClasses from "@mui/material/generateUtilityClasses";
+
+export interface StatCardClasses {
+  root: string;
+  value: string;
+}
+
+export type StatCardClassKey = keyof StatCardClasses;
+
+const statCardClasses: StatCardClasses = generateUtilityClasses(
+  "ForestStatCard",
+  ["root", "value"]
+);
+
+export default statCardClasses;
+```
+
+Forest UI's components also take a `classes` prop, merged over these with its `mergeClasses` helper, so a caller can
+add its own class to any slot.
+
+### 4. Theme augmentation
+
+Finally, tell TypeScript that the theme accepts settings for the component. Forest UI does this in a
+`*Overrides.d.ts` file next to the component:
+
+```ts
+// statCardOverrides.d.ts
+import {
+  ComponentsOverrides,
+  ComponentsVariants,
+  Theme as MuiTheme,
+} from "@mui/material/styles";
+
+import { StatCardProps } from "./StatCard";
+import { StatCardClassKey } from "./statCardClasses";
+
+type Theme = Omit<MuiTheme, "components">;
+
+declare module "@mui/material/styles" {
+  interface ComponentNameToClassKey {
+    ForestStatCard: StatCardClassKey;
+  }
+
+  interface ComponentsPropsList {
+    ForestStatCard: Partial<StatCardProps>;
+  }
+
+  interface Components {
+    ForestStatCard?: {
+      defaultProps?: ComponentsPropsList["ForestStatCard"];
+      styleOverrides?: ComponentsOverrides<Theme>["ForestStatCard"];
+      variants?: ComponentsVariants["ForestStatCard"];
+    };
+  }
+}
+```
+
+Without it, `createTheme` rejects `components.ForestStatCard` as an unknown key.
+
+## Using it from the theme
+
+With those in place, an app configures the component like any MUI one:
+
+```ts
+import { createTheme } from "@mui/material/styles";
+
+const theme = createTheme({
+  components: {
+    ForestStatCard: {
+      defaultProps: { label: "Total" },
+      styleOverrides: {
+        root: ({ theme }) => ({ backgroundColor: theme.palette.action.hover }),
+        value: { fontWeight: 700 },
+      },
+    },
+  },
+});
+```
+
+## In Forest UI
+
+Every component in `packages/forest-ui/src/components` follows this layout, which is a good model for shared components
+in an app:
+
+```text
+IconStatus/
+├── IconStatus.tsx           styled slots, useThemeProps("ForestIconStatus")
+├── IconStatus.test.tsx
+├── iconStatusClasses.ts     iconStatusName, IconStatusClasses, iconStatusClasses
+├── iconStatusOverrides.d.ts theme augmentation
+└── index.ts
+```
+
+Each component's API page lists its classes and theme settings: see [IconStatus](/docs/forest-ui/components/IconStatus), and
+[Theming](/docs/forest-ui/getting-started/Theming) for Forest UI's theme as a whole.
+
+## Further reading
+
+- [Creating themed components](https://mui.com/material-ui/customization/creating-themed-components/) and [Themed
+  components](https://mui.com/material-ui/customization/theme-components/) in MUI's docs.
+- [The `sx` prop](https://mui.com/system/getting-started/the-sx-prop/), for one-off styles.

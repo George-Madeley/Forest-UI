@@ -1,0 +1,121 @@
+# Components and elements
+
+Everything you see in a React app is a component, so how you write, name and split them shapes the whole codebase. Forest UI
+apps follow a few simple rules, which make files easy to find and props easy to read.
+
+## One component per file
+
+Give each component its own file, named after it: `DeviceCard` lives in `DeviceCard.tsx`. When a file holds one
+component, its name tells you what's in it, search finds it straight away, and a change to it shows in the diff as one
+file.
+
+Small helpers used only by that component can stay in the same file, below or above it, as long as they aren't
+exported. Once a second component needs one, move it to a file of its own.
+
+```tsx
+// src/components/DeviceCard.tsx
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Typography from "@mui/material/Typography";
+
+export interface DeviceCardProps {
+  name: string;
+  online: boolean;
+}
+
+function statusText(online: boolean): string {
+  return online ? "Online" : "Offline";
+}
+
+export default function DeviceCard({ name, online }: DeviceCardProps) {
+  return (
+    <Card variant="outlined">
+      <CardContent>
+        <Typography variant="h6">{name}</Typography>
+        <Typography color="text.secondary">{statusText(online)}</Typography>
+      </CardContent>
+    </Card>
+  );
+}
+```
+
+The conventions in that file:
+
+- **The component is the default export.** Import it under its own name: `import DeviceCard from
+"~/components/DeviceCard"`.
+- **Its props are `<ComponentName>Props`**, exported by name, so another component can extend them or a test can
+  build them: `DeviceCardProps`.
+- **The file name matches the component**, in PascalCase. Files that don't default-export a component are camelCase
+  (`statusText.ts`, `useDevice.ts`). See [Naming](/guides/start/naming).
+
+## Components and elements
+
+A **component** is a function that returns what to render. An **element** is the plain object that a JSX tag such as
+`<DeviceCard name="Pump" online />` creates: a description of what to render, which React then turns into DOM.
+
+```tsx
+// A component: a function you can render many times, with different props.
+function Greeting({ name }: { name: string }) {
+  return <p>Hello, {name}</p>;
+}
+
+// An element: one particular use of it, already given its props.
+const element = <Greeting name="Ada" />;
+```
+
+React calls the component for you when it renders the element. Never call a component as a function
+(`Greeting({ name: "Ada" })`): React wouldn't know it's a component, so its hooks would belong to whichever component
+called it.
+
+The difference matters most in props, where TypeScript has a type for each:
+
+| Type               | What it holds                                                     | Example                                 |
+| ------------------ | ----------------------------------------------------------------- | --------------------------------------- |
+| `ReactNode`        | Anything React can render: elements, strings, numbers, `null`...  | `children`, `label`, `icon`             |
+| `ReactElement`     | Exactly one element, e.g. to clone it or read its props           | `children` of a component that wraps it |
+| `ComponentType<P>` | A component itself, which the receiver renders with its own props | `component`, `slots`                    |
+
+### Passing an element or a component
+
+Most props that show something take an element, already configured by the caller:
+
+```tsx
+<Button startIcon={<SaveIcon fontSize="small" />}>Save</Button>
+```
+
+Pass a component instead when the receiver has to render it itself, with props only it knows. MUI's `component` prop
+is the common case: `Button` renders your link component, passing it the button's class names, ref and children.
+
+```tsx
+import Button from "@mui/material/Button";
+import { Link } from "react-router";
+
+<Button component={Link} to="/devices">
+  Devices
+</Button>;
+```
+
+Write `component={Link}`, not `component={<Link />}`: an element is already rendered with its props, so `Button`
+couldn't give it its own.
+
+When you design a prop, choose by who sets the props: the caller (take a `ReactNode`) or your component (take a
+`ComponentType`).
+
+## Keep components small
+
+A component that grows past a screen or two usually does several jobs. Split it when:
+
+- part of it has its own state, such as a dialog or an editable row;
+- part of it repeats, such as a list item;
+- part of it is reused elsewhere.
+
+Move data fetching and complex state into a [custom hook](/guides/patterns/context-provider-hook) so the component
+itself only describes what to render. A component that only takes props and returns JSX is easy to read, test and
+reuse.
+
+## Further reading
+
+- [Your First Component](https://react.dev/learn/your-first-component) and
+  [Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component) on react.dev.
+- [Composition](https://mui.com/material-ui/guides/composition/) in MUI's docs, on the `component` prop and wrapping
+  MUI components.

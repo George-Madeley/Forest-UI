@@ -1,0 +1,175 @@
+# Testing
+
+Tests let you change code without fear: they catch the bug before the user does, and they show the next developer what
+the code is meant to do. Forest UI apps test with:
+
+- [Vitest](https://vitest.dev/), the test runner, which shares the app's Vite config, so tests resolve imports and
+  aliases exactly as the app does;
+- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/), which renders components and
+  finds elements the way a user would: by role, label and text;
+- [user-event](https://testing-library.com/docs/user-event/intro/), which types and clicks like a real user;
+- [axe](https://github.com/dequelabs/axe-core), through [vitest-axe](https://github.com/chaance/vitest-axe), which
+  checks the rendered markup for accessibility problems.
+
+## Set up
+
+[`@forest/config`'s Vitest preset](/docs/forest-config/vitest) holds the shared config: jsdom, the test file patterns and a
+setup file that adds jest-dom's matchers and stubs what jsdom lacks. Install the tools and merge the preset with your
+Vite config:
+
+```bash
+yarn add -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event vitest-axe
+```
+
+```ts
+// vitest.config.ts
+import forestVitest from "@forest/config/vitest";
+import { mergeConfig } from "vitest/config";
+
+import viteConfig from "./vite.config";
+
+export default mergeConfig(viteConfig, forestVitest());
+```
+
+```json
+{
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  }
+}
+```
+
+## Where tests go
+
+- **Unit tests sit next to the file they test**: `DeviceCard.test.tsx` beside `DeviceCard.tsx`. They move and get
+  deleted with the code.
+- **Integration tests go in `tests/`**: tests of several parts working together, such as a page with its providers.
+- Shared helpers, such as a custom render, go in `tests/utils/`.
+
+Import `describe`, `it`, `expect` and `vi` from `vitest`; the preset doesn't add globals.
+
+## Test what the user sees
+
+Render the component, act as the user would, and check what's on the screen. Don't test state or internal functions:
+those can change while the behaviour stays the same.
+
+Forest UI's components need an MUI theme, and some a router, so render with
+[`renderWithProviders`](/docs/forest-ui/utils/renderWithProviders) from `@forest/ui/testing/renderWithProviders`. It wraps
+Testing Library's `render` with a theme and a stub router:
+
+```tsx
+// src/components/DeviceCard.test.tsx
+import { renderWithProviders } from "@forest/ui/testing/renderWithProviders";
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import DeviceCard from "./DeviceCard";
+
+describe("DeviceCard", () => {
+  it("shows whether the device is online", () => {
+    renderWithProviders(<DeviceCard name="Pump" online />);
+    expect(screen.getByText("Online")).toBeInTheDocument();
+  });
+
+  it("opens the device's page", async () => {
+    const navigate = vi.fn();
+    renderWithProviders(<DeviceCard name="Pump" online />, {
+      router: { pathname: "/", navigate },
+    });
+
+    await userEvent.click(screen.getByRole("link", { name: "Pump" }));
+
+    expect(navigate).toHaveBeenCalledWith("/devices/pump", expect.anything());
+  });
+});
+```
+
+Its options add `router` (fields to replace on the stub router), `theme`, and `wrapper` for the app's own providers.
+For a component that takes a router directly, `createTestRouter(overrides)` from the same module returns the stub.
+
+### Finding elements
+
+Prefer the queries a user, or a screen reader, would use, in this order:
+
+1. `getByRole("button", { name: "Save" })`: works for almost everything, and fails when the element isn't accessible.
+2. `getByLabelText("Hostname")`: form fields.
+3. `getByText("Online")`: non-interactive text.
+4. `getByTestId(...)`: only when nothing else identifies it.
+
+Use `findBy*` to wait for something that appears asynchronously, and `queryBy*` to check that something is absent.
+
+## Mocking the outside world
+
+Mock at the edge of the app, the modules in `src/api/`, rather than the components that use them:
+
+```tsx
+import { vi } from "vitest";
+
+vi.mock("~/api/system", () => ({
+  systemClient: {
+    getStatus: vi.fn().mockResolvedValue({ hostname: "pump-01" }),
+  },
+}));
+```
+
+Wrap components that use TanStack Query in a fresh `QueryClient` per test, with retries off so a failing call fails
+the test straight away:
+
+```tsx
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
+renderWithProviders(<DeviceStatus />, {
+  wrapper: ({ children }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  ),
+});
+
+expect(await screen.findByText("pump-01")).toBeInTheDocument();
+```
+
+## Checking accessibility
+
+axe finds problems such as buttons without a name, inputs without a label and invalid ARIA. Run it on each state of a
+component that renders different markup. Turn off the rules jsdom or an isolated render can't meet: `color-contrast`
+needs real layout, and the page-level rules expect a whole page.
+
+```ts
+// tests/utils/axe.ts
+import { expect } from "vitest";
+import { configureAxe } from "vitest-axe";
+
+const axe = configureAxe({
+  rules: {
+    "color-contrast": { enabled: false },
+    "landmark-one-main": { enabled: false },
+    "page-has-heading-one": { enabled: false },
+    region: { enabled: false },
+  },
+});
+
+export async function expectNoA11yViolations(element: Element = document.body) {
+  const { violations } = await axe(element);
+  expect(violations.map(({ id, help }) => `${id}: ${help}`)).toEqual([]);
+}
+```
+
+```tsx
+it("is accessible", async () => {
+  renderWithProviders(<DeviceCard name="Pump" online={false} />);
+  await expectNoA11yViolations();
+});
+```
+
+Checking `document.body` includes portals, such as open menus and dialogs. This is the helper Forest UI's own tests
+use; every component in the library has a test that calls it. See [Accessibility](/guides/patterns/accessibility) for
+what axe can't catch.
+
+## Further reading
+
+- [Vitest's guide](https://vitest.dev/guide/) and [mocking](https://vitest.dev/guide/mocking.html).
+- [Which query should I use?](https://testing-library.com/docs/queries/about/#priority) and [Common mistakes with
+  React Testing Library](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library).

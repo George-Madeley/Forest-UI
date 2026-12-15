@@ -1,0 +1,105 @@
+# Accessibility
+
+An accessible app works for everyone: people using a keyboard instead of a mouse, a screen reader instead of a screen,
+a magnifier, or simply a bright control room or a gloved hand on a tablet. Most of it comes from a few habits, and MUI
+and Forest UI already do much of the work if you let them.
+
+## Use the right element
+
+Native HTML elements come with behaviour that's hard to rebuild: a `<button>` can be focused, pressed with Enter or
+Space, and is announced as a button. A `<div onClick>` is none of those.
+
+| Need              | Use                                         | Not                          |
+| ----------------- | ------------------------------------------- | ---------------------------- |
+| Do something      | `Button`, `IconButton`                      | a clickable `Box` or `div`   |
+| Go somewhere      | a link (`Link`, `Button` with `href`)       | a button that navigates      |
+| A page's sections | `<main>`, `<nav>`, `<header>`, `<section>`  | nested `div`s                |
+| A title           | headings in order: `h1`, then `h2`, `h3`... | bold text, or skipped levels |
+| A list of things  | `List`, `<ul>`, `<ol>`                      | `div`s one after another     |
+
+MUI's `component` prop changes the element without changing the look: `<Typography component="h2" variant="h5">`
+is a level-2 heading in the h5 style.
+
+## Name everything
+
+Every control needs a name a screen reader can read out:
+
+- **Form fields need labels.** MUI's `TextField` links its `label` to the input; Forest Form fields label their input
+  through the `InfoLabel`. Never rely on placeholder text, which disappears as the user types.
+- **Icon-only buttons need an `aria-label`**, as there's no text to read:
+
+  ```tsx
+  <IconButton aria-label="Delete device" onClick={remove}>
+    <DeleteIcon />
+  </IconButton>
+  ```
+
+- **Images need `alt` text** that says what they show, or `alt=""` when they're decoration.
+- **Links say where they go.** "Device settings" reads better out of context than "click here".
+
+## Work without a mouse
+
+Put the mouse away and use the app with Tab, Shift+Tab, Enter, Space, Escape and the arrow keys:
+
+- Can you reach every control, in a sensible order?
+- Can you always see where focus is? Don't remove MUI's focus outline without replacing it.
+- Does a dialog keep focus inside it while open, and give it back to the button that opened it when it closes? MUI's
+  `Dialog` and `Menu` do this for you.
+- Can you close menus, dialogs and popovers with Escape?
+
+Avoid `tabIndex` values above 0: they reorder the page's focus and confuse everyone. `tabIndex={-1}` is fine for
+something you focus from code, such as an error summary.
+
+## Don't rely on colour alone
+
+About one man in twelve has some form of colour blindness, and screens are often seen in poor light. Pair colour with
+something else: an icon, a word or a pattern. Forest UI's `IconStatus` shows a status as an icon and text, not a
+coloured dot.
+
+Text needs enough contrast with its background: 4.5:1 for normal text and 3:1 for large text, by
+[WCAG](https://www.w3.org/WAI/WCAG22/quickref/). The default MUI palettes meet it; check any colours you add with your
+browser's devtools.
+
+## Use ARIA sparingly
+
+ARIA attributes (`aria-label`, `role`, `aria-expanded` and the rest) tell assistive technology what an element is and
+what state it's in. They're powerful, and easy to get wrong: the first rule of ARIA is to use a native element instead
+whenever one exists. Reach for ARIA when you build something HTML has no element for, and follow the matching pattern
+in the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/).
+
+A few that come up often:
+
+- `aria-label` names an element with no visible text.
+- `aria-describedby` links a control to extra help, such as a hint below it.
+- `aria-live="polite"` makes a screen reader announce text that changes, such as a status message.
+- `aria-current="page"` marks the current link in a navigation menu.
+
+## What you get for free
+
+- **MUI's components** follow the ARIA patterns: menus, tabs, dialogs, autocompletes and sliders handle focus,
+  keyboard and roles. Use them rather than building your own.
+- **Forest UI** builds on them, and every component in the library is tested with axe in each state that renders
+  different markup.
+- **Forest Form** labels every field, shows its error under it, and gives each field stable ids for its input, label
+  and helper text.
+- **Reduced motion:** Forest UI's notifications appear without sliding when the system asks for reduced motion.
+
+You can still undo it: an unlabelled `IconButton` or a `Box` with `onClick` is inaccessible whatever library it came
+from.
+
+## Test it
+
+- **Automatically**, with axe in your component tests. It finds missing names, broken ARIA and similar problems in
+  every test run; see [Testing](/guides/patterns/testing). For lint-time checks,
+  [eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y) catches some in your editor.
+- **By hand**, because tools find only part of the problems: use each new screen with the keyboard alone, and zoom the
+  browser to 200%.
+- **With a screen reader** for anything custom: NVDA (free) on Windows, VoiceOver on macOS (Cmd+F5), or TalkBack on
+  Android. Listen to whether each control is announced with a sensible name and role.
+
+## Further reading
+
+- [Accessibility](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility) on MDN, and
+  [Learn Accessibility](https://web.dev/learn/accessibility) on web.dev.
+- The _Accessibility_ section of each component's page in [MUI's docs](https://mui.com/material-ui/all-components/).
+- [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/).

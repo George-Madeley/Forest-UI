@@ -1,0 +1,97 @@
+# Index files
+
+An `index.ts` file is what a folder resolves to when you import the folder itself. `import Button from
+"./components/Button"` loads `./components/Button/index.ts` when `Button` is a folder. That makes index files useful as a
+folder's front door, and tempting as a way to gather many exports in one place: a **barrel**.
+
+## A folder's entry point
+
+Forest UI gives every component its own folder: the component, its classes, its theme augmentation and its tests. The
+folder's `index.ts` re-exports what consumers need, so the folder can be imported like a single file:
+
+```text
+packages/forest-ui/src/components/IconStatus/
+├── IconStatus.tsx
+├── IconStatus.test.tsx
+├── iconStatusClasses.ts
+├── iconStatusOverrides.d.ts
+└── index.ts
+```
+
+```ts
+// IconStatus/index.ts
+export { default } from "./IconStatus";
+export * from "./IconStatus";
+export { default as iconStatusClasses } from "./iconStatusClasses";
+export * from "./iconStatusClasses";
+```
+
+```ts
+import IconStatus from "@forest/ui/components/IconStatus";
+```
+
+This kind of index file is cheap: it re-exports one module's worth of code, and the folder can gain files (tests,
+helpers) without the import changing.
+
+## Barrels
+
+A barrel re-exports a whole category, or a whole package:
+
+```ts
+// src/components/index.ts
+export { default as DeviceCard } from "./DeviceCard";
+export { default as DeviceList } from "./DeviceList";
+export { default as StatusChip } from "./StatusChip";
+// ...and fifty more
+```
+
+```ts
+import { DeviceCard, StatusChip } from "~/components";
+```
+
+The import is shorter, but it has costs:
+
+- **Slow development builds.** Vite serves each module separately in development, without bundling, so importing from a
+  barrel makes the browser load every module the barrel re-exports, and everything they import, even to use one. MUI's
+  own guide on [minimising bundle size](https://mui.com/material-ui/guides/minimizing-bundle-size/) recommends path
+  imports for this reason.
+- **Larger production bundles, sometimes.** Bundlers drop unused exports by tree-shaking, but only when they can prove
+  a module has no side effects. One module with top-level code (a style sheet import, a global registration) keeps the
+  rest of its barrel in the bundle.
+- **Circular imports.** When `DeviceList` imports `DeviceCard` from `~/components`, and the barrel imports
+  `DeviceList`, the two modules depend on each other. Depending on the order they load in, one of them sees the other as
+  `undefined`, which shows up as "Cannot access before initialization" or a component that's `undefined` at runtime.
+- **Unclear dependencies.** An import from a barrel doesn't say which file it depends on, so moving or deleting a file
+  is harder to check.
+
+## Import from the module's path
+
+For these reasons [`@forest/config`'s ESLint preset](/docs/forest-config/eslint) bans the package barrels of MUI and Forest
+UI, through `no-restricted-imports`:
+
+```ts
+import { Button } from "@mui/material"; // ✗ import from the component's path
+import { useNoti } from "@forest/ui/hooks"; // ✗ import from the module's path
+
+import Button from "@mui/material/Button"; // ✓
+import useNoti from "@forest/ui/hooks/useNoti"; // ✓
+```
+
+The rule matches `@mui/<package>` on its own, and `@forest/ui` or `@forest/geomap` alone or followed by a category
+(`components`, `contexts`, `hooks`, `modules`, `providers`, `styles`, `testing`, `types` or `utils`). Pass
+`restrictedImports` to `forestEslint()` to ban your own, such as `^~/components$`.
+
+## In your own app
+
+- **Don't write barrels for app code.** Import each component from its file: `import DeviceCard from
+"~/components/DeviceCard"`. Your editor writes the import for you, so the shorter path saves nothing.
+- **Use an `index.ts` as a folder's entry point** when a folder holds one module with its helpers and tests, as Forest
+  UI does. Re-export just that module.
+- **Libraries are different.** A published package needs entry points for its consumers, so Forest UI has a barrel per
+  category as well as one per folder. It builds every file as its own module and lists each folder in its `exports`, so
+  consumers can always take the direct path.
+
+## Further reading
+
+- [Folder structure](/guides/start/folder-structure): where each kind of file goes in a Forest UI app.
+- [Minimizing bundle size](https://mui.com/material-ui/guides/minimizing-bundle-size/) in MUI's docs.

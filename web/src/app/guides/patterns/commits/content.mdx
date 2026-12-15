@@ -1,0 +1,157 @@
+# Commits and releases
+
+Forest UI projects write commit messages in one format, [Conventional Commits](https://www.conventionalcommits.org/), and let
+[semantic-release](https://semantic-release.gitbook.io/) turn them into version numbers and a changelog. Nobody bumps a
+version or edits the changelog by hand: the commits say what changed, and the release follows from them.
+
+## The format
+
+```text
+<type>(<scope>): <summary>
+
+<body: why the change was made, and what it does>
+
+<footer>
+```
+
+```text
+feat(web): add a copy-link button to section headings
+
+Readers sharing a docs page had to scroll back up for the URL of the
+section they meant. Headings now show a button that copies a link to
+themselves.
+
+- the button appears on hover or keyboard focus
+- the URL's hash updates, so the address bar shows the section too
+```
+
+- **Type**: what kind of change it is (see below).
+- **Scope** (optional): the part of the repo it's mainly about. In forest-ui, the package: `forest-ui`, `forest-geomap`,
+  `forest-form`, `forest-config`, `forest-ui-claude` or `web`. Leave it out for changes that span the repo, such
+  as CI.
+- **Summary**: imperative, lower case, no full stop: "add", not "added" or "adds". It finishes the sentence "This
+  commit will...".
+- **Body**: why, as well as what. The diff shows what changed; only the message can say why. Wrap it at 80 characters.
+
+## Types
+
+| Type       | For                                          | Release |
+| ---------- | -------------------------------------------- | ------- |
+| `feat`     | A new feature for the users of the package   | minor   |
+| `fix`      | A bug fix                                    | patch   |
+| `perf`     | A change that makes it faster                | patch   |
+| `refactor` | Restructured code that behaves the same      | patch   |
+| `docs`     | Documentation only                           | patch   |
+| `style`    | Formatting, with no change in behaviour      | patch   |
+| `test`     | Tests only                                   | patch   |
+| `build`    | The build, dependencies, packaging           | patch   |
+| `ci`       | The CI pipeline                              | patch   |
+| `chore`    | Anything else that ships                     | patch   |
+| `revert`   | Reverts an earlier commit                    | patch   |
+| `ignore`   | A change that shouldn't release or be listed | none    |
+
+That's forest-ui's setup: every type releases a patch except `feat` and `ignore`, and every type but `ignore` appears in
+the changelog. Other repos may choose differently; check their `release.config.ts`.
+
+## Breaking changes
+
+A change that breaks code depending on the package, such as a renamed prop or a removed export, must say so, in either
+of two ways:
+
+```text
+feat(forest-ui)!: rename StatCard's text prop to label
+```
+
+```text
+feat(forest-ui): rename StatCard's text prop to label
+
+BREAKING CHANGE: `text` is now `label`. Rename the prop where you use
+StatCard.
+```
+
+Either makes a major release. The footer is better, because its text goes into the changelog and tells users how to
+upgrade. Only mark what a released version had: changing something that hasn't been released yet breaks no one.
+
+## Checked on every commit
+
+Two tools run when you commit, through Git hooks:
+
+- **[commitlint](https://commitlint.js.org/)** checks the message against `commitlint.config.ts`, which extends
+  `@commitlint/config-conventional` and lists the allowed types and scopes. A message that doesn't match is rejected
+  with the reason.
+- **[lint-staged](https://github.com/lint-staged/lint-staged)** runs Prettier and ESLint with `--fix` on the staged
+  files, so formatting never reaches review.
+
+**[Husky](https://typicode.github.io/husky/)** installs the hooks, from files in `.husky/`:
+
+```sh
+# .husky/commit-msg
+npx --no -- commitlint --edit $1
+```
+
+```sh
+# .husky/pre-commit
+npx lint-staged
+```
+
+To set up the same in a new project:
+
+```bash
+yarn add -D husky lint-staged @commitlint/cli @commitlint/config-conventional
+```
+
+```json
+{
+  "scripts": {
+    "postinstall": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json}": "prettier --write --ignore-unknown",
+    "*.{js,jsx,ts,tsx}": "eslint --fix"
+  }
+}
+```
+
+```ts
+// commitlint.config.ts
+import type { UserConfig } from "@commitlint/types";
+
+const configuration: UserConfig = {
+  extends: ["@commitlint/config-conventional"],
+};
+
+export default configuration;
+```
+
+Yarn 4 doesn't run a `prepare` script on install, so Husky goes in `postinstall`.
+
+<Alert severity="info" title="Committing from VS Code">
+  VS Code's Source Control panel only says that a hook failed. Commit from the
+  terminal to see commitlint's reason.
+</Alert>
+
+## From commits to a release
+
+semantic-release runs in CI on the release branch (forest-ui's is `release`, with `develop` making pre-releases). It:
+
+1. reads the commits since the last release's tag;
+2. works out the next version from their types: any breaking change makes a major, any `feat` a minor, anything else
+   a patch;
+3. writes the release notes, grouped by type, and prepends them to `CHANGELOG.md`;
+4. publishes the packages, commits the changelog and tags the release.
+
+So the changelog is only as good as the commit messages. Write each one for someone reading the changelog a year from
+now. forest-ui's is on the site: see the [changelog](/changelog).
+
+## Good habits
+
+- **One commit per change.** A fix and an unrelated refactor are two commits, so either can be reverted alone.
+- **Commit working code.** Each commit should build and pass its tests.
+- **Say why.** "fix(web): close the menu on navigation" tells you what; the body should say what went wrong for the
+  user.
+
+## Further reading
+
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+- [semantic-release's docs](https://semantic-release.gitbook.io/semantic-release/), and forest-ui's
+  [contributing guide](/contributing).

@@ -1,0 +1,183 @@
+# Data fetching
+
+Forest UI apps talk to their devices and servers over gRPC. [nice-grpc](https://github.com/deeplay-io/nice-grpc) makes the
+calls, with types generated from the `.proto` files by [ts-proto](https://github.com/stephenh/ts-proto), and
+[TanStack Query](https://tanstack.com/query/latest) decides when to make them: it caches responses, refetches them,
+polls, and tracks loading and error states. See [gRPC](/guides/libraries/grpc) and
+[TanStack Query](/guides/libraries/tanstack-query) for why each was chosen.
+
+## Set up the query client
+
+Create one `QueryClient` for the app and provide it at the root, above the routes:
+
+```tsx
+// src/root.tsx
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { Outlet } from "react-router";
+
+export default function App() {
+  const [queryClient] = useState(() => new QueryClient());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Outlet />
+    </QueryClientProvider>
+  );
+}
+```
+
+Create it in state, not at module level, so each server render and each test gets its own cache.
+
+## Keep clients in `src/api/`
+
+Everything that connects the app to the outside world lives in `src/api/`, so components never build a channel
+themselves. Forest UI's [gRPC module](/docs/forest-ui/modules/grpc) creates the client for you. `createGrpcClient`
+builds one from a service definition, with middleware that turns connection failures into `UNAVAILABLE` errors:
+
+```ts
+// src/api/system.ts
+import {
+  createConnectionErrorMiddleware,
+  createGrpcClient,
+} from "@forest/ui/modules/grpc";
+
+import { SystemServiceDefinition } from "~/gen/proto/system/v1/system";
+import { getApiAddress } from "~/utils/address";
+
+export const systemClient = createGrpcClient(SystemServiceDefinition, {
+  url: getApiAddress(),
+  middleware: [createConnectionErrorMiddleware()],
+});
+```
+
+## Query with a key
+
+A query is a key and a function. The key names the data: two components that use the same key share one request and
+one cached response.
+
+```tsx
+import { getGrpcErrorMessage } from "@forest/ui/modules/grpc";
+import Alert from "@mui/material/Alert";
+import CircularProgress from "@mui/material/CircularProgress";
+import Typography from "@mui/material/Typography";
+import { useQuery } from "@tanstack/react-query";
+
+import { systemClient } from "~/api/system";
+
+export default function DeviceStatus() {
+  const { data, isPending, error } = useQuery({
+    queryKey: ["status"],
+    queryFn: ({ signal }) => systemClient.getStatus({}, { signal }),
+  });
+
+  if (isPending) return <CircularProgress />;
+  if (error)
+    return <Alert severity="error">{getGrpcErrorMessage(error)}</Alert>;
+  return <Typography>{data.hostname}</Typography>;
+}
+```
+
+Put everything the request depends on in the key, so a different request is a different cache entry:
+
+```ts
+useQuery({
+  queryKey: ["device", deviceId],
+  queryFn: ({ signal }) => systemClient.getDevice({ id: deviceId }, { signal }),
+  enabled: deviceId !== undefined,
+});
+```
+
+`enabled: false` holds the query back, for instance until the user has signed in or a device is chosen.
+
+### Or let Forest UI build the hooks
+
+`createGrpc(Definition, [grpcQueries])` returns a provider for the client and typed hooks over TanStack Query.
+`useGrpcQuery("GetStatus")` calls the method, keys the query on the method's name and request, and type-checks both:
+
+```tsx
+const { data: status } = useGrpcQuery("GetStatus", { refetchInterval: 1000 });
+```
+
+Its options are `useQuery`'s, so everything below applies. See [gRPC](/docs/forest-ui/modules/grpc) for the provider and
+the other hooks.
+
+## Polling
+
+Device state changes on its own, so screens that show it poll. `refetchInterval` refetches every so many milliseconds
+while the component is mounted:
+
+```ts
+const remotes = useQuery({
+  queryKey: ["remotes"],
+  queryFn: ({ signal }) => systemClient.getRemotes({}, { signal }),
+  enabled: loggedIn,
+  refetchInterval: 2000,
+});
+```
+
+Polling stops while the tab is in the background, unless you set `refetchIntervalInBackground`, and stops when the last
+component using the query unmounts. For a value that changes many times a second, use a server-streaming call instead,
+with Forest UI's [`useGrpcStream`](/docs/forest-ui/modules/grpc#streams).
+
+## Cancelling and pausing
+
+TanStack Query passes each `queryFn` an `AbortSignal`. Hand it to the gRPC call, as above, and the request is aborted
+when it's no longer needed: the component unmounts, the key changes, or you cancel it.
+
+From the `QueryClient`, one call reaches every query:
+
+```ts
+const queryClient = useQueryClient();
+
+await queryClient.cancelQueries(); // abort everything in flight
+await queryClient.cancelQueries({ queryKey: ["device"] }); // or one key and its children
+queryClient.invalidateQueries({ queryKey: ["device", deviceId] }); // mark as stale and refetch
+```
+
+To pause polling, for example while a firmware update restarts the device, drive `enabled` (or `refetchInterval`) from
+shared state, such as a provider's `updating` flag, rather than starting and stopping timers yourself.
+
+## Changing data
+
+Writes go through `useMutation`. When one succeeds, invalidate the queries it affects so they refetch:
+
+```tsx
+const queryClient = useQueryClient();
+
+const rename = useMutation({
+  mutationFn: (name: string) => systemClient.setHostname({ name }),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["status"] }),
+});
+
+<Button loading={rename.isPending} onClick={() => rename.mutate("pump-02")}>
+  Rename
+</Button>;
+```
+
+## Errors
+
+A failed gRPC call throws a `ClientError` with a status code. Forest UI's helpers, from `@forest/ui/modules/grpc`, turn it
+into something to act on:
+
+- `getGrpcErrorMessage(error)` gives a message for the user, by status.
+- `isConnectionError(error)` says whether the server couldn't be reached, which is worth retrying; a permission or
+  validation error isn't.
+
+```ts
+useQuery({
+  queryKey: ["status"],
+  queryFn: ({ signal }) => systemClient.getStatus({}, { signal }),
+  retry: (failureCount, error) => isConnectionError(error) && failureCount < 3,
+});
+```
+
+To send the user to the sign-in page on an authentication error, from any call, add `createRedirectMiddleware` to the
+client's middleware; see [Redirecting on authentication
+errors](/docs/forest-ui/modules/grpc#redirecting-on-authentication-errors).
+
+## Further reading
+
+- [TanStack Query's guides](https://tanstack.com/query/latest/docs/framework/react/guides/queries), especially
+  _Query Keys_, _Query Cancellation_ and _Invalidations from Mutations_.
+- [nice-grpc-web](https://github.com/deeplay-io/nice-grpc/tree/master/packages/nice-grpc-web) for transports and call
+  options.

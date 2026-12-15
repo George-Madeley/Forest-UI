@@ -19,6 +19,15 @@ import { librariesRuntimesNavItem } from "./libraries/runtimes/item";
 import { librariesTanstackQueryNavItem } from "./libraries/tanstack-query/item";
 import { librariesTauriNavItem } from "./libraries/tauri/item";
 import { librariesTypeScriptNavItem } from "./libraries/typescript/item";
+import { patternsAccessibilityNavItem } from "./patterns/accessibility/item";
+import { patternsCommitsNavItem } from "./patterns/commits/item";
+import { patternsComponentsNavItem } from "./patterns/components/item";
+import { patternsContextProviderHookNavItem } from "./patterns/context-provider-hook/item";
+import { patternsDataFetchingNavItem } from "./patterns/data-fetching/item";
+import { patternsFormsNavItem } from "./patterns/forms/item";
+import { patternsIndexFilesNavItem } from "./patterns/index-files/item";
+import { patternsTestingNavItem } from "./patterns/testing/item";
+import { patternsThemedComponentsNavItem } from "./patterns/themed-components/item";
 import { startFolderStructureNavItem } from "./start/folder-structure/item";
 import { startForestUiNavItem } from "./start/forest-ui/item";
 import { startLintingNavItem } from "./start/linting/item";
@@ -57,7 +66,17 @@ export const guideArticles: Record<GuideTrackId, NavigationItemExt<Route>[]> = {
     librariesRuntimesNavItem,
     librariesOtherLibrariesNavItem,
   ],
-  patterns: [],
+  patterns: [
+    patternsComponentsNavItem,
+    patternsIndexFilesNavItem,
+    patternsThemedComponentsNavItem,
+    patternsContextProviderHookNavItem,
+    patternsDataFetchingNavItem,
+    patternsFormsNavItem,
+    patternsTestingNavItem,
+    patternsAccessibilityNavItem,
+    patternsCommitsNavItem,
+  ],
 };
 
 /**

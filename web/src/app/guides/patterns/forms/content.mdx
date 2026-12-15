@@ -1,0 +1,166 @@
+# Forms
+
+Settings pages are most of what Forest UI apps do, so forms need to be quick to build and to behave the same everywhere. Three
+libraries share the work:
+
+- [react-hook-form](https://react-hook-form.com/) holds the values, tracks what's changed and touched, and runs
+  validation. It keeps inputs uncontrolled where it can, so typing doesn't re-render the whole form.
+- [Zod](https://zod.dev/) describes what valid values look like, once, as a schema that also gives you the form's type.
+- [Forest Form](/docs/forest-form) connects MUI's inputs to react-hook-form and lays out each field the same way: a
+  label with an info button, the input, and helper text that shows the error.
+
+[Forms and validation](/guides/libraries/forms-and-validation) explains why these were chosen.
+
+## A schema first
+
+Write the schema, and infer the form's type from it, so the two can't drift apart:
+
+```ts
+// src/schemas/network.ts
+import { toUint32 } from "@forest/ui/utils/zod";
+import { z } from "zod";
+
+export const networkSchema = z.object({
+  hostname: z
+    .string()
+    .min(1, "Enter a hostname")
+    .regex(/^[a-z0-9-]+$/, "Use lower-case letters, digits and hyphens"),
+  port: toUint32({ message: "Enter a port from 0 to 4294967295" }),
+  dhcp: z.boolean(),
+});
+
+export type NetworkForm = z.infer<typeof networkSchema>;
+```
+
+Schemas live in `src/schemas/`, so a form, a test and an API call can all check data the same way. Forest UI's
+[Zod helpers](/docs/forest-ui/utils/zod) cover what device forms keep needing: protobuf integers such as `toUint32`, JSON
+text, host and port patterns, and rows with unique keys.
+
+## The form
+
+`zodResolver` from `@hookform/resolvers` runs the schema whenever react-hook-form validates. Each Forest Form field
+takes the form's `control` and a `name`, which TypeScript checks against the schema's type:
+
+```tsx
+// src/components/NetworkSettings.tsx
+import FormSwitch from "@forest/form/components/FormSwitch";
+import FormTextField from "@forest/form/components/FormTextField";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import { useForm } from "react-hook-form";
+
+import { NetworkForm, networkSchema } from "~/schemas/network";
+
+interface NetworkSettingsProps {
+  initial: NetworkForm;
+  onSave: (values: NetworkForm) => Promise<void>;
+}
+
+export default function NetworkSettings({
+  initial,
+  onSave,
+}: NetworkSettingsProps) {
+  const { control, handleSubmit, formState } = useForm<NetworkForm>({
+    resolver: zodResolver(networkSchema),
+    defaultValues: initial,
+  });
+
+  return (
+    <Stack
+      component="form"
+      noValidate
+      onSubmit={handleSubmit(onSave)}
+      spacing={2}
+    >
+      <FormTextField
+        control={control}
+        info="Other devices see this name on the network."
+        label="Hostname"
+        name="hostname"
+      />
+      <FormTextField
+        control={control}
+        info="The port the web interface listens on."
+        label="Port"
+        name="port"
+      />
+      <FormSwitch control={control} info={null} label="Use DHCP" name="dhcp" />
+      <Button
+        disabled={!formState.isDirty}
+        loading={formState.isSubmitting}
+        type="submit"
+        variant="contained"
+      >
+        Save
+      </Button>
+    </Stack>
+  );
+}
+```
+
+A few things to notice:
+
+- `info` is required, so no field is left without an explanation by accident. Pass `null` when there's nothing to add.
+- `noValidate` turns off the browser's own validation bubbles, so the schema's messages show instead.
+- `handleSubmit` only calls `onSave` with values that passed the schema, already parsed: `port` arrives as a number.
+- `formState.isDirty` and `isSubmitting` give the save button its state without any state of your own.
+
+Import each field from its own path, as above. For enums from protobuf, `FormEnumSelect` and the other `FormEnum*`
+fields offer an enum's labels and hold its values; see [Enum fields](/docs/forest-form/enum-fields).
+
+## Loading and saving
+
+Fetch the current values with [TanStack Query](/guides/patterns/data-fetching) and render the form once they've
+arrived, so `defaultValues` are the real ones and "dirty" means "changed from what's on the device":
+
+```tsx
+const { data } = useQuery({ queryKey: ["network"], queryFn: getNetwork });
+const save = useMutation({
+  mutationFn: setNetwork,
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["network"] }),
+});
+
+if (!data) return <CircularProgress />;
+return <NetworkSettings initial={data} onSave={save.mutateAsync} />;
+```
+
+## Beyond errors
+
+Not every problem should stop a save. Forest Form gives every field a **severity**: `error`, `warning`, `info` or
+`success`, which colours its outline, label and helper text. Set it per field, or let a Zod schema per severity decide,
+with `useFormSeverity`:
+
+```ts
+import useFormSeverity from "@forest/form/hooks/useFormSeverity";
+
+useFormSeverity({
+  control,
+  schemas: {
+    warning: z.object({
+      port: z
+        .number()
+        .refine((port) => port >= 1024, "Ports below 1024 need root"),
+    }),
+  },
+});
+```
+
+See [Severity](/docs/forest-form/severity). After a failed submit, `useFormErrorNotifier` shows a notification for each
+field that needs attention, which takes the user to it when pressed: see
+[Notifications](/docs/forest-form/notifications).
+
+## Guidelines
+
+- **One schema per form**, in `src/schemas/`, with the type inferred from it.
+- **Validate on the client for the user, on the server for safety.** The device must still check what it receives.
+- **Show errors where they are.** Forest Form puts each under its field; use `setError("root.server", ...)` for an
+  error that belongs to no field.
+- **Don't disable the save button for errors.** Let the user press it and see what's wrong, with the notifier's help.
+  Disable it only when there's nothing to save.
+
+## Further reading
+
+- [Get started](https://react-hook-form.com/get-started) with react-hook-form, and its
+  [`useForm`](https://react-hook-form.com/docs/useform) reference.
+- [Zod's docs](https://zod.dev/), and the [Forest Form overview](/docs/forest-form/getting-started/Overview).
