@@ -2,29 +2,38 @@ import { existsSync, readdirSync } from "fs";
 import { join } from "path";
 
 /**
- * Folder of the docs routes, relative to the web workspace.
+ * Sections of the site with pages written in MDX, under `src/app`.
  */
-const DOCS_DIR = join("src", "app", "docs");
+const MDX_SECTIONS = ["docs", "guides"];
 
 /**
- * Docs routes written in MDX, which "Edit this page" can open. Read when the
- * site is built; pages rendered later, in a standalone server without the
- * sources, get none.
+ * Routes under one section of `src/app` whose folder has a `content.mdx`.
  *
- * @param dir - Folder to search, relative to `src/app/docs`.
+ * @param dir - Folder to search, relative to `src/app`.
  * @returns Routes such as `/docs/forest-ui/components/Account`.
  */
-export function getEditablePages(dir = ""): string[] {
-  const path = join(process.cwd(), DOCS_DIR, dir);
+function findMdxPages(dir: string): string[] {
+  const path = join(process.cwd(), "src", "app", dir);
   if (!existsSync(path)) return [];
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
     if (!entry.isDirectory() || /^[[_(]/.test(entry.name)) return [];
     const child = join(dir, entry.name);
     return [
       ...(existsSync(join(path, entry.name, "content.mdx"))
-        ? [`/docs/${child.split("\\").join("/")}`]
+        ? [`/${child.split("\\").join("/")}`]
         : []),
-      ...getEditablePages(child),
+      ...findMdxPages(child),
     ];
   });
+}
+
+/**
+ * Docs and guide routes written in MDX, which "Edit this page" can open. Read
+ * when the site is built; pages rendered later, in a standalone server without
+ * the sources, get none.
+ *
+ * @returns Routes such as `/docs/forest-ui/components/Account`.
+ */
+export function getEditablePages(): string[] {
+  return MDX_SECTIONS.flatMap(findMdxPages);
 }

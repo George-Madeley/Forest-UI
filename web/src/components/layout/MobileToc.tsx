@@ -6,6 +6,7 @@ import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
+import { Breakpoint } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { MouseEvent, useId, useRef, useState } from "react";
 
@@ -17,7 +18,15 @@ import { isModifiedClick } from "./Toc";
  * The page's table of contents for screens too narrow for the side one:
  * collapsed at the top of the page, and closed again once a heading is chosen.
  */
-export default function MobileToc() {
+interface MobileTocProps {
+  /**
+   * Width from which the side table of contents shows, hiding this one.
+   * @default "md"
+   */
+  breakpoint?: Breakpoint;
+}
+
+export default function MobileToc({ breakpoint = "md" }: MobileTocProps) {
   const { headings, activeId, scrollToHeading } = useToc();
   const [expanded, setExpanded] = useState(false);
   const contentsId = useId();
@@ -44,7 +53,7 @@ export default function MobileToc() {
         },
       }}
       sx={{
-        display: { xs: "block", md: "none" },
+        display: { xs: "block", [breakpoint]: "none" },
         mb: 3,
         borderRadius: 2,
         "&::before": { display: "none" },
