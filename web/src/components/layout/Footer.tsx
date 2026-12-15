@@ -1,65 +1,109 @@
 "use client";
 
+import { NavigationPageItem } from "@forest/ui/types/navigation";
 import { getItemTitle } from "@forest/ui/utils/navigation";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CircleIcon from "@mui/icons-material/Circle";
 import EditIcon from "@mui/icons-material/Edit";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LanguageIcon from "@mui/icons-material/Language";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import Button from "@mui/material/Button";
+import CardActionArea from "@mui/material/CardActionArea";
 import Divider from "@mui/material/Divider";
+import Grid from "@mui/material/Grid";
 import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import { CSSObject } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
+import { Route } from "next";
 import { usePathname } from "next/navigation";
 
 import NextLink from "~/components/NextLink";
 import { GITHUB_LINK, PORTFOLIO_LINK } from "~/constants/links";
+import useGuideProgress from "~/hooks/useGuideProgress";
 import branding from "~/styles/branding";
 import { RouteNavigationMap } from "~/utils/flattenNavigation";
 
 import CopyMarkdownButton from "./CopyMarkdownButton";
 
 interface FooterProps<TRoute extends string> {
+  /**
+   * The previous and next page of each route.
+   */
   flatNavigation?: RouteNavigationMap<TRoute>;
   /**
    * Whether the page's source is MDX, which gets an "Edit this page" link and
    * a "Copy page as Markdown" button.
    */
   editable?: boolean;
+  /**
+   * Whether the page is a step the reader can mark as complete.
+   */
+  completable?: boolean;
+  /**
+   * Hides the brand, repo and version row, e.g. under a site-wide footer.
+   */
+  hideBranding?: boolean;
 }
 
 /**
- * A footer that renders a pagination of the previous and next pages in the
- * order defined by the toolpad/core `navigation` object. Also renders links to
- * the author's portfolio and GitHub.
+ * A card linking to the page before or after this one.
+ */
+function PageLink<TRoute extends string>(props: {
+  item: NavigationPageItem<TRoute>;
+  label: string;
+  align: "left" | "right";
+}) {
+  return (
+    <Paper sx={{ height: "100%", borderRadius: 3 }} variant="outlined">
+      <CardActionArea
+        component={NextLink}
+        href={props.item.href as Route}
+        sx={{ height: "100%", p: 2, borderRadius: 3, textAlign: props.align }}
+      >
+        <Typography color="text.secondary" variant="caption">
+          {props.label}
+        </Typography>
+        <Typography color="primary" sx={{ fontWeight: 600 }}>
+          {getItemTitle(props.item)}
+        </Typography>
+      </CardActionArea>
+    </Paper>
+  );
+}
+
+/**
+ * The foot of a docs page or guide: marking a step as complete, editing the
+ * page or copying it as markdown, the pages either side in `flatNavigation`,
+ * and the brand with links to the repo, the author's portfolio and GitHub.
  */
 export default function Footer<TRoute extends string>({
-  flatNavigation = {} as RouteNavigationMap<TRoute>,
+  flatNavigation,
   editable,
+  completable,
+  hideBranding,
 }: FooterProps<TRoute>) {
-  /**
-   * Gets the current pathname to index the `flatNavigation` object to get the
-   * previous and next routes.
-   */
   const pathname = usePathname() as TRoute;
-
-  const { next, prev } = flatNavigation[pathname] ?? {
-    next: undefined,
-    prev: undefined,
-  };
-
-  // Adjust `justifyContent` based on if either `next` or `prev` is falsy to
-  // ensure the buttons remain in the correct place
-  let justifyContent: CSSObject["justifyContent"] = "space-between";
-  if (!prev && next) justifyContent = "flex-end";
-  else if (prev && !next) justifyContent = "flex-start";
+  const { prev, next } = flatNavigation?.[pathname] ?? {};
+  const { completed, toggle } = useGuideProgress();
+  const done = completed.includes(pathname);
 
   return (
-    <Stack spacing={1} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
+    <Stack spacing={3} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
+      {completable && (
+        <Button
+          aria-pressed={done}
+          color={done ? "success" : "primary"}
+          onClick={() => toggle(pathname)}
+          startIcon={done ? <CheckCircleIcon /> : <RadioButtonUncheckedIcon />}
+          sx={{ alignSelf: "flex-start" }}
+          variant={done ? "contained" : "outlined"}
+        >
+          {done ? "Step complete" : "Mark step as complete"}
+        </Button>
+      )}
       {editable && (
         <Stack
           direction="row"
@@ -81,102 +125,66 @@ export default function Footer<TRoute extends string>({
       {(next || prev) && (
         <>
           <Divider flexItem />
+          <Grid container spacing={2}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              {prev && <PageLink align="left" item={prev} label="Previous" />}
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              {next && <PageLink align="right" item={next} label="Next" />}
+            </Grid>
+          </Grid>
+        </>
+      )}
+      {!hideBranding && (
+        <>
+          <Divider flexItem />
           <Stack
             direction="row"
-            sx={{
-              alignItems: "center",
-              justifyContent,
-            }}
+            sx={{ alignItems: "center", justifyContent: "space-between" }}
           >
-            {prev && (
+            <Stack direction="row" spacing={1}>
               <Button
-                LinkComponent={NextLink}
-                href={prev.href}
-                size="small"
-                startIcon={<ChevronLeftIcon />}
-                sx={{
-                  textTransform: "none",
-                }}
-                variant="text"
+                component={NextLink}
+                href="/"
+                startIcon={branding.logo}
+                sx={{ textTransform: "none" }}
               >
-                {getItemTitle(prev)}
+                {branding.title}
               </Button>
-            )}
-            {next && (
+              <CircleIcon
+                color="primary"
+                sx={{ height: "unset", aspectRatio: 1, width: "0.5rem" }}
+              />
               <Button
-                LinkComponent={NextLink}
-                endIcon={<ChevronRightIcon />}
-                href={next.href}
-                size="small"
-                sx={{
-                  textTransform: "none",
-                }}
-                variant="text"
+                endIcon={<ArrowOutwardIcon />}
+                href={GITHUB_LINK}
+                sx={{ textTransform: "none" }}
               >
-                {getItemTitle(next)}
+                Repo
               </Button>
-            )}
+            </Stack>
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <IconButton
+                aria-label="Portfolio"
+                href={PORTFOLIO_LINK}
+                sx={{ color: "text.secondary" }}
+              >
+                <LanguageIcon />
+              </IconButton>
+              <IconButton
+                aria-label="GitHub"
+                href={GITHUB_LINK}
+                sx={{ color: "text.secondary" }}
+              >
+                <GitHubIcon />
+              </IconButton>
+              <Typography sx={{ p: 1 }}>
+                v{process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"}
+              </Typography>
+            </Stack>
           </Stack>
         </>
       )}
-      <Divider flexItem />
-      <Stack
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Stack direction="row" spacing={1}>
-          <Button
-            component={NextLink}
-            href="/"
-            startIcon={branding.logo}
-            sx={{
-              textTransform: "none",
-            }}
-          >
-            {branding.title}
-          </Button>
-          <CircleIcon
-            color="primary"
-            sx={{
-              height: "unset",
-              aspectRatio: 1,
-              width: "0.5rem",
-            }}
-          />
-          <Button
-            endIcon={<ArrowOutwardIcon />}
-            href={GITHUB_LINK}
-            sx={{
-              textTransform: "none",
-            }}
-          >
-            Repo
-          </Button>
-        </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <IconButton
-            aria-label="Portfolio"
-            href={PORTFOLIO_LINK}
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            <LanguageIcon />
-          </IconButton>
-          <IconButton
-            aria-label="GitHub"
-            href={GITHUB_LINK}
-            sx={{
-              color: "text.secondary",
-            }}
-          >
-            <GitHubIcon />
-          </IconButton>
-          <Typography sx={{ p: 1 }}>
-            v{process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0"}
-          </Typography>
-        </Stack>
-      </Stack>
     </Stack>
   );
 }

@@ -151,6 +151,7 @@ const theme = createTheme(initialTheme, {
     ForestPageContainer: {
       defaultProps: {
         hideTitleIcon: true,
+        hideIcons: true,
       },
     },
   },

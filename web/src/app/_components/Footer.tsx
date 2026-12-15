@@ -1,5 +1,4 @@
 import { getItemTitle } from "@forest/ui/utils/navigation";
-import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LanguageIcon from "@mui/icons-material/Language";
 import Box from "@mui/material/Box";
@@ -17,6 +16,7 @@ import { ReactNode } from "react";
 import ClaudePluginIcon from "~/components/icons/ClaudePluginIcon";
 import FormIcon from "~/components/icons/FormIcon";
 import GeoMapIcon from "~/components/icons/GeoMapIcon";
+import GuidesIcon from "~/components/icons/GuidesIcon";
 import UiIcon from "~/components/icons/UiIcon";
 import NextLink from "~/components/NextLink";
 import {
@@ -81,7 +81,7 @@ const columns: FooterColumn[] = [
   },
   {
     title: "Guides",
-    icon: <AutoStoriesIcon />,
+    icon: <GuidesIcon />,
     links: [
       { title: "All guides", href: "/guides" },
       ...guideTracks.map((track) => ({ title: track.title, href: track.href })),

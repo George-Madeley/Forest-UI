@@ -105,7 +105,7 @@ export default function Navbar(props: NavBarProps) {
       sx={{ background: "transparent" }}
     >
       <StyledToolbar>
-        <Container>
+        <Container maxWidth={false}>
           <Stack
             direction="row"
             sx={{

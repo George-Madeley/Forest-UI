@@ -1,15 +1,10 @@
 import ScheduleIcon from "@mui/icons-material/Schedule";
-import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Chip from "@mui/material/Chip";
-import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { PropsWithChildren } from "react";
 
 import { guideArticles, GuideLocation } from "~/app/guides/item";
-import NextLink from "~/components/NextLink";
-
-import GuideArticleFooter from "./GuideArticleFooter";
 
 interface GuideArticleProps extends PropsWithChildren {
   location: GuideLocation;
@@ -18,8 +13,8 @@ interface GuideArticleProps extends PropsWithChildren {
 }
 
 /**
- * A guide: its track, title, description and reading time, then the content,
- * then links to the articles either side.
+ * A guide's description and reading time above its content. The layout adds
+ * the title, breadcrumbs and footer.
  */
 export default function GuideArticle({
   location: { track, article, index },
@@ -31,21 +26,6 @@ export default function GuideArticle({
   return (
     <Stack component="article" sx={{ gap: 4 }}>
       <Stack sx={{ gap: 1.5 }}>
-        <Breadcrumbs aria-label="Breadcrumbs">
-          <Link component={NextLink} href="/guides" underline="hover">
-            Guides
-          </Link>
-          <Link component={NextLink} href={track.href} underline="hover">
-            {track.title}
-          </Link>
-        </Breadcrumbs>
-        <Typography
-          component="h1"
-          sx={{ fontWeight: 700, fontSize: { xs: "2.25rem", md: undefined } }}
-          variant="h3"
-        >
-          {article.title}
-        </Typography>
         {article.description && (
           <Typography color="text.secondary" variant="subtitle1">
             {article.description}
@@ -73,10 +53,6 @@ export default function GuideArticle({
         </Stack>
       </Stack>
       {children}
-      <GuideArticleFooter
-        href={article.href}
-        ordered={Boolean(track.ordered)}
-      />
     </Stack>
   );
 }

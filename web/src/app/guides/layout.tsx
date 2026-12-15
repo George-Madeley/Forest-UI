@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { PropsWithChildren } from "react";
 
 import GuidesShell from "~/components/guides/GuidesShell";
+import { getEditablePages } from "~/utils/editablePages";
 
 import Footer from "../_components/Footer";
 import SiteNavbar from "../_components/SiteNavbar";
@@ -22,7 +23,7 @@ export default function Layout({ children }: PropsWithChildren) {
     <Container maxWidth="xl">
       <Stack sx={{ gap: 6 }}>
         <SiteNavbar />
-        <GuidesShell>{children}</GuidesShell>
+        <GuidesShell editablePages={getEditablePages()}>{children}</GuidesShell>
         <Footer />
       </Stack>
     </Container>
