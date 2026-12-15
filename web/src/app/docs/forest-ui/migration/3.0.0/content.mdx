@@ -3,7 +3,7 @@
 3.0.0 is the first major release since 2.0.0. It drops notistack, removes the exports deprecated in 2.x, and brings the
 library's APIs in line with React 19 and MUI: components take `ref` as a prop, and the coordinate fields and
 `PhoneField` pass the change event first. Most apps need a few search-and-replace edits; apps that customised
-notifications, or call the gRPC query hooks, have the most to change. It also adds many components, hooks and
+notifications have the most to change. It also adds many components, hooks and
 utilities, and two new packages, `@forest/form` and `@forest/config`.
 
 ## Breaking changes
@@ -189,41 +189,6 @@ const entries = explicitEntries(settings);
 ```
 
 `explicitValues`, `explicitKeys` and `mergeDefined` move the same way. The functions are also exported from `@forest/ui`.
-
-### Pass grpcQueries to createGrpc for the query hooks
-
-`createGrpc(Definition)` now returns only `GrpcProvider`, `useGrpcClient` and `useGrpcMethod`, so apps that don't use
-TanStack Query don't need it. The other hooks come from expansions passed as the second argument. `useGrpc` is renamed
-`useGrpcMutation`, after the `useMutation` hook it wraps, and its options type `UseGrpcOptions` is renamed
-`UseGrpcMutationOptions`.
-
-Before:
-
-```tsx
-import createGrpc from "@forest/ui/modules/grpc";
-
-const { GrpcProvider, useGrpc, useGrpcQuery } = createGrpc(WebRpcDefinition);
-```
-
-After:
-
-```tsx
-import createGrpc from "@forest/ui/modules/grpc";
-import { grpcQueries } from "@forest/ui/modules/grpc/query";
-
-const { GrpcProvider, useGrpcMutation, useGrpcQuery } = createGrpc(
-  WebRpcDefinition,
-  [grpcQueries]
-);
-```
-
-`useGrpcQuery` now calls any unary method, not only those with an empty request: pass the request as
-`useGrpcQuery("GetDevice", { request: { id } })`.
-
-### Install @emotion/cache
-
-`@emotion/cache` is now a required peer, as `AppThemeProvider` imports it. Most apps already have it through MUI; add it
-to `package.json` if your package manager reports it missing.
 
 ## Worth adopting
 

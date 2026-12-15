@@ -1,50 +1,7 @@
 # Migrating to 1.2.0
 
 1.2.0 makes `InfoLabel` a themed MUI component with a `severity`, adds `AwesomeIcon` for Font Awesome icons, and lets
-`PhoneField` load its flags from your own server. Upgrading means installing three new peer dependencies and replacing
-any direct use of the `InfoLabel*` variant components.
-
-## Breaking changes
-
-### Install the new peer dependencies
-
-`@forest/ui` now needs `@fortawesome/fontawesome-svg-core` (1.2.36) and `@fortawesome/react-fontawesome` (0.2.6) for
-`AwesomeIcon`, and `dompurify` (^3.3.1) for notifications.
-
-```bash
-yarn add @fortawesome/fontawesome-svg-core@1.2.36 @fortawesome/react-fontawesome@0.2.6 dompurify
-```
-
-### Use `InfoLabel`'s `variant` instead of the variant components
-
-`InfoLabelAlert`, `InfoLabelNoti`, `InfoLabelTooltip` and `InfoLabelStructure` are no longer exported. `InfoLabel`
-renders each of them through its `variant` prop.
-
-Before:
-
-```tsx
-<InfoLabelTooltip info="Clients join by this name." label="SSID">
-  <TextField />
-</InfoLabelTooltip>
-```
-
-After:
-
-```tsx
-<InfoLabel info="Clients join by this name." label="SSID" variant="tooltip">
-  <TextField />
-</InfoLabel>
-```
-
-### Leave `size` unset instead of `"auto"`, and drop `id`
-
-`InfoLabel`'s `size` takes `"small"` or `"medium"`; leave it unset to choose by the width of the screen, as `"auto"`
-did. The `id` prop is gone: put the `id` on the child instead.
-
-### Notifications render HTML strings as HTML
-
-A string passed to `addNoti` that contains HTML is now sanitised with DOMPurify and rendered as HTML rather than as
-text. Check notifications that show text from users or servers. 2.0.0 makes this opt-in again.
+`PhoneField` load its flags from your own server.
 
 ## Worth adopting
 

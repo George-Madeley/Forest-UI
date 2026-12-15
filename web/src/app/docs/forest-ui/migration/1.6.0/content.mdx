@@ -1,26 +1,7 @@
 # Migrating to 1.6.0
 
 1.6.0 adds a navigation blocker, a hook that runs an effect only on mount, and direct access to a gRPC method without
-TanStack Query. Upgrading only matters to apps that sent requests to a REST proxy through the gRPC module.
-
-## Breaking changes
-
-### The gRPC module no longer sends requests to REST endpoints
-
-The `useRest` option of `GrpcProvider`, `useGrpc` and `useGrpcQuery` is removed: requests always go through the gRPC
-client. Remove the option, and point `url` at a gRPC-Web endpoint.
-
-Before:
-
-```tsx
-const { mutate } = useGrpc("getDevice", { useRest: true });
-```
-
-After:
-
-```tsx
-const { mutate } = useGrpc("getDevice");
-```
+TanStack Query.
 
 ## Worth adopting
 

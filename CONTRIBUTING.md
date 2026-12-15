@@ -142,6 +142,8 @@ Every release of `@forest/ui` and `@forest/geomap` after their first has a migra
   changelog, or for an unreleased version from the commits since the last release. Then replace its `TODO`s.
 - Sections, each only when it has something: `## Breaking changes` (a `###` per change, with before and after code),
   `## Deprecations` and `## Worth adopting`. A release with nothing to do says "No changes required".
+- Breaking changes lists only the commits marked breaking (a `BREAKING CHANGE:` footer or `!`), as semantic-release
+  only makes a major release for those. Mark every breaking commit, so the guide and the version agree.
 - Until the release is out, the guide shows as "next". A release without a guide shows its changelog entries in
   the planner, and the build warns about it.
 

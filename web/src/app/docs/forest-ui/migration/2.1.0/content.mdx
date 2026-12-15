@@ -1,66 +1,13 @@
 # Migrating to 2.1.0
 
-2.1.0 stops `@forest/ui` changing JavaScript's built-in objects: its string, number and object helpers are now plain
-functions. Apps that call the old helpers, such as `"text".toTitleCase()`, need to switch to the functions, or import
-`@forest/ui/overrides` once to keep them while they do. It also adds `ButtonDropdown`, `RemoteIcon`, `ScrollToTop` and
-`useClipboard`, gives every hook, context and provider its own folder (deep imports keep working), and fixes the
+2.1.0 adds `ButtonDropdown`, `RemoteIcon`, `ScrollToTop` and `useClipboard`, gives every hook, context and provider its own folder (deep imports keep working), and fixes the
 accessibility violations axe finds in every component.
-
-## Breaking changes
-
-### Call the helpers as functions
-
-Importing `@forest/ui` used to add helpers to `String.prototype`, `Number.prototype`, `Number` and `Object`. Changing
-built-ins from a library can clash with other libraries and future JavaScript features, and hides where a helper comes
-from. Nothing installs them any more. Each one has a function in `@forest/ui`:
-
-| Built-in helper (deprecated)  | Function                 |
-| ----------------------------- | ------------------------ |
-| `str.toTitleCase()`           | `toTitleCase(str)`       |
-| `n.clamp(min, max)`           | `clamp(n, min, max)`     |
-| `n.toFixedDown(digits)`       | `toFixedDown(n, digits)` |
-| `Number.withUnits(options)`   | `withUnits(options)`     |
-| `Object.explicitEntries(obj)` | `explicitEntries(obj)`   |
-| `Object.explicitValues(obj)`  | `explicitValues(obj)`    |
-| `Object.explicitKeys(obj)`    | `explicitKeys(obj)`      |
-| `Object.merge(a, b)`          | `mergeDefined(a, b)`     |
-
-Before:
-
-```tsx
-const title = device.name.toTitleCase();
-const volume = level.clamp(0, 100);
-const settings = Object.merge(defaults, saved);
-```
-
-After:
-
-```tsx
-import { clamp } from "@forest/ui/utils/numbers";
-import { mergeDefined } from "@forest/ui/utils/collections";
-import { toTitleCase } from "@forest/ui/utils/strings";
-
-const title = toTitleCase(device.name);
-const volume = clamp(level, 0, 100);
-const settings = mergeDefined(defaults, saved);
-```
-
-Calls to the old helpers fail to typecheck once you upgrade, so the compiler lists the ones to change. To upgrade
-first and change them later, import the overrides once in your app's entry file:
-
-```tsx
-import "@forest/ui/overrides";
-```
-
-### Run on Node 20.19 or later
-
-`engines.node` rises from `>=14.0.0` to `>=20.19.0`, the oldest Node that React 19, MUI 9 and Vite 8 support. Package
-managers that enforce `engines` refuse to install on an older Node.
 
 ## Deprecations
 
-- `@forest/ui/overrides`, which installs the old built-in helpers, is deprecated and will be removed in the next major
-  release. Move to the functions above.
+- `@forest/ui/overrides`, which adds the string, number and object helpers to JavaScript's built-in objects, is deprecated
+  and will be removed in the next major release. Call the helpers as plain functions from `@forest/ui/utils/strings`,
+  `@forest/ui/utils/numbers` and `@forest/ui/utils/collections` instead.
 
 ## Worth adopting
 

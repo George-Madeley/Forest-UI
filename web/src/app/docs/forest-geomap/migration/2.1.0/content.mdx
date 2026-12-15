@@ -2,18 +2,7 @@
 
 2.1.0 adds `useGeoMapUserLocation`, makes shape drawing, shape editing and the download panel usable from the
 keyboard, and fixes the accessibility violations axe finds in `GeoMap`. Offline tiles are now counted and downloaded
-across the antimeridian. Upgrading needs no code changes unless your app runs on a Node older than 20.19.
-
-`fromGeoJSON` is now stricter: it rejects points with an invalid radius, and it writes no rings for polygons with
-fewer than three vertices. Check any GeoJSON your app imports that relied on the old behaviour.
-
-## Breaking changes
-
-### Run on Node 20.19 or later
-
-`engines.node` rises from `>=14.0.0` to `>=20.19.0`, as in `@forest/ui`. Package managers that enforce `engines` refuse to
-install on an older Node. `@mui/system` and `@mui/utils` are no longer peer dependencies, so you can drop them if
-nothing else needs them.
+across the antimeridian.
 
 ## Worth adopting
 

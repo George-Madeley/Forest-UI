@@ -96,7 +96,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui`, `@forest/geomap` and `@forest/form`,
     and the migration planner's releases and guides). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
   - Migration guides: every release of `@forest/ui` and `@forest/geomap` after their `firstRelease` (`libraries.ts`) has
-    `docs/<library>/migration/<version>/content.mdx` (Breaking changes / Deprecations / Worth adopting), drafted by
+    `docs/<library>/migration/<version>/content.mdx` (Breaking changes / Deprecations / Worth adopting; Breaking changes lists only commits marked breaking), drafted by
     `yarn workspace web seed:migration <library folder> <version>`. The planner (`docs/<library>/migration`) shows
     a missing one's changelog entries, and a guide ahead of its release as "next"; a guide for a past version that
     isn't a release fails the build.
