@@ -1,0 +1,128 @@
+# Create the app
+
+Forest UI frontends are built with [Vite](https://vite.dev/) and [React Router](https://reactrouter.com/) in _framework
+mode_, configured as a single-page app (SPA): the browser downloads the app once, then renders every page itself, with
+no server rendering pages on request.
+
+In this step you'll create the app, switch it to SPA mode, and set up file-based routes.
+
+## Why this setup
+
+- **Vite, not Create React App.** Create React App was
+  [deprecated by the React team](https://react.dev/blog/2025/02/14/sunsetting-create-react-app) in February 2025 and
+  is only in maintenance mode. Vite starts in milliseconds, reloads changes instantly, and is what React Router, Vitest
+  and the `@forest/config` presets are built on.
+- **React Router framework mode, not the other modes.** Framework mode adds file-based routes, generated route types,
+  data loading and automatic code splitting on top of the data APIs. The
+  [React Router modes guide](/guides/libraries/react-router-modes) compares declarative, data and framework mode.
+- **React Router, not Next.js.** Many Forest UI frontends become desktop or mobile apps with
+  [Tauri](/guides/libraries/tauri), which loads the app from static files, with no Node server behind it. That needs a
+  client-rendered SPA, which React Router's SPA mode builds and Next.js isn't designed for. See
+  [Next.js vs React Router](/guides/libraries/nextjs-vs-react-router).
+
+## Create the project
+
+Create the app with React Router's template, in the folder the [folder structure](/guides/start/folder-structure) step
+describes (`web/` for a website, `frontend/` for an app):
+
+```bash
+yarn dlx create-react-router@latest web
+```
+
+The template creates a Vite project with React Router's Vite plugin, TypeScript, and a few example routes. Install the
+dependencies and start it:
+
+```bash
+cd web
+yarn
+yarn dev
+```
+
+## Switch to SPA mode
+
+The template renders pages on a server by default. Turn that off in `react-router.config.ts`:
+
+```typescript
+import type { Config } from "@react-router/dev/config";
+
+export default {
+  ssr: false,
+  appDirectory: "src",
+} satisfies Config;
+```
+
+- `ssr: false` turns on [SPA mode](https://reactrouter.com/how-to/spa): `yarn build` writes static files, including an
+  `index.html` that any static server (or Tauri) can serve. Your server, or Tauri, must send every URL to that
+  `index.html`, so a reload on `/settings` still loads the app.
+- `appDirectory: "src"` keeps the code in `src/`, as in every other Forest UI project. The template uses `app/`; rename the
+  folder to match.
+
+SPA mode still renders the root route once, at build time, to write `index.html`. Code that runs while rendering must
+not touch `window` or other browser-only APIs; use them in effects or event handlers. While the app loads, the root
+route's `HydrateFallback` is shown:
+
+```tsx
+// src/root.tsx
+export function HydrateFallback() {
+  return <p>Loading…</p>;
+}
+```
+
+Routes load their data with `clientLoader` and `clientAction`, which run in the browser. Plain `loader` and `action`
+functions need a server, so they're not allowed in SPA mode.
+
+## File-based routes
+
+Rather than listing every route by hand in `src/routes.ts`, let the folder of route files define them with
+[`@react-router/fs-routes`](https://reactrouter.com/how-to/file-route-conventions):
+
+```bash
+yarn add @react-router/fs-routes
+```
+
+```typescript
+// src/routes.ts
+import { type RouteConfig } from "@react-router/dev/routes";
+import { flatRoutes } from "@react-router/fs-routes";
+
+export default flatRoutes() satisfies RouteConfig;
+```
+
+Every file in `src/routes/` is then a route, named by these conventions:
+
+| File                         | URL                | Notes                                                 |
+| ---------------------------- | ------------------ | ----------------------------------------------------- |
+| `_index.tsx`                 | `/`                | The index route of its parent.                        |
+| `settings.tsx`               | `/settings`        |                                                       |
+| `admin.tsx`                  | `/admin`           | A layout: renders an `<Outlet />` for its children.   |
+| `admin.users.tsx`            | `/admin/users`     | Dots are slashes, nested inside `admin.tsx`.          |
+| `devices.$deviceId.tsx`      | `/devices/42`      | `$` marks a URL parameter.                            |
+| `auth.tsx`, `auth.login.tsx` | `/auth/login`      | `auth.tsx` wraps the auth pages, e.g. a centred card. |
+| `$.tsx`                      | anything unmatched | A splat route: the app's "not found" page.            |
+
+Forest UI apps keep `routes/` flat: one file per route, no subfolders. The URL structure is visible from the file names
+alone, and a route never hides in a folder.
+
+Each route module gets generated types for its params and loader data. Run `react-router typegen` (the template's
+`typecheck` script does) and import them from `./+types/<route>`:
+
+```tsx
+// src/routes/devices.$deviceId.tsx
+import type { Route } from "./+types/devices.$deviceId";
+
+export default function Device({ params }: Route.ComponentProps) {
+  return <h1>Device {params.deviceId}</h1>;
+}
+```
+
+<Alert severity="warning" title="Two quirks of framework mode">
+  The base path is fixed when the app is built, so one build can't be served
+  under different base paths. And in development, Vite discovers some
+  dependencies only when a page first imports them, then reloads the page, which
+  can look like a re-render bug. List them in `optimizeDeps.include` in
+  `vite.config.ts`; production builds aren't affected.
+</Alert>
+
+## Next
+
+[Configure TypeScript](/guides/start/typescript-config) for the browser code and the Node config files.

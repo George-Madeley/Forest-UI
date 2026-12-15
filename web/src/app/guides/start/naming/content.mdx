@@ -1,0 +1,100 @@
+# Name things
+
+Consistent names let you guess where something is and what it is before opening it. Forest UI apps follow a few simple rules,
+and ESLint and code review hold them.
+
+## Files and folders
+
+Files and folders are `camelCase` and start with a lowercase letter:
+
+```text
+src/
+├── api/
+│   └── grpcTransport.ts
+├── hooks/
+│   └── useDeviceStatus.ts
+└── utils/
+    └── formatAddress.ts
+```
+
+The one exception: a file whose default export is a component starts with an uppercase letter and is named exactly
+after the component, in `PascalCase`:
+
+```text
+src/components/
+├── DeviceCard.tsx
+├── DeviceList.tsx
+└── dialogs/
+    └── ConfirmDeleteDialog.tsx
+```
+
+So a file's name tells you what it holds: `DeviceCard.tsx` is a component, `deviceCard.ts` would be anything else.
+Route files follow React Router's own [file route conventions](/guides/start/vite-react-router#file-based-routes)
+instead, such as `devices.$deviceId.tsx`.
+
+<Alert severity="warning" title="Case-sensitive file systems">
+  Windows and macOS ignore case in file names by default; Linux, where CI and
+  Docker builds run, doesn't. An import of `./deviceCard` works locally and
+  fails the build when the file is `DeviceCard.tsx`. The
+  `forceConsistentCasingInFileNames` option of the TypeScript presets catches it
+  early.
+</Alert>
+
+## Components
+
+A component is the file's default export, and its props type is named `<ComponentName>Props`:
+
+```tsx
+// src/components/DeviceCard.tsx
+import Card from "@mui/material/Card";
+import Typography from "@mui/material/Typography";
+
+export interface DeviceCardProps {
+  name: string;
+  online: boolean;
+}
+
+export default function DeviceCard({ name, online }: DeviceCardProps) {
+  return (
+    <Card>
+      <Typography>{name}</Typography>
+      <Typography color={online ? "success" : "textSecondary"}>
+        {online ? "Online" : "Offline"}
+      </Typography>
+    </Card>
+  );
+}
+```
+
+Export the props type too, so other code can build on it: a wrapper component, a story or a test.
+
+## Everything else in code
+
+| What                                          | Case                   | Example                           |
+| --------------------------------------------- | ---------------------- | --------------------------------- |
+| Variables, functions, parameters              | `camelCase`            | `deviceCount`, `formatAddress()`  |
+| Hooks                                         | `camelCase`, `use…`    | `useDeviceStatus()`               |
+| Components                                    | `PascalCase`           | `DeviceCard`                      |
+| Types and interfaces                          | `PascalCase`           | `DeviceStatus`, `DeviceCardProps` |
+| Classes                                       | `PascalCase`           | `ReconnectingSocket`              |
+| Enums                                         | `PascalCase`           | `ConnectionState`                 |
+| Global constants (module level, never change) | `SCREAMING_SNAKE_CASE` | `API_PORT`, `PERMISSION_LABELS`   |
+
+In short: types, classes and components start with an uppercase letter; everything else starts with a lowercase one;
+and only global constants shout. A `const` inside a function is still `camelCase`: `SCREAMING_SNAKE_CASE` marks values
+fixed for the whole app, not every variable that isn't reassigned.
+
+React relies on part of this: JSX treats `<deviceCard />` as an HTML element and `<DeviceCard />` as a component, and
+the Rules of Hooks lint only recognises hooks whose names start with `use`.
+
+## Names that explain themselves
+
+- Name booleans as questions: `isOnline`, `hasError`, `canEdit`.
+- Name event handler props `on<Event>` and the functions that handle them `handle<Event>`: `onSelect={handleSelect}`.
+- Spell words out: `device`, not `dev`; `button`, not `btn`. Common acronyms are fine, written as words in camel case:
+  `ipAddress`, `ApiClient`.
+- Prefer a clearer name to a comment explaining an unclear one.
+
+## Next
+
+[Add Forest UI](/guides/start/forest-ui) and the other Forest UI libraries.

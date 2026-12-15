@@ -1,0 +1,106 @@
+# Configure TypeScript
+
+A Vite app holds two kinds of TypeScript code that run in different places:
+
+- the app itself, bundled by Vite and run in the browser, with the DOM's APIs and JSX;
+- config files and scripts, such as `vite.config.ts` and `react-router.config.ts`, run by Node, with Node's APIs and
+  module rules.
+
+One `tsconfig.json` can't describe both correctly: the browser has no `fs`, and Node has no `document`. So Forest UI apps use
+three files: one per environment, and a root file that links them. In this step you'll set them up with the shared
+[`@forest/config` TypeScript presets](/docs/forest-config/typescript).
+
+## Install the presets
+
+```bash
+yarn add -D @forest/config typescript @types/node
+```
+
+From an forest-ui submodule, extend the preset files by path instead, e.g.
+`./imports/forest-ui/packages/forest-config/src/tsconfig/app.json`.
+
+## The root: tsconfig.json
+
+The root file compiles nothing itself. It lists the other two as
+[project references](https://www.typescriptlang.org/docs/handbook/project-references.html):
+
+```json
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+```
+
+`tsc -b` builds every referenced project, each with its own settings, and your editor picks the right one for each
+file.
+
+## The browser: tsconfig.app.json
+
+```json
+{
+  "extends": "@forest/config/tsconfig/app",
+  "compilerOptions": {
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": { "~/*": ["./src/*"] }
+  },
+  "include": ["src", "types", ".react-router/types/**/*"]
+}
+```
+
+- The `app` preset resolves modules as Vite does (`moduleResolution: "bundler"`), turns on JSX and the DOM types, and
+  type-checks strictly. The [preset's page](/docs/forest-config/typescript#app) explains each option.
+- `paths` gives `src/` the `~` alias, so imports read `~/components/DeviceCard` rather than `../../components/DeviceCard`.
+  Vite needs the same alias: add `vite-tsconfig-paths` to its plugins, or `resolve.alias`.
+- `rootDirs` and the `.react-router/types` include let route modules import the types React Router generates for them
+  (`./+types/<route>`).
+- `types/` holds your own declaration files, such as the types of environment variables (see
+  [Lay out the folders](/guides/start/folder-structure)).
+
+## Node: tsconfig.node.json
+
+```json
+{
+  "extends": "@forest/config/tsconfig/node",
+  "include": [
+    "vite.config.ts",
+    "react-router.config.ts",
+    "eslint.config.ts",
+    "knip.ts",
+    "scripts"
+  ]
+}
+```
+
+The `node` preset resolves modules as Node does (`moduleResolution: "nodenext"`) and includes Node's types, so a
+config file that imports `path` type-checks, and an import Node would reject fails the type check rather than the
+build.
+
+List every file Node runs: config files, and any scripts, such as code generators.
+
+## Check it
+
+Add a `typecheck` script that generates the route types first, then checks every project:
+
+```json
+{
+  "scripts": {
+    "typecheck": "react-router typegen && tsc -b"
+  }
+}
+```
+
+Run it in CI and before you push. `yarn build` should run it too, so a type error never reaches a release.
+
+<Alert severity="info" title="Why not one tsconfig?">
+  With one file, either the config files get the DOM types (so `window` in
+  `vite.config.ts` type-checks and fails at run time), or the app gets Node's
+  (so `process.env` in a component type-checks and is undefined in the browser).
+  Two files catch both mistakes.
+</Alert>
+
+## Next
+
+[Lint and format](/guides/start/linting) the code with the shared ESLint, Prettier and Knip presets.

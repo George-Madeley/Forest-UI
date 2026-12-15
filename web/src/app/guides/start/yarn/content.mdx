@@ -1,0 +1,127 @@
+# Set up Yarn 4
+
+Forest UI projects use [Yarn](https://yarnpkg.com/) 4 to install dependencies. It's fast, handles repositories with
+several packages (workspaces) well, and keeps shared versions in one place (catalogs). The
+[package managers guide](/guides/libraries/package-managers) compares it with npm, pnpm and Bun.
+
+In this step you'll install Yarn, pin its version in the repository, and configure it the way Forest UI projects do.
+
+## Install Yarn with Corepack
+
+Yarn 4 isn't installed globally the way Yarn 1 was. Instead, each repository records the version it uses, and
+[Corepack](https://github.com/nodejs/corepack) runs that version for you.
+
+```bash
+corepack enable
+```
+
+<Alert severity="info" title="Node 25 and later">
+  Node 24 and earlier include Corepack. From Node 25 it is no longer bundled:
+  install it first with `npm install -g corepack`.
+</Alert>
+
+Then, in the root of the repository, set the Yarn version:
+
+```bash
+yarn set version stable
+```
+
+This downloads Yarn into `.yarn/releases/`, points `yarnPath` in `.yarnrc.yml` at it, and adds a `packageManager` field
+to `package.json`. Commit all three, so everyone runs the same Yarn.
+
+## .yarnrc.yml
+
+Yarn 4 is configured in `.yarnrc.yml`, at the repository's root. This is the one from the forest-ui repository:
+
+```yaml
+nodeLinker: node-modules
+
+yarnPath: .yarn/releases/yarn-4.12.0.cjs
+
+enableGlobalCache: true
+
+catalog:
+  "@mui/material": "^9.4.0"
+  react: "^19.2.7"
+  typescript: "^5.9.3"
+  vite: "^8.0.16"
+```
+
+### nodeLinker
+
+By default, Yarn 4 uses Plug'n'Play: no `node_modules` folder, with packages loaded from zip files through a loader. It's
+fast and strict, but every tool has to support it, and editors, build tools and plugins that resolve files themselves
+often need extra setup. Forest UI projects set `nodeLinker: node-modules`, which installs a classic `node_modules` folder
+that every tool understands.
+
+### enableGlobalCache
+
+Keeps downloaded packages in one cache shared by every project on your machine, rather than a copy in each repository.
+
+## Workspaces
+
+A repository often holds more than one package: the app, plus shared libraries or example projects. Workspaces let
+them live in one repository, installed together, and depend on each other. List their folders in the root
+`package.json`:
+
+```json
+{
+  "name": "atlas",
+  "private": true,
+  "packageManager": "yarn@4.12.0",
+  "workspaces": ["app", "packages/*"]
+}
+```
+
+Each folder has its own `package.json`. A workspace depends on another with the `workspace:` protocol, which links the
+local folder instead of downloading a published version:
+
+```json
+{
+  "dependencies": {
+    "@atlas/core": "workspace:^"
+  }
+}
+```
+
+Run a script in one workspace with `yarn workspace <name> <script>`, or in all of them with
+`yarn workspaces foreach -A run <script>`.
+
+A repository with a single app doesn't need workspaces, but it costs nothing to start with them: a Tauri app, for
+example, is a workspace from day one.
+
+## Catalogs
+
+When several workspaces use the same package, their versions drift apart unless you keep them in one place. Catalogs
+do that: list the version once under `catalog:` in `.yarnrc.yml`, and reference it with the `catalog:` protocol in each
+`package.json`:
+
+```json
+{
+  "dependencies": {
+    "@mui/material": "catalog:",
+    "react": "catalog:"
+  }
+}
+```
+
+Upgrading React is then a one-line change. Catalogs are built into Yarn from 4.10. When a package is published,
+`catalog:` is replaced with the real range, so they work for published packages too. Keep `peerDependencies` out of
+the catalog: a library's peer range says what it supports, which is usually wider than the version you develop with.
+
+## Everyday commands
+
+| Command             | What it does                                    |
+| ------------------- | ----------------------------------------------- |
+| `yarn`              | Installs everything in the lockfile.            |
+| `yarn add <pkg>`    | Adds a dependency (`-D` for a dev dependency).  |
+| `yarn up <pkg>`     | Upgrades a dependency in every workspace.       |
+| `yarn remove <pkg>` | Removes a dependency.                           |
+| `yarn <script>`     | Runs a script from `package.json`.              |
+| `yarn dlx <pkg>`    | Runs a package's command without installing it. |
+
+Add `.yarn/*` to `.gitignore`, except `.yarn/releases` (and `.yarn/patches` if you patch packages).
+
+## Next
+
+[Create the app](/guides/start/vite-react-router) with Vite and React Router.

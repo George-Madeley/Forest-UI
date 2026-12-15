@@ -1,0 +1,126 @@
+# Lint and format
+
+Three tools keep the code consistent and catch mistakes before review:
+
+- [ESLint](https://eslint.org/) finds bugs and bad patterns, such as a hook called conditionally or an unused variable.
+- [Prettier](https://prettier.io/) formats the code, so nobody argues about spacing and diffs only show real changes.
+- [Knip](https://knip.dev/) finds unused files, exports and dependencies, which a linter that reads one file at a time
+  can't see.
+
+Forest UI apps share their configuration through [`@forest/config`](/docs/forest-config), so each app's config only holds what's
+different about it. In this step you'll add all three.
+
+## ESLint
+
+```bash
+yarn add -D eslint @eslint/js typescript-eslint eslint-plugin-react eslint-plugin-react-hooks eslint-plugin-import eslint-plugin-simple-import-sort globals jiti
+```
+
+`jiti` lets ESLint load a TypeScript config file. Create `eslint.config.ts` at the root of the app:
+
+```typescript
+import forestEslint from "@forest/config/eslint";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([...forestEslint()]);
+```
+
+The preset already ignores dependencies, build output and generated code in `gen/` folders; pass `ignores` for
+anything else. Rules that catch bugs are errors;
+style rules are warnings, and most are fixed by `eslint --fix`. The [ESLint preset's page](/docs/forest-config/eslint)
+explains every rule it turns on.
+
+## Prettier
+
+```bash
+yarn add -D prettier
+```
+
+Reference the shared options from `package.json`:
+
+```json
+{
+  "prettier": "@forest/config/prettier"
+}
+```
+
+Add a `.prettierignore` for anything Prettier shouldn't touch: generated code and, if you have one, the forest-ui
+submodule. The [Prettier preset's page](/docs/forest-config/prettier) explains each option.
+
+## Knip
+
+```bash
+yarn add -D knip
+```
+
+```typescript
+// knip.ts
+import forestKnip from "@forest/config/knip";
+
+export default forestKnip({
+  entry: ["scripts/*.ts"],
+});
+```
+
+Knip's plugins find the usual entry points of Vite, React Router and Vitest, and the preset skips generated code and an
+forest-ui submodule. Add your own entries, such as scripts run from `package.json`. See the [Knip preset's page](/docs/forest-config/knip).
+
+From an forest-ui submodule, import each preset's source by path, e.g.
+`./imports/forest-ui/packages/forest-config/src/eslint/index.ts`. The [installation page](/docs/forest-config/installation)
+shows how.
+
+## Scripts
+
+```json
+{
+  "scripts": {
+    "lint": "eslint --max-warnings 0 . && prettier --check . && knip",
+    "lint:fix": "eslint --fix . && prettier --write ."
+  }
+}
+```
+
+`--max-warnings 0` fails the lint on warnings too, so they're fixed rather than ignored. Run `yarn lint` in CI.
+
+## Your editor
+
+Install the [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and
+[Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) extensions for VS Code, and
+share the settings with the team in `.vscode/settings.json`:
+
+```json
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" }
+}
+```
+
+Problems then show as you type, and saving a file formats it and fixes what ESLint can.
+
+## Optional: check before each commit
+
+[Husky](https://typicode.github.io/husky/) runs scripts on Git hooks, and
+[lint-staged](https://github.com/lint-staged/lint-staged) runs them on just the staged files, so every commit is
+formatted and lint-free:
+
+```bash
+yarn add -D husky lint-staged
+yarn husky init
+```
+
+```json
+{
+  "lint-staged": {
+    "*.{ts,tsx,js,json,css,md}": "prettier --write --ignore-unknown",
+    "*.{ts,tsx,js}": "eslint --fix"
+  }
+}
+```
+
+Then make `.husky/pre-commit` run `yarn lint-staged`. The forest-ui repository does the same, and also checks commit
+messages with commitlint (see [Commits](/guides/patterns/commits)).
+
+## Next
+
+[Lay out the folders](/guides/start/folder-structure) the code goes in.

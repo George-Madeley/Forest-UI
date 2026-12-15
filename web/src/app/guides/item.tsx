@@ -7,13 +7,30 @@ import { DocsSearchOption } from "~/utils/docsSearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
 import { learnResourcesNavItem } from "./learn/resources/item";
+import { startFolderStructureNavItem } from "./start/folder-structure/item";
+import { startForestUiNavItem } from "./start/forest-ui/item";
+import { startLintingNavItem } from "./start/linting/item";
+import { startNamingNavItem } from "./start/naming/item";
+import { startPackageJsonNavItem } from "./start/package-json/item";
+import { startTypeScriptConfigNavItem } from "./start/typescript-config/item";
+import { startViteReactRouterNavItem } from "./start/vite-react-router/item";
+import { startYarnNavItem } from "./start/yarn/item";
 
 /**
  * The articles of each track, in reading order.
  */
 export const guideArticles: Record<GuideTrackId, NavigationItemExt<Route>[]> = {
   learn: [learnResourcesNavItem],
-  start: [],
+  start: [
+    startPackageJsonNavItem,
+    startYarnNavItem,
+    startViteReactRouterNavItem,
+    startTypeScriptConfigNavItem,
+    startLintingNavItem,
+    startFolderStructureNavItem,
+    startNamingNavItem,
+    startForestUiNavItem,
+  ],
   libraries: [],
   patterns: [],
 };

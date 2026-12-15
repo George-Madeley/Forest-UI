@@ -1,0 +1,106 @@
+# The package.json file
+
+Every JavaScript project starts with a `package.json`. It names the project, lists the packages it depends on, and
+holds the commands you run while working on it. Before creating an app, it's worth knowing what each part does, because
+you'll edit this file more than almost any other.
+
+In this step you'll read through a typical Forest UI app's `package.json`, field by field.
+
+## An example
+
+A typical Forest UI app's `package.json`:
+
+```json
+{
+  "name": "app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "tsc -b --noEmit && react-router build",
+    "typecheck": "react-router typegen && tsc -b --noEmit"
+  },
+  "dependencies": {
+    "@forest/ui": "^2.1.0",
+    "@mui/material": "^9.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router": "^7.16.0"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^7.9.2",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4"
+  }
+}
+```
+
+## Identity
+
+- `name`: the package's name. For an app that's never published, it only needs to be unique among the workspaces of
+  its repository. A published package's name is how others install it, e.g. `@forest/ui`.
+- `version`: the version, in [semantic versioning](https://semver.org/): `major.minor.patch`. In Forest UI projects
+  semantic-release sets it from the commit history, so you don't bump it by hand.
+- `private: true`: stops the package being published by accident. Set it on every app.
+
+## Modules
+
+`"type": "module"` makes Node treat `.js` files as ES modules, so they use `import` and `export` rather than
+`require`. Vite, React Router and the `@forest/config` presets all expect it. Files that still need CommonJS can use the
+`.cjs` extension.
+
+## Scripts
+
+`scripts` are named commands, run with `yarn <name>` (or `npm run <name>`). They run with the project's
+`node_modules/.bin` on the `PATH`, so they can call the tools the project installs, such as `vite` or `tsc`, without a
+global install. A script can call others: `yarn lint && yarn test`.
+
+Most Forest UI apps have at least:
+
+| Script      | What it does                                              |
+| ----------- | --------------------------------------------------------- |
+| `dev`       | Starts the development server, with hot reloading.        |
+| `build`     | Type-checks, then builds the app for production.          |
+| `typecheck` | Runs TypeScript over the whole project, emitting nothing. |
+| `lint`      | Runs ESLint and Prettier's check.                         |
+| `test`      | Runs the tests with Vitest.                               |
+
+## Dependencies
+
+There are three kinds, and putting a package in the right one matters:
+
+- `dependencies`: packages the app needs when it runs, such as React, MUI and `@forest/ui`. They end up in the build.
+- `devDependencies`: packages only needed to develop, build or test the app: TypeScript, Vite, ESLint, Vitest, and
+  `@types/*` packages. They're never shipped to users.
+- `peerDependencies`: for libraries, not apps. A library lists packages it uses but expects the app to provide, so the
+  app has one copy of them. `@forest/ui` lists React and MUI as peers: two copies of React in one app break every hook,
+  and two copies of MUI split the theme.
+
+For a browser app the line between `dependencies` and `devDependencies` is blurrier than for a Node server, since the
+bundler only includes what the code imports. Keep to the rule anyway: it documents what the app is made of, and tools
+such as Knip check it.
+
+### Version ranges
+
+Each dependency has a version range:
+
+- `^7.16.0`: any `7.x` from `7.16.0` up. The default, since minor and patch releases shouldn't break anything.
+- `~5.8.3`: any `5.8.x` from `5.8.3` up. Used for TypeScript, whose minor releases can add new errors.
+- `7.16.0`: exactly that version.
+- `workspace:^`, `portal:../path` and `catalog:`: Yarn protocols for packages in the same repository, packages from a
+  folder (such as a submodule), and versions kept in one place. The [next step](/guides/start/yarn) covers them.
+
+The exact versions installed are recorded in the lockfile (`yarn.lock`). Commit it, so everyone and every CI run
+installs the same versions.
+
+## Engines and package manager
+
+- `engines`: the Node versions the project supports, e.g. `{ "node": ">=22.18" }`. Package managers warn when it
+  doesn't match.
+- `packageManager`: the package manager and its exact version, e.g. `"yarn@4.12.0"`. Corepack reads it to run that
+  version, so everyone uses the same one.
+
+## Next
+
+[Set up Yarn 4](/guides/start/yarn) to install the dependencies and manage the repository's workspaces.

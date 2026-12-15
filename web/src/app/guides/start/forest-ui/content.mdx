@@ -1,0 +1,120 @@
+# Add Forest UI
+
+The last step adds the Forest UI libraries, so the app starts with the components, layouts, hooks and providers every Forest UI app
+shares, instead of building its own.
+
+## Package or submodule
+
+There are two ways to add `@forest/ui`:
+
+|                      | Package (npm)                                     | Submodule                                                     |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| What you get         | A built, versioned release from the npm registry. | The library's source, checked out in your repository.         |
+| Upgrading            | `yarn up @forest/ui`                              | Check out a newer tag in the submodule.                       |
+| Changing the library | Open a PR on forest-ui and wait for a release.    | Edit and test it in place, then open a PR from the submodule. |
+| Setup                | `yarn add`.                                       | Aliases in `tsconfig.json` and `vite.config.ts`.              |
+
+Use the package unless you're changing the library alongside your app. The
+[installation page](/docs/forest-ui/getting-started/Installation) has the full instructions for both.
+
+## Install the package
+
+Install it with its peer dependencies:
+
+```bash
+yarn add @forest/ui @mui/material @mui/icons-material @emotion/react @emotion/styled @emotion/cache @fontsource/roboto
+```
+
+The peers are packages `@forest/ui` uses but leaves to your app, so the app has exactly one copy of each (see
+[the package.json file](/guides/start/package-json#dependencies)). `react-router` is a peer too, which your app already
+has. Some modules need an optional peer, such as `zxcvbn` for `PasswordField`; the
+[Usage page](/docs/forest-ui/getting-started/Usage) lists them.
+
+## Wrap the app
+
+`AppProvider` sets up what the components need: the MUI theme with light and dark modes, the stored colour scheme, and
+a link to your router, so navigation and breadcrumbs know the current page. Each
+router has its own adapter; in React Router's framework mode, use `RemixAppProvider` in `src/root.tsx`:
+
+```tsx
+// src/root.tsx
+import "@forest/ui/styles/fonts";
+
+import RemixAppProvider from "@forest/ui/providers/AppProvider/RemixAppProvider";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+import theme from "~/styles/theme";
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return (
+    <RemixAppProvider theme={theme}>
+      <Outlet />
+    </RemixAppProvider>
+  );
+}
+
+export function HydrateFallback() {
+  return <p>Loading…</p>;
+}
+```
+
+The [App module's page](/docs/forest-ui/modules/app) describes every prop, and the adapters for the other routers
+(`ReactRouterAppProvider` for data mode, Next.js and TanStack Router).
+
+Add the other providers the app uses inside it, such as `DialogsProvider` and `NotiProvider`. Then build the app's layout from `@forest/ui`'s components, such as `DashboardLayout` and `PageContainer`. Import each
+from its own path, which keeps the bundle small:
+
+```tsx
+import PageContainer from "@forest/ui/components/PageContainer";
+```
+
+## The other libraries
+
+Add the others when the app needs them; each has the same two ways to install:
+
+- [`@forest/geomap`](/docs/forest-geomap): Leaflet maps themed with MUI, with layers, devices, drawing and offline tiles.
+  Leaflet reads `window` when it's imported, so load map components on the client only.
+- [`@forest/form`](/docs/forest-form): react-hook-form fields with labels, help text and severity, built on `@forest/ui`.
+- [`@forest/config`](/docs/forest-config): the shared lint, format, TypeScript, Vite and Vitest presets, which you added in
+  [Lint and format](/guides/start/linting). Its Vite plugin also sets up an forest-ui submodule's aliases for you.
+
+## The Claude Code plugin
+
+If you use [Claude Code](https://claude.com/claude-code), connect the
+[forest-ui plugin](/docs/forest-ui/getting-started/ClaudePlugin). It knows the API of the version you installed, so Claude
+uses the libraries' components rather than writing its own, and its `/forest-ui:upgrade` skill updates your code for a
+new release:
+
+```bash
+yarn add -D @forest/ui-claude
+npx forest-ui-claude
+```
+
+## What next
+
+That's the walkthrough: you have a typed, linted Vite app in React Router's SPA mode, laid out and named like every
+other Forest UI app, built on Forest UI. From here:
+
+- Learn the patterns Forest UI apps share: [components](/guides/patterns/components),
+  [context, provider and hook](/guides/patterns/context-provider-hook), [data fetching](/guides/patterns/data-fetching)
+  and [forms](/guides/patterns/forms).
+- Read why Forest UI uses each library, in the [Libraries](/guides/libraries) track.
+- Browse [Forest UI's components](/docs/forest-ui) before building one of your own.
