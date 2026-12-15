@@ -1,6 +1,6 @@
 ---
 name: init
-description: Generate the @forest/ui and @forest/geomap API reference that the forest-ui and forest-geomap skills read, for projects with the forest-ui submodule. Run again after moving the submodule to another version. The npm package ships the reference.
+description: Generate the @forest/ui, @forest/geomap and @forest/form API reference that the forest-ui, forest-geomap and forest-form skills read, for projects with the forest-ui submodule. Run again after moving the submodule to another version. The npm package ships the reference.
 disable-model-invocation: true
 allowed-tools: Bash(npx --no-install tsx:*), Bash(git -C:*), Bash(ls:*), Read
 ---
@@ -20,7 +20,8 @@ the reference for its version: say so and stop.
    missing, stop and ask the user to add it as a dev dependency with their package manager, e.g.
    `yarn add -D tsx typescript`.
 3. From the project root, run `npx --no-install tsx <submodule root>/packages/forest-ui-claude/scripts/generatePluginDocs.ts`. It writes
-   `packages/forest-ui-claude/skills/forest-ui/references/` and `skills/forest-geomap/references/` in the submodule.
+   `packages/forest-ui-claude/skills/forest-ui/references/`, `skills/forest-geomap/references/` and
+   `skills/forest-form/references/` in the submodule.
 4. Report the number of reference files written for each library, and the submodule commit they were generated
    from (`git -C <submodule root> rev-parse --short HEAD`).
 

@@ -133,6 +133,7 @@ export function submoduleInstall(root: string): ForestUiInstall {
     packages: {
       "@forest/ui": join(root, "packages", "forest-ui"),
       "@forest/geomap": join(root, "packages", "forest-geomap"),
+      "@forest/form": join(root, "packages", "forest-form"),
     },
     protectedDirs: [root],
     repoRoot: root,

@@ -51,6 +51,12 @@ describe("checkPeers", () => {
     writeJson(join(root, "packages", "forest-geomap", "package.json"), {
       peerDependencies: { "@forest/ui": "workspace:^2.0.0", leaflet: "^1.9" },
     });
+    writeJson(join(root, "packages", "forest-form", "package.json"), {
+      peerDependencies: {
+        "@forest/ui": "workspace:^",
+        "react-hook-form": "^7.88.0",
+      },
+    });
   }
 
   it("reports nothing when every peer is satisfied", () => {
@@ -104,6 +110,25 @@ describe("checkPeers", () => {
     });
     expect(checkPeers(project, submoduleInstall(root))).toEqual([
       "@forest/geomap needs leaflet@^1.9, but 1.8.0 is installed.",
+    ]);
+  });
+
+  it("checks Form's peers only when the project uses react-hook-form", () => {
+    /** A consumer project with the forest-ui submodule. */
+    const { project, root } = createProject(temp());
+    writeLibraries(root);
+    install(project, "react", "19.2.0");
+    install(project, "@mui/material", "9.4.1");
+    install(project, "react-hook-form", "7.50.0");
+
+    writeJson(join(project, "package.json"), {});
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([]);
+
+    writeJson(join(project, "package.json"), {
+      dependencies: { "react-hook-form": "^7.50.0" },
+    });
+    expect(checkPeers(project, submoduleInstall(root))).toEqual([
+      "@forest/form needs react-hook-form@^7.88.0, but 7.50.0 is installed.",
     ]);
   });
 

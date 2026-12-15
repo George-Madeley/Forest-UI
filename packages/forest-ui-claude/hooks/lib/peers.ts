@@ -49,8 +49,9 @@ export function installedVersion(
 }
 
 /**
- * Lists the peer dependencies of `@forest/ui`, and of `@forest/geomap` when the
- * project uses Leaflet, that are missing or don't satisfy the library's range.
+ * Lists the peer dependencies of `@forest/ui`, of `@forest/geomap` when the
+ * project uses Leaflet, and of `@forest/form` when it uses react-hook-form, that
+ * are missing or don't satisfy the library's range.
  * Optional peers are only checked when installed.
  *
  * @param projectDir - Absolute path of the project.
@@ -65,9 +66,11 @@ export function checkPeers(
     readPackageJson(join(projectDir, "package.json")) ?? {};
   const projectDeps = { ...project.dependencies, ...project.devDependencies };
   const usesGeoMap = "leaflet" in projectDeps || "react-leaflet" in projectDeps;
+  const usesForm = "react-hook-form" in projectDeps;
 
   return Object.entries(install.packages).flatMap(([library, dir]) => {
     if (library === "@forest/geomap" && !usesGeoMap) return [];
+    if (library === "@forest/form" && !usesForm) return [];
     const manifest = readPackageJson(join(dir, "package.json"));
     return Object.entries(manifest?.peerDependencies ?? {}).flatMap(
       ([name, range]) => {

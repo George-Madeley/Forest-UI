@@ -1,6 +1,6 @@
 ---
 name: upgrade
-description: Move the project to another release of @forest/ui and @forest/geomap (its forest-ui git submodule, or the npm packages), and update the project's code for the breaking changes in between.
+description: Move the project to another release of @forest/ui, @forest/geomap and @forest/form (its forest-ui git submodule, or the npm packages), and update the project's code for the breaking changes in between.
 argument-hint: "[version, e.g. 2.1.0; defaults to the latest release]"
 disable-model-invocation: true
 ---
@@ -34,9 +34,10 @@ the user to run it.
      `git -C <submodule> checkout v<target>`. Then regenerate the reference: from the project root, run
      `npx --no-install tsx <submodule>/packages/forest-ui-claude/scripts/generatePluginDocs.ts`, as `/forest-ui:init`
      does.
-   - **npm:** upgrade `@forest/ui`, `@forest/geomap` (if the project has it) and `@forest/ui-claude` to the target together
-     with the project's package manager, e.g. `yarn up @forest/ui@<target> @forest/geomap@<target> @forest/ui-claude@<target>`.
-5. **Peers:** compare the new `peerDependencies` of `@forest/ui` (and `@forest/geomap` if the project uses GeoMap) with
+   - **npm:** upgrade `@forest/ui`, `@forest/geomap` and `@forest/form` (those the project has) and `@forest/ui-claude` to the
+     target together with the project's package manager, e.g.
+     `yarn up @forest/ui@<target> @forest/geomap@<target> @forest/form@<target> @forest/ui-claude@<target>`.
+5. **Peers:** compare the new `peerDependencies` of `@forest/ui` (and `@forest/geomap`, `@forest/form` if the project uses them) with
    the project's installed versions, and propose the installs needed.
 6. **Update the project's code** for each breaking change: search the project (never the submodule or
    `node_modules`) for the changed API and update every use, using the reference for the new API. The skills read

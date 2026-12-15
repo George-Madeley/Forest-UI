@@ -1,6 +1,6 @@
 # @forest/ui-claude
 
-The `forest-ui` [Claude Code](https://claude.com/claude-code) plugin for projects that use `@forest/ui` and `@forest/geomap`:
+The `forest-ui` [Claude Code](https://claude.com/claude-code) plugin for projects that use `@forest/ui`, `@forest/geomap` and `@forest/form`:
 skills, an API reference for the installed version, and hooks that catch common mistakes.
 
 **Documentation:** <https://github.com/George-Madeley/Forest-UI>

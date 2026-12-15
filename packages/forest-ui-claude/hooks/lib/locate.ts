@@ -16,7 +16,9 @@ export interface ForestUiInstall {
    * Folder of each library package the project has, e.g. `@forest/ui` →
    * `<submodule>/packages/forest-ui` or `node_modules/@forest/ui`.
    */
-  packages: Partial<Record<"@forest/ui" | "@forest/geomap", string>>;
+  packages: Partial<
+    Record<"@forest/ui" | "@forest/geomap" | "@forest/form", string>
+  >;
   /**
    * Folders Claude must not edit: the submodule, or the installed packages.
    */
@@ -100,11 +102,13 @@ export function locateForestUi(projectDir: string): ForestUiInstall | null {
   const submodule = findSubmodule(projectDir);
   if (submodule) {
     const geomap = join(submodule, "packages", "forest-geomap");
+    const form = join(submodule, "packages", "forest-form");
     return {
       kind: "submodule",
       packages: {
         "@forest/ui": join(submodule, "packages", "forest-ui"),
         ...(existsSync(geomap) && { "@forest/geomap": geomap }),
+        ...(existsSync(form) && { "@forest/form": form }),
       },
       protectedDirs: [submodule],
       repoRoot: submodule,
@@ -114,12 +118,18 @@ export function locateForestUi(projectDir: string): ForestUiInstall | null {
   const ui = packageDir("@forest/ui", projectDir);
   if (!ui) return null;
   const geomap = packageDir("@forest/geomap", projectDir);
+  const form = packageDir("@forest/form", projectDir);
   return {
     kind: "npm",
-    packages: { "@forest/ui": ui, ...(geomap && { "@forest/geomap": geomap }) },
+    packages: {
+      "@forest/ui": ui,
+      ...(geomap && { "@forest/geomap": geomap }),
+      ...(form && { "@forest/form": form }),
+    },
     protectedDirs: [
       ui,
       geomap,
+      form,
       packageDir("@forest/ui-claude", projectDir),
     ].filter((dir) => dir !== null),
   };
