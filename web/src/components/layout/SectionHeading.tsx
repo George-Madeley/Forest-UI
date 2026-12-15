@@ -84,7 +84,11 @@ export default function SectionHeading({
         <Tooltip placement="top" title={copied ? "Copied" : "Copy link"}>
           <IconButton
             aria-describedby={id}
-            aria-label="Copy link"
+            aria-label={
+              typeof children === "string"
+                ? `Copy link to ${children}`
+                : "Copy link"
+            }
             className="SectionHeading-copy"
             onClick={copyLink}
             size="small"

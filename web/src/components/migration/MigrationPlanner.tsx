@@ -2,6 +2,7 @@
 
 import useClipboard from "@forest/ui/hooks/useClipboard";
 import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
@@ -70,42 +71,45 @@ export default function MigrationPlanner({
         range={range}
         versions={steps.map((step) => step.version).reverse()}
       />
-      {!range.from ? (
-        <Alert severity="info">
-          Pick the version of {packageName} you&apos;re on to see what to change
-          for each release up to the one you&apos;re moving to.
-        </Alert>
-      ) : (
-        <Stack
-          direction="row"
-          sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
-        >
-          <Typography
-            aria-live="polite"
-            color="text.secondary"
-            sx={{ flex: 1, minWidth: 200 }}
-          >
-            {between.length === 0
-              ? `Nothing to do: ${range.from} is already ${to ? `at or after ${to}` : "the latest"}.`
-              : `${between.length} ${between.length === 1 ? "release" : "releases"} from ${range.from} to ${titles.get(to!) ?? to}, ${breaking || "none"} with breaking changes.`}
-          </Typography>
-          {canCopy && (
+      <Stack
+        direction="row"
+        sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+      >
+        <Box role="status" sx={{ flex: 1, minWidth: 200 }}>
+          {!range.from ? (
+            <Alert severity="info">
+              Pick the version of {packageName} you&apos;re on to see what to
+              change for each release up to the one you&apos;re moving to.
+            </Alert>
+          ) : (
+            <Typography color="text.secondary">
+              {between.length === 0
+                ? `Nothing to do: ${range.from} is already ${to ? `at or after ${to}` : "the latest"}.`
+                : `${between.length} ${between.length === 1 ? "release" : "releases"} from ${range.from} to ${titles.get(to!) ?? to}, ${breaking || "none"} with breaking changes.`}
+              {copied && " Link copied."}
+            </Typography>
+          )}
+        </Box>
+        {range.from && (
+          <>
+            {canCopy && (
+              <Button
+                onClick={() => void copy(window.location.href)}
+                size="small"
+              >
+                {copied ? "Copied" : "Copy link"}
+              </Button>
+            )}
             <Button
-              onClick={() => void copy(window.location.href)}
+              component={NextLink}
+              href={`/changelog?${changelogQuery}` as Route}
               size="small"
             >
-              {copied ? "Copied" : "Copy link"}
+              Open in the changelog
             </Button>
-          )}
-          <Button
-            component={NextLink}
-            href={`/changelog?${changelogQuery}` as Route}
-            size="small"
-          >
-            Open in the changelog
-          </Button>
-        </Stack>
-      )}
+          </>
+        )}
+      </Stack>
       {between.map((step) => (
         <Stack component="section" key={step.version} spacing={1}>
           <SectionHeading id={`v${step.version}`} sx={{ mt: 3 }}>

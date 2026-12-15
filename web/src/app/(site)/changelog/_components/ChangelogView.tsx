@@ -133,6 +133,7 @@ export default function ChangelogView({
                 <Fragment key={library.packageName}>
                   {index > 0 && " and "}
                   <Link
+                    aria-label={`Plan this upgrade with the ${library.packageName} migration guides`}
                     component={NextLink}
                     href={
                       `${library.docsRoute}/migration?${new URLSearchParams({ from: range.from!, ...(range.to && { to: range.to }) })}` as Route

@@ -178,7 +178,7 @@ export function MigrationPlannerPage({ library }: MigrationPageProps) {
   };
   return (
     <Stack spacing={2}>
-      <Typography color="text.secondary" variant="subtitle1">
+      <Typography color="text.secondary" component="p" variant="subtitle1">
         Every release of {plannerProps.packageName} has a guide to what changes
         for a project that uses it: breaking changes with before and after code,
         deprecations, and new APIs worth adopting. Pick the version you&apos;re
@@ -200,7 +200,7 @@ export function MigrationGuidesPage({ library }: MigrationPageProps) {
   const { packageName, releases } = migrationLibraries[library];
   return (
     <Stack spacing={2}>
-      <Typography color="text.secondary" variant="subtitle1">
+      <Typography color="text.secondary" component="p" variant="subtitle1">
         The migration guide of each release of {packageName}, newest first. A
         release without one links to its changelog entries.
       </Typography>

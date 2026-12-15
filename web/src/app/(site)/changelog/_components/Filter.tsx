@@ -58,8 +58,11 @@ export default function Filter<T extends string>(props: FilterProps<T>) {
           <MenuItem dense key={option.id} value={option.id}>
             <Checkbox
               checked={props.selected.includes(option.id)}
+              disableRipple
               size="small"
+              slotProps={{ input: { "aria-hidden": true } }}
               sx={{ p: 0, mr: 1 }}
+              tabIndex={-1}
             />
             <ListItemText primary={option.label} />
           </MenuItem>

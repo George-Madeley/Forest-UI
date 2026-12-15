@@ -21,10 +21,20 @@ export default function ReleaseChips({ release }: ReleaseChipsProps) {
         />
       )}
       {release.upcoming && (
-        <Chip color="info" label="Not released yet" size="small" />
+        <Chip
+          color="info"
+          label="Not released yet"
+          size="small"
+          sx={{ bgcolor: "info.dark" }}
+        />
       )}
       {release.breaking && (
-        <Chip color="error" label="Breaking changes" size="small" />
+        <Chip
+          color="error"
+          label="Breaking changes"
+          size="small"
+          sx={{ bgcolor: "error.dark" }}
+        />
       )}
       {!release.href && (
         <Chip label="No guide yet" size="small" variant="outlined" />
