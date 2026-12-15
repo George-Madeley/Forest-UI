@@ -21,13 +21,17 @@ the user to run it.
 
    Stop if it isn't newer than the current version.
 
-3. **Breaking changes:** read the target's changelog:
-   - **Submodule:** `git -C <submodule> show v<target>:CHANGELOG.md`.
-   - **npm:** `CHANGELOG.md` of `@forest/ui-claude` at the target version, after step 4.
+3. **What to change:** for every release above the current version up to the target, oldest first, read its
+   migration guide for each library the project uses (`forest-ui`, `forest-geomap`): its breaking changes with before and
+   after code, deprecations, and APIs worth adopting.
+   - **Submodule:** `git -C <submodule> show v<target>:web/src/app/docs/<library>/migration/<version>/content.mdx`.
+   - **npm:** after step 4, `skills/<library>/references/guides/migration/<version>.md` in the installed
+     `@forest/ui-claude`.
 
-   For every release above the current version up to the target (`## [x.y.z]` headings), collect the entries under
-   `### ⚠ BREAKING CHANGES` and `### breaking`. Show the user the list before changing anything (with npm, before
-   step 5).
+   A release without a guide, or a target from before the guides, falls back to the changelog: the target's
+   `CHANGELOG.md` (`git -C <submodule> show v<target>:CHANGELOG.md`, or `@forest/ui-claude`'s after step 4), whose
+   `## [x.y.z]` releases list breaking changes under `### ⚠ BREAKING CHANGES` and `### breaking`. Show the user the
+   breaking changes before changing anything (with npm, before step 5).
 
 4. **Move to the target:**
    - **Submodule:** stop if `git -C <submodule> status --porcelain` lists changes, as they would be lost; else
@@ -39,7 +43,7 @@ the user to run it.
      `yarn up @forest/ui@<target> @forest/geomap@<target> @forest/form@<target> @forest/ui-claude@<target>`.
 5. **Peers:** compare the new `peerDependencies` of `@forest/ui` (and `@forest/geomap`, `@forest/form` if the project uses them) with
    the project's installed versions, and propose the installs needed.
-6. **Update the project's code** for each breaking change: search the project (never the submodule or
+6. **Update the project's code** for each breaking change, following its guide's before and after code: search the project (never the submodule or
    `node_modules`) for the changed API and update every use, using the reference for the new API. The skills read
    the new reference from the next session; until then, read it from the plugin's `skills/*/references/` folders.
 7. **Check:** run the project's typecheck, lint and tests, and fix what the upgrade broke.

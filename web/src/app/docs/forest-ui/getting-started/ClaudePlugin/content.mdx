@@ -53,8 +53,9 @@ Then, in Claude Code, run `/forest-ui:setup` to set up a project that doesn't us
   `/forest-ui:upgrade` did. The npm package doesn't need it.
 - `/forest-ui:setup`: installs missing peer dependencies and wraps the app in the `AppProvider` for your router. With the
   submodule, it also adds the TypeScript paths and bundler aliases, and keeps linters and formatters out of it.
-- `/forest-ui:upgrade [version]`: moves the submodule or the packages to a release (the latest by default), lists the
-  breaking changes since your version, and updates your code for them.
+- `/forest-ui:upgrade [version]`: moves the submodule or the packages to a release (the latest by default), reads the
+  [migration guide](/docs/forest-ui/migration) of each release since your version, lists their breaking changes, and
+  updates your code for them.
 - `/forest-ui:migrate`: moves an app's own copies of shared components, hooks, prototype helpers and configs onto
   `@forest/ui` and the `@forest/config` presets.
 
