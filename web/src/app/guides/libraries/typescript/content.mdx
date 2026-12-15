@@ -1,0 +1,107 @@
+# TypeScript
+
+TypeScript is JavaScript with types. You write the same code, add type annotations where they help, and the compiler
+checks that values are used the way their types say before the code ever runs. The types are removed when the code is
+built, so the browser runs plain JavaScript.
+
+Every Forest UI app and library is written in TypeScript. This page explains why.
+
+## Type safety catches mistakes before users do
+
+In JavaScript, a mistake like a misspelt property or a missing argument only shows up when that line runs, which might
+be in front of a user:
+
+```js
+function formatDevice(device) {
+  return `${device.name} (${device.serialNumber})`;
+}
+
+formatDevice({ name: "Mast 1", serial: "A123" }); // "Mast 1 (undefined)"
+```
+
+TypeScript reports it as you type:
+
+```ts
+interface Device {
+  name: string;
+  serialNumber: string;
+}
+
+function formatDevice(device: Device): string {
+  return `${device.name} (${device.serialNumber})`;
+}
+
+formatDevice({ name: "Mast 1", serial: "A123" });
+// Error: Object literal may only specify known properties, and 'serial'
+// does not exist in type 'Device'.
+```
+
+## Nulls and undefined are checked
+
+With `strict` on (the [`@forest/config` TypeScript preset](/docs/forest-config/typescript) turns it on), TypeScript knows a
+value might be missing and makes you handle it:
+
+```ts
+const device = devices.find((device) => device.id === id);
+
+device.name; // Error: 'device' is possibly 'undefined'.
+
+if (device) device.name; // Fine: TypeScript knows it's defined here.
+```
+
+This one check prevents the most common runtime error in JavaScript: "Cannot read properties of undefined".
+
+## Unions make states explicit
+
+A union type lists every shape a value can have, and TypeScript narrows it as you check which one you've got:
+
+```ts
+type Connection =
+  | { status: "connecting" }
+  | { status: "connected"; address: string }
+  | { status: "failed"; error: Error };
+
+function describe(connection: Connection): string {
+  switch (connection.status) {
+    case "connecting":
+      return "Connecting…";
+    case "connected":
+      return `Connected to ${connection.address}`;
+    case "failed":
+      return connection.error.message;
+  }
+}
+```
+
+Add a fourth status and every `switch` that doesn't handle it becomes an error, so nothing is forgotten.
+
+## Refactoring is safe
+
+Rename a prop, change a function's parameters or move a file, and the compiler lists every place that needs updating.
+In a large JavaScript codebase, the same change means searching and hoping. Editors use the same type information for
+autocompletion, go-to-definition and inline documentation, so you rarely need to open a file to know what a function
+takes.
+
+## Types are shared from the source
+
+Types can be generated from the same source as the data, so the frontend and backend can't disagree:
+
+- [ts-proto](/guides/libraries/grpc) generates TypeScript types and clients from the backend's `.proto` files.
+- [Zod](/guides/libraries/forms-and-validation) schemas validate data at runtime and give you its type for free.
+- Forest UI's components are typed, so a wrong prop is an error rather than a broken screen.
+
+## What it costs
+
+- **A compile step.** Vite strips types as it serves files, so development stays fast; `tsc` runs the full check
+  separately (in your editor, in `yarn typecheck`, and in CI).
+- **Learning the type system.** Basic annotations are easy; generics and conditional types take longer. You can write
+  most app code with interfaces, unions and inference alone.
+- **Escape hatches.** `any` and `as` turn checks off. Avoid them: the shared
+  [ESLint preset](/docs/forest-config/eslint) reports `any`, and a cast hides exactly the mistakes TypeScript is there to
+  catch.
+
+## Learn more
+
+- [The TypeScript Handbook](https://www.typescriptlang.org/docs/handbook/intro.html)
+- [React TypeScript Cheatsheet](https://react-typescript-cheatsheet.netlify.app/)
+- [TypeScript configs](/guides/start/typescript-config): how Forest UI apps set up their `tsconfig` files.

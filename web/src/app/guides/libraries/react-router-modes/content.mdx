@@ -1,0 +1,119 @@
+# React Router modes
+
+React Router can be used in three ways, which its docs call
+[modes](https://reactrouter.com/start/modes): **declarative**, **data** and **framework**. Each adds features on top of
+the one before. Forest UI apps use **framework mode**, as a single-page app. This page explains the difference, and two
+caveats to know about.
+
+## Declarative mode
+
+The original React Router: routes are JSX, inside a `<BrowserRouter>`.
+
+```tsx
+<BrowserRouter>
+  <Routes>
+    <Route element={<Home />} path="/" />
+    <Route element={<Device />} path="devices/:id" />
+  </Routes>
+</BrowserRouter>
+```
+
+It matches URLs to components, and gives you `<Link>`, `useNavigate` and `useParams`. That's all. Data is fetched in
+components, usually in effects, so each page renders first and then shows a spinner while it loads. There are no
+navigation blockers, no loaders and no actions.
+
+Use it only for the smallest apps, or when adding routing to something that already exists.
+
+## Data mode
+
+Routes move out of JSX into objects passed to `createBrowserRouter`, which lets the router know about data:
+
+```tsx
+const router = createBrowserRouter([
+  {
+    path: "/devices/:id",
+    loader: ({ params }) => getDevice(params.id),
+    Component: Device,
+  },
+]);
+
+<RouterProvider router={router} />;
+```
+
+The router now runs each route's **loader** before rendering it, and its **action** when a form on it is submitted. It
+tracks pending navigations (`useNavigation`), handles errors per route (`errorElement`), and can block navigation with
+[`useBlocker`](https://reactrouter.com/api/hooks/useBlocker), which Forest UI's
+[blocker](/docs/forest-ui/modules/blocker) needs.
+
+## Framework mode
+
+Framework mode is data mode plus a Vite plugin that does the wiring for you. It's what Remix became.
+
+- **File-based routes.** With `@react-router/fs-routes`, a file in `app/routes/` is a route; no route tree to maintain.
+  See [Folder structure](/guides/start/folder-structure).
+- **Code splitting.** Each route is loaded only when it's visited, without writing `lazy()` yourself.
+- **Typed routes.** Generated types for each route's params and loader data, so `loaderData` is typed without a cast.
+- **Rendering choices.** The same app can render on a server, prerender pages at build time, or build as a static SPA
+  with `ssr: false`.
+- **Conventions.** Each route module exports its `loader` (or `clientLoader`), `action`, `meta`, `ErrorBoundary` and
+  component, so every route reads the same.
+
+```ts
+// app/routes/devices.$id.tsx
+import type { Route } from "./+types/devices.$id";
+
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  return getDevice(params.id);
+}
+
+export default function Device({ loaderData }: Route.ComponentProps) {
+  return <h1>{loaderData.name}</h1>;
+}
+```
+
+## Why framework > data > declarative
+
+Each mode keeps everything the one before has. Declarative mode leaves data loading, errors and blocking to you; data
+mode handles them but leaves you the route tree, code splitting and types; framework mode does all of it. Less wiring
+means less to get wrong and more consistent apps. With `ssr: false`, a framework-mode app is still a static SPA, so it
+can run inside [Tauri](/guides/libraries/tauri) or on a device's web server.
+
+## Caveats
+
+<Alert severity="warning" title="The basename is fixed at build time">
+  In framework mode, the `basename` is set in `react-router.config.ts` and built
+  into the app. One build can't be served from different paths decided at
+  runtime (for example, `/` on one device and `/app/` on another). Data mode can
+  read it at runtime, because you pass it to `createBrowserRouter` yourself. If
+  you need that, build once per path, or serve the app from the same path
+  everywhere.
+</Alert>
+
+**Development reloads.** Vite pre-bundles dependencies when the dev server starts, but in framework mode it may only
+find the dependencies routes import when you first open those routes. When it finds new ones, it re-bundles and
+reloads the page; you'll see "new dependencies optimized" in the terminal. The reload can lose state, re-render the app
+or break the page until you refresh. This only happens in development; release builds are bundled up front and aren't
+affected.
+
+Two ways to fix it, both in config:
+
+- Add the packages Vite names in its log to `optimizeDeps.include` in `vite.config.ts`, so they're bundled at start-up.
+- Turn on React Router's `future.unstable_optimizeDeps` in `react-router.config.ts`, which lets Vite scan the route
+  files for dependencies at start-up. As the name says, it's unstable: check it after upgrading React Router.
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  plugins: [reactRouter()],
+  optimizeDeps: {
+    include: ["@mui/material/Button", "@tanstack/react-query"],
+  },
+});
+```
+
+## Learn more
+
+- [Picking a mode](https://reactrouter.com/start/modes)
+- [Single Page App (SPA)](https://reactrouter.com/how-to/spa)
+- [Next.js vs React Router](/guides/libraries/nextjs-vs-react-router)
+- [Vite and React Router](/guides/start/vite-react-router): setting up framework mode in a new Forest UI app.

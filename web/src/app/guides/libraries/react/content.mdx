@@ -1,0 +1,61 @@
+# Why React
+
+Every Forest UI frontend is a React app, and every Forest UI library (Forest UI, GeoMap, Form) is a set of React components and
+hooks. This page explains why React was chosen and how it compares with the alternatives you'll hear about.
+
+## Why we use it
+
+**The team already knew it.** When the first Forest UI frontends were written, most of the developers had used
+React before. Choosing the tool people know means less time learning and more time building, and it's still the
+framework new starters are most likely to have met.
+
+**It's a library, not a framework.** React only renders UI: it turns state into elements and updates the page when the
+state changes. Routing, data fetching, forms and styling are left to other libraries, so each app can pick what suits it
+and swap a piece out later without rewriting the rest. Forest UI apps settle on a standard set (see the rest of the
+[Libraries](/guides/libraries) track), but nothing in React forces it.
+
+**Components are just functions.** A component is a function that takes props and returns elements, so the patterns
+that make functions easy to test and reuse apply to UI too:
+
+```tsx
+interface GreetingProps {
+  name: string;
+}
+
+export default function Greeting({ name }: GreetingProps) {
+  return <p>Hello, {name}</p>;
+}
+```
+
+**The ecosystem is the largest of any UI library.** MUI, React Router, TanStack Query, React Hook Form and React Leaflet
+are all React-first. When you hit a problem, someone has usually solved it already, and the answer is written for React.
+
+**It runs everywhere we ship.** The same React code runs in a browser, in a [Tauri](/guides/libraries/tauri) desktop or
+mobile window, and on a server when a framework renders it there.
+
+## Alternatives
+
+| Library     | What it is                                     | How it differs from React                                                                                                                           |
+| ----------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Preact**  | A small library with the same API as React     | Much smaller, and `preact/compat` runs most React libraries. Compatibility isn't complete, and React's newest features arrive late or not at all.   |
+| **Angular** | A full framework from Google                   | Routing, forms, HTTP and dependency injection built in, with classes and decorators. More structure, but much more to learn, and its own ecosystem. |
+| **Vue**     | A progressive framework                        | Templates rather than JSX by default, and reactive state that tracks its own dependencies. A smaller ecosystem of component libraries.              |
+| **Svelte**  | A compiler                                     | Components compile to plain JavaScript that updates the page directly, with no virtual DOM. Small bundles, a much smaller ecosystem.                |
+| **Solid**   | A library with JSX and fine-grained reactivity | Looks like React, but components run once and signals update only what changed. Fast, with few libraries built for it.                              |
+| **jQuery**  | A helper library for the DOM                   | You change the page by hand in response to events. Fine for a sprinkle of behaviour, but large apps become hard to keep in sync with their state.   |
+
+Each of these is a reasonable choice for some project. None offered enough to outweigh the team's experience with
+React and the libraries built for it.
+
+<Alert severity="info" title="Vite isn't an alternative">
+  You'll often see Vite mentioned next to React. Vite is a build tool: it serves
+  your code while you develop and bundles it for release. It works with React,
+  Vue, Svelte and the rest, and Forest UI apps use it with React. See [Vite and
+  React Router](/guides/start/vite-react-router).
+</Alert>
+
+## What to learn next
+
+- [react.dev](https://react.dev/learn): the official docs. Start with _Thinking in React_.
+- [TypeScript](/guides/libraries/typescript): every Forest UI app is written in it.
+- [Component vs element](/guides/patterns/components): the vocabulary the rest of the guides use.

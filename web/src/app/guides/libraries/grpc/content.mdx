@@ -1,0 +1,99 @@
+# gRPC in the browser
+
+The backends expose their APIs over [gRPC](https://grpc.io/): services and messages are defined in `.proto` files, and
+clients are generated from them. In the frontend, Forest UI apps generate TypeScript with
+[ts-proto](https://github.com/stephenh/ts-proto) and call services with
+[nice-grpc](https://github.com/deeplay-io/nice-grpc). This page explains both, and why they replaced
+`@improbable-eng/grpc-web`.
+
+## How gRPC reaches a browser
+
+Browsers can't make raw gRPC calls: they don't give scripts the control over HTTP/2 that gRPC needs. Instead, the
+browser speaks [gRPC-Web](https://github.com/grpc/grpc-web), a variant that works over ordinary HTTP requests, and a
+proxy (such as Envoy) or the backend itself translates it to gRPC. Server streaming works over gRPC-Web; client and
+bidirectional streaming need a WebSocket transport and a proxy that supports it.
+
+## ts-proto: TypeScript from `.proto` files
+
+ts-proto is a `protoc` plugin that generates TypeScript from `.proto` files. Given:
+
+```protobuf
+message Device {
+  string id = 1;
+  string name = 2;
+  optional uint32 port = 3;
+}
+```
+
+it generates a plain interface and helpers to encode and decode it:
+
+```ts
+export interface Device {
+  id: string;
+  name: string;
+  port?: number | undefined;
+}
+```
+
+Why ts-proto:
+
+- **TypeScript first.** Messages are plain objects with interfaces, so you create them with object literals,
+  destructure them and spread them, like any other data. Google's `google-protobuf` generates JavaScript classes with
+  getters and setters (`device.getName()`, `device.setName("Mast 1")`), with types bolted on separately.
+- **Options for idiomatic code.** Enums as string literals, `oneof` fields as discriminated unions, and optional
+  fields as `?` properties.
+- **Generates nice-grpc service definitions** (`outputServices=nice-grpc`), so the client knows every method's request
+  and response type.
+
+The [gRPC module docs](/docs/forest-ui/modules/grpc) list the `protoc` options Forest UI apps use.
+
+## nice-grpc: the client
+
+nice-grpc is a gRPC client for Node (`nice-grpc`) and browsers (`nice-grpc-web`), with shared types in
+`nice-grpc-common`:
+
+```ts
+import { createChannel, createClient } from "nice-grpc-web";
+
+import { DeviceServiceDefinition } from "~/gen/proto/device";
+
+const channel = createChannel("https://device.local:8080");
+const client = createClient(DeviceServiceDefinition, channel);
+
+const device = await client.getDevice({ id: "mast-1" });
+
+for await (const status of client.watchStatus({ id: "mast-1" })) {
+  console.log(status.battery);
+}
+```
+
+Why nice-grpc:
+
+- **Typed from the service definition.** Every method, request and response is checked; a wrong field is a compile
+  error. Its generic types work for any service, so wrappers such as Forest UI's can stay typed too.
+- **Promises and async iterables.** Unary calls return promises, and server streams are `for await` loops. No
+  callbacks or event emitters.
+- **Cancellation with `AbortSignal`.** Pass a `signal` to abort a call, the same way you abort `fetch`, which works
+  directly with [TanStack Query](/guides/libraries/tanstack-query)'s cancellation.
+- **Middleware.** Add auth metadata, logging, retries or error handling once, for every call.
+- **Browser and server.** The same generated code works in a browser, in Node scripts and in tests.
+
+## Why not improbable-eng/grpc-web
+
+Older code uses `@improbable-eng/grpc-web` with `google-protobuf`. The library is in
+maintenance mode: its README recommends the official gRPC-Web client for new projects, and its last npm release
+(0.15.0) is several years old. Its API is callback-based, its generated code uses `google-protobuf`'s classes, and its
+types are written per service rather than derived generically, so wrappers lose type information. New code should use
+nice-grpc and ts-proto.
+
+## With Forest UI
+
+Forest UI's [gRPC module](/docs/forest-ui/modules/grpc) builds on nice-grpc: `createGrpcClient` adds shared middleware
+(connection errors, metadata), and `createGrpc` creates a provider and typed hooks for a service, including TanStack
+Query hooks and stream helpers. See [Data fetching](/guides/patterns/data-fetching).
+
+## Learn more
+
+- [nice-grpc](https://github.com/deeplay-io/nice-grpc)
+- [ts-proto](https://github.com/stephenh/ts-proto), including its options.
+- [gRPC-Web](https://github.com/grpc/grpc-web)

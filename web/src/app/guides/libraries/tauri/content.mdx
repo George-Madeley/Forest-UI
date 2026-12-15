@@ -1,0 +1,86 @@
+# Tauri
+
+When a product needs a desktop or mobile app rather than a web page, it's built with [Tauri](https://tauri.app/):
+the same React frontend, in a native window, with a Rust backend for anything the browser can't do. This page explains why Tauri was chosen over [Electron](https://www.electronjs.org/) and
+[Capacitor](https://capacitorjs.com/).
+
+## How Tauri works
+
+A Tauri app has two halves:
+
+- **The frontend**: your web app, built to static files and shown in the operating system's own web view (WebView2 on
+  Windows, WebKit on macOS, iOS and Linux, the System WebView on Android).
+- **The backend**: a Rust program that opens the window and exposes **commands** the frontend can call:
+
+```rust
+#[tauri::command]
+fn find_device() -> Option<String> {
+    // Search the network, read a serial port, call a C library...
+    None
+}
+```
+
+```ts
+import { invoke } from "@tauri-apps/api/core";
+
+const address = await invoke<string | null>("find_device");
+```
+
+Forest UI's [`createTauriBridge`](/docs/forest-ui/utils/createTauriBridge) types these calls, and gives each command a
+fallback so the same frontend still runs in a plain browser during development.
+
+## Why we use it
+
+**Rust is fast and safe.** The backend is compiled Rust: quick to start, light on memory, and free of whole classes of
+bugs (null pointers, data races) by design. Device work such as networking, serial ports, file handling and video runs
+natively rather than in JavaScript.
+
+**Small apps.** Tauri uses the web view the operating system already has, rather than shipping a browser inside every
+app as Electron does, so installers and memory use are much smaller.
+
+**Desktop and mobile from one codebase.** Since Tauri 2, the same app builds for Windows, macOS, Linux, Android and
+iOS.
+
+**It links to C and C++.** Rust calls C functions directly through its foreign function interface, and crates such as
+`bindgen` and `cc` generate bindings and compile C or C++ sources as part of the build. Existing Forest UI libraries written
+in C or C++ can be used from the backend without rewriting them.
+
+**Secure by default.** The frontend can only call the commands and use the plugins the app's
+[capabilities](https://v2.tauri.app/security/capabilities/) allow, so a compromised page can't reach the whole system.
+
+**Easy to set up.** `create-tauri-app` scaffolds a project with Vite and React, and the Tauri CLI runs the dev server,
+the Rust build and the window together. Because the frontend is a static SPA, it's the same app you'd build for the web;
+see [Next.js vs React Router](/guides/libraries/nextjs-vs-react-router).
+
+## Trade-offs
+
+- **Rust.** Backend code is Rust, which takes time to learn. Most screens never need it, but someone on the team must
+  be comfortable with it.
+- **Different web views.** Each platform renders with its own engine, so a layout can differ slightly between Windows
+  (Chromium-based) and macOS or Linux (WebKit). Test on every platform you ship. Electron renders the same everywhere
+  because it ships Chromium.
+- **A younger ecosystem.** Electron has been around longer and has more plugins, tutorials and answered questions.
+  Tauri's mobile support arrived with Tauri 2 and is the newest part.
+
+## Alternatives
+
+| Framework     | Backend                        | Platforms                           | Notes                                                                                      |
+| ------------- | ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Tauri**     | Rust                           | Windows, macOS, Linux, Android, iOS | Uses the system web view; small apps; links to C and C++.                                  |
+| **Electron**  | Node.js                        | Windows, macOS, Linux               | Ships Chromium and Node with every app: consistent rendering, much larger apps. No mobile. |
+| **Capacitor** | Native plugins (Swift, Kotlin) | Android, iOS, web                   | Wraps a web app for mobile app stores. Desktop needs a separate Electron build.            |
+
+An app built with Electron for desktop and Capacitor for Android has: two wrappers, two plugin systems and two
+builds. Tauri covers both with one.
+
+## Project layout
+
+Forest UI Tauri projects keep the whole app in an `app/` folder, with the web code in `app/frontend/` and the Rust code in
+`app/backend/`, and `package.json` and `Cargo.toml` side by side in `app/`. See
+[Folder structure](/guides/start/folder-structure).
+
+## Learn more
+
+- [Tauri: What is Tauri?](https://v2.tauri.app/start/)
+- [Calling Rust from the frontend](https://v2.tauri.app/develop/calling-rust/)
+- [The Rust Book](https://doc.rust-lang.org/book/), for the backend.

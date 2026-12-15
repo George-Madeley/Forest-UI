@@ -7,6 +7,18 @@ import { DocsSearchOption } from "~/utils/docsSearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
 import { learnResourcesNavItem } from "./learn/resources/item";
+import { librariesFormsAndValidationNavItem } from "./libraries/forms-and-validation/item";
+import { librariesGrpcNavItem } from "./libraries/grpc/item";
+import { librariesMuiNavItem } from "./libraries/mui/item";
+import { librariesNextjsVsReactRouterNavItem } from "./libraries/nextjs-vs-react-router/item";
+import { librariesOtherLibrariesNavItem } from "./libraries/other-libraries/item";
+import { librariesPackageManagersNavItem } from "./libraries/package-managers/item";
+import { librariesReactNavItem } from "./libraries/react/item";
+import { librariesReactRouterModesNavItem } from "./libraries/react-router-modes/item";
+import { librariesRuntimesNavItem } from "./libraries/runtimes/item";
+import { librariesTanstackQueryNavItem } from "./libraries/tanstack-query/item";
+import { librariesTauriNavItem } from "./libraries/tauri/item";
+import { librariesTypeScriptNavItem } from "./libraries/typescript/item";
 import { startFolderStructureNavItem } from "./start/folder-structure/item";
 import { startForestUiNavItem } from "./start/forest-ui/item";
 import { startLintingNavItem } from "./start/linting/item";
@@ -31,7 +43,20 @@ export const guideArticles: Record<GuideTrackId, NavigationItemExt<Route>[]> = {
     startNamingNavItem,
     startForestUiNavItem,
   ],
-  libraries: [],
+  libraries: [
+    librariesReactNavItem,
+    librariesTypeScriptNavItem,
+    librariesMuiNavItem,
+    librariesNextjsVsReactRouterNavItem,
+    librariesReactRouterModesNavItem,
+    librariesTanstackQueryNavItem,
+    librariesFormsAndValidationNavItem,
+    librariesGrpcNavItem,
+    librariesTauriNavItem,
+    librariesPackageManagersNavItem,
+    librariesRuntimesNavItem,
+    librariesOtherLibrariesNavItem,
+  ],
   patterns: [],
 };
 

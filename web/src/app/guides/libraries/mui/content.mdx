@@ -1,0 +1,87 @@
+# MUI
+
+[Material UI](https://mui.com/material-ui/) (MUI) is a React component library based on Google's Material Design. Every
+Forest UI app uses it for buttons, fields, dialogs, layout and theming, and Forest UI is built on top of it.
+
+## Why we use it
+
+**Components come styled.** You build a screen by composing components and passing props, not by writing CSS. A button
+looks like a button, a dialog traps focus and closes on Escape, and a text field has its label, helper text and error
+state, all without a stylesheet:
+
+```tsx
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+
+export default function LoginForm() {
+  return (
+    <Stack spacing={2}>
+      <TextField label="Username" required />
+      <TextField label="Password" required type="password" />
+      <Button variant="contained">Sign in</Button>
+    </Stack>
+  );
+}
+```
+
+**No hand-written CSS or Tailwind.** Libraries such as [HeroUI](https://www.heroui.com/) and
+[shadcn/ui](https://ui.shadcn.com/) are styled with Tailwind's utility classes, so every developer needs to know Tailwind
+and styling lives in long `className` strings. With MUI, small adjustments go in the `sx` prop, written as typed style
+objects that can read the theme:
+
+```tsx
+<Box sx={{ p: 2, borderRadius: 2, bgcolor: "background.paper" }} />
+```
+
+Most of the time you won't need even that: the theme decides the colours, spacing and typography for every component.
+
+**One theme for the whole app.** Colours, typography, shape and per-component defaults live in one theme object, and
+every component reads from it. Light and dark mode are a setting, not a rewrite. Forest UI ships a shared theme and its
+theme switcher, so Forest UI apps look alike without copying styles; see
+[Theming](/docs/forest-ui/getting-started/Theming).
+
+**It's built on Emotion.** MUI styles components with [Emotion](https://emotion.sh/), a CSS-in-JS library. The same
+engine is available to you through `styled()`, so custom components can be styled the same way and read the same theme.
+See [Themed components](/guides/patterns/themed-components) for how Forest UI builds them.
+
+**It's widely used and supported.** MUI is one of the most popular React component libraries, with thorough docs, a
+large community, regular releases and full TypeScript types. Accessibility is built into the components: keyboard
+support, focus management and ARIA attributes are handled for you.
+
+**There's more than the core.** [MUI X](https://mui.com/x/) adds advanced components that would take months to build:
+
+- [Data Grid](https://mui.com/x/react-data-grid/): sorting, filtering, pagination and editing for large tables.
+- [Date and Time Pickers](https://mui.com/x/react-date-pickers/): date, time and date-time fields with calendars,
+  working with dayjs, date-fns, Luxon or Moment.
+- [Charts](https://mui.com/x/react-charts/) and [Tree View](https://mui.com/x/react-tree-view/).
+
+Each has a free MIT-licensed version; some features (for example, date range pickers and the grid's row grouping) need a
+paid Pro or Premium licence.
+
+## Trade-offs
+
+- **Bundle size.** MUI is larger than a utility-class approach. Import each component by its path
+  (`@mui/material/Button`), not from the barrel; the [shared ESLint preset](/docs/forest-config/eslint) enforces this.
+- **Runtime styling.** Emotion generates styles in the browser, which costs a little performance compared with static
+  CSS. For the dashboards and tools Forest UI builds, it isn't noticeable.
+- **Material look.** Out of the box, apps look like Material Design. The theme changes most of it, and Forest UI's
+  theme gives Forest UI apps their own look.
+
+## Alternatives
+
+| Library                             | Approach                                                    |
+| ----------------------------------- | ----------------------------------------------------------- |
+| [HeroUI](https://www.heroui.com/)   | Styled components built on Tailwind CSS                     |
+| [shadcn/ui](https://ui.shadcn.com/) | Components you copy into your project, styled with Tailwind |
+| [Mantine](https://mantine.dev/)     | A full component library with its own styling system        |
+| [Ant Design](https://ant.design/)   | A full component library with its own design language       |
+| [Chakra UI](https://chakra-ui.com/) | Components styled through props                             |
+
+All are good libraries. MUI was chosen because it needs no CSS knowledge to get started, has the widest set of
+components (MUI X in particular), and the team already used it.
+
+## Learn more
+
+- [MUI docs](https://mui.com/material-ui/getting-started/), especially _Customization_ and _The sx prop_.
+- [Forest UI](/docs/forest-ui): the components and theme Forest UI builds on MUI.

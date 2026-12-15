@@ -1,0 +1,114 @@
+# Forms and validation
+
+Most screens are forms: device settings, user accounts, network configuration. Forest UI apps build them with
+[React Hook Form](https://react-hook-form.com/) and validate them with [Zod](https://zod.dev/), and
+[Forest Form](/docs/forest-form) puts both together with Forest UI's fields.
+
+## React Hook Form
+
+React Hook Form manages a form's values, errors, touched and dirty state, and submission, so components don't have to:
+
+```tsx
+import { useForm } from "react-hook-form";
+
+interface LoginValues {
+  username: string;
+  password: string;
+}
+
+export default function LoginForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginValues>();
+
+  return (
+    <form onSubmit={handleSubmit((values) => login(values))}>
+      <TextField
+        {...register("username", { required: "Enter your username" })}
+        error={!!errors.username}
+        helperText={errors.username?.message}
+        label="Username"
+      />
+      ...
+    </form>
+  );
+}
+```
+
+### Why we use it
+
+- **Easy form management.** One `useForm` call gives you values, errors, `isDirty`, `isSubmitting`, `reset`,
+  `setValue` and `trigger`. There's no `useState` per field and no hand-written change handlers.
+- **Validation built in.** Simple rules (`required`, `min`, `pattern`, `validate`) go next to the field; a whole-form
+  schema plugs in through a resolver (below).
+- **Fast.** Inputs are uncontrolled by default, so typing in one field doesn't re-render the whole form. That matters
+  on settings screens with dozens of fields.
+- **Typed.** Field names are checked against the form's type, so `register("usernme")` is a compile error.
+- **Works with any input.** `Controller` (or `useController`) connects controlled components such as MUI's `Select`,
+  `Autocomplete` and date pickers.
+
+### Forest Form
+
+Wiring each MUI field to `Controller`, then its label, error and helper text, is repetitive. Forest Form's `Form*`
+fields do it once, with a shared layout:
+
+```tsx
+import { FormSwitch, FormTextField } from "@forest/form";
+
+<FormTextField control={control} label="Hostname" name="hostname" />
+<FormSwitch control={control} label="Enabled" name="enabled" />
+```
+
+See [Forest Form](/docs/forest-form) and the [Forms](/guides/patterns/forms) pattern.
+
+## Validation: Zod rather than Yup
+
+A schema describes what valid data looks like, once, and checks values against it. Forest UI apps use Zod:
+
+```ts
+import { z } from "zod";
+
+export const deviceSchema = z.object({
+  name: z.string().min(1, "Enter a name"),
+  port: z.number().int().min(1).max(65535),
+  ipAddress: z.ipv4(),
+});
+
+export type DeviceValues = z.infer<typeof deviceSchema>;
+```
+
+`z.infer` gives you the TypeScript type of valid data, so the schema and the type can't drift apart. Pass the schema to
+React Hook Form through [`@hookform/resolvers`](https://github.com/react-hook-form/resolvers):
+
+```ts
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const form = useForm({ resolver: zodResolver(deviceSchema) });
+```
+
+### Why Zod
+
+- **TypeScript first.** Zod was designed around type inference: every method narrows the inferred type, including
+  unions, discriminated unions and transforms.
+- **Wider support.** Zod is used far beyond forms: tRPC, Astro, many AI SDKs and other libraries accept Zod schemas
+  directly, and it implements [Standard Schema](https://standardschema.dev/), the shared interface that Forest Form's
+  severity schemas accept. The same schema can validate a form, an API response and a config file.
+- **Parse, don't trust.** `schema.parse(data)` returns typed data or throws, which suits checking data from a backend
+  or `localStorage` as much as form input.
+- **Forest UI helpers.** [`@forest/ui/utils/zod`](/docs/forest-ui/utils/zod) adds schemas Forest UI apps share, such as
+  protobuf integer ranges (`toUint32`, `toInt32`) and `uniqueBy`.
+
+### Why not Yup
+
+[Yup](https://github.com/jquense/yup) was made for form validation, and it's still good at it: it casts values (for
+example, the string from a text field to a number) as it validates, which suits raw form input. It can infer types too
+(`yup.InferType`). But it was designed for JavaScript first, its inferred types are looser, and fewer libraries outside
+forms accept its schemas. Older code may use Yup; new code should use Zod.
+
+## Learn more
+
+- [React Hook Form: Get started](https://react-hook-form.com/get-started)
+- [Zod docs](https://zod.dev/)
+- [Forest Form](/docs/forest-form)

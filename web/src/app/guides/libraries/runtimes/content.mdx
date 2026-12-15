@@ -1,0 +1,65 @@
+# Node, Bun and Deno
+
+A JavaScript runtime runs JavaScript outside a browser. Your app's code runs in the browser, but everything around it
+runs in a runtime: the dev server, the build, the tests, linting, code generation and scripts. There are three
+runtimes worth knowing: [Node.js](https://nodejs.org/), [Bun](https://bun.sh/) and [Deno](https://deno.com/). Forest UI
+projects use **Node**.
+
+## The three runtimes
+
+**Node.js** (2009) is the original and the standard. It runs on Google's V8 engine, and almost every JavaScript tool and
+package is written for it and tested on it. Long-term support (LTS) releases are maintained for about two and a half years.
+Recent versions run TypeScript files directly by stripping their types (on by default since Node 22.18), although
+they don't type-check them.
+
+**Bun** is a newer runtime built on Apple's JavaScriptCore engine. It's an all-in-one toolkit: a runtime, a package
+manager, a bundler and a test runner, all in one fast binary. It runs TypeScript and JSX without a build step, and aims
+to be a drop-in replacement for Node, implementing most of Node's APIs.
+
+**Deno** was created by Node's original author to fix what he saw as Node's design mistakes. It runs on V8, runs
+TypeScript natively, and is secure by default: a script can't read files, use the network or read environment variables
+unless you grant permission. Deno 2 added support for `package.json` and npm packages, so it can run most Node projects.
+
+## Comparison
+
+|                        | Node                          | Bun                 | Deno                           |
+| ---------------------- | ----------------------------- | ------------------- | ------------------------------ |
+| Engine                 | V8                            | JavaScriptCore      | V8                             |
+| TypeScript             | Type stripping, no checks     | Built in, no checks | Built in, with `deno check`    |
+| Package manager        | npm (or Yarn, pnpm)           | `bun install`       | `deno install`, npm compatible |
+| Test runner            | `node:test` (most use Vitest) | `bun test`          | `deno test`                    |
+| Permissions            | Everything allowed            | Everything allowed  | Denied unless granted          |
+| Compatibility with npm | The reference                 | High, not complete  | High, not complete             |
+
+## Which to use
+
+**Use Node for Forest UI projects.** The tools Forest UI apps depend on (Vite, React Router's dev server, Vitest, ESLint, the Tauri
+CLI, `protoc` plugins) are built and tested on Node first. When something breaks, the answers you'll find assume Node.
+Use the current LTS version.
+
+Bun and Deno are worth trying for standalone scripts or new server projects, where their speed and built-in tooling
+help most. For an existing Forest UI frontend, the gains are small: the app itself runs in a browser either way, so switching
+runtime only speeds up installs, scripts and tests, not what users see.
+
+## What switching from Node involves
+
+If a project does move to Bun or Deno, check:
+
+- **Compatibility.** Most packages work, but not every Node API is implemented. Run the full build, test suite and dev
+  server before switching CI.
+- **Native modules.** Packages with compiled C or C++ addons (built with `node-gyp`) are the most likely to fail, as
+  they're compiled against Node's internals.
+- **Lockfiles.** Bun writes `bun.lock`; Deno writes `deno.lock`. Moving package manager means a new lockfile and
+  checking that the same versions resolve. Don't keep two lockfiles in one repo.
+- **Package manager features.** Yarn's `portal:` and `patch:` dependencies, which Forest UI apps use for Forest UI's
+  submodule, aren't supported elsewhere in the same form. See [Package managers](/guides/libraries/package-managers).
+- **Scripts and CI.** `package.json` scripts, Dockerfiles and CI images that call `node`, `yarn` or `npx` need
+  updating, as do editor and debugger settings.
+- **Tests.** `bun test` and `deno test` aren't Vitest. Keep running Vitest through Node rather than rewriting the tests.
+
+## Learn more
+
+- [Node.js: Introduction](https://nodejs.org/en/learn/getting-started/introduction-to-nodejs) and its
+  [release schedule](https://nodejs.org/en/about/previous-releases).
+- [Bun: Node.js compatibility](https://bun.sh/docs/runtime/nodejs-apis)
+- [Deno: Node and npm compatibility](https://docs.deno.com/runtime/fundamentals/node/)

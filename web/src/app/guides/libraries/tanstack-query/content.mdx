@@ -1,0 +1,106 @@
+# TanStack Query
+
+[TanStack Query](https://tanstack.com/query/latest) (formerly React Query) manages data that lives on a server: it
+fetches it, caches it, keeps it fresh and tells your components when it's loading or failed. Forest UI apps use it for every
+request to a backend, whether over [gRPC](/guides/libraries/grpc) or HTTP.
+
+## The problem it solves
+
+Fetching in a component with `useEffect` looks simple, but a real screen needs much more: loading and error states,
+cancelling when the component unmounts, not fetching the same thing twice, retrying failures, refreshing stale data,
+polling, and updating the screen after a change. Written by hand, that's dozens of lines per request, and every screen
+does it slightly differently.
+
+With TanStack Query, a request is a hook:
+
+```tsx
+import { useQuery } from "@tanstack/react-query";
+
+function DeviceStatus({ id }: { id: string }) {
+  const { data, isPending, error } = useQuery({
+    queryKey: ["device", id],
+    queryFn: ({ signal }) => getDevice(id, { signal }),
+  });
+
+  if (isPending) return <CircularProgress />;
+  if (error) return <Alert severity="error">{error.message}</Alert>;
+  return <Typography>{data.name}</Typography>;
+}
+```
+
+Every component that asks for `["device", id]` shares one request and one cached result.
+
+## Why we use it
+
+### Background polling
+
+Forest UI apps show live data from devices. `refetchInterval` polls a query, and the cached data stays on screen while the
+next request runs, so there's no flicker:
+
+```ts
+useQuery({
+  queryKey: ["device", id, "status"],
+  queryFn: ({ signal }) => getStatus(id, { signal }),
+  refetchInterval: 2000,
+});
+```
+
+By default, polling pauses while the browser tab is hidden (`refetchIntervalInBackground` turns that off), and queries
+refetch when the window regains focus or the network reconnects.
+
+### Control over every request from one place
+
+All queries live in one `QueryClient`, so you can act on many at once:
+
+- **Cancel** in-flight requests: `queryClient.cancelQueries()` cancels every query, or pass a `queryKey` to cancel
+  those that match. Passing the `signal` from the query function to your request (as above) makes cancelling abort
+  the request itself, not just ignore its result.
+- **Refresh** after a change: `queryClient.invalidateQueries({ queryKey: ["device"] })` marks every device query stale
+  and refetches those on screen.
+- **Pause** everything: `onlineManager.setOnline(false)` pauses queries and mutations as if the network had gone,
+  and `setOnline(true)` resumes them. This suits an app that knows its device is unreachable, for example during a
+  firmware update.
+- **Stop polling** while the app is in the background: `focusManager.setFocused(false)` tells TanStack Query the app
+  isn't focused, which pauses interval refetches and focus refetches.
+
+Individual queries can be switched off and on with `enabled`, for example until the user has picked a device:
+
+```ts
+useQuery({
+  queryKey: ["device", id],
+  queryFn: () => getDevice(id!),
+  enabled: id !== undefined,
+});
+```
+
+### Mutations
+
+`useMutation` handles requests that change data: pending and error state for the button that triggered it, and an
+`onSuccess` where you invalidate the queries the change affects.
+
+### Devtools
+
+[TanStack Query Devtools](https://tanstack.com/query/latest/docs/framework/react/devtools) show every query, its data
+and its state, which makes caching problems easy to see.
+
+## With Forest UI
+
+Forest UI's [gRPC module](/docs/forest-ui/modules/grpc) wraps TanStack Query: its `grpcQueries` expansion adds
+`useGrpcQuery` and `useGrpcMutation` hooks for each method of a gRPC service, so a call is typed from the service
+definition. See [Data fetching](/guides/patterns/data-fetching) for how Forest UI apps put them together.
+
+## Alternatives
+
+- **`useEffect` and `useState`**: fine for one request, unmanageable for a whole app.
+- **[SWR](https://swr.vercel.app/)**: the same idea, smaller and simpler, with fewer tools for controlling
+  requests across the app.
+- **React Router loaders**: load a route's data before it renders, but don't cache, poll or share it between routes.
+  They pair well with TanStack Query: a loader can prefetch into the query cache.
+- **Redux Toolkit Query**: the same ideas, tied to a Redux store. Forest UI apps don't use Redux (see
+  [Context, provider and hook](/guides/patterns/context-provider-hook)).
+
+## Learn more
+
+- [TanStack Query overview](https://tanstack.com/query/latest/docs/framework/react/overview)
+- [Query cancellation](https://tanstack.com/query/latest/docs/framework/react/guides/query-cancellation)
+- [Network mode](https://tanstack.com/query/latest/docs/framework/react/guides/network-mode), on pausing while offline.

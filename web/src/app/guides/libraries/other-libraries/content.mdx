@@ -1,0 +1,102 @@
+# Other libraries
+
+Beyond the big choices (React, MUI, React Router, TanStack Query), Forest UI apps share a handful of smaller libraries. This
+page lists the common ones, which to use for new code, and the ones
+Forest UI now replaces.
+
+## Dates: dayjs over Moment
+
+Use [Day.js](https://day.js.org/) for parsing, formatting and calculating dates.
+
+```ts
+import dayjs from "dayjs";
+
+dayjs(device.lastSeen).format("D MMM YYYY, HH:mm");
+dayjs().subtract(7, "day").isBefore(reading.time);
+```
+
+[Moment.js](https://momentjs.com/) has a similar API, but its own maintainers consider it a legacy project in
+maintenance mode and recommend alternatives. Its objects are mutable (`date.add(1, "day")` changes `date`), which causes
+subtle bugs, and it's large. Day.js is small, immutable and uses nearly the same API, so moving from Moment is mostly a
+change of import. MUI X's date pickers support both through `AdapterDayjs`, so use Day.js there too. New code
+should use only Day.js.
+
+## Sanitising HTML: DOMPurify
+
+Never put HTML from a device, a user or a server straight into the page: it can carry scripts (cross-site scripting).
+If you must render HTML, clean it with [DOMPurify](https://github.com/cure53/DOMPurify) first:
+
+```tsx
+import DOMPurify from "dompurify";
+
+<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;
+```
+
+Prefer not to render HTML at all. Forest UI's [`isHtml`](/docs/forest-ui/utils/isHtml) tells you whether a string
+contains HTML, for example to show an error page from a proxy as an error message rather than as text.
+
+## Cryptography: libsodium, not crypto-js
+
+For encryption, signatures and key exchange, use [libsodium](https://doc.libsodium.org/) through
+`libsodium-wrappers` (or `libsodium-wrappers-sumo` for its full set of functions). It's a well-reviewed library whose
+functions are hard to misuse.
+
+For hashing, the browser's built-in [Web Crypto API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Crypto_API)
+(`crypto.subtle.digest`) or [`@noble/hashes`](https://github.com/paulmillr/noble-hashes) are good
+choices.
+
+Avoid `crypto-js` in new code: its maintainers have stopped developing it, and its README recommends the native Web
+Crypto API instead.
+
+## Maps: Forest GeoMap over raw react-leaflet
+
+Every Forest UI app with a map used to build it from [Leaflet](https://leafletjs.com/),
+[react-leaflet](https://react-leaflet.js.org/), `protomaps-leaflet` and offline-tile plugins, each slightly differently.
+[Forest GeoMap](/docs/forest-geomap) is that work done once: themed maps, raster and vector layers, devices, shapes and
+drawing, controls, and offline tile downloads. It's built on react-leaflet, so you can still drop down to it when you
+need something GeoMap doesn't do.
+
+## Icons: MUI icons first
+
+Use [`@mui/icons-material`](https://mui.com/material-ui/material-icons/): over two thousand Material icons, each a
+component that takes MUI's `fontSize`, `color` and `sx` props and matches the theme.
+
+Some apps also use [Font Awesome](https://fontawesome.com/) for icons Material doesn't have, such as brand logos.
+Forest UI's [`AwesomeIcon`](/docs/forest-ui/components/AwesomeIcon) renders a Font Awesome icon as an MUI `SvgIcon`, so
+it sizes and colours like the rest. Reach for it only when there's no Material icon that fits; Forest UI's own
+[icons](/docs/forest-ui/components/Icons) add more brand icons.
+
+## Other libraries in use
+
+| Library                                                         | Used for                              |
+| --------------------------------------------------------------- | ------------------------------------- |
+| [convert-units](https://github.com/convert-units/convert-units) | Converting between units of measure   |
+| [Video.js](https://videojs.com/)                                | Video playback with streaming formats |
+| [exifr](https://github.com/MikeKovarik/exifr)                   | Reading photo metadata (EXIF, GPS)    |
+| [React Flow](https://reactflow.dev/) (`@xyflow/react`)          | Node and edge diagrams                |
+| [js-cookie](https://github.com/js-cookie/js-cookie)             | Reading and writing cookies           |
+
+## Replaced by Forest UI
+
+Some libraries in older apps now have a Forest UI equivalent. Use it in new code, and move to it when you touch
+old code.
+
+| Instead of                                                 | Use                                                                                                                                                                         |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notistack`                                                | [`NotiProvider` and `useNoti`](/docs/forest-ui/modules/noti)                                                                                                                |
+| `use-context-selector`, `@fluentui/react-context-selector` | [`createSelectorContext` and `useSelectorContext`](/docs/forest-ui/hooks/useSelectorContext)                                                                                |
+| `@toolpad/core`                                            | [`DashboardLayout`](/docs/forest-ui/components/DashboardLayout), [`PageContainer`](/docs/forest-ui/components/PageContainer) and [dialogs](/docs/forest-ui/dialogs/Dialogs) |
+| `mui-chips-input`                                          | [`ChipsField`](/docs/forest-ui/fields/ChipsField)                                                                                                                           |
+| `mui-one-time-password-input`                              | [`OtpField`](/docs/forest-ui/fields/OtpField)                                                                                                                               |
+| `use-debounce`                                             | [`useDebounce`](/docs/forest-ui/hooks/useDebounce)                                                                                                                          |
+| `zxcvbn` wired up by hand                                  | [`PasswordField`](/docs/forest-ui/fields/PasswordField), which loads `zxcvbn` only when it's shown                                                                          |
+| `react-international-phone` wired up by hand               | [`PhoneField`](/docs/forest-ui/fields/PhoneField)                                                                                                                           |
+
+`PasswordField` and `PhoneField` still use `zxcvbn` and `react-international-phone` underneath, as optional peer
+dependencies: install them in apps that use those fields. Forest UI's `useDebounce` debounces a callback rather than
+a value, so check each call when replacing `use-debounce`.
+
+## Learn more
+
+- [Forest UI](/docs/forest-ui), to see what's already been built before adding a library.
+- [Libraries](/guides/libraries), the rest of this track.

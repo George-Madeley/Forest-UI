@@ -1,0 +1,70 @@
+# Next.js vs React Router
+
+[Next.js](https://nextjs.org/) and [React Router](https://reactrouter.com/) both turn a React app into a multi-page
+application with routing, data loading and a build. Forest UI apps use **React Router in framework mode, as a single-page app
+(SPA)**. This page explains why, and when Next.js would be the better choice.
+
+## What each one is for
+
+**Next.js** is built around the server. By default, pages are React Server Components rendered on a Node server, with
+server actions, API routes, middleware and image optimisation. It's excellent for public websites where search engines
+and first-load speed matter. This docs site is a Next.js app for exactly that reason.
+
+**React Router** started as a client-side router and grew into a framework (it absorbed Remix). It can render on a
+server too, but it also has a first-class **SPA mode**: the whole app builds to static HTML, JavaScript and CSS that any
+web server, or a desktop app's window, can serve. See [React Router modes](/guides/libraries/react-router-modes).
+
+## Why Forest UI uses React Router
+
+### Forest UI apps are client-side apps
+
+Forest UI frontends are dashboards and control panels for devices and services. They sit behind a login, talk to backends
+over [gRPC](/guides/libraries/grpc), and update live. Server rendering adds little: there's no search engine to serve,
+and the data comes from the device, not from a server that renders pages. A client-side rendered (CSR) SPA is simpler to
+build, host and reason about.
+
+### Tauri needs static files
+
+A [Tauri](/guides/libraries/tauri) app loads its frontend from files bundled into the app; there's no Node server
+inside it. React Router's SPA mode produces exactly that. Next.js can do a static export (`output: "export"`), but you
+lose the features that make Next.js worth using: server components that fetch data, server actions, middleware,
+rewrites, and dynamic routes that aren't listed at build time. An app that might one day become a Tauri app should start
+as an SPA, so it doesn't have to be restructured later.
+
+### Navigation blockers
+
+Many screens edit settings, and leaving with unsaved changes should ask first. React Router has
+[`useBlocker`](https://reactrouter.com/api/hooks/useBlocker), which pauses any in-app navigation until the user
+confirms. Forest UI's [blocker](/docs/forest-ui/modules/blocker) is built on it.
+
+Next.js's App Router has no equivalent. Blocking navigation there means a third-party library or patching the router,
+links and the back button yourself.
+
+### One router across the stack
+
+Forest UI's `AppProvider` has adapters for React Router, Next.js and others, but the features that need a data
+router (blockers, and the gRPC [loaders](/docs/forest-ui/modules/grpc) that run before a page renders) fit React Router
+best. Using the same router in every Forest UI app means the same patterns, and the same answers, everywhere.
+
+## Comparison
+
+|                     | React Router (framework, SPA mode)              | Next.js (App Router)                                |
+| ------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| Rendering           | In the browser                                  | On the server by default, then in the browser       |
+| Output              | Static files                                    | A Node server, or a limited static export           |
+| Hosting             | Any static server, Tauri, a device's web server | Node (or Vercel and similar); static export limited |
+| Data loading        | `clientLoader` per route                        | Server components, `fetch` on the server            |
+| Navigation blocking | `useBlocker`                                    | Not built in                                        |
+| File-based routes   | Yes, with `@react-router/fs-routes`             | Yes                                                 |
+| SEO and first load  | Weaker: the page renders after JavaScript loads | Strong                                              |
+
+## When Next.js is the right choice
+
+Choose Next.js for public sites: marketing pages, documentation, anything that must rank in search engines or load
+fast on a slow connection. That's why this site uses it. For a product's frontend, use React Router.
+
+## Learn more
+
+- [React Router: Single Page App (SPA)](https://reactrouter.com/how-to/spa)
+- [Next.js: Static Exports](https://nextjs.org/docs/app/guides/static-exports), including its unsupported features.
+- [Vite and React Router](/guides/start/vite-react-router): setting up a new Forest UI app.

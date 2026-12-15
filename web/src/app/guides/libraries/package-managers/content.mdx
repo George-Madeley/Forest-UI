@@ -1,0 +1,81 @@
+# Package managers
+
+A package manager installs the libraries your app depends on, records exactly which versions were installed (the
+lockfile), and runs your project's scripts. JavaScript has four in common use: npm, Yarn, pnpm and Bun. Forest UI apps use
+**Yarn 4**.
+
+## A short history
+
+- **npm** comes with Node, and for years was the only option.
+- **Yarn** was released by Facebook in 2016 to fix npm's problems at the time: installs were slow and not
+  reproducible. Yarn downloaded packages in parallel, cached them, and wrote a lockfile so every machine installed the
+  same versions. It was much faster than npm, which is why many teams, adopted it.
+- npm caught up: npm 5 added `package-lock.json` and became much faster, and later versions added workspaces.
+- **Yarn 2** (known as Yarn Berry) was a rewrite, with Plug'n'Play, plugins and stricter dependency rules. Yarn 4 is
+  its current version.
+- **pnpm** and **Bun** arrived later, each claiming to be the fastest.
+
+Today, speed differences matter less than features.
+
+## Comparison
+
+| Manager    | Lockfile            | Strengths                                                                                                     |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **npm**    | `package-lock.json` | Comes with Node; nothing to install. Workspaces, but no catalogs or `portal:` dependencies.                   |
+| **Yarn 4** | `yarn.lock`         | Workspaces, catalogs, `portal:` and `patch:` protocols, per-scope registries, the version pinned in the repo. |
+| **pnpm**   | `pnpm-lock.yaml`    | One store on disk shared by every project, with strict `node_modules`. Workspaces and catalogs.               |
+| **Bun**    | `bun.lock`          | Very fast installs; part of the Bun runtime. Workspaces and catalogs.                                         |
+
+All four can install the same packages from the same registries; what differs is how they lay them out and what they
+let you configure.
+
+## Why Forest UI uses Yarn 4
+
+**Forest UI from a submodule.** Apps that include forest-ui as a Git submodule depend on it with the `portal:` protocol:
+
+```json
+{
+  "dependencies": {
+    "@forest/ui": "portal:../imports/forest-ui/packages/forest-ui"
+  }
+}
+```
+
+A portal links the package's folder and installs its dependencies as if it came from a registry, so the submodule
+behaves like the published package. npm has no equivalent.
+
+**Workspaces and catalogs.** A repo with several packages (a frontend, a shared theme, a Tauri app) keeps them as
+workspaces, installed together with one lockfile. A **catalog** in `.yarnrc.yml` sets each shared dependency's version
+once, and workspaces refer to it with `"catalog:"`, so every package uses the same React and MUI.
+
+**The same Yarn for everyone.** The repo pins Yarn's version, so every developer and CI run uses the same one, whatever
+is installed globally.
+
+**Patches.** `yarn patch` fixes a bug in a dependency without forking it; the fix is saved in the repo and applied on
+every install.
+
+See [Yarn 4](/guides/start/yarn) for how to set it up.
+
+## Which `nodeLinker`?
+
+Yarn 4 can lay packages out three ways:
+
+- `pnp` (Plug'n'Play, the default): no `node_modules`; Yarn resolves imports from a map. Fast and strict, but some tools
+  don't support it.
+- `pnpm`: a `node_modules` of symlinks into a shared store, like pnpm.
+- `node-modules`: a classic `node_modules` folder, like npm.
+
+Forest UI projects use `nodeLinker: node-modules`, which every tool understands.
+
+## When to use another
+
+- **npm** for a one-off script or a project with a single package and no special needs.
+- **pnpm** is a fine choice outside Forest UI projects, especially for many projects on one machine.
+- **Bun** if a project uses the Bun runtime (see [Node, Bun and Deno](/guides/libraries/runtimes)).
+
+Don't mix them in one project: each writes its own lockfile, and two lockfiles soon disagree.
+
+## Learn more
+
+- [Yarn docs](https://yarnpkg.com/getting-started), including [workspaces](https://yarnpkg.com/features/workspaces).
+- [pnpm](https://pnpm.io/) and [Bun's package manager](https://bun.sh/docs/cli/install).
