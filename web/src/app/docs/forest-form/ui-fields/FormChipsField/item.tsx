@@ -1,8 +1,9 @@
 import SellIcon from "@mui/icons-material/Sell";
 import type { Route } from "next";
 
-import ChipsFieldIllustration from "~/app/docs/forest-ui/fields/ChipsField/illustration";
 import { NavigationItemExt } from "~/types/global";
+
+import FormChipsFieldIllustration from "./illustration";
 
 export const formChipsFieldNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-form/ui-fields/FormChipsField",
@@ -10,5 +11,5 @@ export const formChipsFieldNavItem: NavigationItemExt<Route> = {
   description:
     "Forest UI's ChipsField bound to a react-hook-form list of strings.",
   icon: <SellIcon />,
-  illustration: ChipsFieldIllustration,
+  illustration: FormChipsFieldIllustration,
 };

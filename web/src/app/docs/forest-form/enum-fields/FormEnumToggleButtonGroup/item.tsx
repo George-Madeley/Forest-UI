@@ -1,8 +1,9 @@
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
 import type { Route } from "next";
 
-import FormToggleButtonGroupIllustration from "~/app/docs/forest-form/fields/FormToggleButtonGroup/illustration";
 import { NavigationItemExt } from "~/types/global";
+
+import FormEnumToggleButtonGroupIllustration from "./illustration";
 
 export const formEnumToggleButtonGroupNavItem: NavigationItemExt<Route> = {
   href: "/docs/forest-form/enum-fields/FormEnumToggleButtonGroup",
@@ -10,5 +11,5 @@ export const formEnumToggleButtonGroupNavItem: NavigationItemExt<Route> = {
   description:
     "Toggle buttons for an enum's labels, bound to a react-hook-form field holding the enum's value.",
   icon: <ViewColumnIcon />,
-  illustration: FormToggleButtonGroupIllustration,
+  illustration: FormEnumToggleButtonGroupIllustration,
 };
