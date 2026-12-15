@@ -11,10 +11,18 @@ import type { Route } from "next";
 
 import NextLink from "~/components/NextLink";
 import useGuideProgress from "~/hooks/useGuideProgress";
-import { NavigationItemExt } from "~/types/global";
+
+/**
+ * A step, with only what crosses from the server: no icon or illustration.
+ */
+export interface GuideStep {
+  href: Route;
+  title: string;
+  description?: string;
+}
 
 interface GuideStepsProps {
-  articles: NavigationItemExt<Route>[];
+  articles: GuideStep[];
   /** Show only the titles, e.g. in a card. */
   compact?: boolean;
 }

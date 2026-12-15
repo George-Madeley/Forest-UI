@@ -1,5 +1,6 @@
 import type { Route } from "next";
 
+import type { GuideStep } from "~/components/guides/GuideSteps";
 import { GuideTrack, GuideTrackId, guideTracks } from "~/constants/links";
 import { NavigationItemExt } from "~/types/global";
 import { DocsSearchOption } from "~/utils/docsSearch";
@@ -16,6 +17,23 @@ export const guideArticles: Record<GuideTrackId, NavigationItemExt<Route>[]> = {
   libraries: [],
   patterns: [],
 };
+
+/**
+ * A track's articles as steps, without the icons and illustrations that can't
+ * be passed to a client component.
+ *
+ * @param id - The track.
+ * @returns Its steps, in order.
+ */
+export function guideSteps(id: GuideTrackId): GuideStep[] {
+  return guideArticles[id].map((article) => ({
+    href: article.href,
+    title: String(article.title),
+    ...(typeof article.description === "string" && {
+      description: article.description,
+    }),
+  }));
+}
 
 /**
  * Where an article sits among the guides.

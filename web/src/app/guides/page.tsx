@@ -13,7 +13,7 @@ import GuideSteps from "~/components/guides/GuideSteps";
 import NextLink from "~/components/NextLink";
 import { guideTracks } from "~/constants/links";
 
-import { guideArticles } from "./item";
+import { guideArticles, guideSteps } from "./item";
 
 export default function Page() {
   const walkthrough = guideTracks.find((track) => track.ordered)!;
@@ -67,7 +67,7 @@ export default function Page() {
                   {walkthrough.description}
                 </Typography>
                 {steps.length ? (
-                  <GuideSteps articles={steps} compact />
+                  <GuideSteps articles={guideSteps(walkthrough.id)} compact />
                 ) : (
                   <Typography color="text.secondary" variant="body2">
                     The steps are being written.

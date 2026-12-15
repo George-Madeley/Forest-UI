@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 
-import { guideArticles } from "~/app/guides/item";
+import { guideArticles, guideSteps } from "~/app/guides/item";
 import ContentsGrid from "~/components/ContentsGrid";
 import NextLink from "~/components/NextLink";
 import { GuideTrackId, guideTracks } from "~/constants/links";
@@ -60,7 +60,7 @@ export default function GuideTrackOverview(props: GuideTrackOverviewProps) {
           The articles of this track are being written.
         </Typography>
       ) : track.ordered ? (
-        <GuideSteps articles={articles} />
+        <GuideSteps articles={guideSteps(track.id)} />
       ) : (
         <ContentsGrid items={articles} />
       )}
