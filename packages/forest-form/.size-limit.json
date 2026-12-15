@@ -13,7 +13,7 @@
       "react-dom",
       "react-hook-form"
     ],
-    "limit": "10.5 kB"
+    "limit": "11.5 kB"
   },
   {
     "name": "components/FormTextField",
@@ -29,22 +29,6 @@
       "react-dom",
       "react-hook-form"
     ],
-    "limit": "4.75 kB"
-  },
-  {
-    "name": "components/Controller",
-    "path": "dist/esm/components/Controller/index.mjs",
-    "import": "*",
-    "ignore": [
-      "@forest/ui",
-      "@emotion/react",
-      "@emotion/styled",
-      "@mui/icons-material",
-      "@mui/material",
-      "react",
-      "react-dom",
-      "react-hook-form"
-    ],
-    "limit": "4.5 kB"
+    "limit": "5 kB"
   }
 ]

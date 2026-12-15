@@ -47,7 +47,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "next-devtools-mcp": "^0.4.0",
     "precinct": "^12.2.0",
-    "react-hook-form": "^7.88.0",
+    "react-hook-form": "catalog:",
     "react-router": "catalog:",
     "remark-gfm": "^4",
     "tsx": "catalog:",
