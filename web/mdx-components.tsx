@@ -228,3 +228,27 @@ export const mdxComponents = {
 export function useMDXComponents(): MDXComponents {
   return mdxComponents;
 }
+
+/**
+ * Headings of an MDX page shown inside another, under a heading of its own:
+ * one level down, with ids prefixed so that repeated sections, such as each
+ * migration guide's "Breaking changes", don't clash.
+ *
+ * @param prefix - Prefix of the ids, e.g. `v2-1-0`.
+ * @returns Heading components to pass to the page's `components`.
+ */
+export function nestedHeadings(prefix: string): MDXComponents {
+  const heading = (level: number) =>
+    function NestedHeading({ children }: PropsWithChildren) {
+      return (
+        <SectionHeading
+          id={`${prefix}-${headingId(children)}`}
+          level={level}
+          sx={{ mt: level < 2 ? 3 : 2 }}
+        >
+          {children}
+        </SectionHeading>
+      );
+    };
+  return { h2: heading(1), h3: heading(2), h4: heading(3), h5: heading(4) };
+}

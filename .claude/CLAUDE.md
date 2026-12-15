@@ -93,7 +93,13 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     be block-level (on its own lines), and every component used needs a mapping there; it fails on any other.
     `web/mdx-components.tsx` styles the markdown and provides, without an import, `Alert` (with a `title` prop) and
     `SiteOnly`, for content with no markdown equivalent (e.g. interactive demos), which the guides leave out.
-  - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui`, `@forest/geomap` and `@forest/form`). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
+  - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui`, `@forest/geomap` and `@forest/form`,
+    and the migration planner's releases and guides). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
+  - Migration guides: every release of `@forest/ui` and `@forest/geomap` after their `firstRelease` (`libraries.ts`) has
+    `docs/<library>/migration/<version>/content.mdx` (Breaking changes / Deprecations / Worth adopting), drafted by
+    `yarn workspace web seed:migration <library folder> <version>`. The planner (`docs/<library>/migration`) shows
+    a missing one's changelog entries, and a guide ahead of its release as "next"; a guide for a past version that
+    isn't a release fails the build.
   - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
   - `import X from "./_examples/Name?example"` gives a component that renders the example in a `CodePreview` with its
     source (`web/loaders/exampleLoader.ts`); use `<X />` on its own line. `?raw` imports give just the source.

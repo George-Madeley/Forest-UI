@@ -1,5 +1,8 @@
+import { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Route } from "next";
 
+import { migrationSection } from "~/constants/migrations";
+import { DocsRoute } from "~/types/api";
 import { NavigationItemExt } from "~/types/global";
 import { createDocsLibrary } from "~/utils/docsLibrary";
 
@@ -25,18 +28,23 @@ export const geoMapGuideItems: NavigationItemExt<Route>[] = [
 ];
 
 /**
+ * The Forest GeoMap docs' pages, before the Migration section.
+ */
+const pages: LayoutNavigation<DocsRoute> = [
+  { kind: "header", title: "Getting Started" },
+  geoMapOverviewNavItem,
+  geoMapInstallationNavItem,
+  { kind: "divider" },
+  { kind: "header", title: "Forest GeoMap" },
+  { title: "Contents", href: "/docs/forest-geomap" },
+  { kind: "header", title: "Guides" },
+  ...geoMapGuideItems,
+];
+
+/**
  * Navigation and search of the Forest GeoMap docs.
  */
 export const geoMapDocs = createDocsLibrary(
-  [
-    { kind: "header", title: "Getting Started" },
-    geoMapOverviewNavItem,
-    geoMapInstallationNavItem,
-    { kind: "divider" },
-    { kind: "header", title: "Forest GeoMap" },
-    { title: "Contents", href: "/docs/forest-geomap" },
-    { kind: "header", title: "Guides" },
-    ...geoMapGuideItems,
-  ],
+  pages.concat(migrationSection("geomap")),
   "geomap"
 );

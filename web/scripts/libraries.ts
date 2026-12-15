@@ -28,6 +28,12 @@ export interface DocsLibraryConfig {
    * page in addition to the default `<category>/<Name>` match.
    */
   extraSources: Record<string, string[]>;
+  /**
+   * The library's first release. Every release after it has a migration
+   * guide at `<docsRoute>/migration/<version>`; without it, the library has
+   * none.
+   */
+  firstRelease?: string;
 }
 
 /**
@@ -43,6 +49,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
       packageName: "@forest/ui",
       srcDir: join(workspaceRoot, "packages", "forest-ui", "src"),
       docsRoute: "/docs/forest-ui",
+      firstRelease: "1.0.0",
       extraSources: {
         "/docs/forest-ui/components/DashboardLayout": [
           "components/DashboardItem",
@@ -141,6 +148,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
       packageName: "@forest/geomap",
       srcDir: join(workspaceRoot, "packages", "forest-geomap", "src"),
       docsRoute: "/docs/forest-geomap",
+      firstRelease: "2.0.0",
       extraSources: {
         "/docs/forest-geomap/map": [
           "components/GeoMap",

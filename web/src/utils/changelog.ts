@@ -29,7 +29,7 @@ export const changeScopes = [
 
 export type ChangeScope = (typeof changeScopes)[number]["id"];
 
-export interface ChangelogEntry {
+interface ChangelogEntry {
   scope: ChangeScope;
   /**
    * The entry's markdown, including its bold scope prefix.
@@ -176,4 +176,29 @@ export function releasesBetween(
       (!from || compareVersions(release.version, from) > 0) &&
       (!to || compareVersions(release.version, to) <= 0)
   );
+}
+
+/**
+ * A release's sections with only the entries of one scope. Releases from
+ * before entries had scopes count every entry for every scope.
+ *
+ * @param release - The release.
+ * @param scope - The scope, e.g. `forest-ui`.
+ * @returns The sections with an entry of the scope.
+ */
+export function sectionsForScope(
+  release: ChangelogRelease,
+  scope: string
+): ChangelogSection[] {
+  const scoped = release.sections.some((section) =>
+    section.entries.some((entry) => entry.scope !== "other")
+  );
+  return release.sections
+    .map((section) => ({
+      ...section,
+      entries: section.entries.filter(
+        (entry) => !scoped || entry.scope === scope
+      ),
+    }))
+    .filter((section) => section.entries.length);
 }

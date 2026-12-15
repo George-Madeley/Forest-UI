@@ -132,6 +132,19 @@ Document every change to `packages/*` in two places: in TSDoc, and on the docs s
 - Map a source file that its page's folder doesn't match (e.g. a context documented on its hook's page) in
   `extraSources` in `web/scripts/libraries.ts`.
 
+### Migration guides
+
+Every release of `@forest/ui` and `@forest/geomap` after their first has a migration guide in
+`web/src/app/docs/<library>/migration/<version>/content.mdx`, which the upgrade planner and the plugin's
+`/forest-ui:upgrade` read. Write it with the changes, under the version they will ship in:
+
+- `yarn workspace web seed:migration <library folder> <version>` (e.g. `forest-ui 3.1.0`) drafts it from the
+  changelog, or for an unreleased version from the commits since the last release. Then replace its `TODO`s.
+- Sections, each only when it has something: `## Breaking changes` (a `###` per change, with before and after code),
+  `## Deprecations` and `## Worth adopting`. A release with nothing to do says "No changes required".
+- Until the release is out, the guide shows as "next". A release without a guide shows its changelog entries in
+  the planner, and the build warns about it.
+
 ## Testing
 
 `@forest/ui`, `@forest/geomap` and `@forest/form` are tested with [Vitest](https://vitest.dev) and

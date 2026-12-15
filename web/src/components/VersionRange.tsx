@@ -7,13 +7,24 @@ import TextField from "@mui/material/TextField";
 
 import { compareVersions } from "~/utils/changelog";
 
-import type { ChangelogRange } from "./ChangelogView";
+/**
+ * An upgrade's versions: after `from`, up to and including `to`.
+ */
+export interface VersionRangeValue {
+  from?: string;
+  to?: string;
+}
 
 interface VersionRangeProps {
-  /** Every released version, newest first. */
+  /** Every version to offer, newest first. */
   versions: string[];
-  range: ChangelogRange;
-  onChange: (range: ChangelogRange) => void;
+  range: VersionRangeValue;
+  onChange: (range: VersionRangeValue) => void;
+  /**
+   * The option's text of a version.
+   * @default the version
+   */
+  formatVersion?: (version: string) => string;
 }
 
 /** Value of the "any version" option; a select can't hold `undefined`. */
@@ -34,8 +45,9 @@ export default function VersionRange({
   versions,
   range,
   onChange,
+  formatVersion = (version) => version,
 }: VersionRangeProps) {
-  const set = (key: keyof ChangelogRange, value: string) =>
+  const set = (key: keyof VersionRangeValue, value: string) =>
     onChange({ ...range, [key]: value === ANY ? undefined : value });
 
   return (
@@ -65,7 +77,7 @@ export default function VersionRange({
             )
             .map((version) => (
               <MenuItem key={version} value={version}>
-                {version}
+                {formatVersion(version)}
               </MenuItem>
             ))}
         </TextField>
@@ -86,7 +98,7 @@ export default function VersionRange({
             )
             .map((version) => (
               <MenuItem key={version} value={version}>
-                {version}
+                {formatVersion(version)}
               </MenuItem>
             ))}
         </TextField>

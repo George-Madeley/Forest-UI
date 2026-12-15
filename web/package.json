@@ -72,6 +72,7 @@
     "clean": "rm -rf .next",
     "dev": "next dev --webpack -p 4000",
     "gen:types": "next typegen",
+    "seed:migration": "tsx scripts/seedMigrationGuide.ts",
     "lint": "eslint",
     "start": "next start",
     "typecheck": "next typegen && tsc -p ./tsconfig.json --noEmit",

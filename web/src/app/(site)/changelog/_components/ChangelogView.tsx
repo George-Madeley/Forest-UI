@@ -11,10 +11,14 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useMemo, useState } from "react";
+import type { Route } from "next";
+import { Fragment, useMemo, useState } from "react";
 
 import SectionHeading from "~/components/layout/SectionHeading";
 import MarkdownContent from "~/components/MarkdownContent";
+import NextLink from "~/components/NextLink";
+import VersionRange, { VersionRangeValue } from "~/components/VersionRange";
+import { migrationLibraries } from "~/constants/migrations";
 import {
   ChangeScope,
   changeScopes,
@@ -25,15 +29,6 @@ import {
 } from "~/utils/changelog";
 
 import Filter from "./Filter";
-import VersionRange from "./VersionRange";
-
-/**
- * An upgrade's versions: after `from`, up to and including `to`.
- */
-export interface ChangelogRange {
-  from?: string;
-  to?: string;
-}
 
 interface ChangelogViewProps {
   /**
@@ -43,12 +38,12 @@ interface ChangelogViewProps {
   /**
    * The versions to show; all when unset.
    */
-  range?: ChangelogRange;
+  range?: VersionRangeValue;
   /**
    * Called when the reader picks other versions. Without it, the version
    * filter is hidden.
    */
-  onRangeChange?: (range: ChangelogRange) => void;
+  onRangeChange?: (range: VersionRangeValue) => void;
 }
 
 /**
@@ -130,6 +125,25 @@ export default function ChangelogView({
               range={range}
               versions={releases.map((release) => release.version)}
             />
+          )}
+          {range.from && (
+            <Typography color="text.secondary" variant="body2">
+              Plan this upgrade with the migration guides of{" "}
+              {Object.values(migrationLibraries).map((library, index) => (
+                <Fragment key={library.packageName}>
+                  {index > 0 && " and "}
+                  <Link
+                    component={NextLink}
+                    href={
+                      `${library.docsRoute}/migration?${new URLSearchParams({ from: range.from!, ...(range.to && { to: range.to }) })}` as Route
+                    }
+                  >
+                    {library.packageName}
+                  </Link>
+                </Fragment>
+              ))}
+              .
+            </Typography>
           )}
           <Stack sx={{ gap: 1.5, "& > *": { flex: 1 } }}>
             <Filter

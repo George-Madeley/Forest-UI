@@ -1,0 +1,130 @@
+"use client";
+
+import useClipboard from "@forest/ui/hooks/useClipboard";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import type { Route } from "next";
+import { ReactNode } from "react";
+
+import SectionHeading from "~/components/layout/SectionHeading";
+import NextLink from "~/components/NextLink";
+import VersionRange, { VersionRangeValue } from "~/components/VersionRange";
+import { releaseTitle } from "~/constants/migrations";
+import { compareVersions } from "~/utils/changelog";
+import { MigrationRelease } from "~/utils/migrations";
+
+import ReleaseChips from "./ReleaseChips";
+
+/** A release the planner can step through, with what to do for it. */
+export interface MigrationStep extends MigrationRelease {
+  /** The release's guide, or its changelog entries when it has none. */
+  content: ReactNode;
+}
+
+export interface MigrationPlannerProps {
+  packageName: string;
+  /** The library's releases, oldest first. */
+  steps: MigrationStep[];
+  range: VersionRangeValue;
+  /** Called when the reader picks other versions. */
+  onRangeChange?: (range: VersionRangeValue) => void;
+}
+
+/**
+ * Picks the version a project is on and the one it moves to, and shows the
+ * migration guide of every release in between, oldest first.
+ */
+export default function MigrationPlanner({
+  packageName,
+  steps,
+  range,
+  onRangeChange,
+}: MigrationPlannerProps) {
+  const { canCopy, copied, copy } = useClipboard();
+  const latest = steps.findLast((step) => !step.upcoming);
+  const to = range.to ?? latest?.version;
+  const between = range.from
+    ? steps.filter(
+        (step) =>
+          compareVersions(step.version, range.from!) > 0 &&
+          (!to || compareVersions(step.version, to) <= 0)
+      )
+    : [];
+  const breaking = between.filter((step) => step.breaking).length;
+  const titles = new Map(
+    steps.map((step) => [step.version, releaseTitle(step)])
+  );
+  const changelogQuery = new URLSearchParams({
+    ...(range.from && { from: range.from }),
+    ...(to && { to }),
+  });
+
+  return (
+    <Stack spacing={2}>
+      <VersionRange
+        formatVersion={(version) => titles.get(version) ?? version}
+        onChange={(next) => onRangeChange?.(next)}
+        range={range}
+        versions={steps.map((step) => step.version).reverse()}
+      />
+      {!range.from ? (
+        <Alert severity="info">
+          Pick the version of {packageName} you&apos;re on to see what to change
+          for each release up to the one you&apos;re moving to.
+        </Alert>
+      ) : (
+        <Stack
+          direction="row"
+          sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+        >
+          <Typography
+            aria-live="polite"
+            color="text.secondary"
+            sx={{ flex: 1, minWidth: 200 }}
+          >
+            {between.length === 0
+              ? `Nothing to do: ${range.from} is already ${to ? `at or after ${to}` : "the latest"}.`
+              : `${between.length} ${between.length === 1 ? "release" : "releases"} from ${range.from} to ${titles.get(to!) ?? to}, ${breaking || "none"} with breaking changes.`}
+          </Typography>
+          {canCopy && (
+            <Button
+              onClick={() => void copy(window.location.href)}
+              size="small"
+            >
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+          )}
+          <Button
+            component={NextLink}
+            href={`/changelog?${changelogQuery}` as Route}
+            size="small"
+          >
+            Open in the changelog
+          </Button>
+        </Stack>
+      )}
+      {between.map((step) => (
+        <Stack component="section" key={step.version} spacing={1}>
+          <SectionHeading id={`v${step.version}`} sx={{ mt: 3 }}>
+            {`Migrating to ${releaseTitle(step)}`}
+          </SectionHeading>
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+          >
+            <ReleaseChips release={step} />
+            {step.href && (
+              <Link component={NextLink} href={step.href as Route}>
+                Open the guide
+              </Link>
+            )}
+          </Stack>
+          {step.content}
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
