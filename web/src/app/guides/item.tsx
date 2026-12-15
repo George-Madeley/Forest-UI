@@ -5,11 +5,13 @@ import { NavigationItemExt } from "~/types/global";
 import { DocsSearchOption } from "~/utils/docsSearch";
 import flattenNavigation from "~/utils/flattenNavigation";
 
+import { learnResourcesNavItem } from "./learn/resources/item";
+
 /**
  * The articles of each track, in reading order.
  */
 export const guideArticles: Record<GuideTrackId, NavigationItemExt<Route>[]> = {
-  learn: [],
+  learn: [learnResourcesNavItem],
   start: [],
   libraries: [],
   patterns: [],
