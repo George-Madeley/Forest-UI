@@ -1,10 +1,12 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { readFileSync } from "fs";
 import type { Metadata } from "next";
-import { resolve } from "path";
+import { Suspense } from "react";
+
+import { readChangelog } from "~/utils/readChangelog";
 
 import ChangelogView from "./_components/ChangelogView";
+import ChangelogWithRange from "./_components/ChangelogWithRange";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -15,11 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-static";
 
 export default function Page() {
-  // Next runs builds from `web`.
-  const changelog = readFileSync(
-    resolve(process.cwd(), "..", "CHANGELOG.md"),
-    "utf8"
-  );
+  const changelog = readChangelog();
 
   return (
     <Stack spacing={2}>
@@ -30,10 +28,14 @@ export default function Page() {
         <Typography color="text.secondary" variant="subtitle1">
           Every release of the libraries, the Claude plugin and the docs site,
           newest first. semantic-release writes it from the commits, and it runs
-          up to the version of this site.
+          up to the version of this site. Pick the version you&apos;re on to see
+          what an upgrade brings.
         </Typography>
       </Stack>
-      <ChangelogView markdown={changelog} />
+      {/* The static page has no query, so it renders every release. */}
+      <Suspense fallback={<ChangelogView markdown={changelog} />}>
+        <ChangelogWithRange markdown={changelog} />
+      </Suspense>
     </Stack>
   );
 }

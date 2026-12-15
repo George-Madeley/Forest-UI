@@ -15,119 +15,24 @@ import { useMemo, useState } from "react";
 
 import SectionHeading from "~/components/layout/SectionHeading";
 import MarkdownContent from "~/components/MarkdownContent";
+import {
+  ChangeScope,
+  changeScopes,
+  ChangeType,
+  changeTypes,
+  parseChangelog,
+  releasesBetween,
+} from "~/utils/changelog";
 
 import Filter from "./Filter";
-
-/** Section headings of release-notes-generator, as set in `release.config.ts`. */
-const changeTypes = [
-  { id: "breaking", label: "Breaking changes", heading: "⚠ BREAKING CHANGES" },
-  { id: "feat", label: "Features", heading: "Features" },
-  { id: "fix", label: "Fixes", heading: "Fixes" },
-  { id: "perf", label: "Performance", heading: "Performance Improvements" },
-  { id: "revert", label: "Reverts", heading: "Reverts" },
-  { id: "docs", label: "Documentation", heading: "Documentation" },
-  { id: "style", label: "Styles", heading: "Styles" },
-  { id: "refactor", label: "Refactors", heading: "Refactors" },
-  { id: "test", label: "Tests", heading: "Tests" },
-  { id: "build", label: "Build", heading: "Build" },
-  { id: "ci", label: "CI/CD", heading: "CI/CD" },
-  { id: "chore", label: "Chores", heading: "Chores" },
-] as const;
-
-type ChangeType = (typeof changeTypes)[number]["id"] | "other";
-
-/** `other` covers entries with no scope or one that is no longer used. */
-const changeScopes = [
-  { id: "forest-ui", label: "forest-ui" },
-  { id: "forest-geomap", label: "forest-geomap" },
-  { id: "forest-form", label: "forest-form" },
-  { id: "forest-config", label: "forest-config" },
-  { id: "forest-ui-claude", label: "forest-ui-claude" },
-  { id: "web", label: "web" },
-  { id: "other", label: "Other" },
-] as const;
-
-type ChangeScope = (typeof changeScopes)[number]["id"];
-
-interface ChangelogEntry {
-  scope: ChangeScope;
-  /**
-   * The entry's markdown, including its bold scope prefix.
-   */
-  markdown: string;
-}
-
-interface ChangelogSection {
-  type: ChangeType;
-  title: string;
-  entries: ChangelogEntry[];
-}
-
-interface ChangelogRelease {
-  version: string;
-  date?: string;
-  /**
-   * Link to the commits since the previous release.
-   */
-  compareUrl?: string;
-  sections: ChangelogSection[];
-}
-
-const isChangeScope = (scope: string): scope is ChangeScope =>
-  changeScopes.some((known) => known.id === scope);
-
-const releaseHeading =
-  /^## (?:\[([^\]]+)\]\(([^)]+)\)|(\S+))(?: \((\d{4}-\d{2}-\d{2})\))?/;
-const sectionHeading = /^### (.+)$/;
-const entryScope = /^- \*\*([^:*]+):\*\*/;
+import VersionRange from "./VersionRange";
 
 /**
- * Splits semantic-release's changelog into releases, their sections and
- * their entries, so it can be filtered by type and scope.
- *
- * @param markdown - The contents of `CHANGELOG.md`.
- * @returns The releases, newest first.
+ * An upgrade's versions: after `from`, up to and including `to`.
  */
-function parseChangelog(markdown: string): ChangelogRelease[] {
-  const releases: ChangelogRelease[] = [];
-
-  for (const line of markdown.split("\n")) {
-    const release = releaseHeading.exec(line);
-    if (release) {
-      releases.push({
-        version: release[1] ?? release[3],
-        compareUrl: release[2],
-        date: release[4],
-        sections: [],
-      });
-      continue;
-    }
-
-    const current = releases.at(-1);
-    if (!current) continue;
-
-    const heading = sectionHeading.exec(line);
-    if (heading) {
-      const title = heading[1].trim();
-      const type = changeTypes.find((known) => known.heading === title);
-      current.sections.push({
-        type: type?.id ?? "other",
-        title: type?.label ?? title,
-        entries: [],
-      });
-      continue;
-    }
-
-    if (line.startsWith("- ")) {
-      const scope = entryScope.exec(line)?.[1];
-      current.sections.at(-1)?.entries.push({
-        scope: scope && isChangeScope(scope) ? scope : "other",
-        markdown: line,
-      });
-    }
-  }
-
-  return releases;
+export interface ChangelogRange {
+  from?: string;
+  to?: string;
 }
 
 interface ChangelogViewProps {
@@ -135,32 +40,49 @@ interface ChangelogViewProps {
    * The contents of `CHANGELOG.md`.
    */
   markdown: string;
+  /**
+   * The versions to show; all when unset.
+   */
+  range?: ChangelogRange;
+  /**
+   * Called when the reader picks other versions. Without it, the version
+   * filter is hidden.
+   */
+  onRangeChange?: (range: ChangelogRange) => void;
 }
 
 /**
- * The changelog's releases, filtered by the scope and type of each change.
- * A release with no matching change keeps its heading, so the table of
- * contents still finds it.
+ * The changelog's releases, filtered by version, and by the scope and type of
+ * each change. A release in the range with no matching change keeps its
+ * heading, so the table of contents still finds it.
  */
-export default function ChangelogView({ markdown }: ChangelogViewProps) {
+export default function ChangelogView({
+  markdown,
+  range = {},
+  onRangeChange,
+}: ChangelogViewProps) {
   const releases = useMemo(() => parseChangelog(markdown), [markdown]);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersToggled, setFiltersToggled] = useState<boolean>();
   const [scopes, setScopes] = useState<ChangeScope[]>([]);
   const [types, setTypes] = useState<ChangeType[]>([]);
-  const activeFilters = scopes.length + types.length;
+  const rangeFilters = (range.from ? 1 : 0) + (range.to ? 1 : 0);
+  const activeFilters = scopes.length + types.length + rangeFilters;
+  const filtersOpen = filtersToggled ?? rangeFilters > 0;
 
-  const filtered = releases.map((release) => ({
-    ...release,
-    sections: release.sections
-      .filter((section) => !types.length || types.includes(section.type))
-      .map((section) => ({
-        ...section,
-        entries: section.entries.filter(
-          (entry) => !scopes.length || scopes.includes(entry.scope)
-        ),
-      }))
-      .filter((section) => section.entries.length),
-  }));
+  const filtered = releasesBetween(releases, range.from, range.to).map(
+    (release) => ({
+      ...release,
+      sections: release.sections
+        .filter((section) => !types.length || types.includes(section.type))
+        .map((section) => ({
+          ...section,
+          entries: section.entries.filter(
+            (entry) => !scopes.length || scopes.includes(entry.scope)
+          ),
+        }))
+        .filter((section) => section.entries.length),
+    })
+  );
   const count = filtered
     .flatMap((release) => release.sections)
     .reduce((total, section) => total + section.entries.length, 0);
@@ -170,12 +92,15 @@ export default function ChangelogView({ markdown }: ChangelogViewProps) {
       <Stack direction="row" sx={{ alignItems: "center", gap: 1 }}>
         <Typography aria-live="polite" color="text.secondary" variant="body2">
           {count} {count === 1 ? "change" : "changes"}
+          {rangeFilters > 0 &&
+            ` in ${filtered.length} ${filtered.length === 1 ? "release" : "releases"}`}
         </Typography>
         {activeFilters > 0 && (
           <Button
             onClick={() => {
               setScopes([]);
               setTypes([]);
+              if (rangeFilters) onRangeChange?.({});
             }}
             size="small"
           >
@@ -187,7 +112,7 @@ export default function ChangelogView({ markdown }: ChangelogViewProps) {
             aria-controls="changelog-filters"
             aria-expanded={filtersOpen}
             aria-label={filtersOpen ? "Hide filters" : "Show filters"}
-            onClick={() => setFiltersOpen((open) => !open)}
+            onClick={() => setFiltersToggled(!filtersOpen)}
             sx={{ ml: "auto" }}
           >
             <Badge badgeContent={activeFilters} color="primary">
@@ -198,6 +123,13 @@ export default function ChangelogView({ markdown }: ChangelogViewProps) {
       </Stack>
       <Collapse id="changelog-filters" in={filtersOpen}>
         <Stack spacing={1.5} sx={{ pt: 1 }}>
+          {onRangeChange && (
+            <VersionRange
+              onChange={onRangeChange}
+              range={range}
+              versions={releases.map((release) => release.version)}
+            />
+          )}
           <Filter
             label="Scope"
             onChange={setScopes}
