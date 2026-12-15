@@ -1,0 +1,65 @@
+# Migrating to 3.0.0
+
+3.0.0 moves `@forest/geomap` to `@forest/ui` 3.0.0, makes its components plain functions that take `ref` as a prop, and makes
+`GeoMap` follow changes to its `center` and `zoom`. Most apps only need to upgrade both packages together and read the
+[`@forest/ui` 3.0.0 guide](/docs/forest-ui/migration/3.0.0) for the app around the map.
+
+## Breaking changes
+
+### Upgrade @forest/ui to 3.0.0
+
+`@forest/geomap` 3.0.0 needs `@forest/ui` 3.0.0 as a peer. Upgrade both together, and follow the
+[`@forest/ui` 3.0.0 guide](/docs/forest-ui/migration/3.0.0).
+
+### Take ref as a prop
+
+Every GeoMap component, `GeoMap` included, is now a plain function that reads `ref` from its props instead of a
+`forwardRef` component. Passing a `ref` works as before, but the components are no longer `ForwardRefExoticComponent`,
+and `ComponentProps<typeof GeoMap>` now includes `ref`.
+
+Before:
+
+```tsx
+const map: ForwardRefExoticComponent<GeoMapProps> = GeoMap;
+```
+
+After:
+
+```tsx
+const map: typeof GeoMap = GeoMap;
+```
+
+### Expect GeoMap to follow center and zoom
+
+`GeoMap` used to read `center` and `zoom` only when the map was created. It now moves the map when `center` changes,
+keeping the user's zoom, and zooms when `zoom` changes. Both are compared by value, so a new array with the same
+coordinates leaves the map where the user moved it.
+
+If you passed a `center` that changes for other reasons, such as the latest position of a moving device, and didn't
+mean the map to follow it, pass the starting position instead:
+
+Before:
+
+```tsx
+<GeoMap center={device.position} zoom={12} />
+```
+
+After:
+
+```tsx
+const [start] = useState(device.position);
+
+<GeoMap center={start} zoom={12} />;
+```
+
+Apps that moved the map through `useGeoMap().map` when their state changed can pass the new `center` instead.
+
+## Worth adopting
+
+- [`createClientGeoMap`](/docs/forest-geomap/getting-started/Installation) loads a map on the client only, with a fallback,
+  for apps that render on the server.
+- `@forest/geomap/styles/leaflet` imports Leaflet's stylesheet; see
+  [Installation](/docs/forest-geomap/getting-started/Installation).
+- [`GeoMapLayers`](/docs/forest-geomap/layers) shows raster, vector, WMS and WMTS layers given as a type and a URL, which it can parse from a layer URL.
+- Every GeoMap component takes a `classes` prop, the controls pass other props and a `ref` to their root, and
+  `GeoMapControl` and the shape handles can be themed.
