@@ -13,6 +13,7 @@ import Footer from "./_components/Footer";
 import FormShowcase from "./_components/FormShowcase";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
+import GuidesShowcase from "./_components/GuidesShowcase";
 import HeroTag from "./_components/HeroTag";
 import OriginStory from "./_components/OriginStory";
 import SiteNavbar from "./_components/SiteNavbar";
@@ -77,6 +78,7 @@ export default function Page() {
             <FormShowcase />
             <ConfigShowcase />
             <ClaudePluginShowcase />
+            <GuidesShowcase />
           </Stack>
           <Footer />
         </Stack>

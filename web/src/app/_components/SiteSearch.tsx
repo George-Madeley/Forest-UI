@@ -9,7 +9,10 @@ import { useEffect, useState } from "react";
 import LibrarySearch from "~/components/LibrarySearch";
 import { docsLinks } from "~/constants/links";
 
-const indexUrls = docsLinks.map((library) => `${library.href}/search.json`);
+const indexUrls = [
+  ...docsLinks.map((library) => `${library.href}/search.json`),
+  "/guides/search.json",
+];
 
 /**
  * A search button that opens a search of every library's docs over the page,
@@ -37,7 +40,7 @@ export default function SiteSearch() {
 
   return (
     <>
-      <Tooltip title="Search the docs">
+      <Tooltip title="Search the docs and guides">
         <IconButton
           aria-haspopup="dialog"
           aria-keyshortcuts="Control+K Meta+K"

@@ -23,9 +23,10 @@ import { usePathname } from "next/navigation";
 import { MouseEvent, ReactNode, useState } from "react";
 
 import DocsMenu from "~/components/layout/DocsMenu";
+import GuidesMenu from "~/components/layout/GuidesMenu";
 import ProjectMenu from "~/components/layout/ProjectMenu";
 import NextLink from "~/components/NextLink";
-import { docsLinks, projectLinks } from "~/constants/links";
+import { docsLinks, guideTracks, projectLinks } from "~/constants/links";
 
 // override media queries injected by theme.mixins.toolbar
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
@@ -57,7 +58,7 @@ const menuButtonSx = (active: boolean): SxProps<Theme> => ({
 
 /* --------------------------------- navbar --------------------------------- */
 
-type MenuName = "docs" | "project";
+type MenuName = "docs" | "guides" | "project";
 
 interface OpenMenu {
   name: MenuName;
@@ -70,8 +71,9 @@ interface NavBarProps {
 }
 
 /**
- * The site's navbar: the brand, a "Docs" menu of every library, a "Project"
- * menu of the project's links, and `buttons`. Below `md`, the menus move into a
+ * The site's navbar: the brand, a "Docs" menu of every library, a "Guides"
+ * menu of the guide tracks, a "Project" menu of the project's links, and
+ * `buttons`. Below `md`, the menus move into a
  * drawer.
  */
 export default function Navbar(props: NavBarProps) {
@@ -79,6 +81,7 @@ export default function Navbar(props: NavBarProps) {
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const currentPath = usePathname();
   const docsAnchor = menu?.name === "docs" ? menu.anchor : null;
+  const guidesAnchor = menu?.name === "guides" ? menu.anchor : null;
   const projectAnchor = menu?.name === "project" ? menu.anchor : null;
   const closeMenu = () => setMenu(null);
 
@@ -161,6 +164,24 @@ export default function Navbar(props: NavBarProps) {
                   horizontal: "right",
                   vertical: "top",
                 }}
+              />
+              <Button
+                aria-controls={guidesAnchor ? "guides-menu" : undefined}
+                aria-expanded={Boolean(guidesAnchor)}
+                aria-haspopup="menu"
+                endIcon={<ExpandMoreIcon />}
+                {...menuButtonHandlers("guides")}
+                size="small"
+                sx={menuButtonSx(currentPath.startsWith("/guides"))}
+              >
+                Guides
+              </Button>
+              <GuidesMenu
+                anchorEl={guidesAnchor}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+                id="guides-menu"
+                onClose={closeMenu}
+                transformOrigin={{ horizontal: "center", vertical: "top" }}
               />
               <Button
                 aria-controls={projectAnchor ? "project-menu" : undefined}
@@ -257,6 +278,25 @@ export default function Navbar(props: NavBarProps) {
                         <ListItemText
                           primary={library.title}
                           secondary={library.description}
+                        />
+                      </ListItemButton>
+                    ))}
+                    <ListSubheader sx={{ background: "transparent" }}>
+                      Guides
+                    </ListSubheader>
+                    {guideTracks.map((track) => (
+                      <ListItemButton
+                        href={track.href}
+                        key={track.id}
+                        selected={currentPath.startsWith(track.href)}
+                        sx={{ py: 1.5, borderRadius: { xs: 0, sm: 4 } }}
+                      >
+                        <ListItemIcon sx={{ color: "primary.main" }}>
+                          {track.icon}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={track.title}
+                          secondary={track.description}
                         />
                       </ListItemButton>
                     ))}

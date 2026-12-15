@@ -85,6 +85,7 @@ const columns: FooterColumn[] = [
         title: "Claude plugin",
         href: "/docs/forest-ui/getting-started/ClaudePlugin",
       },
+      { title: "Guides", href: "/guides" },
       { title: "Contributing", href: "/contributing" },
       { title: "Changelog", href: "/changelog" },
       { title: "Source code", href: GITHUB_LINK },
