@@ -65,8 +65,8 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 - `packages/forest-config` (`@forest/config`): presets for consumers' configs (`eslint`, `prettier`, `knip`, `tsconfig/*`,
   `vite`, `vitest`), each documented on the docs site with the reason for its options. Built with `tsc` to `dist/`,
   ESM only; the presets' tools are optional peers. Submodule consumers have no build and import `src/` by path.
-- `packages/forest-ui-claude` (`@forest/ui-claude`): the `forest-ui` Claude Code plugin for consumers of `@forest/ui` and
-  `@forest/geomap`, who get it with the libraries: from their forest-ui submodule, or as the `@forest/ui-claude` npm package.
+- `packages/forest-ui-claude` (`@forest/ui-claude`): the `forest-ui` Claude Code plugin for consumers of `@forest/ui`,
+  `@forest/geomap` and `@forest/form`, who get it with the libraries: from their forest-ui submodule, or as the `@forest/ui-claude` npm package.
   `scripts/connect.ts` (the package's `forest-ui-claude` bin) registers the plugin's folder as a local marketplace and
   installs it, which Claude Code loads in place; `--plugin-dir` also works. Its skills must only state what holds in
   that version, for both kinds of install.
@@ -97,7 +97,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
   - GeoMap examples import Leaflet, which reads `window`, so pages load them through a client-only `next/dynamic` module.
   - `import X from "./_examples/Name?example"` gives a component that renders the example in a `CodePreview` with its
     source (`web/loaders/exampleLoader.ts`); use `<X />` on its own line. `?raw` imports give just the source.
-- `tests`: imports `@forest/ui` and `@forest/geomap` from source through Vite aliases, so changes show up without a library build.
+- `tests`: imports `@forest/ui`, `@forest/geomap` and `@forest/form` from source through Vite aliases, so changes show up without a library build.
 - The root `tsconfig.json` maps `@forest/ui`, `@forest/geomap` and `@forest/form` to their `src` folders.
 
 ## Testing
@@ -148,7 +148,7 @@ below apply to every library; paths say `forest-ui`, read `forest-geomap` or `fo
 - Document every change to `packages/*` in two places: inline (TSDoc) and on the docs site in `web`.
 - Add or update tests for every behaviour change to `packages/forest-ui`, `packages/forest-geomap` or `packages/forest-form`
   (see Testing). The
-  `new-component` skill scaffolds a component's tests in either library.
+  `new-component` skill scaffolds a component's tests in `@forest/ui` or `@forest/geomap`.
 - Branch off `release`; PRs target `release`. Commits must follow Conventional Commits; see `commitlint.config.ts` for the allowed types, which include `ignore`, `wip`, and `rebase`. Husky runs commitlint and lint-staged (prettier + eslint --fix).
 - Commit scopes: `forest-ui`, `forest-geomap`, `forest-form`, `forest-config`, `forest-ui-claude` or `web`, for the package the change is mainly about. Omit the scope for changes outside them (root config, `.claude/`, `tests/`, CI). `release` is reserved for semantic-release.
 - Mark changes that break consumers of a published package with a `BREAKING CHANGE:` footer (or `!` after the type/scope, e.g. `feat(forest-ui)!:`); semantic-release maps it to a major release. Every other type is a patch, except `feat` (minor) and `ignore`, which makes no release and is left out of the changelog.

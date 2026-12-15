@@ -21,15 +21,15 @@ Create your branch off `release`, and open your pull request against `release`.
 
 ## Repository layout
 
-| Folder                      | What it holds                                                                   |
-| --------------------------- | ------------------------------------------------------------------------------- |
-| `packages/forest-ui`        | `@forest/ui`, the React and MUI component library                               |
-| `packages/forest-geomap`    | `@forest/geomap`, the Leaflet map library built on `@forest/ui`                 |
-| `packages/forest-form`      | `@forest/form`, react-hook-form fields built on `@forest/ui`                    |
-| `packages/forest-config`    | `@forest/config`, shared config presets for apps                                |
-| `packages/forest-ui-claude` | `@forest/ui-claude`, the Claude Code plugin for apps that use the libraries     |
-| `web`                       | The Next.js docs site                                                           |
-| `tests`                     | A React Router playground that imports both libraries from source (not a suite) |
+| Folder                      | What it holds                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `packages/forest-ui`        | `@forest/ui`, the React and MUI component library                              |
+| `packages/forest-geomap`    | `@forest/geomap`, the Leaflet map library built on `@forest/ui`                |
+| `packages/forest-form`      | `@forest/form`, react-hook-form fields built on `@forest/ui`                   |
+| `packages/forest-config`    | `@forest/config`, shared config presets for apps                               |
+| `packages/forest-ui-claude` | `@forest/ui-claude`, the Claude Code plugin for apps that use the libraries    |
+| `web`                       | The Next.js docs site                                                          |
+| `tests`                     | A React Router playground that imports the libraries from source (not a suite) |
 
 ## Development
 

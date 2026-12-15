@@ -1,6 +1,6 @@
 ---
 name: docs-sync
-description: Check that library changes on the current branch are documented in TSDoc and on the docs site. Use before opening a PR, or after changing packages/forest-ui or packages/forest-geomap.
+description: Check that library changes on the current branch are documented in TSDoc and on the docs site. Use before opening a PR, or after changing packages/forest-ui, packages/forest-geomap or packages/forest-form.
 argument-hint: "[base branch, default: release]"
 allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git status:*)
 ---
@@ -26,6 +26,7 @@ If nothing changed, say so and stop.
 | ------------------------ | --------------------------------- |
 | `packages/forest-ui`     | `web/src/app/docs/forest-ui/`     |
 | `packages/forest-geomap` | `web/src/app/docs/forest-geomap/` |
+| `packages/forest-form`   | `web/src/app/docs/forest-form/`   |
 
 - Default match: `src/<category>/<Name>/...` → `<docs root>/<category>/<Name>/`: its `content.mdx`, or its `page.tsx`
   for pages not yet moved to MDX.
