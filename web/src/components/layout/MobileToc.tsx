@@ -80,7 +80,7 @@ export default function MobileToc({ breakpoint = "md" }: MobileTocProps) {
           )}
         </Typography>
       </AccordionSummary>
-      <AccordionDetails id={contentsId} sx={{ pt: 0 }}>
+      <AccordionDetails sx={{ pt: 0 }}>
         <Stack aria-label="On this page" component="nav" sx={{ gap: 1 }}>
           {headings.map((heading) => (
             <Link
