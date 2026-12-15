@@ -1,4 +1,5 @@
 import { getItemTitle } from "@forest/ui/utils/navigation";
+import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LanguageIcon from "@mui/icons-material/Language";
 import Box from "@mui/material/Box";
@@ -21,6 +22,7 @@ import NextLink from "~/components/NextLink";
 import {
   FOREST_UI_REPO_ISSUES_LINK,
   GITHUB_LINK,
+  guideTracks,
   PORTFOLIO_LINK,
 } from "~/constants/links";
 
@@ -78,6 +80,14 @@ const columns: FooterColumn[] = [
     })),
   },
   {
+    title: "Guides",
+    icon: <AutoStoriesIcon />,
+    links: [
+      { title: "All guides", href: "/guides" },
+      ...guideTracks.map((track) => ({ title: track.title, href: track.href })),
+    ],
+  },
+  {
     title: "Resources",
     icon: <ClaudePluginIcon />,
     links: [
@@ -85,7 +95,6 @@ const columns: FooterColumn[] = [
         title: "Claude plugin",
         href: "/docs/forest-ui/getting-started/ClaudePlugin",
       },
-      { title: "Guides", href: "/guides" },
       { title: "Contributing", href: "/contributing" },
       { title: "Changelog", href: "/changelog" },
       { title: "Source code", href: GITHUB_LINK },
