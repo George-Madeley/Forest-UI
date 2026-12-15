@@ -1,56 +1,70 @@
 "use client";
 
-import Chip from "@mui/material/Chip";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import Checkbox from "@mui/material/Checkbox";
+import ListItemText from "@mui/material/ListItemText";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
+import { useId } from "react";
 
 interface FilterProps<T extends string> {
   label: string;
+  /** What the filter matches on, shown by the label's info button. */
+  info: string;
+  /** Shown when nothing is selected, e.g. "All scopes". */
+  placeholder: string;
   options: readonly { id: T; label: string }[];
   selected: T[];
   onChange: (selected: T[]) => void;
 }
 
 /**
- * A row of chips that each toggle one value of a filter. None selected shows
- * everything.
+ * A multiple select of the values of a filter. None selected shows everything.
  */
 export default function Filter<T extends string>(props: FilterProps<T>) {
-  const toggle = (id: T) =>
-    props.onChange(
-      props.selected.includes(id)
-        ? props.selected.filter((selected) => selected !== id)
-        : [...props.selected, id]
-    );
+  const labelId = useId();
 
   return (
-    <Stack
-      aria-label={props.label}
-      direction="row"
-      role="group"
-      sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
+    <InfoLabel
+      info={props.info}
+      label={<span id={labelId}>{props.label}</span>}
     >
-      <Typography
-        color="text.secondary"
-        sx={{ minWidth: 48 }}
-        variant="subtitle2"
+      <Select
+        displayEmpty
+        fullWidth
+        labelId={labelId}
+        multiple
+        onChange={(event) => {
+          const { value } = event.target;
+          const ids = typeof value === "string" ? value.split(",") : value;
+          props.onChange(
+            props.options
+              .filter((option) => ids.includes(option.id))
+              .map((option) => option.id)
+          );
+        }}
+        renderValue={(selected) =>
+          selected.length
+            ? props.options
+                .filter((option) => selected.includes(option.id))
+                .map((option) => option.label)
+                .join(", ")
+            : props.placeholder
+        }
+        size="small"
+        value={props.selected}
       >
-        {props.label}
-      </Typography>
-      {props.options.map((option) => {
-        const selected = props.selected.includes(option.id);
-        return (
-          <Chip
-            aria-pressed={selected}
-            color={selected ? "primary" : "default"}
-            key={option.id}
-            label={option.label}
-            onClick={() => toggle(option.id)}
-            size="small"
-            variant={selected ? "filled" : "outlined"}
-          />
-        );
-      })}
-    </Stack>
+        {props.options.map((option) => (
+          <MenuItem dense key={option.id} value={option.id}>
+            <Checkbox
+              checked={props.selected.includes(option.id)}
+              size="small"
+              sx={{ p: 0, mr: 1 }}
+            />
+            <ListItemText primary={option.label} />
+          </MenuItem>
+        ))}
+      </Select>
+    </InfoLabel>
   );
 }

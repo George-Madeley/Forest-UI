@@ -98,6 +98,7 @@ export default function ChangelogView({
         {activeFilters > 0 && (
           <Button
             onClick={() => {
+              setFiltersToggled(filtersOpen);
               setScopes([]);
               setTypes([]);
               if (rangeFilters) onRangeChange?.({});
@@ -130,18 +131,24 @@ export default function ChangelogView({
               versions={releases.map((release) => release.version)}
             />
           )}
-          <Filter
-            label="Scope"
-            onChange={setScopes}
-            options={changeScopes}
-            selected={scopes}
-          />
-          <Filter
-            label="Type"
-            onChange={setTypes}
-            options={changeTypes}
-            selected={types}
-          />
+          <Stack sx={{ gap: 1.5, "& > *": { flex: 1 } }}>
+            <Filter
+              info="The package a change was made in. Other covers changes outside them."
+              label="Scope"
+              onChange={setScopes}
+              options={changeScopes}
+              placeholder="All scopes"
+              selected={scopes}
+            />
+            <Filter
+              info="The kind of change, from its Conventional Commits type."
+              label="Type"
+              onChange={setTypes}
+              options={changeTypes}
+              placeholder="All types"
+              selected={types}
+            />
+          </Stack>
         </Stack>
       </Collapse>
       {filtered.map((release) => (
