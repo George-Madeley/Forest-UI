@@ -1,0 +1,104 @@
+# Migrating to 2.1.0
+
+2.1.0 stops `@forest/ui` changing JavaScript's built-in objects: its string, number and object helpers are now plain
+functions. Apps that call the old helpers, such as `"text".toTitleCase()`, need to switch to the functions, or import
+`@forest/ui/overrides` once to keep them while they do. It also adds `ButtonDropdown`, `RemoteIcon`, `ScrollToTop` and
+`useClipboard`, gives every hook, context and provider its own folder (deep imports keep working), and fixes the
+accessibility violations axe finds in every component.
+
+## Breaking changes
+
+### Call the helpers as functions
+
+Importing `@forest/ui` used to add helpers to `String.prototype`, `Number.prototype`, `Number` and `Object`. Changing
+built-ins from a library can clash with other libraries and future JavaScript features, and hides where a helper comes
+from. Nothing installs them any more. Each one has a function in `@forest/ui`:
+
+| Built-in helper (deprecated)  | Function                 |
+| ----------------------------- | ------------------------ |
+| `str.toTitleCase()`           | `toTitleCase(str)`       |
+| `n.clamp(min, max)`           | `clamp(n, min, max)`     |
+| `n.toFixedDown(digits)`       | `toFixedDown(n, digits)` |
+| `Number.withUnits(options)`   | `withUnits(options)`     |
+| `Object.explicitEntries(obj)` | `explicitEntries(obj)`   |
+| `Object.explicitValues(obj)`  | `explicitValues(obj)`    |
+| `Object.explicitKeys(obj)`    | `explicitKeys(obj)`      |
+| `Object.merge(a, b)`          | `mergeDefined(a, b)`     |
+
+Before:
+
+```tsx
+const title = device.name.toTitleCase();
+const volume = level.clamp(0, 100);
+const settings = Object.merge(defaults, saved);
+```
+
+After:
+
+```tsx
+import { clamp } from "@forest/ui/utils/numbers";
+import { mergeDefined } from "@forest/ui/utils/collections";
+import { toTitleCase } from "@forest/ui/utils/strings";
+
+const title = toTitleCase(device.name);
+const volume = clamp(level, 0, 100);
+const settings = mergeDefined(defaults, saved);
+```
+
+Calls to the old helpers fail to typecheck once you upgrade, so the compiler lists the ones to change. To upgrade
+first and change them later, import the overrides once in your app's entry file:
+
+```tsx
+import "@forest/ui/overrides";
+```
+
+### Run on Node 20.19 or later
+
+`engines.node` rises from `>=14.0.0` to `>=20.19.0`, the oldest Node that React 19, MUI 9 and Vite 8 support. Package
+managers that enforce `engines` refuse to install on an older Node.
+
+## Deprecations
+
+- `@forest/ui/overrides`, which installs the old built-in helpers, is deprecated and will be removed in the next major
+  release. Move to the functions above.
+
+## Worth adopting
+
+### useClipboard
+
+Copies text and says when it worked, so a copy button can show a tick. `canCopy` is false on the server and outside a
+secure context, so hide the button while it is. See [useClipboard](/docs/forest-ui/hooks/useClipboard).
+
+```tsx
+function CopyLinkButton({ link }: { link: string }) {
+  const { canCopy, copied, copy } = useClipboard();
+  if (!canCopy) return null;
+  return (
+    <Button onClick={() => void copy(link)}>
+      {copied ? "Copied" : "Copy link"}
+    </Button>
+  );
+}
+```
+
+### ButtonDropdown
+
+A button with a menu of further actions, replacing a hand-built `ButtonGroup` and `Menu`. See
+[ButtonDropdown](/docs/forest-ui/components/ButtonDropdown).
+
+```tsx
+<ButtonDropdown
+  options={[
+    { label: "Save", icon: <SaveIcon />, onSelect: save },
+    { label: "Save as copy", icon: <ContentCopyIcon />, onSelect: saveCopy },
+  ]}
+/>
+```
+
+### Smaller additions
+
+- [RemoteIcon](/docs/forest-ui/components/RemoteIcon) fetches an SVG from a URL and renders it as a themed MUI icon.
+- [ScrollToTop](/docs/forest-ui/components/ScrollToTop) is a button fixed to the corner of the page that scrolls back to the top.
+- `Account` takes menu items as children.
+- Hooks, contexts, providers, styles and utils can be imported by folder, e.g. `@forest/ui/hooks/useClipboard`, or from
+  their category, e.g. `@forest/ui/hooks`.

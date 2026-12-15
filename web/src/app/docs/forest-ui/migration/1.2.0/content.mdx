@@ -1,0 +1,58 @@
+# Migrating to 1.2.0
+
+1.2.0 makes `InfoLabel` a themed MUI component with a `severity`, adds `AwesomeIcon` for Font Awesome icons, and lets
+`PhoneField` load its flags from your own server. Upgrading means installing three new peer dependencies and replacing
+any direct use of the `InfoLabel*` variant components.
+
+## Breaking changes
+
+### Install the new peer dependencies
+
+`@forest/ui` now needs `@fortawesome/fontawesome-svg-core` (1.2.36) and `@fortawesome/react-fontawesome` (0.2.6) for
+`AwesomeIcon`, and `dompurify` (^3.3.1) for notifications.
+
+```bash
+yarn add @fortawesome/fontawesome-svg-core@1.2.36 @fortawesome/react-fontawesome@0.2.6 dompurify
+```
+
+### Use `InfoLabel`'s `variant` instead of the variant components
+
+`InfoLabelAlert`, `InfoLabelNoti`, `InfoLabelTooltip` and `InfoLabelStructure` are no longer exported. `InfoLabel`
+renders each of them through its `variant` prop.
+
+Before:
+
+```tsx
+<InfoLabelTooltip info="Clients join by this name." label="SSID">
+  <TextField />
+</InfoLabelTooltip>
+```
+
+After:
+
+```tsx
+<InfoLabel info="Clients join by this name." label="SSID" variant="tooltip">
+  <TextField />
+</InfoLabel>
+```
+
+### Leave `size` unset instead of `"auto"`, and drop `id`
+
+`InfoLabel`'s `size` takes `"small"` or `"medium"`; leave it unset to choose by the width of the screen, as `"auto"`
+did. The `id` prop is gone: put the `id` on the child instead.
+
+### Notifications render HTML strings as HTML
+
+A string passed to `addNoti` that contains HTML is now sanitised with DOMPurify and rendered as HTML rather than as
+text. Check notifications that show text from users or servers. 2.0.0 makes this opt-in again.
+
+## Worth adopting
+
+- `InfoLabel`'s `severity` (`"info"` by default, or `"success"`, `"warning"`, `"error"`) colours its button and message,
+  and its styles can now be set in the theme under `ForestInfoLabel`. See [InfoLabel](/docs/forest-ui/components/InfoLabel).
+- `AwesomeIcon` renders a Font Awesome icon as an MUI `SvgIcon`, so it sizes and colours like the rest:
+  `<AwesomeIcon icon={faGitlab} fontSize="small" />`. See [AwesomeIcon](/docs/forest-ui/components/AwesomeIcon).
+- `PhoneField`'s `src` loads the flags from `<src>/<country code>.svg`, e.g. `src="/flags"`, instead of a third-party
+  CDN, for apps without internet access.
+- `PasswordField`'s `onVisibilityChange` is called when the reader shows or hides the password.
+- `IconStatus`'s `caption` takes any node, and `disableCaptionStyling` leaves it unwrapped.

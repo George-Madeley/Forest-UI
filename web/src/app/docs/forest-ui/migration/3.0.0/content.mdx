@@ -1,0 +1,277 @@
+# Migrating to 3.0.0
+
+3.0.0 is the first major release since 2.0.0. It drops notistack, removes the exports deprecated in 2.x, and brings the
+library's APIs in line with React 19 and MUI: components take `ref` as a prop, and the coordinate fields and
+`PhoneField` pass the change event first. Most apps need a few search-and-replace edits; apps that customised
+notifications, or call the gRPC query hooks, have the most to change. It also adds many components, hooks and
+utilities, and two new packages, `@forest/form` and `@forest/config`.
+
+## Breaking changes
+
+### Remove notistack
+
+Notifications now run on MUI's `Snackbar`, with a queue of their own behind `NotiProvider`, `useNoti`, `NotiAlert` and
+`NotiDrawer`. notistack is no longer a peer, and none of its types are part of the API.
+
+- Uninstall `notistack`, and remove any imports of it, such as `closeSnackbar` or `SnackbarKey`.
+- `NotiProvider` no longer takes notistack's props. It keeps `maxSnack`, `anchorOrigin`, `autoHideDuration` and
+  `preventDuplicate`, and takes `components` (one component per variant) instead of notistack's `Components`.
+- A noti's options are the Forest UI ones (`commit`, `code`, `onLeave`, `onClick`, `actionArea`, `key`, `variant`, `html`)
+  plus `autoHideDuration`, `persist` and `action`. Other notistack options are no longer accepted.
+- The `"default"` variant is gone: use `"info"`, which is the default. Add variants by augmenting
+  `NotiVariantOverrides` instead of notistack's `VariantOverrides`.
+- `NotiKey`, `NotiVariant` and `NotiAction` replace notistack's types.
+- `NotiContext` drops `snackbarRef` and `setStaged`: call `enqueueNoti` and `closeNoti`. `staged` is read-only and
+  includes the queued notis.
+- `NotiAlert` takes `notiKey` instead of `id`.
+- A noti with an `action` stays open until it is dismissed, unless it sets `autoHideDuration`, so keyboard users can
+  reach the action.
+- Styles that targeted `.notistack-SnackbarContainer` must target `.ForestNotiProvider-container`. The provider can also
+  be themed as `ForestNotiProvider`.
+
+Before:
+
+```tsx
+<NotiProvider Components={{ success: MySuccess }} dense maxSnack={3}>
+  <App />
+</NotiProvider>;
+
+addNoti("Saved", { variant: "default", hideIconVariant: true });
+```
+
+After:
+
+```tsx
+<NotiProvider components={{ success: MySuccess }} maxSnack={3}>
+  <App />
+</NotiProvider>;
+
+addNoti("Saved", { variant: "info" });
+```
+
+A custom variant component receives `NotiAlertProps`:
+
+```tsx
+import NotiAlert, { NotiAlertProps } from "@forest/ui/components/NotiAlert";
+
+function MySuccess(props: NotiAlertProps) {
+  return <NotiAlert {...props} />;
+}
+```
+
+`NotiProvider`, `useNoti`, `notiContext`, `NotiAlert`, `NotiDrawer` and `InfoLabel` no longer need an optional peer,
+so they are now also exported from `@forest/ui` itself.
+
+### Pass the event first to the fields' onChange
+
+`CoordinateField`, `CoordinateDecimalField`, `CoordinateDdmField`, `CoordinateDmsField` and `PhoneField` now call
+`onChange(event, value)`, like MUI's own inputs, instead of `onChange(value)`. The event is the change event of the input
+the user edited; for `PhoneField` it can also be the country select's change event, or the keydown event of an undo or
+redo.
+
+Before:
+
+```tsx
+<PhoneField onChange={setPhone} value={phone} />
+<CoordinateField onChange={(value) => setPosition(value)} value={position} />
+```
+
+After:
+
+```tsx
+<PhoneField onChange={(_event, value) => setPhone(value)} value={phone} />
+<CoordinateField onChange={(_event, value) => setPosition(value)} value={position} />
+```
+
+With react-hook-form, don't spread `field` into these fields: `field.onChange` would read `event.target.value`. Pass the
+value on yourself, or use the `@forest/form` fields, which do it for you:
+
+```tsx
+<Controller
+  control={control}
+  name="phone"
+  render={({ field }) => (
+    <PhoneField
+      name={field.name}
+      onBlur={field.onBlur}
+      onChange={(_event, value) => field.onChange(value)}
+      ref={field.ref}
+      value={field.value}
+    />
+  )}
+/>
+```
+
+The fields can now also be left uncontrolled: without `value`, they keep their own state.
+
+### Take ref as a prop
+
+React 19 passes `ref` as an ordinary prop, so every component of `@forest/ui` is now a plain function that reads `ref` from
+its props, instead of a `forwardRef` component. Passing a `ref` works as before. What changes are the types:
+
+- The components are no longer `ForwardRefExoticComponent`; code that typed them as such, or called their `render`
+  function, must use the plain function type.
+- `ComponentProps<typeof X>` now includes `ref`. Omit it when you spread the props onto another element.
+- `PasswordField` and `PhoneField` take a `Ref<HTMLInputElement>`, pointing at their input.
+
+Before:
+
+```tsx
+type ButtonProps = ComponentProps<typeof PlateButton>;
+const wrapped: ForwardRefExoticComponent<ButtonProps> = PlateButton;
+```
+
+After:
+
+```tsx
+type ButtonProps = ComponentProps<typeof PlateButton>; // includes ref
+const wrapped: typeof PlateButton = PlateButton;
+```
+
+### Rename the storage keys of the colour scheme
+
+`AppProvider` saved the mode and colour scheme under keys left over from Toolpad. They now default to `forest-mode` and
+`forest-color-scheme`, instead of `toolpad-mode` and `data-toolpad-color-scheme`. A mode saved under the old keys is no
+longer read, so users see the system's scheme once until they pick again.
+
+Apps that name the keys themselves, e.g. in `InitColorSchemeScript` or in server code, must use the new keys. To keep
+reading the old ones, pass them:
+
+```tsx
+<AppProvider
+  colorSchemeStorageKey="data-toolpad-color-scheme"
+  modeStorageKey="toolpad-mode"
+>
+  <App />
+</AppProvider>
+```
+
+### Remove the deprecated exports
+
+Exports deprecated in 2.x are removed. Replace each one:
+
+| Removed                                                              | Use instead                                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `@forest/ui/overrides` (the `String`, `Number` and `Object` helpers) | the plain functions in `@forest/ui/utils/strings`, `numbers` and `collections` |
+| `@forest/ui/components/Dialogs`                                      | each dialog from its own path, e.g. `@forest/ui/components/ConfirmDialog`      |
+| `Navigation` type                                                    | `LayoutNavigation`                                                             |
+| `getIconButtonUtilityClass`                                          | `getIconStatusUtilityClass`                                                    |
+| `InfoLabelsClasses` type                                             | `InfoLabelClasses`                                                             |
+| `DashboardLayout`'s `drawerExpandedWidth` and `drawerMiniWidth`      | `sidebarExpandedWidth` and `sidebarMiniWidth`                                  |
+| `split` of `CoordinateDdmField` and `CoordinateDmsField`             | nothing: it had no effect, so remove it                                        |
+
+The prototype helpers become function calls:
+
+Before:
+
+```tsx
+import "@forest/ui/overrides";
+
+const title = name.toTitleCase();
+const level = (volume * 10).clamp(0, 10);
+const shown = rate.toFixedDown(2);
+const size = Number.withUnits({ val: bytes, unit: "B" });
+const entries = Object.explicitEntries(settings);
+```
+
+After:
+
+```tsx
+import { explicitEntries } from "@forest/ui/utils/collections";
+import { clamp, toFixedDown, withUnits } from "@forest/ui/utils/numbers";
+import { toTitleCase } from "@forest/ui/utils/strings";
+
+const title = toTitleCase(name);
+const level = clamp(volume * 10, 0, 10);
+const shown = toFixedDown(rate, 2);
+const size = withUnits({ val: bytes, unit: "B" });
+const entries = explicitEntries(settings);
+```
+
+`explicitValues`, `explicitKeys` and `mergeDefined` move the same way. The functions are also exported from `@forest/ui`.
+
+### Pass grpcQueries to createGrpc for the query hooks
+
+`createGrpc(Definition)` now returns only `GrpcProvider`, `useGrpcClient` and `useGrpcMethod`, so apps that don't use
+TanStack Query don't need it. The other hooks come from expansions passed as the second argument. `useGrpc` is renamed
+`useGrpcMutation`, after the `useMutation` hook it wraps, and its options type `UseGrpcOptions` is renamed
+`UseGrpcMutationOptions`.
+
+Before:
+
+```tsx
+import createGrpc from "@forest/ui/modules/grpc";
+
+const { GrpcProvider, useGrpc, useGrpcQuery } = createGrpc(WebRpcDefinition);
+```
+
+After:
+
+```tsx
+import createGrpc from "@forest/ui/modules/grpc";
+import { grpcQueries } from "@forest/ui/modules/grpc/query";
+
+const { GrpcProvider, useGrpcMutation, useGrpcQuery } = createGrpc(
+  WebRpcDefinition,
+  [grpcQueries]
+);
+```
+
+`useGrpcQuery` now calls any unary method, not only those with an empty request: pass the request as
+`useGrpcQuery("GetDevice", { request: { id } })`.
+
+### Install @emotion/cache
+
+`@emotion/cache` is now a required peer, as `AppThemeProvider` imports it. Most apps already have it through MUI; add it
+to `package.json` if your package manager reports it missing.
+
+## Worth adopting
+
+### Fields
+
+[`IpAddressField`](/docs/forest-ui/fields/IpAddressField), [`MacAddressField`](/docs/forest-ui/fields/MacAddressField),
+[`OtpField`](/docs/forest-ui/fields/OtpField), [`ChipsField`](/docs/forest-ui/fields/ChipsField) and
+[`WeekdayPicker`](/docs/forest-ui/fields/WeekdayPicker) replace hand-made inputs, and the
+[zod schemas](/docs/forest-ui/utils/zod) validate them. With react-hook-form, the
+[`@forest/form`](/docs/forest-form) package binds every field, with its label, info and helper text, in one component.
+
+### Dialogs, reports and errors
+
+- [`dialogs.progress`](/docs/forest-ui/dialogs/ProgressDialog) and [`dialogs.edit`](/docs/forest-ui/dialogs/EditorDialog)
+  join the alert, confirm and prompt dialogs; `dialogs.prompt` can validate its text.
+- [`ErrorBoundary`](/docs/forest-ui/components/ErrorBoundary), [`ErrorReport`](/docs/forest-ui/report-cards/ErrorReport) and
+  [`LoadingReport`](/docs/forest-ui/report-cards/LoadingReport) replace app-made error and loading pages.
+- [`AuthGuard`](/docs/forest-ui/components/AuthGuard) shows a page only to signed-in users, and redirects the others to sign in.
+
+### Files
+
+[`FileButton`](/docs/forest-ui/components/FileButton) and [`FileDropZone`](/docs/forest-ui/components/FileDropZone) pick
+files, and [`readFile`](/docs/forest-ui/utils/files) reads them; `useDownload` now saves `Blob`s and bytes.
+
+### State and data
+
+- [`createSelectorContext`](/docs/forest-ui/hooks/useSelectorContext) and `useSelectorContext` re-render a component only
+  when the slice of context it reads changes.
+- The [gRPC module](/docs/forest-ui/modules/grpc) adds middleware, error helpers, and `useGrpcStream` and
+  `useLazyGrpcStream` through the `grpcStreams` expansion, built on [`retryStream`](/docs/forest-ui/utils/retryStream).
+- [`useBlocker`](/docs/forest-ui/modules/blocker) now also guards closing and reloading the page.
+
+### Utilities
+
+[`Result`](/docs/forest-ui/utils/result), [`randomUuid`](/docs/forest-ui/utils/random),
+[network checks](/docs/forest-ui/utils/network), `formatBytes`, `formatSerial` and `isValidPhone` replace common app
+helpers, and [`createTauriBridge`](/docs/forest-ui/utils/createTauriBridge) types a Tauri app's commands.
+
+### Theming
+
+Every component takes a `classes` prop and passes other props and a `ref` to its root, and `@forest/ui/styles/fonts` loads
+Roboto. See [Usage](/docs/forest-ui/getting-started/Usage).
+
+### Tooling and tests
+
+- [`@forest/config`](/docs/forest-config) shares the ESLint, Prettier, knip, TypeScript, Vite and Vitest configs of the Forest UI
+  apps.
+- [`renderWithProviders`](/docs/forest-ui/utils/renderWithProviders) renders components in tests with the theme and a stub
+  router.
+- The [Claude plugin](/docs/forest-ui/getting-started/ClaudePlugin) gives Claude Code the libraries' API and guides;
+  `/forest-ui:upgrade` runs this migration.

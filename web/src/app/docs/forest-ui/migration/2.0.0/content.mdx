@@ -1,0 +1,124 @@
+# Migrating to 2.0.0
+
+2.0.0 makes `@forest/ui` safe to import in apps that don't install every optional peer dependency. It also stops
+notifications rendering HTML unless you ask for it. Most apps need two edits: change the imports of the modules that
+left the root export, and add `html: true` to any notification that relies on HTML. The release also adds `Account`,
+session and authentication on `AppProvider`, and a sectioned `ToggleForm`.
+
+## Breaking changes
+
+### Import optional-peer modules by path
+
+Importing anything from `@forest/ui` used to load every optional peer, so an app without `notistack` or `zxcvbn` failed to
+build. The modules that need an optional peer are no longer exported from `@forest/ui`. Import each one from its own path,
+and install the package it needs:
+
+| Import from                             | Needs                                                               |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| `@forest/ui/components/AwesomeIcon`     | `@fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome` |
+| `@forest/ui/components/InfoLabel`       | `notistack`                                                         |
+| `@forest/ui/components/NotiAlert`       | `notistack`                                                         |
+| `@forest/ui/components/PasswordField`   | `zxcvbn`                                                            |
+| `@forest/ui/components/PhoneField`      | `react-international-phone`                                         |
+| `@forest/ui/contexts/blockerContext`    | `react-router`                                                      |
+| `@forest/ui/contexts/notiContext`       | `notistack`                                                         |
+| `@forest/ui/hooks/useBlocker`           | `react-router`                                                      |
+| `@forest/ui/hooks/useNoti`              | `notistack`                                                         |
+| `@forest/ui/modules/grpc`               | `nice-grpc-web, nice-grpc-common, @tanstack/react-query`            |
+| `@forest/ui/providers/BlockerProvider`  | `react-router`                                                      |
+| `@forest/ui/providers/DownloadProvider` | `react-router`                                                      |
+| `@forest/ui/providers/NotiProvider`     | `notistack`                                                         |
+
+Before:
+
+```tsx
+import { InfoLabel, NotiProvider, PasswordField, useNoti } from "@forest/ui";
+```
+
+After:
+
+```tsx
+import InfoLabel from "@forest/ui/components/InfoLabel";
+import PasswordField from "@forest/ui/components/PasswordField";
+import useNoti from "@forest/ui/hooks/useNoti";
+import NotiProvider from "@forest/ui/providers/NotiProvider";
+```
+
+The package now declares `sideEffects`, so bundlers also drop the modules you don't use.
+
+### Opt in to HTML notifications
+
+A string notification that looked like HTML used to be rendered as markup, including error messages from a server,
+which allowed script injection. Strings are now shown as plain text. Set the new `html` option for trusted HTML;
+`addErrorNoti` never renders HTML.
+
+Before:
+
+```tsx
+addNoti("<b>Saved</b> 3 devices");
+```
+
+After:
+
+```tsx
+addNoti("<b>Saved</b> 3 devices", { html: true });
+```
+
+Only set `html` for content your app wrote. Never set it for text from a server or a user.
+
+### Install @mui/utils
+
+`@mui/utils` is now a required peer dependency. Install the version that matches your `@mui/material`:
+
+```bash
+yarn add @mui/utils@^9.4.0
+```
+
+## Deprecations
+
+- `getIconButtonUtilityClass` is renamed `getIconStatusUtilityClass`, after the component it belongs to. The old name
+  still works as a deprecated alias until the next major release.
+
+## Worth adopting
+
+### Session and authentication on AppProvider
+
+Pass the signed-in user and your sign-in and sign-out functions to `AppProvider`, rather than threading them through
+your own context. `useSession` and `useAuthentication` read them anywhere below, and the new `Account` component shows
+the user with sign-in and sign-out buttons. See [the app module](/docs/forest-ui/modules/app) and
+[Account](/docs/forest-ui/components/Account).
+
+```tsx
+<AppProvider
+  authentication={{ signIn, signOut }}
+  session={{ user: { name: "Ada Lovelace", email: "ada@example.com" } }}
+>
+  <App />
+</AppProvider>
+```
+
+### Sectioned ToggleForm
+
+`ToggleForm` has a `"sectioned"` variant, which shows its content behind an indented left rule, so nested forms read as
+levels. Nested open forms are also spaced apart. See [ToggleForm](/docs/forest-ui/components/ToggleForm).
+
+```tsx
+<ToggleForm
+  header={
+    <FormControlLabel
+      control={<Switch checked={advanced} onChange={toggleAdvanced} />}
+      label="Advanced"
+    />
+  }
+  open={advanced}
+  variant="sectioned"
+>
+  <AdvancedFields />
+</ToggleForm>
+```
+
+### Smaller additions
+
+- `geographicCenter` in the coordinate utilities gives the centre of a set of coordinates.
+- Label collections have `toSorted`, and `EnumLabelCollection.from` builds one from an enum. See
+  [labels](/docs/forest-ui/modules/labels).

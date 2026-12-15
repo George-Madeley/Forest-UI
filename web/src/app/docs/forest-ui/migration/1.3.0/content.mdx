@@ -1,0 +1,16 @@
+# Migrating to 1.3.0
+
+1.3.0 adds a class to `IconStatus`'s root for each colour, so a theme or a stylesheet can style each state. Nothing
+needs to change to upgrade.
+
+## Worth adopting
+
+- Style an `IconStatus` by its state through `iconStatusClasses.colorSuccess`, `colorWarning`, `colorError` and
+  `colorDisabled`, instead of wrapping it to pass a class yourself. See
+  [IconStatus](/docs/forest-ui/components/IconStatus).
+
+```tsx
+<Box sx={{ [`& .${iconStatusClasses.colorError}`]: { fontWeight: "bold" } }}>
+  <IconStatus color="error" heading="Offline" icon={<WifiOffIcon />} />
+</Box>
+```

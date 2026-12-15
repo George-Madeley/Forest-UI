@@ -1,0 +1,15 @@
+# Migrating to 1.4.0
+
+1.4.0 adds a set of MUI icons that MUI's own set lacks: brand icons (`ReduxIcon`, `JQueryIcon`, `ExpressIcon`) and on/off
+pairs such as `MagnetOnIcon` and `MagnetOffIcon`, `LiveMovieOffIcon` and `PowerSettingsOffIcon`. Nothing needs to change to upgrade.
+
+## Worth adopting
+
+- Replace hand-copied SVGs of these icons with the ones from `@forest/ui`. They are `SvgIcon`s, so they take `fontSize`,
+  `color` and `sx` like any MUI icon. See [Icons](/docs/forest-ui/components/Icons).
+
+```tsx
+import { ReduxIcon } from "@forest/ui";
+
+<ReduxIcon color="primary" fontSize="small" />;
+```

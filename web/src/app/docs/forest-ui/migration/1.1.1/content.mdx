@@ -1,0 +1,70 @@
+# Migrating to 1.1.1
+
+1.1.1 fixes negative and decimal coordinates in `CoordinateField` by holding the coordinate in the field's own
+format rather than as a number. Although it is a patch release, it changes `CoordinateField`'s value and the
+coordinate utilities, so every coordinate field and every call to `toDecimal`, `format` or `serialize` needs a look.
+
+## Breaking changes
+
+### `CoordinateField` takes and returns a coordinate of its format
+
+`value` and `onChange` used a number of decimal degrees whatever the format. They now use the coordinate type of
+`format`: `{ degrees, cardinal }` for `"decimal"`, plus `minutes` for `"DDM"`, plus `seconds` for `"DMS"`. Convert
+with `format` going in and `toNumber` coming out to keep a number in your state. DDM and DMS fields now always show
+one input per part, so `split` is gone.
+
+Before:
+
+```tsx
+<CoordinateField
+  direction="lat"
+  format="DMS"
+  onChange={setLatitude}
+  split
+  value={latitude}
+/>
+```
+
+After:
+
+```tsx
+import { format, toNumber } from "@forest/ui";
+
+<CoordinateField
+  direction="lat"
+  format="DMS"
+  onChange={(value) => setLatitude(toNumber(value))}
+  value={format(latitude, "lat", "DMS")}
+/>;
+```
+
+### `toDecimal` is renamed `toNumber`, and `toDecimal` now makes a decimal coordinate
+
+`toDecimal(coordinate)` turned a DDM or DMS coordinate into a signed number. That is now `toNumber(coordinate)`, which
+also takes a decimal coordinate. The new `toDecimal(number, direction)` does the opposite: it turns a signed number
+into `{ degrees, cardinal }`.
+
+```tsx
+// Before
+const value = toDecimal(dms);
+// After
+const value = toNumber(dms);
+```
+
+### `format` and `serialize` use a decimal coordinate for the decimal format
+
+`format(value, direction, "decimal")` returned the number; it now returns `{ degrees, cardinal }`. `serialize` no
+longer takes a number: pass it a coordinate, e.g. `serialize(toDecimal(value, "lat"))`, which now writes the cardinal
+too (`51.5000 N`).
+
+### Other changes to the coordinate utilities
+
+- `DmsUnits` and `DdmUnits` are removed.
+- `serializeDDM` writes 4 decimal places of minutes by default, not 2; pass the number of places as its second argument.
+- `toDMS` rounds seconds down instead of to the nearest second.
+
+## Worth adopting
+
+- `isDecimal`, `isDDM` and `isDMS` are now exported, to tell coordinate types apart, along with
+  `CoordinateFormatType<Format>` for the coordinate type of a format. See
+  [CoordinateField](/docs/forest-ui/fields/CoordinateField).

@@ -1,0 +1,34 @@
+# Migrating to 1.6.0
+
+1.6.0 adds a navigation blocker, a hook that runs an effect only on mount, and direct access to a gRPC method without
+TanStack Query. Upgrading only matters to apps that sent requests to a REST proxy through the gRPC module.
+
+## Breaking changes
+
+### The gRPC module no longer sends requests to REST endpoints
+
+The `useRest` option of `GrpcProvider`, `useGrpc` and `useGrpcQuery` is removed: requests always go through the gRPC
+client. Remove the option, and point `url` at a gRPC-Web endpoint.
+
+Before:
+
+```tsx
+const { mutate } = useGrpc("getDevice", { useRest: true });
+```
+
+After:
+
+```tsx
+const { mutate } = useGrpc("getDevice");
+```
+
+## Worth adopting
+
+- `BlockerProvider` with `useBlocker(tag, condition, onBlock)` stops React Router navigation while a condition holds,
+  such as unsaved changes, and asks `onBlock` whether to proceed or stay. Several components can register blockers,
+  each under its own tag. See [Blocker](/docs/forest-ui/modules/blocker).
+- `useOnMount(callback)` runs an effect once on mount, and returns a function that lets it run again the next time
+  its dependencies change. See [useOnMount](/docs/forest-ui/hooks/useOnMount).
+- `useGrpcMethod(name)`, returned by `createGrpc`, gives the RPC as a plain function, unary or streaming, with the
+  provider's metadata. Use it to stream, or where a TanStack mutation or query is in the way. See
+  [gRPC](/docs/forest-ui/modules/grpc).
