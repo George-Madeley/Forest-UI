@@ -14,6 +14,7 @@ import FormShowcase from "./_components/FormShowcase";
 import GeoMapShowcase from "./_components/GeoMapShowcase";
 import Hero from "./_components/Hero";
 import HeroTag from "./_components/HeroTag";
+import OriginStory from "./_components/OriginStory";
 import SiteNavbar from "./_components/SiteNavbar";
 import UiShowcase from "./_components/UiShowcase";
 
@@ -70,6 +71,7 @@ export default function Page() {
                 },
               ]}
             />
+            <OriginStory />
             <UiShowcase />
             <GeoMapShowcase />
             <FormShowcase />
