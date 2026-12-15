@@ -56,6 +56,10 @@ export interface DashboardListClasses {
    * Medium-size density modifier class.
    */
   sizeMedium: string;
+  /**
+   * Root class with the dashboard's `"rail"` variant.
+   */
+  variantRail: string;
 }
 
 /**
@@ -94,6 +98,7 @@ const dashboardListClasses: DashboardListClasses = generateUtilityClasses(
     "hiddenIcons",
     "sizeSmall",
     "sizeMedium",
+    "variantRail",
   ] satisfies DashboardListClassKey[]
 );
 

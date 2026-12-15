@@ -21,6 +21,26 @@ export type DrawerState = "collapsed" | "mini" | "expanded";
 export type Viewport = "desktop" | "tablet" | "mobile";
 
 /**
+ * Visual style of the dashboard navigation. Both share sizes, spacing,
+ * colours and headers.
+ *
+ * - `"standard"` — rounded items, with the menu button in the app header.
+ * - `"rail"` — items run to the sidebar's edge, where a bar marks the
+ *   selected one; the menu button is a round toggle on that edge, and the
+ *   app header and footer have no border.
+ */
+export type DashboardVariant = "standard" | "rail";
+
+/**
+ * Where the mini rail shows each item's title.
+ *
+ * - `"below"` — under the item's icon.
+ * - `"tooltip"` — in a tooltip on hover or focus; the title is visually
+ *   hidden but stays the item's accessible name.
+ */
+export type DashboardMiniLabel = "below" | "tooltip";
+
+/**
  * Shared dashboard layout state exposed to descendant components via
  * {@link dashboardContext}.
  *
@@ -82,6 +102,18 @@ export interface DashboardContext {
    * Width, in pixels, of the drawer when in `"expanded"` state.
    */
   drawerExpandedWidth: number;
+  /**
+   * Visual style of the navigation.
+   *
+   * @defaultValue "standard"
+   */
+  variant?: DashboardVariant;
+  /**
+   * Where the mini rail shows each item's title.
+   *
+   * @defaultValue "below"
+   */
+  miniLabel?: DashboardMiniLabel;
 }
 
 /**

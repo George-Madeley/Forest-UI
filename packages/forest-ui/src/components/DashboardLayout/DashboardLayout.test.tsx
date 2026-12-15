@@ -202,10 +202,10 @@ describe("DashboardLayout", () => {
   });
 
   it("passes slot props to the app bar", () => {
-    renderLayout(1200, { slotProps: { appBar: { id: "app-bar" } } });
+    renderLayout(1200, { slotProps: { appHeader: { id: "app-bar" } } });
 
     expect(
-      document.querySelector(`.${dashboardLayoutClasses.appBar}`)
+      document.querySelector(`.${dashboardLayoutClasses.appHeader}`)
     ).toHaveAttribute("id", "app-bar");
   });
 
@@ -327,14 +327,14 @@ describe("DashboardLayout", () => {
     await waitFor(() => expect(state()).toBe("desktop:mini"));
   });
 
-  describe("footer", () => {
-    it("renders slots.footer in a footer landmark across the layout", () => {
-      renderLayout(1200, { slots: { footer: "Version 2.1.0" } });
+  describe("appFooter", () => {
+    it("renders slots.appFooter in a footer landmark across the layout", () => {
+      renderLayout(1200, { slots: { appFooter: "Version 2.1.0" } });
 
       /** The footer. */
       const footer = screen.getByRole("contentinfo");
       expect(footer).toHaveTextContent("Version 2.1.0");
-      expect(footer).toHaveClass(dashboardLayoutClasses.footer);
+      expect(footer).toHaveClass(dashboardLayoutClasses.appFooter);
       expect(footer.previousElementSibling).toHaveClass(
         dashboardLayoutClasses.body
       );
@@ -343,10 +343,10 @@ describe("DashboardLayout", () => {
       );
     });
 
-    it("puts the footer beside the sidebar with footerUnderlap", () => {
+    it('puts the app footer beside the sidebar with appFooter="underlap"', () => {
       renderLayout(1200, {
-        footerUnderlap: true,
-        slots: { footer: "Version 2.1.0" },
+        appFooter: "underlap",
+        slots: { appFooter: "Version 2.1.0" },
       });
 
       expect(screen.getByRole("main").nextElementSibling).toBe(
@@ -354,7 +354,7 @@ describe("DashboardLayout", () => {
       );
       expect(
         document.querySelector(`.${dashboardLayoutClasses.root}`)
-      ).toHaveClass(dashboardLayoutClasses.footerUnderlap);
+      ).toHaveClass(dashboardLayoutClasses.appFooterUnderlap);
     });
 
     it("renders no footer without the slot", () => {
@@ -362,16 +362,48 @@ describe("DashboardLayout", () => {
 
       expect(screen.queryByRole("contentinfo")).toBeNull();
     });
+
+    it("leaves the app footer out when hidden", () => {
+      renderLayout(1200, {
+        appFooter: "hidden",
+        slots: { appFooter: "Version 2.1.0" },
+      });
+
+      expect(screen.queryByRole("contentinfo")).toBeNull();
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.appFooterHidden);
+    });
+
+    it("divides the app footer from the content like the app header", () => {
+      renderLayout(1200, { slots: { appFooter: "Version 2.1.0" } });
+
+      expect(screen.getByRole("contentinfo")).toHaveStyle({
+        borderTop: `1px solid ${createTheme().palette.divider}`,
+        width: "100%",
+      });
+    });
+
+    it("drops the app footer's border with the rail, like the app header's", () => {
+      renderLayout(1200, {
+        variant: "rail",
+        slots: { appFooter: "Version 2.1.0" },
+      });
+
+      expect(screen.getByRole("contentinfo")).toHaveStyle({
+        borderTopStyle: "none",
+      });
+    });
   });
 
-  describe("headerUnderlap", () => {
+  describe("appHeader", () => {
     /**
      * Gets the app bar.
      *
      * @returns The app bar.
      */
     const appBar = () =>
-      document.querySelector(`.${dashboardLayoutClasses.appBar}`);
+      document.querySelector(`.${dashboardLayoutClasses.appHeader}`);
 
     it("spans the app bar across the sidebar by default", () => {
       renderLayout(1200);
@@ -381,24 +413,60 @@ describe("DashboardLayout", () => {
     });
 
     it("puts the app bar beside the sidebar on a desktop", () => {
-      renderLayout(1200, { headerUnderlap: true });
+      renderLayout(1200, { appHeader: "underlap" });
 
       expect(appBar()?.parentElement).toHaveClass(dashboardLayoutClasses.main);
       expect(appBar()).toHaveClass("MuiAppBar-positionStatic");
       expect(
         document.querySelector(`.${dashboardLayoutClasses.root}`)
-      ).toHaveClass(dashboardLayoutClasses.headerUnderlap);
+      ).toHaveClass(dashboardLayoutClasses.appHeaderUnderlap);
+    });
+
+    it("keeps the toolbar off the sidebar's border beside it", () => {
+      renderLayout(1200, { appHeader: "underlap" });
+
+      expect(
+        getComputedStyle(
+          document.querySelector(`.${dashboardLayoutClasses.toolbar}`)!
+        ).marginLeft
+      ).not.toMatch(/^-/);
+    });
+
+    it("leaves the app header out when hidden, with a toggle on the sidebar's edge", async () => {
+      renderLayout(1200, { appHeader: "hidden" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(screen.queryByRole("banner")).toBeNull();
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.appHeaderHidden);
+      expect(menuButton()).toHaveClass(dashboardLayoutClasses.railButton);
+
+      await userEvent.click(menuButton());
+
+      expect(state()).toBe("desktop:mini");
+    });
+
+    it("opens the mobile drawer from the edge toggle without an app header", async () => {
+      renderLayout(500, { appHeader: "hidden" });
+      await waitFor(() => expect(state()).toBe("mobile:collapsed"));
+
+      expect(menuButton()).toHaveStyle({ left: "8px" });
+
+      await userEvent.click(menuButton());
+
+      expect(state()).toBe("mobile:expanded");
     });
 
     it("keeps the app bar across the mobile drawer", () => {
-      renderLayout(500, { headerUnderlap: true, footerUnderlap: true });
+      renderLayout(500, { appHeader: "underlap", appFooter: "underlap" });
 
       expect(appBar()?.parentElement).toHaveClass(dashboardLayoutClasses.root);
       expect(
         document.querySelector(`.${dashboardLayoutClasses.root}`)
       ).not.toHaveClass(
-        dashboardLayoutClasses.headerUnderlap,
-        dashboardLayoutClasses.footerUnderlap
+        dashboardLayoutClasses.appHeaderUnderlap,
+        dashboardLayoutClasses.appFooterUnderlap
       );
     });
   });
@@ -452,6 +520,33 @@ describe("DashboardLayout", () => {
       ).getPropertyValue(dashboardLayoutToolbarHeightVar)
       // jsdom's window is 1024px wide, so the min-width:600px query applies.
     ).toBe("80px");
+  });
+
+  it("passes sidebarMiniLabel to the dashboard, below by default", () => {
+    /**
+     * Shows where the mini rail puts titles.
+     *
+     * @returns The mini label as text.
+     */
+    function MiniLabel() {
+      /** The dashboard state. */
+      const { miniLabel } = useDashboard();
+      return <p>label:{miniLabel}</p>;
+    }
+    setViewportWidth(1200);
+    renderWithProviders(
+      <>
+        <DashboardLayout navigation={navigation}>
+          <MiniLabel />
+        </DashboardLayout>
+        <DashboardLayout navigation={navigation} sidebarMiniLabel="tooltip">
+          <MiniLabel />
+        </DashboardLayout>
+      </>
+    );
+
+    expect(screen.getByText("label:below")).toBeInTheDocument();
+    expect(screen.getByText("label:tooltip")).toBeInTheDocument();
   });
 
   it("passes sidebarMiniWidth and sidebarExpandedWidth to the dashboard", async () => {
@@ -562,6 +657,137 @@ describe("DashboardLayout", () => {
     });
   });
 
+  describe("rail variant", () => {
+    it("moves the menu button to the sidebar's edge, out of the app bar", async () => {
+      renderLayout(1200, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(menuButton()).toHaveClass(
+        dashboardLayoutClasses.menuButton,
+        dashboardLayoutClasses.railButton
+      );
+      expect(
+        screen.getByRole("banner").querySelector("button")
+      ).not.toBeInTheDocument();
+      expect(menuButton()).toHaveStyle({ left: "224px" });
+
+      await userEvent.click(menuButton());
+
+      expect(state()).toBe("desktop:mini");
+      expect(menuButton()).toHaveAccessibleName("Expand navigation menu");
+      expect(menuButton()).toHaveStyle({ left: "64px" });
+    });
+
+    it("puts the toggle before the navigation in the tab order", async () => {
+      renderLayout(1200, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(
+        menuButton().compareDocumentPosition(
+          screen.getByRole("navigation", { name: "Main navigation" })
+        ) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it("keeps the toggle in sight while the tablet sidebar is hidden", async () => {
+      renderLayout(700, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("tablet:collapsed"));
+
+      expect(menuButton()).toHaveStyle({ left: "8px" });
+    });
+
+    it("keeps the menu button in the app bar on a phone", async () => {
+      renderLayout(400, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("mobile:collapsed"));
+
+      expect(screen.getByRole("banner")).toContainElement(menuButton());
+      expect(menuButton()).not.toHaveClass(dashboardLayoutClasses.railButton);
+    });
+
+    it("renders no toggle when the desktop sidebar can't collapse", async () => {
+      renderLayout(1200, { variant: "rail", disableCollapsibleSidebar: true });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(
+        screen.queryByRole("button", { name: /navigation menu$/ })
+      ).not.toBeInTheDocument();
+    });
+
+    it("centres the toggle on the app bar, which has no bottom border", async () => {
+      renderLayout(1200, { variant: "rail", appHeader: "underlap" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      // Half the 64px desktop toolbar, less half the 32px toggle.
+      expect(menuButton()).toHaveStyle({ top: "16px" });
+      expect(screen.getByRole("banner")).toHaveStyle({
+        borderBottomWidth: "0px",
+      });
+    });
+
+    it("keeps the toolbar off the sidebar's border", async () => {
+      renderLayout(1200, { variant: "rail", appHeader: "underlap" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(
+        getComputedStyle(
+          document.querySelector(`.${dashboardLayoutClasses.toolbar}`)!
+        ).marginLeft
+      ).not.toMatch(/^-/);
+    });
+
+    it("gives the sidebar's navigation the standard variant's top padding", async () => {
+      renderLayout(1200, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      expect(
+        screen.getByRole("navigation", { name: "Main navigation" })
+      ).toHaveStyle({ paddingTop: "8px" });
+    });
+
+    it("defaults the sidebar to 240px wide, and 80px as the mini rail, in either variant", async () => {
+      /**
+       * Shows the widths and variant from the dashboard context.
+       *
+       * @returns The widths and variant as text.
+       */
+      function Widths() {
+        /** The dashboard state. */
+        const { drawerMiniWidth, drawerExpandedWidth, variant } =
+          useDashboard();
+        return (
+          <p>
+            {variant}:{drawerMiniWidth}/{drawerExpandedWidth}
+          </p>
+        );
+      }
+      setViewportWidth(1200);
+      renderWithProviders(
+        <>
+          <DashboardLayout navigation={navigation} variant="rail">
+            <Widths />
+          </DashboardLayout>
+          <DashboardLayout navigation={navigation}>
+            <Widths />
+          </DashboardLayout>
+        </>
+      );
+
+      expect(screen.getByText("rail:80/240")).toBeInTheDocument();
+      expect(screen.getByText("standard:80/240")).toBeInTheDocument();
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.variantRail);
+    });
+
+    it("has the standard variant's class by default", () => {
+      renderLayout(1200);
+
+      expect(
+        document.querySelector(`.${dashboardLayoutClasses.root}`)
+      ).toHaveClass(dashboardLayoutClasses.variantStandard);
+    });
+  });
+
   describe("accessibility", () => {
     it("has no violations with the desktop drawer expanded", async () => {
       renderLayout(1200, {
@@ -579,8 +805,44 @@ describe("DashboardLayout", () => {
       await expectNoA11yViolations();
     });
 
+    it("has no violations with the rail variant", async () => {
+      renderLayout(1200, { variant: "rail" });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations as the rail variant's mini rail", async () => {
+      renderLayout(1200, { variant: "rail", defaultSidebarCollapsed: true });
+      await waitFor(() => expect(state()).toBe("desktop:mini"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations as a mini rail with tooltip titles", async () => {
+      renderLayout(1200, {
+        variant: "rail",
+        defaultSidebarCollapsed: true,
+        sidebarMiniLabel: "tooltip",
+      });
+      await waitFor(() => expect(state()).toBe("desktop:mini"));
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations without the app header and footer", async () => {
+      renderLayout(1200, {
+        appHeader: "hidden",
+        appFooter: "hidden",
+        slots: { appFooter: "Version 2.1.0" },
+      });
+      await waitFor(() => expect(state()).toBe("desktop:expanded"));
+
+      await expectNoA11yViolations();
+    });
+
     it("has no violations with a footer", async () => {
-      renderLayout(1200, { slots: { footer: "Version 2.1.0" } });
+      renderLayout(1200, { slots: { appFooter: "Version 2.1.0" } });
       await waitFor(() => expect(state()).toBe("desktop:expanded"));
 
       await expectNoA11yViolations();
@@ -588,9 +850,9 @@ describe("DashboardLayout", () => {
 
     it("has no violations with the header and footer underlapped", async () => {
       renderLayout(1200, {
-        headerUnderlap: true,
-        footerUnderlap: true,
-        slots: { footer: "Version 2.1.0" },
+        appHeader: "underlap",
+        appFooter: "underlap",
+        slots: { appFooter: "Version 2.1.0" },
       });
       await waitFor(() => expect(state()).toBe("desktop:expanded"));
 
@@ -608,13 +870,13 @@ describe("DashboardLayout", () => {
   });
 
   it("adds classes to its slots", () => {
-    renderLayout(1200, { classes: { root: "mine", appBar: "other" } });
+    renderLayout(1200, { classes: { root: "mine", appHeader: "other" } });
 
     expect(
       document.querySelector(`.${dashboardLayoutClasses.root}`)
     ).toHaveClass("mine");
     expect(
-      document.querySelector(`.${dashboardLayoutClasses.appBar}`)
+      document.querySelector(`.${dashboardLayoutClasses.appHeader}`)
     ).toHaveClass("other");
   });
 });

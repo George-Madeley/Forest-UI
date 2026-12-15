@@ -13,6 +13,8 @@ import {
 } from "../../../tests/utils/render";
 import dashboardContext, {
   DashboardContext,
+  DashboardMiniLabel,
+  DashboardVariant,
   DrawerState,
 } from "../../contexts/dashboardContext";
 import { NavigationPageItem } from "../../types/navigation";
@@ -25,9 +27,17 @@ import dashboardItemClasses, {
  * Builds the dashboard state for a drawer state.
  *
  * @param drawerState - The drawer state.
+ * @param variant - The navigation's style.
+ * @param miniLabel - Where the mini rail shows titles.
  * @returns The dashboard state.
  */
-const dashboard = (drawerState: DrawerState): DashboardContext => ({
+const dashboard = (
+  drawerState: DrawerState,
+  variant?: DashboardVariant,
+  miniLabel?: DashboardMiniLabel
+): DashboardContext => ({
+  variant,
+  miniLabel,
   drawerState,
   viewport: "desktop",
   drawerExpanded: drawerState === "expanded",
@@ -53,12 +63,16 @@ const parent: NavigationPageItem = {
  * @param options.drawerState - The drawer state; expanded by default.
  * @param options.props - Extra item props.
  * @param options.theme - The theme to render in.
+ * @param options.variant - The navigation's style.
+ * @param options.miniLabel - Where the mini rail shows titles.
  * @returns The click callback and the stub router.
  */
 const renderItem = (
   item: NavigationPageItem,
   options: {
     drawerState?: DrawerState;
+    variant?: DashboardVariant;
+    miniLabel?: DashboardMiniLabel;
     props?: Partial<DashboardItemProps>;
     theme?: ReturnType<typeof createTheme>;
   } = {}
@@ -69,7 +83,11 @@ const renderItem = (
   const router = createTestRouter();
   renderWithProviders(
     <dashboardContext.Provider
-      value={dashboard(options.drawerState ?? "expanded")}
+      value={dashboard(
+        options.drawerState ?? "expanded",
+        options.variant,
+        options.miniLabel
+      )}
     >
       <ul>
         <DashboardItem
@@ -359,6 +377,108 @@ describe("DashboardItem", () => {
     });
   });
 
+  describe("with the rail variant", () => {
+    it("marks the selected item with a bar on its edge", () => {
+      renderItem(
+        { href: "/devices", title: "Devices" },
+        { variant: "rail", props: { selected: true } }
+      );
+
+      expect(root()).toHaveClass(dashboardItemClasses.variantRail);
+      expect(root()).toHaveStyle({ paddingLeft: "8px", paddingRight: "0px" });
+      expect(screen.getByRole("link")).toHaveStyle({
+        borderRadius: "8px 0 0 8px",
+        height: "48px",
+      });
+      /** The CSS rules emotion inserted. */
+      const css = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .map((rule) => rule.cssText)
+        .join("\n");
+      expect(css).toMatch(
+        /\.Mui-selected::after \{[^}]*background-color: rgb\(25, 118, 210\)/
+      );
+      expect(screen.getByRole("link")).toHaveStyle({
+        backgroundColor: "rgba(25, 118, 210, 0.1)",
+      });
+    });
+
+    it("shows the title under the icon in the mini rail by default", () => {
+      renderItem(
+        { href: "/devices", title: "Device settings", icon: <svg /> },
+        { drawerState: "mini", variant: "rail" }
+      );
+
+      expect(screen.getByText("Device settings")).toHaveStyle({
+        position: "absolute",
+        fontSize: "10px",
+      });
+      expect(screen.getByRole("link")).toHaveStyle({ height: "60px" });
+    });
+
+    it("shows only the icon in the mini rail, with the title as a tooltip", async () => {
+      renderItem(
+        { href: "/devices", title: "Device settings", icon: <svg /> },
+        { drawerState: "mini", variant: "rail", miniLabel: "tooltip" }
+      );
+      /** The item's link. */
+      const link = screen.getByRole("link", { name: "Device settings" });
+
+      expect(screen.getByText("Device settings")).toHaveClass(
+        dashboardItemClasses.title
+      );
+      expect(screen.getByText("Device settings")).toHaveStyle({
+        position: "absolute",
+        width: "1px",
+      });
+
+      await userEvent.hover(link);
+
+      expect(await screen.findByRole("tooltip")).toHaveTextContent(
+        "Device settings"
+      );
+    });
+
+    it("shows no tooltip in the expanded drawer", async () => {
+      renderItem({ href: "/devices", title: "Devices" }, { variant: "rail" });
+
+      await userEvent.hover(screen.getByRole("link"));
+
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+
+    it("opens a parent's flyout instead of a tooltip in the mini rail", async () => {
+      renderItem(parent, {
+        drawerState: "mini",
+        variant: "rail",
+        miniLabel: "tooltip",
+      });
+
+      await userEvent.click(screen.getByRole("button"));
+
+      expect(screen.getByRole("button")).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+  });
+
+  it("shows mini rail titles as tooltips in the standard variant too", async () => {
+    renderItem(
+      { href: "/devices", title: "Device settings", icon: <svg /> },
+      { drawerState: "mini", miniLabel: "tooltip" }
+    );
+
+    expect(screen.getByRole("link")).toHaveStyle({ height: "48px" });
+
+    await userEvent.hover(screen.getByRole("link"));
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Device settings"
+    );
+  });
+
   it("passes other props and the ref to the root", () => {
     /** Ref for the list item. */
     const ref = createRef<HTMLLIElement>();
@@ -436,6 +556,27 @@ describe("DashboardItem accessibility", () => {
       { href: "/devices", title: "Device settings" },
       { drawerState: "mini" }
     );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations as a selected page in the rail", async () => {
+    renderItem(
+      { href: "/devices", title: "Devices" },
+      { variant: "rail", props: { selected: true } }
+    );
+
+    await expectNoA11yViolations();
+  });
+
+  it("has no violations in the rail's mini rail, with its tooltip open", async () => {
+    renderItem(
+      { href: "/devices", title: "Device settings" },
+      { drawerState: "mini", variant: "rail", miniLabel: "tooltip" }
+    );
+
+    await userEvent.hover(screen.getByRole("link"));
+    await screen.findByRole("tooltip");
 
     await expectNoA11yViolations();
   });

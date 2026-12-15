@@ -14,10 +14,16 @@ import {
   useThemeProps,
 } from "@mui/material/styles";
 import type {} from "@mui/material/themeCssVarsAugmentation";
+import Tooltip from "@mui/material/Tooltip";
 import { ElementType, ReactNode, Ref, useState } from "react";
 
-import { DrawerState } from "../../contexts/dashboardContext";
+import {
+  DashboardMiniLabel,
+  DashboardVariant,
+  DrawerState,
+} from "../../contexts/dashboardContext";
 import useDashboard from "../../hooks/useDashboard";
+import visuallyHidden from "../../styles/visuallyHidden";
 import { LayoutNavigation, NavigationPageItem } from "../../types/navigation";
 import { mergeClasses } from "../../utils/classes";
 import { getItemPath, getItemTitle } from "../../utils/navigation";
@@ -166,7 +172,34 @@ interface DashboardItemOwnerState {
    * Current drawer presentation mode from dashboard context.
    */
   drawerState: DrawerState;
+  /**
+   * Visual style of the navigation, from dashboard context.
+   */
+  variant: DashboardVariant;
+  /**
+   * Where the mini rail shows titles, from dashboard context.
+   */
+  miniLabel: DashboardMiniLabel;
 }
+
+/**
+ * Whether the item is a row of the mini rail itself, not of a flyout.
+ *
+ * @param ownerState - The item's state.
+ * @returns `true` in the mini rail.
+ */
+const inMiniRail = (ownerState: DashboardItemOwnerState) =>
+  ownerState.drawerState === "mini" && !ownerState.isPopover;
+
+/**
+ * Whether the item is a row of the mini rail that shows its title as a
+ * tooltip rather than under its icon.
+ *
+ * @param ownerState - The item's state.
+ * @returns `true` for a mini rail row with tooltip titles.
+ */
+const hasMiniTooltip = (ownerState: DashboardItemOwnerState) =>
+  inMiniRail(ownerState) && ownerState.miniLabel === "tooltip";
 
 /**
  * Root list item slot for a dashboard row.
@@ -176,10 +209,10 @@ interface DashboardItemOwnerState {
 const DashboardItemRoot = styled(ListItem, {
   name: dashboardItemName,
   slot: "root",
-})({
-  padding: "0px 8px",
+})<{ ownerState: DashboardItemOwnerState }>(({ ownerState }) => ({
+  padding: ownerState.variant === "rail" ? "0px 0px 0px 8px" : "0px 8px",
   overflowX: "hidden",
-});
+}));
 
 /**
  * Primary interactive button slot for a dashboard row.
@@ -192,7 +225,7 @@ const DashboardItemButton = styled(ListItemButton, {
 })<{ ownerState: DashboardItemOwnerState }>(({ ownerState, theme }) => ({
   paddingLeft: "0px",
   paddingRight: "0px",
-  height: ownerState.drawerState === "mini" && !ownerState.isPopover ? 60 : 48,
+  height: inMiniRail(ownerState) && !hasMiniTooltip(ownerState) ? 60 : 48,
   display: "flex",
   alignItems: "center",
   borderRadius: "8px",
@@ -223,6 +256,22 @@ const DashboardItemButton = styled(ListItemButton, {
         height: "32px",
       }
     : {}),
+  ...(ownerState.variant === "rail"
+    ? {
+        borderRadius: "8px 0 0 8px",
+        "&.Mui-selected::after": {
+          content: '""',
+          position: "absolute",
+          top: "50%",
+          right: 0,
+          transform: "translateY(-50%)",
+          height: ownerState.size === "small" ? 24 : 36,
+          width: 4,
+          borderRadius: "4px 0 0 4px",
+          backgroundColor: (theme.vars ?? theme).palette.primary.main,
+        },
+      }
+    : {}),
 }));
 
 /**
@@ -243,11 +292,11 @@ const DashboardItemIconContainer = styled("div", {
   alignItems: "center",
   justifyContent: "center",
   minWidth: 34,
-  ...(ownerState.drawerState === "mini" && !ownerState.isPopover
+  ...(inMiniRail(ownerState)
     ? {
         position: "absolute",
         left: "50%",
-        top: "calc(50% - 6px)",
+        top: hasMiniTooltip(ownerState) ? "50%" : "calc(50% - 6px)",
         transform: "translate(-50%, -50%)",
       }
     : {}),
@@ -301,18 +350,22 @@ const DashboardItemAvatar = styled("div", {
 const DashboardItemTitle = styled("span", {
   name: dashboardItemName,
   slot: "title",
-})({
-  position: "absolute",
-  bottom: -18,
-  left: "50%",
-  transform: "translateX(-50%)",
-  fontSize: 10,
-  fontWeight: 500,
-  textAlign: "center",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-});
+})<{ ownerState: DashboardItemOwnerState }>(({ ownerState }) =>
+  hasMiniTooltip(ownerState)
+    ? visuallyHidden
+    : {
+        position: "absolute",
+        bottom: -18,
+        left: "50%",
+        transform: "translateX(-50%)",
+        fontSize: 10,
+        fontWeight: 500,
+        textAlign: "center",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+      }
+);
 
 /**
  * Themed HTML slot: regular item text.
@@ -432,7 +485,7 @@ function DashboardItem<TRoute extends string = string>(
     nestedNavigationCollapseSx = {
       fontSize: depth ? 24 : 18,
       position: "absolute",
-      top: isPopover ? "50%" : "41.5%",
+      top: isPopover || dashboard.miniLabel === "tooltip" ? "50%" : "41.5%",
       right: "2px",
       transform: "translateY(-50%) rotate(-90deg)",
     };
@@ -487,10 +540,98 @@ function DashboardItem<TRoute extends string = string>(
     selected,
     disabled,
     drawerState: dashboard.drawerState,
+    variant: dashboard.variant ?? "standard",
+    miniLabel: dashboard.miniLabel ?? "below",
   };
 
   /** Whether the item opens a flyout on hover, focus or click. */
   const hasFlyout = Boolean(item.children) && dashboard.drawerState === "mini";
+  /** Whether the item's title shows as a tooltip, in the mini rail. */
+  const miniTooltip = hasMiniTooltip(ownerState) && !item.children;
+
+  /** The row's button, wrapped in a tooltip in the mini rail. */
+  const button = (
+    <DashboardItemButton
+      className={classes.button}
+      disabled={disabled}
+      onClick={
+        disabled
+          ? undefined
+          : !item.children || dashboard.drawerState !== "mini"
+            ? handleClick
+            : () => setHoveredMiniSidebarItemId(id)
+      }
+      {...(item.children && dashboard.drawerState === "mini"
+        ? {
+            "aria-haspopup": true,
+            "aria-expanded": id === hoveredMiniSidebarItemId,
+          }
+        : {})}
+      ownerState={ownerState}
+      selected={selected}
+      {...(!item.children && !disabled
+        ? {
+            LinkComponent,
+            href,
+            target: item.target ?? (isExternalLink ? "_blank" : undefined),
+            rel:
+              item.rel ?? (isExternalLink ? "noopener noreferrer" : undefined),
+          }
+        : {})}
+    >
+      {(item.icon && !hideIcons) || dashboard.drawerState === "mini" ? (
+        <DashboardItemIconContainer ownerState={ownerState}>
+          {!hideIcons && (
+            <DashboardItemIcon className={classes.icon}>
+              {item.icon ?? null}
+              {!item.icon && dashboard.drawerState === "mini" && !isPopover ? (
+                <DashboardItemAvatar
+                  aria-hidden
+                  className={classes.avatar}
+                  ownerState={ownerState}
+                >
+                  {title
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((titleWord) => titleWord.charAt(0).toUpperCase())}
+                </DashboardItemAvatar>
+              ) : null}
+            </DashboardItemIcon>
+          )}
+
+          {dashboard.drawerState === "mini" && !isPopover ? (
+            <DashboardItemTitle
+              className={classes.title}
+              ownerState={ownerState}
+            >
+              {title}
+            </DashboardItemTitle>
+          ) : null}
+        </DashboardItemIconContainer>
+      ) : null}
+
+      {dashboard.drawerState !== "mini" || isPopover ? (
+        <DashboardItemText className={classes.text}>{title}</DashboardItemText>
+      ) : null}
+
+      {(dashboard.drawerState !== "mini" || isPopover) && item.badge
+        ? item.badge
+        : null}
+
+      {item.action &&
+      (dashboard.drawerState !== "mini" || isPopover) &&
+      dashboard.hasExpanded
+        ? item.action
+        : null}
+
+      {item.children ? (
+        <ExpandMoreIcon
+          className={classes.chevron}
+          sx={nestedNavigationCollapseSx}
+        />
+      ) : null}
+    </DashboardItemButton>
+  );
 
   return (
     <>
@@ -503,6 +644,7 @@ function DashboardItem<TRoute extends string = string>(
           isPopover ? classes.popover : "",
           hideIcons ? classes.hideIcons : "",
           size === "small" ? classes.sizeSmall : classes.sizeMedium,
+          ownerState.variant === "rail" ? classes.variantRail : "",
           className,
         ]
           .filter(Boolean)
@@ -529,90 +671,16 @@ function DashboardItem<TRoute extends string = string>(
           onMouseLeave?.(event);
           if (hasFlyout) setHoveredMiniSidebarItemId(null);
         }}
+        ownerState={ownerState}
         ref={ref}
       >
-        <DashboardItemButton
-          className={classes.button}
-          disabled={disabled}
-          onClick={
-            disabled
-              ? undefined
-              : !item.children || dashboard.drawerState !== "mini"
-                ? handleClick
-                : () => setHoveredMiniSidebarItemId(id)
-          }
-          {...(item.children && dashboard.drawerState === "mini"
-            ? {
-                "aria-haspopup": true,
-                "aria-expanded": id === hoveredMiniSidebarItemId,
-              }
-            : {})}
-          ownerState={ownerState}
-          selected={selected}
-          {...(!item.children && !disabled
-            ? {
-                LinkComponent,
-                href,
-                target: item.target ?? (isExternalLink ? "_blank" : undefined),
-                rel:
-                  item.rel ??
-                  (isExternalLink ? "noopener noreferrer" : undefined),
-              }
-            : {})}
-        >
-          {(item.icon && !hideIcons) || dashboard.drawerState === "mini" ? (
-            <DashboardItemIconContainer ownerState={ownerState}>
-              {!hideIcons && (
-                <DashboardItemIcon className={classes.icon}>
-                  {item.icon ?? null}
-                  {!item.icon &&
-                  dashboard.drawerState === "mini" &&
-                  !isPopover ? (
-                    <DashboardItemAvatar
-                      aria-hidden
-                      className={classes.avatar}
-                      ownerState={ownerState}
-                    >
-                      {title
-                        .split(" ")
-                        .slice(0, 2)
-                        .map((titleWord) => titleWord.charAt(0).toUpperCase())}
-                    </DashboardItemAvatar>
-                  ) : null}
-                </DashboardItemIcon>
-              )}
-
-              {dashboard.drawerState === "mini" && !isPopover ? (
-                <DashboardItemTitle className={classes.title}>
-                  {title}
-                </DashboardItemTitle>
-              ) : null}
-            </DashboardItemIconContainer>
-          ) : null}
-
-          {dashboard.drawerState !== "mini" || isPopover ? (
-            <DashboardItemText className={classes.text}>
-              {title}
-            </DashboardItemText>
-          ) : null}
-
-          {(dashboard.drawerState !== "mini" || isPopover) && item.badge
-            ? item.badge
-            : null}
-
-          {item.action &&
-          (dashboard.drawerState !== "mini" || isPopover) &&
-          dashboard.hasExpanded
-            ? item.action
-            : null}
-
-          {item.children ? (
-            <ExpandMoreIcon
-              className={classes.chevron}
-              sx={nestedNavigationCollapseSx}
-            />
-          ) : null}
-        </DashboardItemButton>
+        {miniTooltip ? (
+          <Tooltip placement="right" title={title}>
+            {button}
+          </Tooltip>
+        ) : (
+          button
+        )}
 
         {item.children && dashboard.drawerState === "mini" ? (
           <Grow in={id === hoveredMiniSidebarItemId}>

@@ -12,6 +12,7 @@ import {
 } from "../../../tests/utils/render";
 import dashboardContext, {
   DashboardContext,
+  DashboardVariant,
   DrawerState,
 } from "../../contexts/dashboardContext";
 import { LayoutNavigation } from "../../types/navigation";
@@ -29,9 +30,14 @@ import dashboardListClasses, {
  * Builds the dashboard state for a drawer state.
  *
  * @param drawerState - The drawer state.
+ * @param variant - The navigation's style.
  * @returns The dashboard state.
  */
-const dashboard = (drawerState: DrawerState): DashboardContext => ({
+const dashboard = (
+  drawerState: DrawerState,
+  variant?: DashboardVariant
+): DashboardContext => ({
+  variant,
   drawerState,
   viewport: "desktop",
   drawerExpanded: drawerState === "expanded",
@@ -66,6 +72,7 @@ const navigation: LayoutNavigation = [
  * @param options.drawerState - The drawer state; expanded by default.
  * @param options.props - Extra list props.
  * @param options.theme - The theme to render in.
+ * @param options.variant - The navigation's style.
  * @returns The link click callback.
  */
 const renderList = (
@@ -73,6 +80,7 @@ const renderList = (
   options: {
     pathname?: string;
     drawerState?: DrawerState;
+    variant?: DashboardVariant;
     props?: Partial<Parameters<typeof DashboardList>[0]>;
     theme?: ReturnType<typeof createTheme>;
   } = {}
@@ -81,7 +89,7 @@ const renderList = (
   const onLinkClick = vi.fn();
   renderWithProviders(
     <dashboardContext.Provider
-      value={dashboard(options.drawerState ?? "expanded")}
+      value={dashboard(options.drawerState ?? "expanded", options.variant)}
     >
       <DashboardList
         navigation={nav}
@@ -131,6 +139,24 @@ describe("DashboardList", () => {
     expect(screen.getByText("Main")).toHaveStyle({
       color: createTheme().palette.text.secondary,
     });
+  });
+
+  it("renders headers as in the standard variant with the rail variant", () => {
+    renderList(navigation, { variant: "rail" });
+
+    expect(rootList()).toHaveClass(dashboardListClasses.variantRail);
+    expect(screen.getByText("Main")).toHaveStyle({
+      color: createTheme().palette.text.secondary,
+      fontSize: "12px",
+      fontWeight: "700",
+      paddingLeft: "16px",
+    });
+  });
+
+  it("centres the rail's headers in the mini rail", () => {
+    renderList(navigation, { drawerState: "mini", variant: "rail" });
+
+    expect(screen.getByText("Main")).toHaveStyle({ textAlign: "center" });
   });
 
   it("gives the divider's list item no line height", () => {
@@ -425,6 +451,12 @@ describe("DashboardList", () => {
 
     it("has no violations in the mini drawer", async () => {
       renderList(navigation, { pathname: "/", drawerState: "mini" });
+
+      await expectNoA11yViolations();
+    });
+
+    it("has no violations with the rail variant", async () => {
+      renderList(navigation, { pathname: "/devices/list", variant: "rail" });
 
       await expectNoA11yViolations();
     });

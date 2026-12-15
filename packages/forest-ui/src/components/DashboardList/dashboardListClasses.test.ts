@@ -24,6 +24,7 @@ describe("dashboardListClasses", () => {
       hiddenIcons: "ForestDashboardList-hiddenIcons",
       sizeSmall: "ForestDashboardList-sizeSmall",
       sizeMedium: "ForestDashboardList-sizeMedium",
+      variantRail: "ForestDashboardList-variantRail",
     });
   });
 

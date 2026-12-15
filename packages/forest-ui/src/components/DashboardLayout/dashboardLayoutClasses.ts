@@ -17,9 +17,9 @@ export interface DashboardLayoutClasses {
    */
   root: string;
   /**
-   * Top app bar class.
+   * The app header, the top app bar.
    */
-  appBar: string;
+  appHeader: string;
   /**
    * Toolbar class inside app bar.
    */
@@ -70,23 +70,44 @@ export interface DashboardLayoutClasses {
    */
   content: string;
   /**
-   * The footer under the content, from `slots.footer`.
+   * The app footer under the content, from `slots.appFooter`.
    */
-  footer: string;
+  appFooter: string;
   /**
-   * Root class while the sidebar runs up beside the app bar, with
-   * `headerUnderlap` on a tablet or desktop.
+   * Root class while the sidebar runs up beside the app header, with
+   * `appHeader="underlap"` on a tablet or desktop.
    */
-  headerUnderlap: string;
+  appHeaderUnderlap: string;
   /**
-   * Root class while the sidebar runs down beside the footer, with
-   * `footerUnderlap` on a tablet or desktop.
+   * Root class while the sidebar runs down beside the app footer, with
+   * `appFooter="underlap"` on a tablet or desktop.
    */
-  footerUnderlap: string;
+  appFooterUnderlap: string;
+  /**
+   * Root class with `appHeader="hidden"`.
+   */
+  appHeaderHidden: string;
+  /**
+   * Root class with `appFooter="hidden"`.
+   */
+  appFooterHidden: string;
   /**
    * Menu toggle button class.
    */
   menuButton: string;
+  /**
+   * The round menu toggle on the sidebar's edge, with the `"rail"` variant
+   * on tablets and desktops. It also has the `menuButton` class.
+   */
+  railButton: string;
+  /**
+   * Root class with the `"standard"` variant.
+   */
+  variantStandard: string;
+  /**
+   * Root class with the `"rail"` variant.
+   */
+  variantRail: string;
   /**
    * Drawer open state class.
    */
@@ -131,7 +152,7 @@ const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
   dashboardLayoutName,
   [
     "root",
-    "appBar",
+    "appHeader",
     "toolbar",
     "titleArea",
     "titleLink",
@@ -144,10 +165,15 @@ const dashboardLayoutClasses: DashboardLayoutClasses = generateUtilityClasses(
     "body",
     "main",
     "content",
-    "footer",
-    "headerUnderlap",
-    "footerUnderlap",
+    "appFooter",
+    "appHeaderUnderlap",
+    "appFooterUnderlap",
+    "appHeaderHidden",
+    "appFooterHidden",
     "menuButton",
+    "railButton",
+    "variantStandard",
+    "variantRail",
     "drawerOpen",
     "drawerClosed",
     "viewportDesktop",

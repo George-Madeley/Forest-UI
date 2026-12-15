@@ -13,7 +13,7 @@ import {
   useState,
 } from "react";
 
-import { DrawerState } from "../../contexts/dashboardContext";
+import { DashboardVariant, DrawerState } from "../../contexts/dashboardContext";
 import routerContext from "../../contexts/routerContext";
 import useActivePage from "../../hooks/useActivePage";
 import useDashboard from "../../hooks/useDashboard";
@@ -145,6 +145,10 @@ interface DashboardListOwnerState {
    * Drawer width used in expanded state.
    */
   drawerExpandedWidth: number;
+  /**
+   * Visual style of the navigation.
+   */
+  variant: DashboardVariant;
 }
 
 /**
@@ -442,6 +446,7 @@ function DashboardList<TRoute extends string>(
     drawerState: dashboard.drawerState,
     drawerMiniWidth: dashboard.drawerMiniWidth,
     drawerExpandedWidth: dashboard.drawerExpandedWidth,
+    variant: dashboard.variant ?? "standard",
   };
 
   return (
@@ -459,6 +464,7 @@ function DashboardList<TRoute extends string>(
               : classes.depth3,
         ownerState.hideIcons ? classes.hiddenIcons : "",
         ownerState.size === "small" ? classes.sizeSmall : classes.sizeMedium,
+        ownerState.variant === "rail" ? classes.variantRail : "",
         className,
       ]
         .filter(Boolean)
