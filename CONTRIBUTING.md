@@ -130,7 +130,9 @@ Document every change to `packages/*` in two places: in TSDoc, and on the docs s
 - Show an example with `import Example from "./_examples/Name?example"` and `<Example />` on its own line.
 - GeoMap examples import Leaflet, which reads `window`, so load them through a client-only `next/dynamic` module.
 - Map a source file that its page's folder doesn't match (e.g. a context documented on its hook's page) in
-  `extraSources` in `web/scripts/libraries.ts`.
+  `extraSources` in `web/scripts/libraries.ts`. The same mapping lists, at the foot of each page, the changelog
+  entries whose commits changed its sources ("Recent changes"); entries that touch more than three pages are left
+  out. CI runs `yarn workspace web gen:commits` before the image build, as the image has no git history.
 
 ### Migration guides
 

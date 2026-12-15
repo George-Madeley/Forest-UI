@@ -82,6 +82,9 @@ jobs:
       # Before release, so a failing image stops the release.
       - name: Dockerize
         run: |
+          # The image's context leaves out .git, so map the changelog's
+          # commits to their files for the docs' recent changes first.
+          yarn workspace web gen:commits
           docker build -f Dockerfile.deploy --build-arg APP_VERSION=$APP_VERSION --build-arg PREBUILT=true -t forest/ui:$APP_VERSION -t forest/ui:latest .
           ./scripts/docker-smoke-test.sh forest/ui:$APP_VERSION
           docker save forest/ui:$APP_VERSION forest/ui:latest | gzip > forest_ui-$APP_VERSION-docker.tar.gz

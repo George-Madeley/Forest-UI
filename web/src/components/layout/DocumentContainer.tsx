@@ -16,6 +16,7 @@ import { RouteNavigationMap } from "~/utils/flattenNavigation";
 import Wave from "../Wave";
 import Footer from "./Footer";
 import MobileToc from "./MobileToc";
+import RecentChanges from "./RecentChanges";
 import Toc from "./Toc";
 
 interface DocumentContainerProps<
@@ -55,7 +56,10 @@ export default function DocumentContainer<TRoute extends string>({
               <Wave />
             </Box>
             <MobileToc />
-            <Box sx={{ flex: 1 }}>{children}</Box>
+            <Box sx={{ flex: 1 }}>
+              {children}
+              <RecentChanges />
+            </Box>
             <Footer
               editable={editablePages?.includes(pathname)}
               flatNavigation={routeNavigationMap}

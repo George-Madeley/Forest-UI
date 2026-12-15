@@ -13,6 +13,7 @@ import { join, relative } from "path";
 import { generateApi } from "./generateApi";
 import { generateDependencies } from "./generateDependencies";
 import { generateMigrations } from "./generateMigrations";
+import { generateRecentChanges } from "./generateRecentChanges";
 import { DocsLibraryConfig, getDocsLibraries } from "./libraries";
 import { createLibraryContext } from "./library";
 
@@ -103,6 +104,7 @@ function hashInputs(libraries: DocsLibraryConfig[]): string {
  * 1) dependency analysis output
  * 2) API reference of each library (search index, nav, and API pages)
  * 3) the migration planner's releases and guides
+ * 4) the recent changes of each docs page
  *
  * The first two are skipped when their inputs are unchanged since the last
  * run, which also makes the second config load by `next dev`'s child process
@@ -143,4 +145,5 @@ export async function runPrebuildGenerators(): Promise<void> {
     writeFileSync(hashFile, hash);
   }
   generateMigrations(appRoot, workspaceRoot, libraries);
+  generateRecentChanges(appRoot, workspaceRoot, libraries);
 }

@@ -12,7 +12,7 @@ import { DocsLibraryConfig } from "./libraries";
  * @param docsRoute - Route of that folder, e.g. `/docs/forest-ui`.
  * @returns Docs routes.
  */
-function findDocsRoutes(docsDir: string, docsRoute: string): string[] {
+export function findDocsRoutes(docsDir: string, docsRoute: string): string[] {
   return readdirSync(docsDir)
     .filter((category) => statSync(join(docsDir, category)).isDirectory())
     .flatMap((category) => [
@@ -42,7 +42,7 @@ function matchesSource(source: string, prefix: string): boolean {
  * @param library - The documented library.
  * @returns Resolver returning the docs route, or null if undocumented.
  */
-function createRouteResolver(
+export function createRouteResolver(
   routes: string[],
   library: DocsLibraryConfig
 ): (source: string) => string | null {

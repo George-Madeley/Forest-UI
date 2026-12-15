@@ -71,6 +71,7 @@
     "build": "next build --webpack",
     "clean": "rm -rf .next",
     "dev": "next dev --webpack -p 4000",
+    "gen:commits": "tsx scripts/generateCommitFilesCli.ts",
     "gen:types": "next typegen",
     "seed:migration": "tsx scripts/seedMigrationGuide.ts",
     "lint": "eslint",

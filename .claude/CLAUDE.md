@@ -94,7 +94,9 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     `web/mdx-components.tsx` styles the markdown and provides, without an import, `Alert` (with a `title` prop) and
     `SiteOnly`, for content with no markdown equivalent (e.g. interactive demos), which the guides leave out.
   - `web/src/gen/` is generated output (API reference and dependency tables of `@forest/ui`, `@forest/geomap` and `@forest/form`,
-    and the migration planner's releases and guides). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
+    the migration planner's releases and guides, and each docs page's recent changes: the changelog entries whose
+    commits changed the page's sources, from `commitFiles.json`, which `gen:commits` writes from git for the Docker
+    build, or by name without it). Don't edit it by hand. Libraries are configured in `web/scripts/libraries.ts`, including `extraSources` mapping source files to guide pages.
   - Migration guides: every release of `@forest/ui` and `@forest/geomap` after their `firstRelease` (`libraries.ts`) has
     `docs/<library>/migration/<version>/content.mdx` (Breaking changes / Deprecations / Worth adopting; Breaking changes lists only commits marked breaking), drafted by
     `yarn workspace web seed:migration <library folder> <version>`. The planner (`docs/<library>/migration`) shows

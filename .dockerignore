@@ -13,6 +13,8 @@
 **/*.log
 **/imports
 **/gen
+# Written by CI from the git history, which the image can't read
+!web/src/gen/commitFiles.json
 
 .env*.local
 .DS_Store
