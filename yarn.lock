@@ -14042,19 +14042,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-intersection-observer@npm:^10.0.2":
-  version: 10.0.2
-  resolution: "react-intersection-observer@npm:10.0.2"
-  peerDependencies:
-    react: ^17.0.0 || ^18.0.0 || ^19.0.0
-    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  peerDependenciesMeta:
-    react-dom:
-      optional: true
-  checksum: 10c0/6a71956dcad43699a3d3ea9e9d311c85525de88074d2b7869b4315a7778cd0edfda41cdb63733711a17fd30094a8effae7ab2932728448b4e56eed0b51a3c4d3
-  languageName: node
-  linkType: hard
-
 "react-is@npm:^16.13.1, react-is@npm:^16.7.0":
   version: 16.13.1
   resolution: "react-is@npm:16.13.1"
@@ -17058,7 +17045,6 @@ __metadata:
     react-dom: "catalog:"
     react-hook-form: "catalog:"
     react-international-phone: "catalog:"
-    react-intersection-observer: "npm:^10.0.2"
     react-leaflet: "catalog:"
     react-router: "catalog:"
     react-syntax-highlighter: "npm:^16.1.0"

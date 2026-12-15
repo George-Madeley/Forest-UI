@@ -1,9 +1,9 @@
 import { useContext } from "react";
 
-import tocContext from "~/contexts/tocContext";
+import tocContext, { tocRegistryContext } from "~/contexts/tocContext";
 
 /**
- * Hok to access the Table of Contents context
+ * Hook to access the Table of Contents context
  */
 export default function useToc() {
   const context = useContext(tocContext);
@@ -15,4 +15,20 @@ export default function useToc() {
   }
 
   return context;
+}
+
+/**
+ * Hook to register a heading in the Table of Contents, without re-rendering
+ * as the active heading changes.
+ */
+export function useTocRegistry() {
+  const registerHeading = useContext(tocRegistryContext);
+
+  if (!registerHeading) {
+    throw new Error(
+      "`useTocRegistry()` hook can only be used in the `<TocProvider>` component"
+    );
+  }
+
+  return registerHeading;
 }

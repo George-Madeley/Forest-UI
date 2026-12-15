@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { PropsWithChildren } from "react";
 
+import MobileToc from "~/components/layout/MobileToc";
 import Toc from "~/components/layout/Toc";
 import TocProvider from "~/providers/TocProvider";
 
@@ -14,6 +15,7 @@ export default function Template({ children }: PropsWithChildren) {
     <TocProvider>
       <Stack direction="row" sx={{ gap: 4, alignItems: "flex-start" }}>
         <Box component="main" sx={{ flex: 1, minWidth: 0 }}>
+          <MobileToc />
           {children}
         </Box>
         <Box
