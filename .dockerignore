@@ -11,6 +11,8 @@
 # Left by the CI's Bundle stage
 **/package.tgz
 **/*.log
+# Written by every install, so copying it would rerun the image's install
+.yarn/install-state.gz
 **/imports
 **/gen
 # Written by CI from the git history, which the image can't read
