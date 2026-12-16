@@ -12,15 +12,19 @@ const STORAGE_KEY = "forest-docs-guides-completed";
  * @returns The finished guides' routes, and a toggle for one route.
  */
 export default function useGuideProgress() {
-  const [completed, setCompleted] = useLocalStorage<string[]>(STORAGE_KEY, []);
+  const [stored, setCompleted] = useLocalStorage<string[]>(STORAGE_KEY, []);
+  /** The finished routes; storage edited into anything else counts as none. */
+  const completed = Array.isArray(stored) ? stored : [];
 
   const toggle = useCallback(
     (href: string) =>
-      setCompleted((prev) =>
-        prev.includes(href)
-          ? prev.filter((item) => item !== href)
-          : [...prev, href]
-      ),
+      setCompleted((prev) => {
+        /** The finished routes before the toggle. */
+        const routes = Array.isArray(prev) ? prev : [];
+        return routes.includes(href)
+          ? routes.filter((item) => item !== href)
+          : [...routes, href];
+      }),
     [setCompleted]
   );
 
