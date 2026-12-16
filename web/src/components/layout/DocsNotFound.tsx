@@ -1,11 +1,7 @@
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ErrorReport from "@forest/ui/components/ErrorReport";
+import visuallyHidden from "@forest/ui/styles/visuallyHidden";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
-import Error404 from "~/components/images/Error404";
-import NextLink from "~/components/NextLink";
 import { DocsLibraryId, docsLinks } from "~/constants/links";
 
 interface DocsNotFoundProps {
@@ -23,25 +19,18 @@ export default function DocsNotFound({ library }: DocsNotFoundProps) {
   const { title, href } = docsLinks.find(({ id }) => id === library)!;
 
   return (
-    <Stack sx={{ alignItems: "center", gap: 3, py: 4, textAlign: "center" }}>
-      <Box sx={{ width: "100%", maxWidth: 420 }}>
-        <Error404 />
+    <>
+      {/* The inline card's title is an h2, so the page needs its own h1. */}
+      <Box component="h1" sx={visuallyHidden}>
+        Page not found
       </Box>
-      <Typography component="h1" variant="h5">
-        This page isn&apos;t in the {title} docs
-      </Typography>
-      <Typography color="text.secondary" sx={{ maxWidth: 420 }}>
-        It may have moved or been renamed. Search for it above, or go back to
-        the start of the docs.
-      </Typography>
-      <Button
-        component={NextLink}
-        href={href}
-        startIcon={<ArrowBackIcon />}
-        variant="contained"
-      >
-        {title} docs
-      </Button>
-    </Stack>
+      <ErrorReport
+        code={404}
+        homeHref={href}
+        message="It may have moved or been renamed. Search for it above, or go back to the start of the docs."
+        sx={{ maxWidth: 560, mx: "auto", my: 4 }}
+        title={`This page isn't in the ${title} docs`}
+      />
+    </>
   );
 }
