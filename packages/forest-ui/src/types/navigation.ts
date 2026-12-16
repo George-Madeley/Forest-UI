@@ -158,13 +158,40 @@ export interface NavigationPageItemTarget<THref extends string = string> {
 /**
  * A clickable page entry in the dashboard navigation tree.
  *
- * Distributes over `TRoute`, so when `TRoute` is a literal union each item's
- * `title` is type-checked against its own `href`.
+ * When `TRoute` is a literal union, each dynamic route gets its own item type,
+ * so a function `title` is type-checked against its own `href`'s params. The
+ * static routes share one item type, which keeps a union of many routes (such
+ * as Next.js's typed `Route`) quick to check.
  *
  * @typeParam TRoute - String union of allowed application routes.
  */
 export type NavigationPageItem<TRoute extends string = string> =
-  DistributedPageItem<TRoute, TRoute>;
+  | StaticPageItem<TRoute, StaticRoute<TRoute>>
+  | DistributedPageItem<TRoute, Exclude<TRoute, StaticRoute<TRoute>>>;
+
+/**
+ * The routes in `TRoute` without a dynamic segment.
+ *
+ * @typeParam TRoute - String union of allowed application routes.
+ */
+type StaticRoute<TRoute extends string> = TRoute extends string
+  ? IsDynamicRoute<TRoute> extends true
+    ? never
+    : TRoute
+  : never;
+
+/**
+ * One page item type for all of `THref`, the static routes, whose `title` is
+ * always a string; none when there are no static routes.
+ *
+ * @typeParam TRoute - String union of allowed application routes.
+ * @typeParam THref - The static routes.
+ */
+type StaticPageItem<TRoute extends string, THref extends TRoute> = [
+  THref,
+] extends [never]
+  ? never
+  : NavigationPageItemBase<TRoute> & NavigationPageItemTarget<THref>;
 
 /**
  * Distributes over `THref` so each route in the union gets its own page item

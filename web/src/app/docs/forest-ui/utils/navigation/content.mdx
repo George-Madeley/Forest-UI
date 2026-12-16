@@ -100,9 +100,11 @@ The `title` accepted by a page item: `string | NavigationTitleResolver` when `TH
 #### `NavigationPageItem`
 
 A clickable page entry in the navigation tree. It is defined as
-`NavigationPageItemBase<TRoute> & NavigationPageItemTarget<THref>`, distributed over each `THref` in `TRoute`. When
-`TRoute` is a literal union, each item's `title` is checked against its own `href`, so only dynamic routes accept a
-title function. With plain `string` routes, any item may use one.
+`NavigationPageItemBase<TRoute> & NavigationPageItemTarget<THref>`, distributed over each dynamic `THref` in `TRoute`,
+plus one item type shared by all the static routes. When `TRoute` is a literal union, each item's `title` is checked
+against its own `href`, so only dynamic routes accept a title function. With plain `string` routes, any item may use
+one. Sharing one type between the static routes keeps a union of hundreds of routes, such as Next.js's typed `Route`,
+quick to typecheck.
 
 `NavigationPageItemTarget` holds `href` and `title`; `NavigationPageItemBase` holds every other property.
 
