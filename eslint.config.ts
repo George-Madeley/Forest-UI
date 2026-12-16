@@ -44,6 +44,7 @@ export default defineConfig([
   tseslint.configs.stylistic,
   pluginReact.configs.flat.recommended,
   pluginReact.configs.flat["jsx-runtime"],
+  { settings: { react: { version: "detect" } } },
   pluginReactHooks.configs.flat["recommended-latest"],
   {
     files: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}"],
