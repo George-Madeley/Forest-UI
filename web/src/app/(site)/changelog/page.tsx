@@ -1,11 +1,9 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import { readChangelog } from "~/utils/readChangelog";
 
-import ChangelogView from "./_components/ChangelogView";
 import ChangelogWithRange from "./_components/ChangelogWithRange";
 
 export const metadata: Metadata = {
@@ -32,10 +30,7 @@ export default function Page() {
           what an upgrade brings.
         </Typography>
       </Stack>
-      {/* The static page has no query, so it renders every release. */}
-      <Suspense fallback={<ChangelogView markdown={changelog} />}>
-        <ChangelogWithRange markdown={changelog} />
-      </Suspense>
+      <ChangelogWithRange markdown={changelog} />
     </Stack>
   );
 }
