@@ -243,6 +243,40 @@ describe("ButtonDropdown", () => {
     expect(toggle()).toHaveFocus();
   });
 
+  it("returns focus to the toggle after choosing an option", async () => {
+    renderWithProviders(<ButtonDropdown options={makeOptions()} />);
+
+    await userEvent.click(toggle());
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(toggle()).toHaveFocus();
+  });
+
+  it("closes the menu on Tab and moves on from the toggle", async () => {
+    renderWithProviders(
+      <>
+        <ButtonDropdown options={makeOptions()} />
+        <button type="button">Next</button>
+      </>
+    );
+
+    await userEvent.click(toggle());
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    await userEvent.tab();
+
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(screen.getByRole("button", { name: "Next" })).toHaveFocus();
+  });
+
+  it("takes the toggle's name from labels", () => {
+    renderWithProviders(
+      <ButtonDropdown labels={{ toggle: "Plus" }} options={makeOptions()} />
+    );
+
+    expect(screen.getByRole("button", { name: "Plus" })).toBeInTheDocument();
+  });
+
   it("exposes the menu state on the toggle", async () => {
     renderWithProviders(<ButtonDropdown options={makeOptions()} />);
     expect(toggle()).toHaveAttribute("aria-expanded", "false");

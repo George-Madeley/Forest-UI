@@ -69,6 +69,17 @@ export type ButtonDropdownResponsiveSize =
   | ButtonDropdownSize
   | Partial<Record<Breakpoint, ButtonDropdownSize>>;
 
+/** Text of `ButtonDropdown`, for translation. */
+export interface ButtonDropdownLabels {
+  /** Accessible name of the toggle that opens the menu. */
+  toggle: string;
+}
+
+/** Default text of `ButtonDropdown`. */
+export const defaultButtonDropdownLabels: ButtonDropdownLabels = {
+  toggle: "More options",
+};
+
 /**
  * Props for the `ButtonDropdown` component.
  */
@@ -111,6 +122,8 @@ export interface ButtonDropdownProps extends Pick<
    * @default false
    */
   loading?: boolean;
+  /** Replaces the default text. */
+  labels?: Partial<ButtonDropdownLabels>;
 }
 
 /**
@@ -235,7 +248,10 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
     loading = false,
     sx,
     className,
+    labels: labelsProp,
   } = themedProps;
+  /** The text, with the consumer's replacements. */
+  const labels = { ...defaultButtonDropdownLabels, ...labelsProp };
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(buttonDropdownClasses, themedProps.classes);
 
@@ -261,7 +277,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   /** Id of the menu, referenced by the toggle. */
   const menuId = useId();
-  /** The toggle, which gets focus back when Escape closes the menu. */
+  /** The toggle, which gets focus back when the menu closes from within. */
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   /** The option the main button runs, falling back to the first. */
@@ -277,6 +293,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
   const choose = (index: number) => {
     setUncontrolledSelected(index);
     setMenuOpen(false);
+    toggleRef.current?.focus();
     onChange?.(index);
     options[index]?.onSelect();
   };
@@ -320,7 +337,7 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
           aria-controls={menuOpen ? menuId : undefined}
           aria-expanded={menuOpen}
           aria-haspopup="menu"
-          aria-label="More options"
+          aria-label={labels.toggle}
           className={classes.toggle}
           disabled={disabled}
           onClick={() => setMenuOpen((open) => !open)}
@@ -345,6 +362,13 @@ export default function ButtonDropdown(inProps: ButtonDropdownProps) {
                   autoFocusItem
                   id={menuId}
                   onKeyDown={(event) => {
+                    if (event.key === "Tab") {
+                      // The menu is portalled to the end of the body, so Tab
+                      // moves on from the toggle, as if the menu were next to it.
+                      setMenuOpen(false);
+                      toggleRef.current?.focus();
+                      return;
+                    }
                     if (event.key !== "Escape") return;
                     event.preventDefault();
                     setMenuOpen(false);
