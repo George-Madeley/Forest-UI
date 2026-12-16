@@ -36,8 +36,8 @@ import {
   RegisteredField,
 } from "../../utils/formSeverityStore";
 import FormField, {
-  focusFieldInput,
   FieldIds,
+  focusFieldInput,
   FormFieldClasses,
   FormFieldLayoutProps,
   FormFieldProps,

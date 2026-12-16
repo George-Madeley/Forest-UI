@@ -21,7 +21,12 @@ export interface StandardSchemaProps<Input = unknown, Output = Input> {
     value: unknown
   ) => StandardSchemaResult<Output> | Promise<StandardSchemaResult<Output>>;
   /** The schema's input and output types, for inference only. */
-  readonly types?: { readonly input: Input; readonly output: Output };
+  readonly types?: {
+    /** The type the schema takes. */
+    readonly input: Input;
+    /** The type the schema returns. */
+    readonly output: Output;
+  };
 }
 
 /**
@@ -38,7 +43,13 @@ export interface StandardSchemaIssue {
   /** What is wrong. */
   readonly message: string;
   /** Where: the keys from the value's root. */
-  readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[];
+  readonly path?: readonly (
+    | PropertyKey
+    | {
+        /** The key. */
+        readonly key: PropertyKey;
+      }
+  )[];
 }
 
 /**

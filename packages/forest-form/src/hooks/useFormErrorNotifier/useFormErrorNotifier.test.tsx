@@ -57,6 +57,9 @@ interface SettingsFormProps {
  * is on a page of its own, shown until "Wi-Fi" is pressed.
  *
  * @param props - The component props.
+ * @param props.fields - The form's field definitions.
+ * @param props.options - Options of the notifier.
+ * @param props.severities - Severities to set on the fields.
  * @returns The form.
  */
 function SettingsForm({

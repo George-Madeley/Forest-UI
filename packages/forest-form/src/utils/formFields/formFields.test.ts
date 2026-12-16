@@ -43,6 +43,7 @@ describe("FormFieldDefinitions", () => {
       // @ts-expect-error -- not a field of the form
       unknown: { label: "Unknown" },
     };
+    /** Definitions missing every field but the hostname. */
     // @ts-expect-error -- missing every field but the hostname
     const missing: FormFieldDefinitions<Settings> = {
       hostname: { label: "Device name" },

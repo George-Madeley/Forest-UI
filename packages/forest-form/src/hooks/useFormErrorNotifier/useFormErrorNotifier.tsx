@@ -1,7 +1,7 @@
 "use client";
 
-import routerContext from "@forest/ui/contexts/routerContext";
 import type { NotiContentOptions } from "@forest/ui/contexts/notiContext";
+import routerContext from "@forest/ui/contexts/routerContext";
 import useNoti from "@forest/ui/hooks/useNoti";
 import type { ExplicitOmit } from "@forest/ui/types/utility";
 import { ReactNode, useCallback, useContext, useEffect, useRef } from "react";
@@ -9,16 +9,16 @@ import {
   FieldErrors,
   FieldValues,
   useFormContext,
-  UseFormStateProps,
   useFormState,
+  UseFormStateProps,
 } from "react-hook-form";
 
 import { fieldId } from "../../components/Controller";
 import { revealField } from "../../components/FormField";
 import { FieldSeverity } from "../../components/FormHelperText";
-import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import { flattenFormErrors } from "../../utils/errors";
 import { FormFieldDefinitions, formFieldKey } from "../../utils/formFields";
+import { getFormSeverityStore } from "../../utils/formSeverityStore";
 
 /**
  * A field's notification, as `renderMessage` and `renderAction` get it.
@@ -137,6 +137,10 @@ const isRoot = (name: string) => name === "root" || name.startsWith("root.");
  * The default message: the label, then the message.
  *
  * @param notification - The field's notification.
+ * @param notification.label - The field's label.
+ * @param notification.message - The field's message.
+ * @param notification.reveal - Takes the user to the field; the label shows only
+ *   for a field.
  * @returns The message.
  */
 const defaultMessage = ({ label, message, reveal }: FormNotification) =>

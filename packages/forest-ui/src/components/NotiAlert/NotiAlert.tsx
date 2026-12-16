@@ -122,6 +122,7 @@ const NotiAlertRoot = styled("div", {
 const NotiAlertContent = styled(Alert, {
   name: notiAlertName,
   slot: "content",
+  /** Keeps `interactive` off the DOM. */
   shouldForwardProp: (prop) => prop !== "interactive",
 })<{
   /** Whether the notification is an action area. */

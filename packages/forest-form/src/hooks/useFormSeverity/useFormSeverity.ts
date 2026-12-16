@@ -161,6 +161,7 @@ export default function useFormSeverity<
   /** The form's store. */
   const store = getFormSeverityStore(control);
   // Seeding while rendering lets the fields show the defaults at once.
+  // eslint-disable-next-line react/hook-use-state -- its initialiser seeds once per mount
   useState(() =>
     store.seed(
       Object.entries(options.defaultSeverities ?? {}).filter(
