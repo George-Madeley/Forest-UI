@@ -573,6 +573,7 @@ function DashboardItem<TRoute extends string = string>(
         ? {
             LinkComponent,
             href,
+            "aria-current": selected ? "page" : undefined,
             target: item.target ?? (isExternalLink ? "_blank" : undefined),
             rel:
               item.rel ?? (isExternalLink ? "noopener noreferrer" : undefined),

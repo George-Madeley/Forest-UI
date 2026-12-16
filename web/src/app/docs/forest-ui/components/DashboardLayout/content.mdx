@@ -262,7 +262,7 @@ through `DashboardList` to every nested level automatically. Other props and a `
 - **Your responsibility**: give the page a heading (`PageContainer` renders an `h1`), label icon-only `toolbarActions`,
   and mark a `branding.logo` image decorative, since the title text names the home link. The menu button and navigation
   names are fixed English.
-- **Known gaps**: the selected navigation item has no `aria-current="page"`, so only its styling marks it. On a tablet,
-  the collapsed sidebar is zero-width but its links stay in the tab order.
+- **Current page**: the selected navigation link has `aria-current="page"`.
+- **Known gaps**: on a tablet, the collapsed sidebar is zero-width but its links stay in the tab order.
 
 <SeeMore href="/docs/forest-ui/components/DashboardLayout" />

@@ -219,6 +219,26 @@ describe("DashboardItem", () => {
       expect(button).toHaveClass("Mui-selected", "Mui-disabled");
     });
 
+    it("marks the selected link as the current page", () => {
+      renderItem(
+        { href: "/devices", title: "Devices" },
+        { props: { selected: true } }
+      );
+
+      expect(screen.getByRole("link", { name: "Devices" })).toHaveAttribute(
+        "aria-current",
+        "page"
+      );
+    });
+
+    it("leaves aria-current off an unselected link", () => {
+      renderItem({ href: "/devices", title: "Devices" });
+
+      expect(screen.getByRole("link", { name: "Devices" })).not.toHaveAttribute(
+        "aria-current"
+      );
+    });
+
     it("doesn't navigate from a disabled item", () => {
       /** The callback and router. */
       const { onClick, router } = renderItem(
