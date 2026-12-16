@@ -405,6 +405,93 @@ describe("CoordinateDdmField", () => {
 });
 
 describe("CoordinateDdmField accessibility", () => {
+  it("names the subfields as a group by label", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    expect(screen.getByRole("group", { name: "Latitude" })).toBeInTheDocument();
+    for (const name of ["Latitude Degrees", "Latitude Decimal Minutes"]) {
+      expect(screen.getByRole("textbox", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("takes the subfields' labels from labels", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        labels={{ degrees: "Grad" }}
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    expect(screen.getByRole("textbox", { name: "Grad" })).toBeInTheDocument();
+  });
+
+  it("describes every subfield by the helper text", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        helperText="Out of range"
+        onChange={() => {}}
+        slotProps={{ htmlInput: { "aria-describedby": "hint" } }}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    for (const input of screen.getAllByRole("textbox")) {
+      expect(input).toHaveAccessibleDescription("Out of range");
+      expect(input.getAttribute("aria-describedby")).toMatch(/^hint /);
+    }
+  });
+
+  it("keeps the consumer's input slot props without a label", () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        onChange={() => {}}
+        slotProps={{
+          /**
+           * Names the subfields and the form value.
+           *
+           * @returns The `<input>` props.
+           */
+          htmlInput: () => ({ "aria-labelledby": "own-name", name: "lat" }),
+          input: { className: "own-input" },
+        }}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    /** The subfields. */
+    const inputs = screen.getAllByRole("textbox");
+    expect(inputs).toHaveLength(2);
+    for (const input of inputs) {
+      expect(input).toHaveAttribute("aria-labelledby", "own-name");
+      expect(input).toHaveAttribute("name", "lat");
+      expect(input.parentElement).toHaveClass("own-input");
+    }
+  });
+
+  it("has no violations with a label", async () => {
+    renderWithProviders(
+      <CoordinateDdmField
+        direction="lat"
+        helperText="Out of range"
+        label="Latitude"
+        onChange={() => {}}
+        value={{ degrees: 33, minutes: 15.5, cardinal: "S" }}
+      />
+    );
+
+    await expectNoA11yViolations();
+  });
   it("has no violations", async () => {
     renderWithProviders(
       <CoordinateDdmField

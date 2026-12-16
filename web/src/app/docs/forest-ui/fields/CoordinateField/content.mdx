@@ -43,10 +43,13 @@ Pass the desired format through the `format` prop. The component supports:
 The component is type-safe: changing the `format` updates the expected value type automatically via
 `CoordinateFormatType`. Use `toNumber()` when you need a numerical representation.
 
-In the DDM and DMS formats, `helperText` is shown once for all inputs, and an `id` becomes `${id}-degrees`,
+In the DDM and DMS formats, the subfields show their own labels, "Degrees", "Decimal Minutes" (DDM) or "Minutes" and
+"Seconds" (DMS), which `labels` replaces, e.g. `labels={{ degrees: "Grad" }}`. `label` isn't shown: it names the
+subfields as a group for screen readers. `helperText` is shown once for all inputs, and an `id` becomes `${id}-degrees`,
 `${id}-minutes` and, for DMS, `${id}-seconds`. Typing the maximum degrees (90 for latitude, 180 for longitude) resets the
 minutes and seconds to 0, so the value stays in range. DMS seconds are whole numbers, which limits the precision to
-about 30 m.
+about 30 m. `slotProps` reach every subfield; without a `label`, an `aria-labelledby` you give in
+`slotProps.htmlInput` names them.
 
 <FormatExample />
 
@@ -114,10 +117,10 @@ values. These helpers are exported from the coordinate utilities module.
   degrees, minutes and seconds.
 - **Decimal format:** a single MUI `TextField`, so `label`, `helperText` and `error` work as usual: the label names the
   input, and the helper text is linked with `aria-describedby`.
-- **Your responsibility:** with `decimal`, give each field a `label` that says whether it is the latitude or the
-  longitude, and explain an `error` in `helperText`.
-- **Known gaps:** the `DDM` and `DMS` subfields are always labelled "Degrees", "Decimal Minutes", "Minutes" and
-  "Seconds" in English, replacing `label`, so a latitude and a longitude field read the same. They aren't grouped, and
-  their `helperText` isn't linked to any input. Put a visible heading or text that names the coordinate next to them.
+- **DDM and DMS formats:** with a `label`, the subfields are a `group` named by it, and each subfield's name starts
+  with it, e.g. "Latitude Degrees". `helperText` is linked to every subfield with `aria-describedby`. As `label`
+  isn't shown, put visible text that names the coordinate next to the field too.
+- **Your responsibility:** give each field a `label` that says whether it is the latitude or the longitude, and
+  explain an `error` in `helperText`.
 
 <SeeMore href="/docs/forest-ui/fields/CoordinateField" />

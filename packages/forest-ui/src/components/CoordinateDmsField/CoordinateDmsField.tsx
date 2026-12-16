@@ -4,13 +4,38 @@ import FormHelperText from "@mui/material/FormHelperText";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import {
+  ChangeEvent,
+  ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
+import visuallyHidden from "../../styles/visuallyHidden";
 import { mergeClasses } from "../../utils/classes";
 import { Dms, isCardinalNegative } from "../../utils/coordinates";
 import coordinateDmsFieldClasses, {
   CoordinateDMSFieldClasses,
 } from "./coordinateDmsFieldClasses";
+
+/** Text of `CoordinateDmsField`, for translation. */
+export interface CoordinateDmsFieldLabels {
+  /** Label of the degrees subfield. */
+  degrees: string;
+  /** Label of the minutes subfield. */
+  minutes: string;
+  /** Label of the seconds subfield. */
+  seconds: string;
+}
+
+/** Default text of `CoordinateDmsField`. */
+export const defaultCoordinateDmsFieldLabels: CoordinateDmsFieldLabels = {
+  degrees: "Degrees",
+  minutes: "Minutes",
+  seconds: "Seconds",
+};
 
 /**
  * Props for the DMS coordinate field.
@@ -50,9 +75,17 @@ export interface CoordinateDmsFieldProps extends Omit<
     value: Dms
   ) => void;
   /**
-   * Spacing between split fields.
+   * Spacing between the split fields.
    */
   spacing?: number;
+  /**
+   * Names the subfields as a group, e.g. "Latitude", and prefixes each
+   * subfield's accessible name with it, e.g. "Latitude Degrees". It isn't
+   * shown: the subfields show their own `labels`.
+   */
+  label?: TextFieldProps["label"];
+  /** Replaces the subfields' labels. */
+  labels?: Partial<CoordinateDmsFieldLabels>;
 }
 
 /**
@@ -76,6 +109,9 @@ const CoordinateDmsFieldRoot = styled("div", {
   gap: theme.spacing(ownerState.spacing ?? 1),
   flexDirection: "row",
 }));
+
+/** The group's name, for screen readers only. */
+const CoordinateDmsFieldGroupLabel = styled("span")(visuallyHidden);
 
 /**
  * Input element for DMS subfields.
@@ -113,11 +149,77 @@ export function CoordinateDmsField(inProps: CoordinateDmsFieldProps) {
     ref,
     helperText,
     id,
+    label,
+    labels: labelsProp,
+    slotProps,
     classes: classesProp,
     ...textFieldProps
   } = themedProps;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(coordinateDmsFieldClasses, classesProp);
+  /** The subfields' labels, with the consumer's replacements. */
+  const labels = { ...defaultCoordinateDmsFieldLabels, ...labelsProp };
+
+  /** Generated id, used when the consumer passes none. */
+  const generatedId = useId();
+  /** The prefix of the subfields' ids. */
+  const baseId = id ?? generatedId;
+  /** The hidden group name's id. */
+  const groupLabelId = label ? `${baseId}-label` : undefined;
+  /** The helper text's id. */
+  const helperTextId = helperText ? `${baseId}-helper-text` : undefined;
+  /**
+   * The slot props of a subfield: the consumer's, with the `<input>` named by
+   * the group and its own label and described by the helper text, and the
+   * unit shown at the end.
+   *
+   * @param part - The subfield, which suffixes its id.
+   * @param inputMode - The virtual keyboard to show.
+   * @param unit - The unit's symbol.
+   * @returns The slot props.
+   */
+  const subfieldSlotProps = (
+    part: keyof CoordinateDmsFieldLabels,
+    inputMode: "numeric" | "decimal",
+    unit: ReactNode
+  ): TextFieldProps["slotProps"] => ({
+    ...slotProps,
+    /**
+     * Adds the names and description to the consumer's `<input>` props.
+     *
+     * @param ownerState - The text field's state.
+     * @returns The `<input>` props.
+     */
+    htmlInput: (ownerState) => {
+      /** The consumer's `htmlInput` slot props. */
+      const own =
+        typeof slotProps?.htmlInput === "function"
+          ? slotProps.htmlInput(ownerState)
+          : slotProps?.htmlInput;
+      return {
+        ...own,
+        inputMode,
+        "aria-labelledby": groupLabelId
+          ? `${groupLabelId} ${baseId}-${part}-label`
+          : own?.["aria-labelledby"],
+        "aria-describedby":
+          [own?.["aria-describedby"], helperTextId].filter(Boolean).join(" ") ||
+          undefined,
+      };
+    },
+    /**
+     * Adds the unit to the consumer's input props.
+     *
+     * @param ownerState - The text field's state.
+     * @returns The input's props.
+     */
+    input: (ownerState) => ({
+      ...(typeof slotProps?.input === "function"
+        ? slotProps.input(ownerState)
+        : slotProps?.input),
+      endAdornment: <InputAdornment position="end">{unit}</InputAdornment>,
+    }),
+  });
 
   /** The value before any is given: 0 degrees, north or east. */
   const zero: Dms = {
@@ -373,23 +475,25 @@ export function CoordinateDmsField(inProps: CoordinateDmsFieldProps) {
 
   return (
     <CoordinateDmsFieldRoot
+      aria-labelledby={groupLabelId}
       className={classes.root}
       ownerState={{ spacing }}
       ref={ref}
+      role={label ? "group" : undefined}
     >
+      {label && (
+        <CoordinateDmsFieldGroupLabel id={groupLabelId}>
+          {label}
+        </CoordinateDmsFieldGroupLabel>
+      )}
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
-        id={id && `${id}-degrees`}
-        label="Degrees"
+        id={`${baseId}-degrees`}
+        label={labels.degrees}
         onBlur={handleBlur}
         onChange={handleDegreeChange}
-        slotProps={{
-          htmlInput: { inputMode: "numeric" },
-          input: {
-            endAdornment: <InputAdornment position="end">&deg;</InputAdornment>,
-          },
-        }}
+        slotProps={subfieldSlotProps("degrees", "numeric", "\u00b0")}
         sx={{ flex: 1, ...textFieldProps.sx }}
         type="text"
         value={degreesText}
@@ -397,18 +501,11 @@ export function CoordinateDmsField(inProps: CoordinateDmsFieldProps) {
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
-        id={id && `${id}-minutes`}
-        label="Minutes"
+        id={`${baseId}-minutes`}
+        label={labels.minutes}
         onBlur={handleBlur}
         onChange={handleMinutesChange}
-        slotProps={{
-          htmlInput: { inputMode: "numeric" },
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">&prime;</InputAdornment>
-            ),
-          },
-        }}
+        slotProps={subfieldSlotProps("minutes", "numeric", "\u2032")}
         sx={{ flex: 1, ...textFieldProps.sx }}
         type="text"
         value={minutesText}
@@ -416,24 +513,19 @@ export function CoordinateDmsField(inProps: CoordinateDmsFieldProps) {
       <CoordinateDmsFieldInput
         {...textFieldProps}
         className={inputClassName}
-        id={id && `${id}-seconds`}
-        label="Seconds"
+        id={`${baseId}-seconds`}
+        label={labels.seconds}
         onBlur={handleBlur}
         onChange={handleSecondsChange}
-        slotProps={{
-          htmlInput: { inputMode: "numeric" },
-          input: {
-            endAdornment: (
-              <InputAdornment position="end">&Prime;</InputAdornment>
-            ),
-          },
-        }}
+        slotProps={subfieldSlotProps("seconds", "numeric", "\u2033")}
         sx={{ flex: 1, ...textFieldProps.sx }}
         type="text"
         value={secondsText}
       />
       {helperText && (
-        <FormHelperText error={themedProps.error}>{helperText}</FormHelperText>
+        <FormHelperText error={themedProps.error} id={helperTextId}>
+          {helperText}
+        </FormHelperText>
       )}
     </CoordinateDmsFieldRoot>
   );
