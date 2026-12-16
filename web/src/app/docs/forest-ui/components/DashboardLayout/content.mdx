@@ -263,6 +263,7 @@ through `DashboardList` to every nested level automatically. Other props and a `
   and mark a `branding.logo` image decorative, since the title text names the home link. The menu button and navigation
   names are fixed English.
 - **Current page**: the selected navigation link has `aria-current="page"`.
-- **Known gaps**: on a tablet, the collapsed sidebar is zero-width but its links stay in the tab order.
+- **Collapsed sidebar**: on a tablet the collapsed sidebar is zero-width and `inert`, so its links are out of the tab
+  order until it opens.
 
 <SeeMore href="/docs/forest-ui/components/DashboardLayout" />

@@ -162,6 +162,30 @@ describe("DashboardLayout", () => {
     expect(state()).toBe("tablet:expanded");
   });
 
+  it("keeps the collapsed tablet sidebar's links out of the tab order", async () => {
+    renderLayout(700);
+    await waitFor(() => expect(state()).toBe("tablet:collapsed"));
+    /** The sidebar's navigation. */
+    const nav = screen.getByRole("navigation", {
+      name: "Main navigation",
+      hidden: true,
+    });
+    expect(nav).toHaveAttribute("inert");
+
+    await userEvent.click(menuButton());
+
+    expect(nav).not.toHaveAttribute("inert");
+  });
+
+  it("leaves the desktop mini rail's links in the tab order", async () => {
+    renderLayout(1200, { defaultSidebarCollapsed: true });
+    await waitFor(() => expect(state()).toBe("desktop:mini"));
+
+    expect(
+      screen.getByRole("navigation", { name: "Main navigation" })
+    ).not.toHaveAttribute("inert");
+  });
+
   it("closes the mobile drawer when a link is chosen", async () => {
     renderLayout(400);
     expect(state()).toBe("mobile:collapsed");

@@ -1156,6 +1156,12 @@ function DashboardLayout<TRoute extends string>(
                 aria-label="Main navigation"
                 className={classes.navigationNav}
                 id={navigationId}
+                // A zero-width drawer (tablet, collapsed) keeps its links out of the tab order.
+                inert={
+                  viewport !== "mobile" &&
+                  !drawerExpanded &&
+                  drawerCollapsedWidth === 0
+                }
                 ownerState={ownerState}
                 sx={{
                   ...(hasTransitions
