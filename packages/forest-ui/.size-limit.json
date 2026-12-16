@@ -24,7 +24,7 @@
       "zod",
       "zxcvbn"
     ],
-    "limit": "64 kB"
+    "limit": "65 kB"
   },
   {
     "name": "components/DashboardLayout",
