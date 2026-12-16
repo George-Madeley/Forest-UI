@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A house and a device inside a dashed local-network boundary, linked to each
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function NetworkIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="124"
@@ -60,6 +62,6 @@ export default function NetworkIllustration() {
         strokeLinecap="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

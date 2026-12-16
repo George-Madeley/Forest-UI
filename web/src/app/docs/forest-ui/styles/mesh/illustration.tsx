@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A mesh background: soft overlapping blobs of colour on a surface.
  */
 export default function MeshIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -22,6 +24,6 @@ export default function MeshIllustration() {
       <circle cx="216" cy="116" fill={ink.primary} fillOpacity="0.35" r="24" />
       <circle cx="98" cy="118" fill={ink.primarySoft} r="22" />
       <circle cx="150" cy="62" fill={ink.primary} fillOpacity="0.25" r="22" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

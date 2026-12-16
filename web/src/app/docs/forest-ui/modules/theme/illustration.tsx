@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A window split into a light and a dark half, with a mode toggle above.
  */
 export default function ThemeIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="112"
@@ -73,6 +75,6 @@ export default function ThemeIllustration() {
         stroke={ink.primary}
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

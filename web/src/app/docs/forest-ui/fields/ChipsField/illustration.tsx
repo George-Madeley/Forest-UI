@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A text field holding three chips, with the caret after them.
  */
 export default function ChipsFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -40,6 +42,6 @@ export default function ChipsFieldIllustration() {
         </g>
       ))}
       <rect fill={ink.primary} height="22" width="2" x="240" y="71" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

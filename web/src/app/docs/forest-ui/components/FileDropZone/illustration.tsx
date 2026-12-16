@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A dashed tile with a document dropping into it.
  */
 export default function FileDropZoneIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="96"
@@ -44,6 +46,6 @@ export default function FileDropZoneIllustration() {
         <rect fill={ink.muted} height="4" rx="2" width="18" x="149" y="45" />
         <rect fill={ink.muted} height="4" rx="2" width="20" x="149" y="54" />
       </g>
-    </Illustration>
+    </ContentsIllustration>
   );
 }

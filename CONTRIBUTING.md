@@ -122,8 +122,8 @@ Document every change to `packages/*` in two places: in TSDoc, and on the docs s
 `web/src/app/docs/<library>/`. Test-only changes need neither.
 
 - A docs page lives in `web/src/app/docs/<library>/<category>/<Name>/`, with `page.tsx`, `item.tsx`, `content.mdx`,
-  `_examples/` and an `illustration.tsx` drawn with `~/components/Illustration` and its `ink` palette. Register its
-  `item.tsx` in its category's `item.tsx`.
+  `_examples/` and an `illustration.tsx` drawn with `~/components/contents/ContentsIllustration` and its `ink`
+  palette. Register its `item.tsx` in its category's `item.tsx`.
 - Write the prose in `content.mdx`; `page.tsx` only exports `metadata` and `docsPage(Content)`.
 - Put JSX on its own lines, never inside a paragraph: the plugin turns each page into a markdown guide, and every
   component a page uses needs a mapping in `packages/forest-ui-claude/scripts/mdxToMarkdown.ts`.
@@ -229,6 +229,14 @@ yarn workspace web start   # serve the build
 ```
 
 Look at the existing pages to see how the contents pages, bottom navigation, sidebar and dependency tables work.
+
+- A route's `_components/` holds only components that its own `page.tsx`, `layout.tsx` or `content.mdx` use. A
+  component used by more than one route goes in `web/src/components/`.
+- `web/src/components/` is grouped by folder, and each component is named after its folder, then what it is:
+  `docs/DocsFooter`, `menu/MenuDocs`, `reference/ReferencePage`, `site/SiteNavBar`, `toc/TocHeading`. Only generic
+  pieces such as `NextLink` sit at the top. The home page's showcases are named the same way, `Showcase<Product>.tsx`.
+- Route handlers live under `web/src/app/api/`, e.g. the search indexes at `/api/search/<library id>` and
+  `/api/search/guides`.
 
 To build and run the deployed image:
 

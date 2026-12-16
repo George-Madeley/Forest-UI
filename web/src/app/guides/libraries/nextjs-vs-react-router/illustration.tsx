@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A path that forks between a server and a browser window, with the browser chosen.
  */
 export default function LibrariesNextjsVsReactRouterIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M40 90h60c20 0 24-40 44-40h20M100 90c20 0 24 40 44 40h20"
         fill="none"
@@ -59,6 +61,6 @@ export default function LibrariesNextjsVsReactRouterIllustration() {
         x="180"
         y="148"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

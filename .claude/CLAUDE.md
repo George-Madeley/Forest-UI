@@ -83,10 +83,14 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
     the file they test; shared helpers are in `tests/utils/`.
   - `scripts/sync-versions.ts` keeps `.claude-plugin/plugin.json`'s version in step with the packages.
 - `web`: Next.js documentation site using the app router and MDX. `~/*` maps to `web/src`.
+  - A route's `_components/` holds only what its own page, layout or `content.mdx` uses; anything shared by more than
+    one route goes in `web/src/components/`, grouped by folder and named `<Group><Thing>` (`docs/DocsFooter`,
+    `menu/MenuDocs`, `reference/ReferencePage`, `site/SiteNavBar`; home page showcases `Showcase<Product>`).
+    Route handlers live under `web/src/app/api/` (search indexes at `/api/search/<library id>` and `/api/search/guides`).
   - Each library has its own docs dashboard (own `layout.tsx`, sidebar, and search) under `web/src/app/docs/<library>/`: `forest-ui`, `forest-geomap`, `forest-form`, `forest-config`. A switcher in the title moves between them (`~/constants/links.tsx`).
   - Docs pages live under `web/src/app/docs/<library>/<category>/<Name>/` with `page.tsx`, `item.tsx`, `content.mdx`,
-    `_examples/`, and an `illustration.tsx` for the contents cards, drawn with `~/components/Illustration`'s frame and
-    `ink` palette (theme variables only). Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
+    `_examples/`, and an `illustration.tsx` for the contents cards, drawn with
+    `~/components/contents/ContentsIllustration`'s frame and `ink` palette (theme variables only). Each library's `item.tsx` builds its navigation with `createDocsLibrary`.
   - Pages are written in MDX: the prose goes in a `content.mdx` next to a small `page.tsx` that exports `metadata` and
     `docsPage(Content)`. A `page.mdx` can't export `metadata`, because `@next/mdx` compiles MDX outside the server layer. The
     plugin's generator turns each `content.mdx` into a markdown guide with `packages/forest-ui-claude/scripts/mdxToMarkdown.ts`, so JSX must

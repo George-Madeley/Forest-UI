@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Building blocks stacked and connected together.
  */
 export default function ModulesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         { x: 70, y: 112, fill: ink.paper, stroke: ink.line },
         { x: 162, y: 112, fill: ink.primarySoft, stroke: ink.primary },
@@ -38,6 +40,6 @@ export default function ModulesIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

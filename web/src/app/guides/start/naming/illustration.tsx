@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Three name tags whose letters rise and fall like camelCase, PascalCase and
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function NamingIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <g>
         <rect
           fill={ink.paper}
@@ -71,6 +73,6 @@ export default function NamingIllustration() {
         />
         <rect fill={ink.strong} height="16" rx="2" width="18" x="210" y="136" />
       </g>
-    </Illustration>
+    </ContentsIllustration>
   );
 }

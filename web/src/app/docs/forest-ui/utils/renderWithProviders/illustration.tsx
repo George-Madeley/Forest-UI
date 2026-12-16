@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A component nested in the theme and router providers, with a passing check.
  */
 export default function RenderWithProvidersIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="112"
@@ -49,6 +51,6 @@ export default function RenderWithProvidersIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A stopwatch counting down, its progress arc partly run.
  */
 export default function UseTimeoutIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="10" rx="4" width="28" x="146" y="32" />
       <rect fill={ink.strong} height="12" width="8" x="156" y="42" />
       <rect
@@ -48,6 +50,6 @@ export default function UseTimeoutIllustration() {
         strokeWidth="3"
       />
       <circle cx="160" cy="100" fill={ink.strong} r="4" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

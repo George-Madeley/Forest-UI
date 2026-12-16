@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 
 import { guideArticles, guideSteps } from "~/app/guides/item";
-import ContentsGrid from "~/components/ContentsGrid";
+import ContentsGrid from "~/components/contents/ContentsGrid";
 import { GuideTrackId, guideTracks } from "~/constants/links";
 
 import GuideSteps from "./GuideSteps";

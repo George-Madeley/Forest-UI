@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A data store circled by refresh arrows, feeding cached cards.
  */
 export default function LibrariesTanstackQueryIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M110 54a56 56 0 0 1 100 0"
         fill="none"
@@ -83,6 +85,6 @@ export default function LibrariesTanstackQueryIllustration() {
       <rect fill={ink.strong} height="6" rx="3" width="44" x="242" y="74" />
       <rect fill={ink.muted} height="6" rx="3" width="30" x="242" y="88" />
       <rect fill={ink.muted} height="6" rx="3" width="40" x="242" y="100" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

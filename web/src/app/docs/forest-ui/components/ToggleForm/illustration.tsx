@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A stack of form sections toggled by switches, with one section expanded. */
 export default function ToggleFormIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         { height: 24, on: false, y: 28 },
         { height: 64, on: true, y: 60 },
@@ -68,6 +70,6 @@ export default function ToggleFormIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

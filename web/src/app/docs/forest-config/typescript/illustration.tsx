@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A base config extended by an app config.
  */
 export default function TypeScriptIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="64"
@@ -55,6 +57,6 @@ export default function TypeScriptIllustration() {
         y="114"
       />
       <rect fill={ink.muted} height="8" rx="4" width="48" x="186" y="132" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

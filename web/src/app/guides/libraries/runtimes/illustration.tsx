@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Three runtime chips, the middle one highlighted, each wired to a board.
  */
 export default function LibrariesRuntimesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path d="M60 40v-16M60 140v16" stroke={ink.line} strokeWidth="2" />
       <path d="M76 40v-16M76 140v16" stroke={ink.line} strokeWidth="2" />
       <path d="M92 40v-16M92 140v16" stroke={ink.line} strokeWidth="2" />
@@ -67,6 +69,6 @@ export default function LibrariesRuntimesIllustration() {
         strokeWidth="2"
       />
       <path d="M24 24h272M24 156h272" stroke={ink.line} strokeWidth="2" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

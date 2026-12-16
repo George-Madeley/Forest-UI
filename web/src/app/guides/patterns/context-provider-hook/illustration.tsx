@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A provider at the top of a component tree, read directly by a component
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function ContextProviderHookIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M160 50v20M160 70H96v24M160 70h64v24M96 118v14M96 132H64v8M96 132h32v8M224 118v22"
         fill="none"
@@ -58,6 +60,6 @@ export default function ContextProviderHookIllustration() {
         strokeLinejoin="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

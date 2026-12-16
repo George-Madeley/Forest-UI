@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A browser showing an app whose route path is split into segments, with a
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function ViteReactRouterIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="132"
@@ -48,6 +50,6 @@ export default function ViteReactRouterIllustration() {
       <rect fill={ink.muted} height="8" rx="4" width="100" x="96" y="132" />
       <circle cx="262" cy="118" fill={ink.primary} r="30" />
       <path d="M266 96l-16 26h12l-4 20 16-26h-12z" fill={ink.onPrimary} />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

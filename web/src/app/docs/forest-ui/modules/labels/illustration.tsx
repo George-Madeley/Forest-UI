@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Object keys on the left formatted into readable label chips on the right.
  */
 export default function LabelsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="100"
@@ -76,6 +78,6 @@ export default function LabelsIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

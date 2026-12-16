@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A puzzle piece slotting into a field's frame, between its label and help. */
 export default function CustomInputsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="56" x="40" y="60" />
       <rect
         fill="none"
@@ -37,6 +39,6 @@ export default function CustomInputsIllustration() {
         x="120"
         y="135"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

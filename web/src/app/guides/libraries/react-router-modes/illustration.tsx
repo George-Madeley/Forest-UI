@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Three stacked layers, growing from declarative to framework, the top one highlighted.
  */
 export default function LibrariesReactRouterModesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M160 128l96 18-96 18-96-18z"
         fill={ink.paper}
@@ -34,6 +36,6 @@ export default function LibrariesReactRouterModesIllustration() {
       <rect fill={ink.muted} height="6" rx="3" width="24" x="266" y="140" />
       <rect fill={ink.muted} height="6" rx="3" width="24" x="266" y="108" />
       <rect fill={ink.primary} height="6" rx="3" width="24" x="266" y="76" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

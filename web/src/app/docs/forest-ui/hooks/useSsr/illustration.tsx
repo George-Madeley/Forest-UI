@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A server sending a page to a browser window, which takes over once it has
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function UseSsrIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[52, 82, 112].map((y) => (
         <g key={y}>
           <rect
@@ -56,6 +58,6 @@ export default function UseSsrIllustration() {
         d="M262 108c-4 5-6 8-6 11a6 6 0 0012 0c0-3-2-6-6-11z"
         fill={ink.primary}
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

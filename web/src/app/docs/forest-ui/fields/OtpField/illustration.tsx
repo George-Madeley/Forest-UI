@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Six code boxes, the first three filled and the fourth focused.
  */
 export default function OtpFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[0, 1, 2, 3, 4, 5].map((index) => (
         <rect
           fill={ink.paper}
@@ -29,6 +31,6 @@ export default function OtpFieldIllustration() {
         />
       ))}
       <rect fill={ink.primary} height="24" rx="1" width="2" x="184.2" y="78" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

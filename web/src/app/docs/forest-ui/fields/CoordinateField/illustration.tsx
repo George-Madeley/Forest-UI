@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Latitude and longitude fields next to a globe with a dropped pin. */
 export default function CoordinateFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[0, 1].map((index) => (
         <g key={index}>
           <rect
@@ -106,6 +108,6 @@ export default function CoordinateFieldIllustration() {
         fill={ink.primary}
       />
       <circle cx="254" cy="68" fill={ink.onPrimary} r="5" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

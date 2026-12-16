@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Notification toasts stacked in the corner of a page, with a bell.
  */
 export default function NotiIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -67,6 +69,6 @@ export default function NotiIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

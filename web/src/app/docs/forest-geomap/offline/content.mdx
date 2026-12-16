@@ -1,6 +1,6 @@
 import CodePreview from "~/components/code/CodePreview";
-import MuiEnhancedChip from "~/components/MuiEnhancedChip";
-import SeeMore from "~/components/SeeMore";
+import MuiEnhancedChip from "~/components/muiEnhanced/MuiEnhancedChip";
+import DocsSeeMore from "~/components/docs/DocsSeeMore";
 
 import { UsageExample } from "./_examples";
 import usageExample from "./_examples/GeoMapOffline-usage?raw";
@@ -70,4 +70,4 @@ Downloaded tiles are saved in batches, one transaction each. If a batch can't be
 browser's storage is full, its tiles count as `failed` rather than `done`, so `done` only counts tiles that are actually
 saved. To save tiles yourself, use `putTiles` for many tiles at once; it resolves once they are committed.
 
-<SeeMore href="/docs/forest-geomap/offline" />
+<DocsSeeMore href="/docs/forest-geomap/offline" />

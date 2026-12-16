@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A test run: a component under test beside a list of passing checks.
  */
 export default function TestingIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="88"
@@ -61,6 +63,6 @@ export default function TestingIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

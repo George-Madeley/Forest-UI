@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Position and colour of each device marker. */
 const devices = [
@@ -12,7 +14,7 @@ const devices = [
  */
 export default function DevicesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -49,6 +51,6 @@ export default function DevicesIllustration() {
         stroke={ink.paper}
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

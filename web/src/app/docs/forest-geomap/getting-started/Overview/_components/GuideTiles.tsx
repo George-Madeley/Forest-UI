@@ -1,6 +1,6 @@
 import { Route } from "next";
 
-import ContentsGrid from "~/components/ContentsGrid";
+import ContentsGrid from "~/components/contents/ContentsGrid";
 import { NavigationItemExt } from "~/types/global";
 
 import { geoMapGuideItems } from "../../../item";

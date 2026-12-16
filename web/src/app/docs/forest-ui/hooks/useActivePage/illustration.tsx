@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A navigation list with the current page highlighted, next to that page's
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function UseActivePageIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="100"
@@ -88,6 +90,6 @@ export default function UseActivePageIllustration() {
           y={96 + index * 14}
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

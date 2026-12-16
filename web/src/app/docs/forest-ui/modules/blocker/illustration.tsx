@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A navigation arrow stopped by a barrier, with a "leave page?" confirmation.
  */
 export default function BlockerIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M48 92h52M90 80l12 12-12 12"
         fill="none"
@@ -49,6 +51,6 @@ export default function BlockerIllustration() {
       <rect fill={ink.primary} height="4" rx="2" width="22" x="181" y="118" />
       <rect fill={ink.primary} height="18" rx="4" width="40" x="218" y="111" />
       <rect fill={ink.onPrimary} height="4" rx="2" width="22" x="227" y="118" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

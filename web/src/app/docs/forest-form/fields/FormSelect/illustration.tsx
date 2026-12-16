@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label beside a select, open on a list of options. */
 export default function FormSelectIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="64" x="40" y="40" />
       <rect
         fill={ink.paper}
@@ -45,6 +47,6 @@ export default function FormSelectIllustration() {
           y={y}
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

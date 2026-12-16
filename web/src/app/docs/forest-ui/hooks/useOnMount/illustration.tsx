@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A component appearing, with a single spark marking the one run on mount.
  */
 export default function UseOnMountIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill="none"
         height="64"
@@ -36,6 +38,6 @@ export default function UseOnMountIllustration() {
       />
       <circle cx="254" cy="74" fill={ink.primary} r="4" />
       <circle cx="198" cy="40" fill={ink.primary} r="3" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

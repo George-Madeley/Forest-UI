@@ -2,8 +2,8 @@ import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { PropsWithChildren } from "react";
 
-import Footer from "../_components/Footer";
-import SiteNavbar from "../_components/SiteNavbar";
+import SiteFooter from "~/components/site/SiteFooter";
+import SiteNavBar from "~/components/site/SiteNavBar";
 
 /**
  * Layout of the pages about the repository rather than a library, such as the
@@ -13,9 +13,9 @@ export default function Layout({ children }: PropsWithChildren) {
   return (
     <Container>
       <Stack sx={{ gap: 8 }}>
-        <SiteNavbar />
+        <SiteNavBar />
         {children}
-        <Footer />
+        <SiteFooter />
       </Stack>
     </Container>
   );

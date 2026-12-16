@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A webview calling a Rust backend across a bridge, with a fallback path.
  */
 export default function CreateTauriBridgeIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="80"
@@ -53,6 +55,6 @@ export default function CreateTauriBridgeIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

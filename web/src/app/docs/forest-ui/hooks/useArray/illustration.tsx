@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * An array of cells in brackets, with a new item being pushed onto its end.
  */
 export default function UseArrayIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M48 92h-8v52h8M272 92h8v52h-8"
         fill="none"
@@ -57,6 +59,6 @@ export default function UseArrayIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

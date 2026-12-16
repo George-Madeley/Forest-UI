@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * An open book with a bookmark, in front of a docs page in a browser and a
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function LearnResourcesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="84"
@@ -78,6 +80,6 @@ export default function LearnResourcesIllustration() {
       <rect fill={ink.muted} height="6" rx="3" width="40" x="172" y="112" />
       <rect fill={ink.muted} height="6" rx="3" width="30" x="172" y="126" />
       <path d="M204 48v30l7-6 7 6V48z" fill={ink.primary} />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

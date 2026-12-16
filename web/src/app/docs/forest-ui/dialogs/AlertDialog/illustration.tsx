@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A dialog with an info badge, two lines of text and a single OK button.
  */
 export default function AlertDialogIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="104"
@@ -33,6 +35,6 @@ export default function AlertDialogIllustration() {
         y="114"
       />
       <rect fill={ink.primary} height="4" rx="2" width="16" x="206" y="120" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

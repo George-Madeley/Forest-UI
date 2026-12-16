@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Two equal objects from successive renders resolving to the one kept.
  */
 export default function UseStableValueIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[52, 108].map((y) => (
         <g key={y} opacity="0.55">
           <rect
@@ -48,6 +50,6 @@ export default function UseStableValueIllustration() {
         y="62"
       />
       <rect fill={ink.primary} height="8" rx="4" width="48" x="202" y="86" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

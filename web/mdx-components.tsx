@@ -15,11 +15,11 @@ import { defaultMdxComponents } from "mui-markdown";
 import Image from "next/image";
 import { isValidElement, PropsWithChildren, ReactNode } from "react";
 
-import BulletListItem from "~/components/BulletListItem";
 import Code from "~/components/code/Code";
 import CodeBlock from "~/components/code/CodeBlock";
-import Equation from "~/components/Equation";
-import SectionHeading from "~/components/layout/SectionHeading";
+import MarkdownBulletListItem from "~/components/markdown/MarkdownBulletListItem";
+import MarkdownEquation from "~/components/markdown/MarkdownEquation";
+import TocHeading from "~/components/toc/TocHeading";
 
 /**
  * Anchor id of a heading: its text in lower case, with every run of other
@@ -84,9 +84,9 @@ export const mdxComponents = {
     </List>
   ),
   li: ({ children }) => (
-    <BulletListItem>
+    <MarkdownBulletListItem>
       <Typography component="div">{children}</Typography>
-    </BulletListItem>
+    </MarkdownBulletListItem>
   ),
   table: ({ children }) => (
     <TableContainer>
@@ -127,30 +127,30 @@ export const mdxComponents = {
           },
         }}
       />
-      <SectionHeading id={headingId(children)} level={0} sx={{ mt: 4 }}>
+      <TocHeading id={headingId(children)} level={0} sx={{ mt: 4 }}>
         {children}
-      </SectionHeading>
+      </TocHeading>
     </>
   ),
   h3: ({ children }) => (
-    <SectionHeading id={headingId(children)} level={1} sx={{ mt: 4 }}>
+    <TocHeading id={headingId(children)} level={1} sx={{ mt: 4 }}>
       {children}
-    </SectionHeading>
+    </TocHeading>
   ),
   h4: ({ children }) => (
-    <SectionHeading id={headingId(children)} level={2} sx={{ mt: 3 }}>
+    <TocHeading id={headingId(children)} level={2} sx={{ mt: 3 }}>
       {children}
-    </SectionHeading>
+    </TocHeading>
   ),
   h5: ({ children }) => (
-    <SectionHeading id={headingId(children)} level={3}>
+    <TocHeading id={headingId(children)} level={3}>
       {children}
-    </SectionHeading>
+    </TocHeading>
   ),
   h6: ({ children }) => (
-    <SectionHeading id={headingId(children)} level={4}>
+    <TocHeading id={headingId(children)} level={4}>
       {children}
-    </SectionHeading>
+    </TocHeading>
   ),
 
   img: (props) => (
@@ -214,7 +214,7 @@ export const mdxComponents = {
   code: (props) => <Code {...props} />,
   span: (props) => {
     if (props.className?.includes("katex")) {
-      return <Equation {...props} />;
+      return <MarkdownEquation {...props} />;
     }
     return <span {...props} />;
   },
@@ -241,13 +241,13 @@ export function nestedHeadings(prefix: string): MDXComponents {
   const heading = (level: number) =>
     function NestedHeading({ children }: PropsWithChildren) {
       return (
-        <SectionHeading
+        <TocHeading
           id={`${prefix}-${headingId(children)}`}
           level={level}
           sx={{ mt: level < 2 ? 3 : 2 }}
         >
           {children}
-        </SectionHeading>
+        </TocHeading>
       );
     };
   return { h2: heading(1), h3: heading(2), h4: heading(3), h5: heading(4) };

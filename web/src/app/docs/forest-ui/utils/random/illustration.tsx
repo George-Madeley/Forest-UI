@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Pip positions on the five face of the die. */
 const pips = [
@@ -17,7 +19,7 @@ const groups = [24, 12, 12, 12, 36];
  */
 export default function RandomIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="64"
@@ -77,6 +79,6 @@ export default function RandomIllustration() {
           </g>
         );
       })}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

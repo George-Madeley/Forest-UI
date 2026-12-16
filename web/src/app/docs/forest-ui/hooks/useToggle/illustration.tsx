@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A switch on and a switch off, with arrows flipping between them.
  */
 export default function UseToggleIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.primary} height="40" rx="20" width="88" x="116" y="42" />
       <circle cx="182" cy="62" fill={ink.onPrimary} r="14" />
       <path
@@ -42,6 +44,6 @@ export default function UseToggleIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

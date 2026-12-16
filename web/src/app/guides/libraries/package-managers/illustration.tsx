@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A tree of packages under a project, with a lockfile.
  */
 export default function LibrariesPackageManagersIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.primarySoft}
         height="36"
@@ -94,6 +96,6 @@ export default function LibrariesPackageManagersIllustration() {
         stroke={ink.primary}
         strokeWidth="2.5"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

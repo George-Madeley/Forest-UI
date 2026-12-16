@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Columns of the dot grid. */
 const columns = [84, 112, 140, 168, 196, 224];
@@ -10,7 +12,7 @@ const rows = [56, 84, 112, 140];
  */
 export default function DotsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -32,6 +34,6 @@ export default function DotsIllustration() {
           />
         ))
       )}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

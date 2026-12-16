@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * An atom of three orbits around a nucleus, between two component cards.
  */
 export default function LibrariesReactIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="76"
@@ -66,6 +68,6 @@ export default function LibrariesReactIllustration() {
         transform="rotate(120 160 90)"
       />
       <circle cx="160" cy="90" fill={ink.primary} r="10" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

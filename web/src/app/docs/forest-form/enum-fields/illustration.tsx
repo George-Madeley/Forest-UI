@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** An enum's keys down the left, each turned into a labelled radio. */
 export default function EnumFieldsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[52, 100, 148].map((cy, index) => (
         <g key={cy}>
           <rect
@@ -49,6 +51,6 @@ export default function EnumFieldsIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

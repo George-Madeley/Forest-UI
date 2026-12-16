@@ -1,11 +1,11 @@
 import { Branding } from "@forest/ui/components/DashboardLayout";
 
-import UiIcon from "~/components/icons/UiIcon";
+import IconUi from "~/components/icons/IconUi";
 
 const branding: Branding = {
   title: "Forest UI",
   homeUrl: "/",
-  logo: <UiIcon color="primary" />,
+  logo: <IconUi color="primary" />,
 };
 
 export default branding;

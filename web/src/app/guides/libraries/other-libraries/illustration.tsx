@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A grid of library tiles: dates, security, keys, maps, icons and diagrams.
  */
 export default function LibrariesOtherLibrariesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="64"
@@ -111,6 +113,6 @@ export default function LibrariesOtherLibrariesIllustration() {
       <circle cx="246" cy="116" fill={ink.primary} r="5" />
       <path d="M226 126L246 116" stroke={ink.primary} strokeWidth="2" />
       <rect fill={ink.muted} height="6" rx="3" width="36" x="218" y="146" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

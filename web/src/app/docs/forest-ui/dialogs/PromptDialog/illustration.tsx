@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A dialog with a question over a text field holding a cursor, and Cancel and
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function PromptDialogIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="112"
@@ -24,6 +26,6 @@ export default function PromptDialogIllustration() {
       <rect fill={ink.primary} height="2" rx="1" width="140" x="90" y="98" />
       <rect fill={ink.primary} height="4" rx="2" width="28" x="150" y="124" />
       <rect fill={ink.primary} height="4" rx="2" width="16" x="206" y="124" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

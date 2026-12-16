@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Generic UI pieces: a text field, a button, a switch and a checkbox.
  */
 export default function ComponentsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="40"
@@ -39,6 +41,6 @@ export default function ComponentsIllustration() {
         strokeLinejoin="round"
         strokeWidth="2.5"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

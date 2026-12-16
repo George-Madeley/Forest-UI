@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label beside a column of radios, the first chosen. */
 export default function FormRadioGroupIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="56" x="40" y="44" />
       {[48, 92, 136].map((cy, index) => (
         <g key={cy}>
@@ -26,6 +28,6 @@ export default function FormRadioGroupIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

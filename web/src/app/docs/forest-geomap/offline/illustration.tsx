@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Tiles of the 4 × 3 grid already saved for offline use. */
 const saved = new Set([0, 1, 4, 5, 6, 9]);
@@ -8,7 +10,7 @@ const saved = new Set([0, 1, 4, 5, 6, 9]);
  */
 export default function OfflineIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {Array.from({ length: 12 }, (_, index) => (
         <rect
           fill={saved.has(index) ? ink.primarySoft : ink.paper}
@@ -31,6 +33,6 @@ export default function OfflineIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

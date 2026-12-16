@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A label with an info button, a field beside it and a helper text under
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function ControllerIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="64" x="40" y="70" />
       <circle cx="120" cy="74" fill={ink.primarySoft} r="9" />
       <rect fill={ink.primary} height="8" rx="1.5" width="3" x="118.5" y="72" />
@@ -29,6 +31,6 @@ export default function ControllerIllustration() {
         strokeWidth="2"
       />
       <circle cx="161" cy="154" fill={ink.primary} r="6" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

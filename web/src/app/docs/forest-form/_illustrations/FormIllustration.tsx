@@ -1,6 +1,8 @@
 import { ComponentType } from "react";
 
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Another page's illustration as a form field: a label above it and a helper
@@ -17,14 +19,14 @@ export function FormFieldIllustration({
   input: ComponentType;
 }) {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="64" x="52" y="30" />
       <circle cx="132" cy="34" fill={ink.primary} r="5" />
       <svg height="112" width="256" x="32" y="38">
         <Input />
       </svg>
       <rect fill={ink.muted} height="6" rx="3" width="120" x="52" y="146" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }
 
@@ -43,7 +45,7 @@ export function EnumFieldIllustration({
   field: ComponentType;
 }) {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <svg height="144" width="256" x="32" y="36">
         <Field />
       </svg>
@@ -60,6 +62,6 @@ export function EnumFieldIllustration({
           y="18"
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A browser window with arrows measuring its width and height.
  */
 export default function UseWindowSizeIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="84"
@@ -45,6 +47,6 @@ export default function UseWindowSizeIllustration() {
         strokeLinejoin="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -3,7 +3,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import InstallDesktopIcon from "@mui/icons-material/InstallDesktop";
 import { Route } from "next";
 
-import ContentsGrid from "~/components/ContentsGrid";
+import ContentsGrid from "~/components/contents/ContentsGrid";
 import { GITHUB_LINK } from "~/constants/links";
 import { NavigationItemExt } from "~/types/global";
 

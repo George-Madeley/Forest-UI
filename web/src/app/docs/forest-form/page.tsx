@@ -1,7 +1,7 @@
 import Stack from "@mui/material/Stack";
 import type { Route } from "next";
 
-import ContentsSection from "~/components/ContentsSection";
+import ContentsSection from "~/components/contents/ContentsSection";
 import { NavigationItemExt } from "~/types/global";
 
 import { formFieldSections, formGuidePages } from "./item";

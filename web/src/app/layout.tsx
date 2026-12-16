@@ -7,7 +7,7 @@ import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import type { Metadata, Viewport } from "next";
 import { ReactNode, Suspense } from "react";
 
-import MotionProvider from "~/components/MotionProvider";
+import MotionProvider from "~/providers/MotionProvider";
 import theme from "~/styles/theme";
 
 export const metadata: Metadata = {

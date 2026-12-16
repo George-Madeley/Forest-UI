@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Messy lines becoming neatly aligned ones.
  */
 export default function PrettierIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="112"
@@ -44,6 +46,6 @@ export default function PrettierIllustration() {
       <rect fill={ink.muted} height="8" rx="4" width="52" x="212" y="88" />
       <rect fill={ink.muted} height="8" rx="4" width="52" x="212" y="106" />
       <rect fill={ink.strong} height="8" rx="4" width="40" x="196" y="124" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

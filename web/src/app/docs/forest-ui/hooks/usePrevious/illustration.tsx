@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * The previous value, faded, beside the current value it changed into.
  */
 export default function UsePreviousIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <g opacity="0.55">
         <rect
           fill={ink.paper}
@@ -41,6 +43,6 @@ export default function UsePreviousIllustration() {
         y="66"
       />
       <rect fill={ink.primary} height="8" rx="4" width="48" x="202" y="94" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A navigation tree of nested items, with the current item highlighted.
  */
 export default function NavigationIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="120"
@@ -44,6 +46,6 @@ export default function NavigationIllustration() {
       <rect fill={ink.primary} height="6" rx="3" width="72" x="120" y="85" />
       <rect fill={ink.strong} height="6" rx="3" width="52" x="114" y="104" />
       <rect fill={ink.strong} height="6" rx="3" width="76" x="114" y="126" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

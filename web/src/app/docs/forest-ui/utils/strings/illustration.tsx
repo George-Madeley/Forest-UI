@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Bar widths of the three words after their first letter. */
 const words = [14, 18, 10];
@@ -63,7 +65,7 @@ const pairs = [106, 136, 166, 196];
  */
 export default function StringsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <Field title={false} x={28} />
       <path
         d="M148 90h20M160 82l8 8-8 8"
@@ -100,6 +102,6 @@ export default function StringsIllustration() {
           )}
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

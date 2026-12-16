@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A tall dialog with lines of monospace text and a cursor.
  */
 export default function EditorDialogIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="152"
@@ -62,6 +64,6 @@ export default function EditorDialogIllustration() {
         y="144"
       />
       <rect fill={ink.primary} height="14" rx="4" width="36" x="204" y="144" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

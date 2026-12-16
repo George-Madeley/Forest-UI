@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Four fields with helper texts, one in each severity's colour. */
 export default function SeverityIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {([ink.error, ink.warning, ink.info, ink.success] as const).map(
         (color, index) => (
           <g key={color}>
@@ -36,6 +38,6 @@ export default function SeverityIllustration() {
           </g>
         )
       )}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

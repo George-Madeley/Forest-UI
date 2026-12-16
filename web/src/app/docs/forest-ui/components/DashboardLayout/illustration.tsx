@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** An app window with a top bar, a navigation sidebar and a content area. */
 export default function DashboardLayoutIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -64,6 +66,6 @@ export default function DashboardLayoutIllustration() {
       ))}
       <rect fill={ink.muted} height="6" rx="3" width="144" x="116" y="122" />
       <rect fill={ink.muted} height="6" rx="3" width="104" x="116" y="134" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A large plate button with a soft mesh background, an icon and a label. */
 export default function PlateButtonIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.paper} height="112" rx="16" width="176" x="72" y="34" />
       <rect
         fill={ink.primarySoft}
@@ -46,6 +48,6 @@ export default function PlateButtonIllustration() {
         x="90"
         y="126"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

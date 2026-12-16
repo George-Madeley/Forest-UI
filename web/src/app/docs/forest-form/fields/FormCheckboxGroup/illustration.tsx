@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label beside a column of checkboxes, two ticked. */
 export default function FormCheckboxGroupIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="56" x="40" y="44" />
       {[48, 92, 136].map((cy, index) => (
         <g key={cy}>
@@ -37,6 +39,6 @@ export default function FormCheckboxGroupIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A form with labelled fields, one flagged with an error, and a save button.
  */
 export default function FormsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="148"
@@ -56,6 +58,6 @@ export default function FormsIllustration() {
       <circle cx="163" cy="120" fill={ink.onPrimary} r="6" />
       <rect fill={ink.primary} height="22" rx="6" width="64" x="180" y="134" />
       <rect fill={ink.onPrimary} height="6" rx="3" width="32" x="196" y="142" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

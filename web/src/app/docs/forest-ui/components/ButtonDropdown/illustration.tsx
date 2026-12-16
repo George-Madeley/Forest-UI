@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A split button showing the last chosen action, with its menu of actions open. */
 export default function ButtonDropdownIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.primary} height="36" rx="8" width="152" x="72" y="32" />
       <path d="M86 44h6l2 3h10v11H86z" fill={ink.onPrimary} />
       <rect fill={ink.onPrimary} height="6" rx="3" width="64" x="114" y="47" />
@@ -53,6 +55,6 @@ export default function ButtonDropdownIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

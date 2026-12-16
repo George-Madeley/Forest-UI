@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * The accessibility figure above a row of keyboard keys, one with focus.
  */
 export default function AccessibilityIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <circle
         cx="160"
         cy="64"
@@ -61,6 +63,6 @@ export default function AccessibilityIllustration() {
         x="123"
         y="123"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

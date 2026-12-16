@@ -1,5 +1,7 @@
+import { LayoutNavigation } from "@forest/ui/types/navigation";
 import type { Route } from "next";
 
+import { DocsRoute } from "~/types/api";
 import { NavigationItemExt } from "~/types/global";
 import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
 
@@ -49,19 +51,23 @@ export const formFieldSections: NavigationItemExt<Route>[] = [
 ];
 
 /**
+ * The Forest Form docs' pages.
+ */
+const pages: LayoutNavigation<DocsRoute> = [
+  { kind: "header", title: "Getting Started" },
+  formOverviewNavItem,
+  formInstallationNavItem,
+  { kind: "divider" },
+  { kind: "header", title: "Forest Form" },
+  { title: "Contents", href: "/docs/forest-form" },
+  { kind: "header", title: "Guides" },
+  ...formGuidePages,
+];
+
+/**
  * Navigation and search of the Forest Form docs.
  */
 export const formDocs = createDocsLibrary(
-  [
-    { kind: "header", title: "Getting Started" },
-    formOverviewNavItem,
-    formInstallationNavItem,
-    { kind: "divider" },
-    { kind: "header", title: "Forest Form" },
-    { title: "Contents", href: "/docs/forest-form" },
-    { kind: "header", title: "Guides" },
-    ...formGuidePages,
-    ...formFieldSections.flatMap(toHeaderSection),
-  ],
+  pages.concat(formFieldSections.flatMap(toHeaderSection)),
   "form"
 );

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A utility class and a consumer's class joining on one element.
  */
 export default function ClassesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="32"
@@ -48,6 +50,6 @@ export default function ClassesIllustration() {
       />
       <rect fill={ink.primary} height="6" rx="3" width="64" x="96" y="125" />
       <rect fill={ink.success} height="6" rx="3" width="48" x="168" y="125" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

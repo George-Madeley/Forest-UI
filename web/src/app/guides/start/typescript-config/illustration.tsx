@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A root config referencing two others: one for the browser, one for Node.
  */
 export default function TypeScriptConfigIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M160 58v18M160 76H88v18M160 76h72v18"
         fill="none"
@@ -58,6 +60,6 @@ export default function TypeScriptConfigIllustration() {
       <rect fill={ink.strong} height="6" rx="3" width="36" x="232" y="110" />
       <rect fill={ink.muted} height="6" rx="3" width="28" x="232" y="122" />
       <rect fill={ink.primary} height="6" rx="3" width="56" x="188" y="144" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

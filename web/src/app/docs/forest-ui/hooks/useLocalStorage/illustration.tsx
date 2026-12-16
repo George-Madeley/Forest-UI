@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A value card kept in sync, both ways, with a local storage database.
  */
 export default function UseLocalStorageIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="56"
@@ -56,6 +58,6 @@ export default function UseLocalStorageIllustration() {
           r="3"
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

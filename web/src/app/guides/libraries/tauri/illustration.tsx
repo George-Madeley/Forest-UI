@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A desktop window and a phone showing the same app, above a Rust gear.
  */
 export default function LibrariesTauriIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="104"
@@ -114,6 +116,6 @@ export default function LibrariesTauriIllustration() {
         x="111"
         y="134"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

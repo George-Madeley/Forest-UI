@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A scrolling panel of lines with a thin scrollbar thumb.
  */
 export default function ThinScrollbarIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="112"
@@ -29,6 +31,6 @@ export default function ThinScrollbarIllustration() {
       ))}
       <rect fill={ink.line} height="92" rx="2" width="4" x="244" y="44" />
       <rect fill={ink.primary} height="36" rx="2" width="4" x="244" y="56" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

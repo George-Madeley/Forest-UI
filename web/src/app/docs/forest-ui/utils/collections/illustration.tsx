@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A mixed grid of entries transformed into grouped rows.
  */
 export default function CollectionsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="96"
@@ -60,6 +62,6 @@ export default function CollectionsIllustration() {
           ))}
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

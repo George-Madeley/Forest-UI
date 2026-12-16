@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A burst of rapid input ticks on a timeline, then a single call once the
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function UseDebounceIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M44 112h232M268 106l8 6-8 6"
         fill="none"
@@ -58,6 +60,6 @@ export default function UseDebounceIllustration() {
       />
       <circle cx="220" cy="112" fill={ink.primarySoft} r="16" />
       <circle cx="220" cy="112" fill={ink.primary} r="9" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

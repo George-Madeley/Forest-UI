@@ -9,10 +9,10 @@ import SchoolIcon from "@mui/icons-material/School";
 import type { Route } from "next";
 import { ReactNode } from "react";
 
-import ConfigIcon from "~/components/icons/ConfigIcon";
-import FormIcon from "~/components/icons/FormIcon";
-import GeoMapIcon from "~/components/icons/GeoMapIcon";
-import UiIcon from "~/components/icons/UiIcon";
+import IconConfig from "~/components/icons/IconConfig";
+import IconForm from "~/components/icons/IconForm";
+import IconGeoMap from "~/components/icons/IconGeoMap";
+import IconUi from "~/components/icons/IconUi";
 
 /* --------------------------------- general -------------------------------- */
 
@@ -65,28 +65,28 @@ export const docsLinks: DocsLink[] = [
     id: "ui",
     title: "Forest UI",
     description: "React components, hooks, and utilities built on MUI.",
-    icon: <UiIcon />,
+    icon: <IconUi />,
     href: "/docs/forest-ui",
   },
   {
     id: "geomap",
     title: "Forest GeoMap",
     description: "Interactive Leaflet maps themed with MUI.",
-    icon: <GeoMapIcon />,
+    icon: <IconGeoMap />,
     href: "/docs/forest-geomap",
   },
   {
     id: "form",
     title: "Forest Form",
     description: "react-hook-form fields with labels, help and severity.",
-    icon: <FormIcon />,
+    icon: <IconForm />,
     href: "/docs/forest-form",
   },
   {
     id: "config",
     title: "Forest Config",
     description: "Shared lint, format, build and test presets.",
-    icon: <ConfigIcon />,
+    icon: <IconConfig />,
     href: "/docs/forest-config",
   },
 ];

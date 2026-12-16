@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A hook connected to the state it reads and the setter that updates it.
  */
 export default function HooksIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <circle
         cx="100"
         cy="44"
@@ -50,6 +52,6 @@ export default function HooksIllustration() {
         strokeLinejoin="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

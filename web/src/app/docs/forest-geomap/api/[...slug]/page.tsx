@@ -1,4 +1,6 @@
-import ApiPage, { getApiStaticParams } from "~/components/api/ApiPage";
+import ReferencePage, {
+  getApiStaticParams,
+} from "~/components/reference/ReferencePage";
 import { apiMetadata } from "~/utils/docsLibrary";
 
 import { geoMapDocs } from "../../item";
@@ -20,6 +22,10 @@ export default async function Page(props: {
 }) {
   const { slug } = await props.params;
   return (
-    <ApiPage library="geomap" pageTitles={geoMapDocs.pageTitles} slug={slug} />
+    <ReferencePage
+      library="geomap"
+      pageTitles={geoMapDocs.pageTitles}
+      slug={slug}
+    />
   );
 }

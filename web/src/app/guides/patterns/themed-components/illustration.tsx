@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A theme's swatches and settings restyling a component's slots.
  */
 export default function ThemedComponentsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="120"
@@ -64,6 +66,6 @@ export default function ThemedComponentsIllustration() {
       />
       <rect fill={ink.strong} height="8" rx="4" width="40" x="200" y="97" />
       <rect fill={ink.primary} height="20" rx="10" width="44" x="242" y="122" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

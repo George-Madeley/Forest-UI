@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Two interlocking gears.
  */
 export default function UtilsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         { cx: 138, cy: 102, r: 32, teeth: 8, fill: ink.primary },
         { cx: 192, cy: 66, r: 20, teeth: 6, fill: ink.strong },
@@ -27,6 +29,6 @@ export default function UtilsIllustration() {
           <circle cx={cx} cy={cy} fill={ink.paper} r={r * 0.4} />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

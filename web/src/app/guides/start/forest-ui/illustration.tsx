@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A dashboard built from shared parts, with one more part slotting in.
  */
 export default function ForestUiIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="132"
@@ -83,6 +85,6 @@ export default function ForestUiIllustration() {
         strokeLinecap="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A shield around a component box, with a crack that stops at the shield.
  */
 export default function ErrorBoundaryIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M160 18l60 20v50c0 40-30 60-60 74-30-14-60-34-60-74V38z"
         fill={ink.paper}
@@ -40,6 +42,6 @@ export default function ErrorBoundaryIllustration() {
         strokeLinecap="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

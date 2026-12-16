@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A page with breadcrumbs and a title above its content. */
 export default function PageContainerIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="120"
@@ -50,6 +52,6 @@ export default function PageContainerIllustration() {
       <rect fill={ink.muted} height="6" rx="3" width="64" x="168" y="104" />
       <rect fill={ink.muted} height="6" rx="3" width="76" x="168" y="118" />
       <rect fill={ink.muted} height="6" rx="3" width="48" x="168" y="130" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

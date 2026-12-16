@@ -1,6 +1,6 @@
 import type { Route } from "next";
 
-import ContentsSection from "~/components/ContentsSection";
+import ContentsSection from "~/components/contents/ContentsSection";
 import { NavigationItemExt } from "~/types/global";
 
 import { configPresetItems } from "./item";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PropsWithChildren } from "react";
 
-import DocsLayout from "~/components/layout/DocsLayout";
+import DocsLayout from "~/components/docs/DocsLayout";
 import { libraryMetadata } from "~/utils/docsLibrary";
 
 import { uiDocs } from "./item";

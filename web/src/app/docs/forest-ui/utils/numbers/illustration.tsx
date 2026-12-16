@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A number line with a highlighted range: values outside it are clamped to
@@ -7,7 +9,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function NumbersIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M36 108h248"
         stroke={ink.line}
@@ -63,6 +65,6 @@ export default function NumbersIllustration() {
       />
       <rect fill={ink.strong} height="8" rx="2" width="34" x="130" y="149" />
       <rect fill={ink.primary} height="10" rx="2" width="20" x="172" y="148" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -5,26 +5,84 @@ import Stack from "@mui/material/Stack";
 import { Route } from "next";
 
 import NextLink from "~/components/NextLink";
+import SiteFooter from "~/components/site/SiteFooter";
+import SiteNavBar from "~/components/site/SiteNavBar";
+import { apiCategories, ApiLibraryId } from "~/utils/api";
 
-import ClaudePluginShowcase from "./_components/ClaudePluginShowcase";
-import ConfigShowcase from "./_components/ConfigShowcase";
 import DottedBackground from "./_components/DottedBackground";
-import Footer from "./_components/Footer";
-import FormShowcase from "./_components/FormShowcase";
-import GeoMapShowcase from "./_components/GeoMapShowcase";
-import GuidesShowcase from "./_components/GuidesShowcase";
-import Hero from "./_components/Hero";
-import HeroTag from "./_components/HeroTag";
+import Hero, { HeroFact } from "./_components/Hero";
 import OriginStory from "./_components/OriginStory";
-import SiteNavbar from "./_components/SiteNavbar";
-import UiShowcase from "./_components/UiShowcase";
+import ShowcaseClaudePlugin from "./_components/ShowcaseClaudePlugin";
+import ShowcaseConfig from "./_components/ShowcaseConfig";
+import ShowcaseForm from "./_components/ShowcaseForm";
+import ShowcaseGeoMap from "./_components/ShowcaseGeoMap";
+import ShowcaseGuides from "./_components/ShowcaseGuides";
+import ShowcaseUi from "./_components/ShowcaseUi";
+
+/**
+ * Number of modules in a category of a library's API, counted from the
+ * generated reference so it stays in step with each release.
+ *
+ * @param library - The library.
+ * @param category - Top-level source folder, e.g. `components`.
+ * @returns How many modules the category has; 0 if it has none.
+ */
+function countModules(library: ApiLibraryId, category: string): number {
+  return (
+    apiCategories[library].find(({ path }) => path === category)?.modules
+      .length ?? 0
+  );
+}
+
+const iconCount =
+  apiCategories.ui
+    .find(({ path }) => path === "icons")
+    ?.modules.flatMap(({ symbols }) => symbols)
+    .filter(({ kind }) => kind === "component").length ?? 0;
+
+/**
+ * The facts of the hero's tag, counted here on the server so the API reference
+ * they come from never reaches the browser.
+ */
+const facts: HeroFact[] = [
+  {
+    value: `${countModules("ui", "components")}`,
+    label: "components",
+    href: "/docs/forest-ui/components",
+  },
+  {
+    value: `${countModules("ui", "hooks")}`,
+    label: "hooks",
+    href: "/docs/forest-ui/hooks",
+  },
+  {
+    value: `${iconCount}`,
+    label: "custom icons",
+    href: "/docs/forest-ui/components/Icons",
+  },
+  {
+    value: `${countModules("geomap", "components")}`,
+    label: "map components",
+    href: "/docs/forest-geomap",
+  },
+  {
+    value: "Claude Code",
+    label: "plugin included",
+    href: "/docs/forest-ui/getting-started/ClaudePlugin",
+  },
+  {
+    value: "4",
+    label: "router adapters",
+    href: "/docs/forest-ui/modules/app",
+  },
+];
 
 export default function Page() {
   return (
     <DottedBackground>
       <Container>
         <Stack sx={{ gap: 20 }}>
-          <SiteNavbar />
+          <SiteNavBar />
           <Stack component="main" sx={{ gap: 20 }}>
             <Hero
               button={
@@ -41,9 +99,9 @@ export default function Page() {
                 </Button>
               }
               captionLine="A developer-first React component library for web apps"
+              facts={facts}
               headLine="Forest UI"
               sx={{ height: "40vh", justifyContent: "center" }}
-              tag={<HeroTag />}
               techLabels={[
                 {
                   label: "React",
@@ -73,14 +131,14 @@ export default function Page() {
               ]}
             />
             <OriginStory />
-            <UiShowcase />
-            <GeoMapShowcase />
-            <FormShowcase />
-            <ConfigShowcase />
-            <ClaudePluginShowcase />
-            <GuidesShowcase />
+            <ShowcaseUi />
+            <ShowcaseGeoMap />
+            <ShowcaseForm />
+            <ShowcaseConfig />
+            <ShowcaseClaudePlugin />
+            <ShowcaseGuides />
           </Stack>
-          <Footer />
+          <SiteFooter />
         </Stack>
       </Container>
     </DottedBackground>

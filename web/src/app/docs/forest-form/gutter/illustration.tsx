@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Three fields, two marked by a bar beside them: one changed, one wrong. */
 export default function GutterIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {([ink.strong, null, ink.error] as const).map((bar, index) => (
         <g key={index}>
           {bar && (
@@ -36,6 +38,6 @@ export default function GutterIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Labels down the left, each beside its field: a text field, a select and a
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function FieldsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[30, 80].map((y) => (
         <g key={y}>
           <rect
@@ -48,6 +50,6 @@ export default function FieldsIllustration() {
         y="136"
       />
       <circle cx="146" cy="144" fill={ink.primary} r="10" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

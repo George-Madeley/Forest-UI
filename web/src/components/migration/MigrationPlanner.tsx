@@ -10,14 +10,15 @@ import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import { ReactNode } from "react";
 
-import SectionHeading from "~/components/layout/SectionHeading";
+import MigrationReleaseChips from "~/components/migration/MigrationReleaseChips";
+import MigrationVersionRange, {
+  MigrationVersionRangeValue,
+} from "~/components/migration/MigrationVersionRange";
 import NextLink from "~/components/NextLink";
-import VersionRange, { VersionRangeValue } from "~/components/VersionRange";
+import TocHeading from "~/components/toc/TocHeading";
 import { releaseTitle } from "~/constants/migrations";
 import { compareVersions } from "~/utils/changelog";
 import { MigrationRelease } from "~/utils/migrations";
-
-import ReleaseChips from "./ReleaseChips";
 
 /** A release the planner can step through, with what to do for it. */
 export interface MigrationStep extends MigrationRelease {
@@ -29,9 +30,9 @@ export interface MigrationPlannerProps {
   packageName: string;
   /** The library's releases, oldest first. */
   steps: MigrationStep[];
-  range: VersionRangeValue;
+  range: MigrationVersionRangeValue;
   /** Called when the reader picks other versions. */
-  onRangeChange?: (range: VersionRangeValue) => void;
+  onRangeChange?: (range: MigrationVersionRangeValue) => void;
 }
 
 /**
@@ -65,7 +66,7 @@ export default function MigrationPlanner({
 
   return (
     <Stack spacing={2}>
-      <VersionRange
+      <MigrationVersionRange
         formatVersion={(version) => titles.get(version) ?? version}
         onChange={(next) => onRangeChange?.(next)}
         range={range}
@@ -112,14 +113,14 @@ export default function MigrationPlanner({
       </Stack>
       {between.map((step) => (
         <Stack component="section" key={step.version} spacing={1}>
-          <SectionHeading id={`v${step.version}`} sx={{ mt: 3 }}>
+          <TocHeading id={`v${step.version}`} sx={{ mt: 3 }}>
             {`Migrating to ${releaseTitle(step)}`}
-          </SectionHeading>
+          </TocHeading>
           <Stack
             direction="row"
             sx={{ gap: 1, flexWrap: "wrap", alignItems: "center" }}
           >
-            <ReleaseChips release={step} />
+            <MigrationReleaseChips release={step} />
             {step.href && (
               <Link component={NextLink} href={step.href as Route}>
                 Open the guide

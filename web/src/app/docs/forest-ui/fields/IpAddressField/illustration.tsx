@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A text field holding a dotted IPv4 address. */
 export default function IpAddressFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -32,6 +34,6 @@ export default function IpAddressFieldIllustration() {
         </g>
       ))}
       <rect fill={ink.muted} height="6" rx="3" width="120" x="48" y="122" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

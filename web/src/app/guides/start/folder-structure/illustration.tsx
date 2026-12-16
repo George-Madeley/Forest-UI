@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Rows of the folder tree: depth, width of the name, and whether it's open. */
 const rows = [
@@ -16,7 +18,7 @@ const rows = [
  */
 export default function FolderStructureIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="148"
@@ -63,6 +65,6 @@ export default function FolderStructureIllustration() {
           </g>
         );
       })}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

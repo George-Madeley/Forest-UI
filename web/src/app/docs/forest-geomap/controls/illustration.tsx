@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A map with zoom buttons, a layer switcher and a scale bar.
  */
 export default function ControlsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="116"
@@ -52,6 +54,6 @@ export default function ControlsIllustration() {
         stroke={ink.strong}
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

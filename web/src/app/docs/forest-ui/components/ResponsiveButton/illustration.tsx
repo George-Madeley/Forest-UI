@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** The same button in a wide frame, with its label, and in a narrow one, as an icon. */
 export default function ResponsiveButtonIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         { width: 152, x: 40 },
         { width: 72, x: 208 },
@@ -62,6 +64,6 @@ export default function ResponsiveButtonIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A click firing on an element, signalling a callback.
  */
 export default function UseEventListenerIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="72"
@@ -60,6 +62,6 @@ export default function UseEventListenerIllustration() {
         strokeWidth="3"
       />
       <rect fill={ink.primary} height="6" rx="3" width="12" x="232" y="87" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

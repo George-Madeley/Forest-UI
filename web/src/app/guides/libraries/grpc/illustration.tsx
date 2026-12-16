@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A browser and a server joined by a typed connection, with a proto file above.
  */
 export default function LibrariesGrpcIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="72"
@@ -55,6 +57,6 @@ export default function LibrariesGrpcIllustration() {
       <rect fill={ink.primary} height="6" rx="3" width="20" x="146" y="34" />
       <rect fill={ink.muted} height="6" rx="3" width="30" x="146" y="44" />
       <rect fill={ink.muted} height="6" rx="3" width="24" x="146" y="52" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

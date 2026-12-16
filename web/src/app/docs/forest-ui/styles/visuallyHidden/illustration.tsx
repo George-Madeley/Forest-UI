@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A button whose hidden label is still announced.
  */
 export default function VisuallyHiddenIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <circle cx="120" cy="90" fill={ink.primary} r="28" />
       <path
         d="M110 80l20 20m0-20-20 20"
@@ -26,6 +28,6 @@ export default function VisuallyHiddenIllustration() {
         y="75"
       />
       <rect fill={ink.strong} height="6" rx="3" width="64" x="184" y="87" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

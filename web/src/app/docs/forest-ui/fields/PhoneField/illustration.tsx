@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A phone number field with a country code selector and the number. */
 export default function PhoneFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -53,6 +55,6 @@ export default function PhoneFieldIllustration() {
         />
       ))}
       <rect fill={ink.muted} height="6" rx="3" width="88" x="48" y="122" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

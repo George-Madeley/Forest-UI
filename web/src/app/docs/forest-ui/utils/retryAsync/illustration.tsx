@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A retry loop: two failed attempts followed by a successful one.
  */
 export default function RetryAsyncIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M118 90a26 26 0 1 1-13-22.5"
         fill="none"
@@ -48,6 +50,6 @@ export default function RetryAsyncIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

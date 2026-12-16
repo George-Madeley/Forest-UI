@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A row of seven day buttons, with three days selected. */
 export default function WeekdayPickerIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="40"
@@ -46,6 +48,6 @@ export default function WeekdayPickerIllustration() {
           </g>
         );
       })}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

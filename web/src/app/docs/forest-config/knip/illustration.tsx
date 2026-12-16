@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A file list with unused entries struck out.
  */
 export default function KnipIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="124"
@@ -34,6 +36,6 @@ export default function KnipIllustration() {
       />
       <circle cx="232" cy="54" fill={ink.success} r="7" />
       <circle cx="232" cy="102" fill={ink.success} r="7" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

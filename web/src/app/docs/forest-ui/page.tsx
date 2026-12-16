@@ -1,6 +1,6 @@
 import Stack from "@mui/material/Stack";
 
-import ContentsSection from "~/components/ContentsSection";
+import ContentsSection from "~/components/contents/ContentsSection";
 
 import { componentsNavItem } from "./components/item";
 import { dialogsNavItem } from "./dialogs/item";

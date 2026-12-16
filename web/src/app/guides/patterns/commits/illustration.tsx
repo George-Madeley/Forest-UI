@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A branch of commits merging into the main line, which ends in a release
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function CommitsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M24 110h220M84 110c0-40 20-50 50-50h40c30 0 40 10 40 50"
         fill="none"
@@ -48,6 +50,6 @@ export default function CommitsIllustration() {
       <rect fill={ink.onPrimary} height="6" rx="3" width="22" x="262" y="107" />
       <rect fill={ink.muted} height="6" rx="3" width="120" x="44" y="140" />
       <rect fill={ink.strong} height="6" rx="3" width="80" x="44" y="152" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

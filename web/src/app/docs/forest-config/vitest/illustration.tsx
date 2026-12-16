@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A test file with passing checks.
  */
 export default function VitestIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="128"
@@ -30,6 +32,6 @@ export default function VitestIllustration() {
       <rect fill={ink.strong} height="8" rx="4" width="110" x="110" y="52" />
       <rect fill={ink.muted} height="8" rx="4" width="90" x="110" y="86" />
       <rect fill={ink.muted} height="8" rx="4" width="124" x="110" y="120" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

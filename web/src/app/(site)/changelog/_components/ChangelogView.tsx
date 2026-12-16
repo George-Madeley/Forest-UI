@@ -14,10 +14,12 @@ import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import { Fragment, useMemo, useState } from "react";
 
-import SectionHeading from "~/components/layout/SectionHeading";
-import MarkdownContent from "~/components/MarkdownContent";
+import MarkdownContent from "~/components/markdown/MarkdownContent";
+import MigrationVersionRange, {
+  MigrationVersionRangeValue,
+} from "~/components/migration/MigrationVersionRange";
 import NextLink from "~/components/NextLink";
-import VersionRange, { VersionRangeValue } from "~/components/VersionRange";
+import TocHeading from "~/components/toc/TocHeading";
 import { migrationLibraries } from "~/constants/migrations";
 import {
   ChangeScope,
@@ -38,12 +40,12 @@ interface ChangelogViewProps {
   /**
    * The versions to show; all when unset.
    */
-  range?: VersionRangeValue;
+  range?: MigrationVersionRangeValue;
   /**
    * Called when the reader picks other versions. Without it, the version
    * filter is hidden.
    */
-  onRangeChange?: (range: VersionRangeValue) => void;
+  onRangeChange?: (range: MigrationVersionRangeValue) => void;
 }
 
 /**
@@ -120,7 +122,7 @@ export default function ChangelogView({
       <Collapse id="changelog-filters" in={filtersOpen}>
         <Stack spacing={1.5} sx={{ pt: 1 }}>
           {onRangeChange && (
-            <VersionRange
+            <MigrationVersionRange
               onChange={onRangeChange}
               range={range}
               versions={releases.map((release) => release.version)}
@@ -169,9 +171,7 @@ export default function ChangelogView({
       {filtered.map((release) => (
         <Stack key={release.version}>
           <Divider sx={{ my: 1 }} />
-          <SectionHeading id={`v${release.version}`}>
-            {release.version}
-          </SectionHeading>
+          <TocHeading id={`v${release.version}`}>{release.version}</TocHeading>
           <Stack direction="row" sx={{ gap: 2, mt: 0.5 }}>
             {release.date && (
               <Typography color="text.secondary" variant="body2">

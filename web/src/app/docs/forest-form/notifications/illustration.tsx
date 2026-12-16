@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A form beside a notification that lists two of its fields. */
 export default function NotificationsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[0, 1, 2].map((index) => (
         <rect
           fill={ink.paper}
@@ -39,6 +41,6 @@ export default function NotificationsIllustration() {
           y={82 + index * 18}
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

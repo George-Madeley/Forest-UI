@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Three report cards, an error, a loading and a success card, each with a
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function ReportCardsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         { x: 28, color: ink.error },
         { x: 120, color: ink.primary },
@@ -82,6 +84,6 @@ export default function ReportCardsIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

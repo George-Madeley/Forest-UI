@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A repository's root linked to three workspaces, which all read one catalog.
  */
 export default function YarnIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M160 54v20M160 74H70v22M160 74v22M160 74h90v22"
         fill="none"
@@ -70,6 +72,6 @@ export default function YarnIllustration() {
         y="146"
       />
       <rect fill={ink.primary} height="6" rx="3" width="44" x="138" y="152" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

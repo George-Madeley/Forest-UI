@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label beside an input being typed in, with matching options below. */
 export default function FormAutocompleteIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="56" x="40" y="40" />
       <rect
         fill={ink.paper}
@@ -34,6 +36,6 @@ export default function FormAutocompleteIllustration() {
           <rect fill={ink.strong} height="6" rx="3" width="40" x="162" y={y} />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

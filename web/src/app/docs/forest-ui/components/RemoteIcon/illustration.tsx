@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** An SVG fetched from a URL and rendered as an icon. */
 export default function RemoteIconIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M76 104h56a20 20 0 0 0 2-40 28 28 0 0 0-54-6 22 22 0 0 0-4 46z"
         fill={ink.paper}
@@ -61,6 +63,6 @@ export default function RemoteIconIllustration() {
         fill={ink.primary}
         transform="translate(222 70) scale(1.5)"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

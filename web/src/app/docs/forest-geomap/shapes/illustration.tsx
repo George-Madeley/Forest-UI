@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Vertices of the polygon being drawn. */
 const vertices = [
@@ -14,7 +16,7 @@ const vertices = [
  */
 export default function ShapesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d={`M${vertices.map(([x, y]) => `${x} ${y}`).join("L")}z`}
         fill={ink.primarySoft}
@@ -47,6 +49,6 @@ export default function ShapesIllustration() {
         <rect fill={ink.strong} height="52" rx="4" width="12" x="230" y="92" />
         <path d="M230 144h12l-6 14z" fill={ink.primary} />
       </g>
-    </Illustration>
+    </ContentsIllustration>
   );
 }

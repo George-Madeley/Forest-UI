@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A JSON file of keys and values beside a package box.
  */
 export default function PackageJsonIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="136"
@@ -52,6 +54,6 @@ export default function PackageJsonIllustration() {
         stroke={ink.primary}
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

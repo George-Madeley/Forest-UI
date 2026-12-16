@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A password field with masked input, a visibility toggle and a strength meter.
  */
 export default function PasswordFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -45,6 +47,6 @@ export default function PasswordFieldIllustration() {
           y="118"
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

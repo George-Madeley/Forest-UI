@@ -1,4 +1,4 @@
-import { ink } from "~/components/Illustration";
+import { ink } from "~/components/contents/ContentsIllustration";
 
 import { ReportCardFrame } from "../ReportCard/illustration";
 

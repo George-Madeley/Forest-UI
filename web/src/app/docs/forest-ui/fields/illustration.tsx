@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Three outlined fields, each with a label: one with text and a caret, one
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function FieldsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[30, 80, 130].map((y) => (
         <g key={y}>
           <rect
@@ -56,6 +58,6 @@ export default function FieldsIllustration() {
           y="137"
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

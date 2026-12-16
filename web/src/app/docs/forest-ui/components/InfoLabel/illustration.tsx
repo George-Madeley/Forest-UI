@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A field label with an info button whose popover is open. */
 export default function InfoLabelIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M112 34h148a8 8 0 0 1 8 8v28a8 8 0 0 1-8 8H136l-8 8-8-8h-8a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8z"
         fill={ink.paper}
@@ -48,6 +50,6 @@ export default function InfoLabelIllustration() {
         y="114"
       />
       <rect fill={ink.muted} height="6" rx="3" width="88" x="66" y="129" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

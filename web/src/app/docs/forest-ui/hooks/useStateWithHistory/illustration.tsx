@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A stack of state snapshots between undo and redo arrows.
  */
 export default function UseStateWithHistoryIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[0, 1].map((index) => (
         <rect
           fill={ink.paper}
@@ -47,6 +49,6 @@ export default function UseStateWithHistoryIllustration() {
         strokeLinejoin="round"
         strokeWidth="3"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

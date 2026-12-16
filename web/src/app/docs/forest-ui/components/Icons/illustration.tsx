@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A grid of simple MUI-standard icon glyphs with one selected. */
 export default function IconsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[
         "M3 11l9-8 9 8M6 9v11h12V9",
         "M16 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0M15 15l5 5",
@@ -38,6 +40,6 @@ export default function IconsIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

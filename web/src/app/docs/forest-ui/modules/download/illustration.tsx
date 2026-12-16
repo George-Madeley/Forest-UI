@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A file downloading into a tray, with its progress.
  */
 export default function DownloadIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M90 32h30l14 14v46a6 6 0 0 1-6 6H90a6 6 0 0 1-6-6V38a6 6 0 0 1 6-6z"
         fill={ink.paper}
@@ -60,6 +62,6 @@ export default function DownloadIllustration() {
       <rect fill={ink.strong} height="6" rx="3" width="52" x="182" y="76" />
       <rect fill={ink.muted} height="6" rx="3" width="68" x="182" y="96" />
       <rect fill={ink.primary} height="6" rx="3" width="44" x="182" y="96" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

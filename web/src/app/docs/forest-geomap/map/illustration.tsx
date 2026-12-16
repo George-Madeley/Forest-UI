@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A folded map with a route to a pin.
  */
 export default function MapIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M70 44l60-14 60 14 60-14v106l-60 14-60-14-60 14z"
         fill={ink.paper}
@@ -28,6 +30,6 @@ export default function MapIllustration() {
       />
       <circle cx="226" cy="42" fill={ink.onPrimary} r="6" />
       <circle cx="86" cy="120" fill={ink.strong} r="6" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

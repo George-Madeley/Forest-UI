@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A dialog with a title, text and two actions over an editor and a progress
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function DialogsIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="120"
@@ -100,6 +102,6 @@ export default function DialogsIllustration() {
       <rect fill={ink.primary} height="4" rx="2" width="20" x="145" y="112" />
       <rect fill={ink.primary} height="18" rx="4" width="38" x="180" y="105" />
       <rect fill={ink.onPrimary} height="4" rx="2" width="20" x="189" y="112" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

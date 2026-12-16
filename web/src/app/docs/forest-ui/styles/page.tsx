@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import ContentsSection from "~/components/ContentsSection";
+import ContentsSection from "~/components/contents/ContentsSection";
 import { pageMetadata } from "~/utils/docsLibrary";
 
 import { stylesNavItem } from "./item";

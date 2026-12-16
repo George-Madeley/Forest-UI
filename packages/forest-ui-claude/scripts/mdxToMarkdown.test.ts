@@ -168,7 +168,7 @@ Text.
     ).toBe("Text.");
   });
 
-  it("drops MuiEnhancedChip and SeeMore", () => {
+  it("drops MuiEnhancedChip and DocsSeeMore", () => {
     expect(
       convert(`# Demo
 
@@ -179,7 +179,7 @@ Text.
 
 Text.
 
-<SeeMore href="/docs/forest-ui/components/Demo" />
+<DocsSeeMore href="/docs/forest-ui/components/Demo" />
 `)
     ).toBe("# Demo\n\nText.");
   });

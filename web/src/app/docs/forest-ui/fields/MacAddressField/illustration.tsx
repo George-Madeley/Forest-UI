@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A text field holding six pairs of hex digits joined by colons. */
 export default function MacAddressFieldIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -35,6 +37,6 @@ export default function MacAddressFieldIllustration() {
         </g>
       ))}
       <rect fill={ink.muted} height="6" rx="3" width="120" x="48" y="122" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

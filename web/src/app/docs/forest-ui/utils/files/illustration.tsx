@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Widths of the text lines read from the file. */
 const lines = [72, 56, 88, 64];
@@ -8,7 +10,7 @@ const lines = [72, 56, 88, 64];
  */
 export default function FilesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M56 40h48l24 24v80a6 6 0 0 1-6 6H56a6 6 0 0 1-6-6V46a6 6 0 0 1 6-6z"
         fill={ink.paper}
@@ -63,6 +65,6 @@ export default function FilesIllustration() {
           y={67 + index * 16}
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

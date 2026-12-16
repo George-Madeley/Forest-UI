@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A code card with a copy button, copied onto a clipboard that shows a check.
  */
 export default function UseClipboardIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="96"
@@ -65,6 +67,6 @@ export default function UseClipboardIllustration() {
         strokeLinejoin="round"
         strokeWidth="4"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

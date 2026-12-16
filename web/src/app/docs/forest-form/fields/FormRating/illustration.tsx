@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label beside a row of stars, three filled. */
 export default function FormRatingIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="64" x="32" y="96" />
       {[0, 1, 2, 3, 4].map((index) => (
         <path
@@ -16,6 +18,6 @@ export default function FormRatingIllustration() {
           transform={`translate(${128 + index * 36} 100)`}
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

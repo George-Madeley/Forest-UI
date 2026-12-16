@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Vertical positions of the form's fields. */
 const fields = [48, 84, 120];
@@ -9,7 +11,7 @@ const fields = [48, 84, 120];
  */
 export default function ZodIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="124"
@@ -65,6 +67,6 @@ export default function ZodIllustration() {
         strokeLinejoin="round"
         strokeWidth="5"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

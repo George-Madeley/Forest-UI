@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Vertical centres of the three consumers. */
 const consumers = [42, 90, 138];
@@ -9,7 +11,7 @@ const consumers = [42, 90, 138];
  */
 export default function UseSelectorContextIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="132"
@@ -61,6 +63,6 @@ export default function UseSelectorContextIllustration() {
           </g>
         );
       })}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

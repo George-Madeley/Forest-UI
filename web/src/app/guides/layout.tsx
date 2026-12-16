@@ -3,11 +3,10 @@ import Stack from "@mui/material/Stack";
 import type { Metadata } from "next";
 import { PropsWithChildren } from "react";
 
-import GuidesShell from "~/components/guides/GuidesShell";
+import GuideShell from "~/components/guides/GuideShell";
+import SiteFooter from "~/components/site/SiteFooter";
+import SiteNavBar from "~/components/site/SiteNavBar";
 import { getEditablePages } from "~/utils/editablePages";
-
-import Footer from "../_components/Footer";
-import SiteNavbar from "../_components/SiteNavbar";
 
 export const metadata: Metadata = {
   title: { default: "Guides", template: "%s | Forest-UI Guides" },
@@ -22,9 +21,9 @@ export default function Layout({ children }: PropsWithChildren) {
   return (
     <Container maxWidth="xl">
       <Stack sx={{ gap: 6 }}>
-        <SiteNavbar />
-        <GuidesShell editablePages={getEditablePages()}>{children}</GuidesShell>
-        <Footer />
+        <SiteNavBar />
+        <GuideShell editablePages={getEditablePages()}>{children}</GuideShell>
+        <SiteFooter />
       </Stack>
     </Container>
   );

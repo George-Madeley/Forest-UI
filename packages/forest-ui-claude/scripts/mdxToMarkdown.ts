@@ -215,7 +215,7 @@ export function mdxToMarkdown(file: string, links: MarkdownLinks): string {
           .join("\n");
       }
       case "MuiEnhancedChip":
-      case "SeeMore":
+      case "DocsSeeMore":
       case "SiteOnly":
         return "";
       default: {

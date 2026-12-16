@@ -2,7 +2,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Metadata } from "next";
 
-import MarkdownFile from "~/components/MarkdownFile";
+import MarkdownFile from "~/components/markdown/MarkdownFile";
 
 export const metadata: Metadata = {
   title: "Contributing",

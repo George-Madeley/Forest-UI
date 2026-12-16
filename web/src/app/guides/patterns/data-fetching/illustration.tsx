@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A device answering a browser's requests, refreshed on a loop.
  */
 export default function DataFetchingIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {[40, 74, 108].map((y) => (
         <g key={y}>
           <rect
@@ -78,6 +80,6 @@ export default function DataFetchingIllustration() {
         strokeLinecap="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

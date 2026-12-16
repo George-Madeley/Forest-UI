@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A folder whose index file points at the modules beside it.
  */
 export default function IndexFilesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M40 40a8 8 0 0 1 8-8h28l10 10h42a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8z"
         fill={ink.primarySoft}
@@ -64,6 +66,6 @@ export default function IndexFilesIllustration() {
         strokeLinecap="round"
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

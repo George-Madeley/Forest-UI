@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A stream of items, broken once and reopened by a retry loop.
  */
 export default function RetryStreamIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M40 90h86M176 90h104"
         fill="none"
@@ -40,6 +42,6 @@ export default function RetryStreamIllustration() {
         strokeLinejoin="round"
         strokeWidth="2.5"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

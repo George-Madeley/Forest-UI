@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A package box dropping into a project folder.
  */
 export default function InstallationIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M70 76h64l12 14h104v60H70z"
         fill={ink.paper}
@@ -41,6 +43,6 @@ export default function InstallationIllustration() {
         strokeWidth="3"
       />
       <rect fill={ink.muted} height="8" rx="4" width="120" x="100" y="124" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

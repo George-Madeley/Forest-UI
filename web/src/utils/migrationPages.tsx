@@ -9,12 +9,12 @@ import type { MDXContent } from "mdx/types";
 import type { Metadata, Route } from "next";
 import { Suspense } from "react";
 
-import MarkdownContent from "~/components/MarkdownContent";
+import MarkdownContent from "~/components/markdown/MarkdownContent";
 import MigrationPlanner, {
   MigrationStep,
 } from "~/components/migration/MigrationPlanner";
 import MigrationPlannerWithParams from "~/components/migration/MigrationPlannerWithParams";
-import ReleaseChips from "~/components/migration/ReleaseChips";
+import MigrationReleaseChips from "~/components/migration/MigrationReleaseChips";
 import NextLink from "~/components/NextLink";
 import {
   migrationLibraries,
@@ -92,7 +92,7 @@ export function migrationGuidePage(
           direction="row"
           sx={{ gap: 2, flexWrap: "wrap", alignItems: "center" }}
         >
-          <ReleaseChips release={release} />
+          <MigrationReleaseChips release={release} />
           {!release.upcoming && (
             <Link component={NextLink} href={`/changelog#v${version}` as Route}>
               Release notes
@@ -222,7 +222,7 @@ export function MigrationGuidesPage({ library }: MigrationPageProps) {
                     {releaseTitle(release)}
                   </Link>
                 }
-                secondary={<ReleaseChips release={release} />}
+                secondary={<MigrationReleaseChips release={release} />}
                 slotProps={{ secondary: { component: "div", sx: { mt: 0.5 } } }}
               />
             </ListItem>

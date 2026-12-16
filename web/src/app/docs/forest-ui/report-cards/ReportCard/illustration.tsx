@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * The report card: a mesh header holding `header`, over `children`.
@@ -13,7 +15,7 @@ export function ReportCardFrame({
   children: ReactNode;
 }) {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="152"
@@ -32,7 +34,7 @@ export function ReportCardFrame({
       <circle cx="204" cy="68" fill={ink.onPrimary} opacity="0.12" r="18" />
       {header}
       {children}
-    </Illustration>
+    </ContentsIllustration>
   );
 }
 

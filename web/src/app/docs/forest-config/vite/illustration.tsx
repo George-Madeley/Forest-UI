@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A plugin piece slotting into a build pipeline.
  */
 export default function ViteIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="48"
@@ -31,6 +33,6 @@ export default function ViteIllustration() {
         y="66"
       />
       <rect fill={ink.success} height="8" rx="4" width="36" x="230" y="86" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

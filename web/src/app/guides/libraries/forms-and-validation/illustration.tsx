@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A form with two valid fields, one invalid field and a submit button.
  */
 export default function LibrariesFormsAndValidationIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="148"
@@ -77,6 +79,6 @@ export default function LibrariesFormsAndValidationIllustration() {
       />
       <rect fill={ink.primary} height="16" rx="5" width="56" x="178" y="142" />
       <rect fill={ink.onPrimary} height="4" rx="2" width="28" x="192" y="148" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A padlocked gate in front of a page, with an arrow round to a login card.
  */
 export default function AuthGuardIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="112"
@@ -84,6 +86,6 @@ export default function AuthGuardIllustration() {
       <rect fill={ink.muted} height="8" rx="3" width="64" x="194" y="60" />
       <rect fill={ink.muted} height="8" rx="3" width="64" x="194" y="72" />
       <rect fill={ink.primary} height="10" rx="3" width="36" x="208" y="86" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

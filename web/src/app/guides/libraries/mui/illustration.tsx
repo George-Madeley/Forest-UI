@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A kit of themed components: a text field, a switch, a chip and a button.
  */
 export default function LibrariesMuiIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="136"
@@ -54,6 +56,6 @@ export default function LibrariesMuiIllustration() {
         y="116"
       />
       <rect fill={ink.primary} height="6" rx="3" width="40" x="84" y="126" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

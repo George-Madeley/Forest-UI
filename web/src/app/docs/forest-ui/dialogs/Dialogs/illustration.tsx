@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * An app window whose button opens a dialog over it, the dialog's result
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function DialogsGuideIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="132"
@@ -51,6 +53,6 @@ export default function DialogsGuideIllustration() {
       <rect fill={ink.strong} height="6" rx="3" width="48" x="186" y="72" />
       <rect fill={ink.muted} height="5" rx="2.5" width="84" x="186" y="88" />
       <rect fill={ink.primary} height="14" rx="4" width="32" x="242" y="110" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

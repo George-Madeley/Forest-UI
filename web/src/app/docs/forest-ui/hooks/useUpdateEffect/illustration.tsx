@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A timeline of renders where the effect skips the first and fires on each
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function UseUpdateEffectIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M44 112h232M268 106l8 6-8 6"
         fill="none"
@@ -66,6 +68,6 @@ export default function UseUpdateEffectIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

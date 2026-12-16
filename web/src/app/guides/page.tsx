@@ -8,7 +8,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import ContentsGrid from "~/components/ContentsGrid";
+import ContentsGrid from "~/components/contents/ContentsGrid";
 import GuideSteps from "~/components/guides/GuideSteps";
 import NextLink from "~/components/NextLink";
 import { guideTracks } from "~/constants/links";

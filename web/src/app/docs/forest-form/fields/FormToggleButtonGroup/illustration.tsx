@@ -1,9 +1,11 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** A label above a row of joined buttons, the middle one pressed. */
 export default function FormToggleButtonGroupIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.strong} height="8" rx="4" width="72" x="40" y="56" />
       {[40, 120, 200].map((x, index) => (
         <g key={x}>
@@ -26,6 +28,6 @@ export default function FormToggleButtonGroupIllustration() {
           />
         </g>
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

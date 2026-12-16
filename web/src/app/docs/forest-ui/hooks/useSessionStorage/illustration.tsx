@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A browser tab holding a value kept in sync with that tab's session storage.
  */
 export default function UseSessionStorageIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <path
         d="M64 54V42a6 6 0 0 1 6-6h60a6 6 0 0 1 6 6v12"
         fill={ink.paper}
@@ -66,6 +68,6 @@ export default function UseSessionStorageIllustration() {
         stroke={ink.primary}
         strokeWidth="2"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

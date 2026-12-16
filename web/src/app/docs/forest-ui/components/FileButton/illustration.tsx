@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A button with an upload arrow, and a document lifting off it.
  */
 export default function FileButtonIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <g transform="rotate(-8 168 64)">
         <path
           d="M146 30 h32 l14 14 v46 h-46 z"
@@ -51,6 +53,6 @@ export default function FileButtonIllustration() {
         x="132"
         y="133.5"
       />
-    </Illustration>
+    </ContentsIllustration>
   );
 }

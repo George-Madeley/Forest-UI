@@ -1,11 +1,13 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * Palette swatches and a paintbrush.
  */
 export default function StylesIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect
         fill={ink.paper}
         height="100"
@@ -42,6 +44,6 @@ export default function StylesIllustration() {
           fill={ink.primary}
         />
       </g>
-    </Illustration>
+    </ContentsIllustration>
   );
 }

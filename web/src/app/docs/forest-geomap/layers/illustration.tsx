@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /** Fill of each layer, bottom to top. */
 const layers = [ink.muted, ink.primarySoft, ink.primary];
@@ -8,7 +10,7 @@ const layers = [ink.muted, ink.primarySoft, ink.primary];
  */
 export default function LayersIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       {layers.map((fill, index) => (
         <path
           d={`M160 ${82 - index * 26}l80 30-80 30-80-30z`}
@@ -20,6 +22,6 @@ export default function LayersIllustration() {
           strokeWidth="2"
         />
       ))}
-    </Illustration>
+    </ContentsIllustration>
   );
 }

@@ -1,4 +1,6 @@
-import Illustration, { ink } from "~/components/Illustration";
+import ContentsIllustration, {
+  ink,
+} from "~/components/contents/ContentsIllustration";
 
 /**
  * A button showing a spinner while its action runs, then a tick once it has
@@ -6,7 +8,7 @@ import Illustration, { ink } from "~/components/Illustration";
  */
 export default function UseLoadingIllustration() {
   return (
-    <Illustration>
+    <ContentsIllustration>
       <rect fill={ink.primary} height="40" rx="20" width="120" x="40" y="70" />
       <circle
         cx="100"
@@ -46,6 +48,6 @@ export default function UseLoadingIllustration() {
       />
       <rect fill={ink.muted} height="6" rx="3" width="120" x="40" y="124" />
       <rect fill={ink.primary} height="6" rx="3" width="72" x="40" y="124" />
-    </Illustration>
+    </ContentsIllustration>
   );
 }
