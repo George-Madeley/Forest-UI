@@ -18,6 +18,14 @@ const styleText = () =>
     .join("\n");
 
 describe("ReportCard", () => {
+  it("makes the title an h1 with fullPage", () => {
+    renderWithProviders(<ReportCard fullPage title="Device offline" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Device offline" })
+    ).toBeInTheDocument();
+  });
+
   it("shows the icon, headline, title, message, actions and children", () => {
     renderWithProviders(
       <ReportCard
@@ -36,7 +44,7 @@ describe("ReportCard", () => {
     ).toContainElement(screen.getByTestId("icon"));
     expect(screen.getByText("42")).toHaveClass(reportCardClasses.headline);
     expect(
-      screen.getByRole("heading", { level: 1, name: "Device offline" })
+      screen.getByRole("heading", { level: 2, name: "Device offline" })
     ).toHaveClass(reportCardClasses.title);
     expect(screen.getByText("Check the cable.")).toHaveClass(
       reportCardClasses.message

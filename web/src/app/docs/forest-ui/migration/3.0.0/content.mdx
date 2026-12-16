@@ -146,6 +146,12 @@ reading the old ones, pass them:
 </AppProvider>
 ```
 
+### Make an inline report card's title an h2
+
+The title of a `ReportCard`, `ErrorReport` or `LoadingReport` without `fullPage` is now an `<h2>`, so a card inside a
+page no longer adds a second `<h1>`. With `fullPage` it is still an `<h1>`. Tests that find the title by `level: 1`
+must use `level: 2`, and `ErrorReport`'s details heading is now an `<h3>` without `fullPage`.
+
 ### Remove the deprecated exports
 
 Exports deprecated in 2.x are removed. Replace each one:

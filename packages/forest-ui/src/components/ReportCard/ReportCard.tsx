@@ -55,7 +55,7 @@ export interface ReportCardProps extends Omit<
    */
   headline?: ReactNode;
   /**
-   * The heading.
+   * The heading: an `h1` with `fullPage`, else an `h2`.
    */
   title?: ReactNode;
   /**
@@ -321,7 +321,9 @@ export default function ReportCard(inProps: ReportCardProps) {
         )}
       </ReportCardHeader>
       <ReportCardContent className={classes.content}>
-        <ReportCardTitle className={classes.title}>{title}</ReportCardTitle>
+        <ReportCardTitle as={fullPage ? "h1" : "h2"} className={classes.title}>
+          {title}
+        </ReportCardTitle>
         {message && (
           <ReportCardMessage className={classes.message}>
             {message}

@@ -36,7 +36,7 @@ describe("ErrorReport", () => {
       );
       expect(
         screen.getByRole("heading", {
-          level: 1,
+          level: 2,
           name: errorReportDefaults[code].title,
         })
       ).toBeInTheDocument();
@@ -48,6 +48,21 @@ describe("ErrorReport", () => {
       ).toBeInTheDocument();
     }
   );
+
+  it("puts the details' heading a level below the title", () => {
+    /** The rendered card. */
+    const { rerender } = renderWithProviders(
+      <ErrorReport error={new Error("boom")} showDetails />
+    );
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Details" })
+    ).toBeInTheDocument();
+
+    rerender(<ErrorReport error={new Error("boom")} fullPage showDetails />);
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Details" })
+    ).toBeInTheDocument();
+  });
 
   it("uses the defaults of 500 for other codes", () => {
     renderWithProviders(<ErrorReport code={418} />);
@@ -199,7 +214,7 @@ describe("ErrorReport", () => {
 
     renderWithProviders(<ErrorReport code={404} />, { theme });
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveStyle({
+    expect(screen.getByRole("heading", { level: 2 })).toHaveStyle({
       color: "rgb(1, 2, 3)",
     });
   });

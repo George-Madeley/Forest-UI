@@ -379,7 +379,8 @@ export default function ErrorReport(inProps: ErrorReportProps) {
         <ErrorReportDetails
           className={classes.details}
           disableGutters
-          slotProps={{ heading: { component: "h2" } }}
+          // A level below the card's title.
+          slotProps={{ heading: { component: fullPage ? "h2" : "h3" } }}
           variant="outlined"
         >
           <AccordionSummary expandIcon={<ExpandMoreIcon />}>

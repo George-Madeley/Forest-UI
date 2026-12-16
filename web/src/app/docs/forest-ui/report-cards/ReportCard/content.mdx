@@ -22,7 +22,7 @@ finished task or an empty list.
 ### Usage
 
 - `icon` goes in the header's avatar, and `headline` is large text under it, such as `ErrorReport`'s status code.
-- `title` is the card's heading (an `h1`), and `message` the text under it.
+- `title` is the card's heading, an `h1` with `fullPage` and an `h2` otherwise, and `message` the text under it.
 - `actions` are buttons in a row, stacked on small screens, and `children` go under them.
 - `seed` picks the header's mesh, so a card can keep the same one.
 
@@ -53,13 +53,11 @@ their `reportCardClasses`, e.g. `& .ForestReportCard-title`.
 ## Accessibility
 
 - **Keyboard:** the card itself isn't focusable; only what you put in `actions` and `children` is, in source order.
-- **Semantics:** `title` is an `<h1>`, and `headline` and `message` are paragraphs. The card has no role or live
-  region, so a card that replaces other content isn't announced; move focus to it, or to its first button, if users
-  need to know.
+- **Semantics:** `title` is an `<h1>` with `fullPage`, else an `<h2>`, so an inline card doesn't add a second `<h1>`.
+  `headline` and `message` are paragraphs. The card has no role or live region, so a card that replaces other content
+  isn't announced; move focus to it, or to its first button, if users need to know.
 - **Severity:** `severity` only changes the header's colour, so say what happened in `title` or `message` as well.
 - **Your responsibility:** pass a decorative `icon` (MUI's icons are hidden from screen readers by default), and give
   icon-only `actions` an `aria-label`.
-- **Known gaps:** the heading level can't be changed, so a card shown inside a page that already has an `<h1>`, rather
-  than with `fullPage`, adds a second one.
 
 <SeeMore href="/docs/forest-ui/report-cards/ReportCard" />
