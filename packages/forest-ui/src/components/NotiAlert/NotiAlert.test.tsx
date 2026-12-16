@@ -183,6 +183,18 @@ describe("NotiAlert", () => {
     ).toHaveStyle({ marginTop: "7px" });
   });
 
+  it("fills in an outlined Alert, so the page doesn't show through", () => {
+    /** A theme whose Alerts are outlined by default. */
+    const theme = createTheme({
+      components: { MuiAlert: { defaultProps: { variant: "outlined" } } },
+    });
+    renderWithProviders(<NotiAlert message="Saved" notiKey={1} />, { theme });
+
+    expect(screen.getByRole("status")).toHaveStyle({
+      backgroundColor: theme.palette.background.paper,
+    });
+  });
+
   it("adds classes to its slots", () => {
     renderWithProviders(<NotiAlert message="Saved" notiKey={1} />, {
       theme: createTheme({

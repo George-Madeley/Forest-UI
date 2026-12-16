@@ -1,7 +1,7 @@
 "use client";
 
 import CloseIcon from "@mui/icons-material/Close";
-import Alert, { AlertColor } from "@mui/material/Alert";
+import Alert, { alertClasses, AlertColor } from "@mui/material/Alert";
 import ButtonBase, { buttonBaseClasses } from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
@@ -129,6 +129,10 @@ const NotiAlertContent = styled(Alert, {
   interactive: boolean;
 }>(({ theme }) => ({
   width: "100%",
+  // An outlined Alert (e.g. the theme's default variant) has no background.
+  [`&.${alertClasses.outlined}`]: {
+    backgroundColor: (theme.vars ?? theme).palette.background.paper,
+  },
   variants: [
     {
       props: { interactive: true },

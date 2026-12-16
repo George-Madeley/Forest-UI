@@ -1,6 +1,5 @@
 "use client";
 
-import type {} from "@forest/ui/components/NotiAlert/notiAlertOverrides";
 import type {} from "@forest/ui/components/PageContainer/pageContainerOverrides";
 import { alertClasses } from "@mui/material/Alert";
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
@@ -48,39 +47,8 @@ const initialTheme = createTheme({
   palette: lightTheme.palette,
 });
 
-/**
- * Capitalises a word, to build MUI's class names.
- *
- * @param word - The word.
- * @returns The word with its first letter in capitals.
- */
-const capitalise = <T extends string>(word: T) =>
-  `${word[0].toUpperCase()}${word.slice(1)}` as Capitalize<T>;
-
-/** The severities of the notifications, filled in. */
-const notiSeverities = ["error", "warning", "info", "success"] as const;
-
 const theme = createTheme(initialTheme, {
   components: {
-    // Alerts default to outlined, which leaves a notification see-through.
-    ForestNotiAlert: {
-      styleOverrides: {
-        content: Object.fromEntries(
-          notiSeverities.map((severity) => [
-            `&.${alertClasses[`color${capitalise(severity)}`]}`,
-            {
-              backgroundColor:
-                initialTheme.vars?.palette.Alert[`${severity}FilledBg`],
-              border: 0,
-              color: initialTheme.vars?.palette.Alert[`${severity}FilledColor`],
-              [`& .${alertClasses.icon}, & .MuiIconButton-root`]: {
-                color: "inherit",
-              },
-            },
-          ])
-        ),
-      },
-    },
     MuiAccordion: {
       defaultProps: {
         sx: {
