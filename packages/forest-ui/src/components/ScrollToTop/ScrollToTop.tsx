@@ -36,6 +36,24 @@ export interface ScrollToTopProps extends Omit<IconButtonProps, "classes"> {
 }
 
 /**
+ * Focuses `container`, so the next Tab starts from its top rather than from
+ * where the unmounted button was. A `tabindex` it needed is removed on blur.
+ *
+ * @param container - The element scrolled to the top.
+ */
+function focusTop(container: HTMLElement) {
+  if (!container.hasAttribute("tabindex")) {
+    container.tabIndex = -1;
+    container.addEventListener(
+      "blur",
+      () => container.removeAttribute("tabindex"),
+      { once: true }
+    );
+  }
+  container.focus({ preventScroll: true });
+}
+
+/**
  * Themed `IconButton` used as the root of `ScrollToTop`, fixed to the bottom
  * right of the viewport.
  */
@@ -100,7 +118,8 @@ export function ScrollToTop(inProps: ScrollToTopProps) {
   }, [target, threshold]);
 
   /**
-   * Scrolls the target to the top, unless an `onClick` prevented it.
+   * Scrolls the target to the top, unless an `onClick` prevented it. The
+   * button hides at the top, so focus on it moves to the top of the target.
    *
    * @param event - The click.
    */
@@ -111,6 +130,9 @@ export function ScrollToTop(inProps: ScrollToTopProps) {
       top: 0,
       behavior: reduceMotion ? "auto" : "smooth",
     });
+    if (document.activeElement === event.currentTarget) {
+      focusTop(target?.current ?? document.body);
+    }
   };
 
   return (

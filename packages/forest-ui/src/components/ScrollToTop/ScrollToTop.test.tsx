@@ -151,6 +151,40 @@ describe("ScrollToTop", () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
+  it("moves focus to the page's body, until focus moves on", async () => {
+    setScrollY(500);
+    renderWithProviders(
+      <>
+        <a href="#top">Home</a>
+        <ScrollToTop />
+      </>
+    );
+    screen.getByRole("button").focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(document.body).toHaveFocus();
+    act(() => screen.getByRole("link", { name: "Home" }).focus());
+    expect(document.body).not.toHaveAttribute("tabindex");
+  });
+
+  it("moves focus to the target", async () => {
+    renderWithProviders(<ScrollingBox />);
+    /** The scrolling container. */
+    const scroller = screen.getByTestId("scroller");
+    scroller.scrollTo = vi.fn();
+    act(() => {
+      scroller.scrollTop = 300;
+      fireEvent.scroll(scroller);
+    });
+    screen.getByRole("button").focus();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(scroller).toHaveFocus();
+    expect(scroller).toHaveAttribute("tabindex", "-1");
+  });
+
   it("calls onClick, and doesn't scroll when it prevents the default", async () => {
     setScrollY(500);
     /** Click handler that cancels the scroll. */

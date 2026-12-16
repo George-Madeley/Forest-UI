@@ -43,6 +43,7 @@ the scroll.
 - **Name**: "Scroll to top" by default; pass `aria-label` to translate it.
 - **Motion**: when the user prefers reduced motion, it jumps instead of scrolling smoothly and skips the fade.
 - **Your responsibility**: it's fixed to the bottom right corner, so check it doesn't cover content or other controls.
-- **Known gap**: after scrolling to the top the button unmounts while it has focus, so focus falls back to the page.
+- **Focus**: the button hides at the top, so when it has focus, pressing it moves focus to the `target` (or the page's
+  body), and the next Tab starts from the top. A `tabindex="-1"` it adds for this is removed once focus leaves.
 
 <SeeMore href="/docs/forest-ui/components/ScrollToTop" />
