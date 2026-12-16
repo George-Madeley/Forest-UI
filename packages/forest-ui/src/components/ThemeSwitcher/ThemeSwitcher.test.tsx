@@ -76,7 +76,10 @@ describe("ThemeSwitcher", () => {
 
     await userEvent.hover(screen.getByRole("button", { name: "Theme" }));
 
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Theme");
+    // The tooltip opens after its 1 s enterDelay, findByRole's default timeout.
+    expect(
+      await screen.findByRole("tooltip", {}, { timeout: 3000 })
+    ).toHaveTextContent("Theme");
   });
 
   it("runs onClick first, which can cancel the switch", async () => {
