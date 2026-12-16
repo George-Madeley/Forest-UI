@@ -26,6 +26,8 @@ component instead.
 It should be noted that if the browser has an password management extension installed (i.e., KeePass), a secondary
 password visibility toggle may be visible. This will not interfere with the `PasswordFields`'s `IconButton`.
 
+`ref` and `inputRef` both reach the `<input>`, so `ref.current.focus()` focuses the field.
+
 <UsageExample />
 
 ### Show Strength
@@ -70,8 +72,7 @@ here with an asynchronous `react-hook-form` rule.
   alongside any `aria-describedby` you pass in `slotProps.htmlInput`. `error` sets `aria-invalid` on the input.
 - **Your responsibility:** give the field a `label` (or `aria-label`), and an error message in `helperText` when it is
   invalid.
-- **Known gaps:** the strength meter is colour only, with no text or ARIA, so screen reader users don't hear the score;
-  say it in `helperText` if it matters. The input always gets `autocomplete="new-password"`, overriding the
-  `autoComplete` prop; on a sign-in form set `slotProps.htmlInput.autoComplete` to `"current-password"` instead.
+- **Autofill:** the input's `autocomplete` is `"new-password"` unless you pass `autoComplete`; set it to
+  `"current-password"` on a sign-in form.
 
 <SeeMore href="/docs/forest-ui/fields/PasswordField" />

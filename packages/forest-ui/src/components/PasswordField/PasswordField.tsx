@@ -8,6 +8,7 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import { styled, useThemeProps } from "@mui/material/styles";
 import TextField, { TextFieldProps } from "@mui/material/TextField";
+import { useForkRef } from "@mui/material/utils";
 import {
   ChangeEvent,
   ReactNode,
@@ -97,9 +98,14 @@ export interface PasswordFieldProps extends Omit<
    */
   helperText?: ReactNode;
   /**
-   * Ref to the field.
+   * Ref to the `<input>`, as `inputRef` is. Both can be given.
    */
   ref?: Ref<HTMLInputElement>;
+  /**
+   * The browser's autofill hint. Use `"current-password"` on sign-in forms.
+   * @default "new-password"
+   */
+  autoComplete?: string;
 }
 
 /**
@@ -245,9 +251,13 @@ export function PasswordField(inProps: PasswordFieldProps) {
     onVisibilityChange,
     id,
     ref,
+    inputRef,
+    autoComplete = "new-password",
     classes: classesProp,
     ...textFieldProps
   } = themedProps;
+  /** The input's ref, given as `ref` or `inputRef`. */
+  const handleInputRef = useForkRef(ref, inputRef);
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(passwordFieldClasses, classesProp);
 
@@ -377,10 +387,11 @@ export function PasswordField(inProps: PasswordFieldProps) {
     >
       <PasswordFieldInput
         {...textFieldProps}
+        autoComplete={autoComplete}
         className={classes.input}
         id={fieldId}
+        inputRef={handleInputRef}
         onChange={handleChange}
-        ref={ref}
         slotProps={{
           ...textFieldProps.slotProps,
           htmlInput: {
@@ -391,7 +402,6 @@ export function PasswordField(inProps: PasswordFieldProps) {
                 .join(" ") || undefined,
           },
           input: {
-            autoComplete: "new-password",
             role: "presentation",
             endAdornment: (
               <InputAdornment position="end">

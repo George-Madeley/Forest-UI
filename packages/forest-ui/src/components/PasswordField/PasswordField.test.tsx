@@ -408,13 +408,47 @@ describe("PasswordField", () => {
     );
   });
 
-  it("forwards the ref", () => {
+  it("forwards the ref to the input", () => {
     /** Ref for the field. */
     const ref = createRef<HTMLInputElement>();
 
     renderWithProviders(<PasswordField label="Password" ref={ref} />);
 
-    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(ref.current).toBe(screen.getByLabelText("Password"));
+  });
+
+  it("forwards both ref and inputRef to the input", () => {
+    /** The `ref`. */
+    const ref = createRef<HTMLInputElement>();
+    /** The `inputRef`. */
+    const inputRef = createRef<HTMLInputElement>();
+
+    renderWithProviders(
+      <PasswordField inputRef={inputRef} label="Password" ref={ref} />
+    );
+
+    expect(ref.current).toBe(screen.getByLabelText("Password"));
+    expect(inputRef.current).toBe(ref.current);
+  });
+
+  it("suggests a new password by default", () => {
+    renderWithProviders(<PasswordField label="Password" />);
+
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+      "autocomplete",
+      "new-password"
+    );
+  });
+
+  it("takes autoComplete", () => {
+    renderWithProviders(
+      <PasswordField autoComplete="current-password" label="Password" />
+    );
+
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+      "autocomplete",
+      "current-password"
+    );
   });
 
   it("reads default props from the theme", () => {
