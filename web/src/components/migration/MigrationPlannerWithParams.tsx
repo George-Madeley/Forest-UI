@@ -11,6 +11,8 @@ import MigrationPlanner, { MigrationPlannerProps } from "./MigrationPlanner";
 export default function MigrationPlannerWithParams(
   props: Omit<MigrationPlannerProps, "range" | "onRangeChange">
 ) {
-  const [range, setRange] = useVersionRangeParams();
+  const [range, setRange] = useVersionRangeParams(
+    props.steps.map((step) => step.version)
+  );
   return <MigrationPlanner {...props} onRangeChange={setRange} range={range} />;
 }
