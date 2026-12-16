@@ -22,11 +22,23 @@ import {
   usePhoneInput,
 } from "react-international-phone";
 
+import visuallyHidden from "../../styles/visuallyHidden";
 import { mergeClasses } from "../../utils/classes";
 import phoneFieldClasses, {
   PhoneFieldClasses,
   phoneFieldName,
 } from "./phoneFieldClasses";
+
+/** Text of `PhoneField`, for translation. */
+export interface PhoneFieldLabels {
+  /** Accessible name of the country select. */
+  country: string;
+}
+
+/** Default text of `PhoneField`. */
+export const defaultPhoneFieldLabels: PhoneFieldLabels = {
+  country: "Country",
+};
 
 /**
  * Phone field props.
@@ -90,6 +102,8 @@ export interface PhoneFieldProps extends Omit<
    * @default true
    */
   disableDialCodePrefill?: boolean;
+  /** Replaces the default text. */
+  labels?: Partial<PhoneFieldLabels>;
   /**
    * Ref to the `<input>` element.
    */
@@ -135,6 +149,9 @@ const PhoneFieldCountrySelect = styled(Select<CountryIso2>, {
   },
 });
 
+/** The selected country's name and dial code, for screen readers only. */
+const PhoneFieldSelectedCountry = styled("span")(visuallyHidden);
+
 /**
  * Themed wrapper around MUI's `MenuItem`, used to render a single country
  * option within the country dial-code selector's dropdown.
@@ -178,6 +195,7 @@ export function PhoneField(inProps: PhoneFieldProps) {
     src,
     disableDialCodePrefill = true,
     defaultCountry = "us",
+    labels: labelsProp,
     ref,
     className,
     classes: classesProp,
@@ -186,6 +204,8 @@ export function PhoneField(inProps: PhoneFieldProps) {
   } = themedProps;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(phoneFieldClasses, classesProp);
+  /** The text, with the consumer's replacements. */
+  const labels = { ...defaultPhoneFieldLabels, ...labelsProp };
 
   /**
    * Whether `value` controls the field, fixed at mount. A form library may
@@ -291,17 +311,23 @@ export function PhoneField(inProps: PhoneFieldProps) {
   };
 
   /**
-   * Renders the currently selected country's flag inside the `Select`'s
-   * closed (collapsed) state.
+   * Renders the selected country's flag inside the `Select`'s closed state,
+   * with its name and dial code for screen readers, as the flag's `alt` is
+   * empty.
    * @param value - The ISO2 code of the currently selected country.
-   * @returns The flag image element for `value`.
+   * @returns The flag image element for `value`, and the hidden text.
    */
   const handleRender = (value: CountryIso2 | undefined) => (
-    <PhoneFieldFlag
-      className={classes.flag}
-      iso2={value}
-      src={src ? `${src}/${country.iso2}.svg` : undefined}
-    />
+    <>
+      <PhoneFieldFlag
+        className={classes.flag}
+        iso2={value}
+        src={src ? `${src}/${country.iso2}.svg` : undefined}
+      />
+      <PhoneFieldSelectedCountry>
+        {country.name} +{country.dialCode}
+      </PhoneFieldSelectedCountry>
+    </>
   );
 
   return (
@@ -323,11 +349,13 @@ export function PhoneField(inProps: PhoneFieldProps) {
             >
               <PhoneFieldCountrySelect
                 MenuProps={{
-                  style: {
-                    height: "300px",
-                    width: "360px",
-                    top: "10px",
-                    left: "-34px",
+                  slotProps: {
+                    paper: {
+                      sx: {
+                        maxHeight: 300,
+                        maxWidth: "min(360px, calc(100% - 32px))",
+                      },
+                    },
                   },
                   transformOrigin: {
                     vertical: "top",
@@ -336,7 +364,7 @@ export function PhoneField(inProps: PhoneFieldProps) {
                 }}
                 className={classes.countrySelect}
                 disabled={textFieldProps.disabled}
-                inputProps={{ "aria-label": "Country" }}
+                inputProps={{ "aria-label": labels.country }}
                 onChange={handleChange}
                 renderValue={handleRender}
                 value={country.iso2}
@@ -361,7 +389,7 @@ export function PhoneField(inProps: PhoneFieldProps) {
                       <Typography sx={{ mr: "8px" }}>
                         {optionCountry.name}
                       </Typography>
-                      <Typography color="gray">
+                      <Typography color="text.secondary">
                         +{optionCountry.dialCode}
                       </Typography>
                     </PhoneFieldCountryOption>

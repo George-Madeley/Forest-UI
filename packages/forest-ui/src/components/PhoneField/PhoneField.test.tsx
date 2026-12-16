@@ -254,6 +254,20 @@ describe("PhoneField", () => {
     ).toBeInTheDocument();
   });
 
+  it("reads out the selected country and its dial code", () => {
+    renderControlled("", { defaultCountry: "gb" });
+
+    expect(screen.getByRole("combobox", { name: "Country" })).toHaveTextContent(
+      "United Kingdom +44"
+    );
+  });
+
+  it("takes the country select's name from labels", () => {
+    renderControlled("", { labels: { country: "Pays" } });
+
+    expect(screen.getByRole("combobox", { name: "Pays" })).toBeInTheDocument();
+  });
+
   it("keeps its own value without value, starting from defaultValue", async () => {
     /** Change callback. */
     const onChange = vi.fn();
