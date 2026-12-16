@@ -125,13 +125,14 @@ variants.
 - **Keyboard**: the info button, shown when `info` is set, is a tab stop activated with Enter or Space. With the
   `"alert"` and `"tooltip"` variants it toggles the information; with `"noti"` it raises a notification.
 - **Names**: the info button is named "Show information", or "Hide information" while open, with `aria-expanded` (not
-  for `"noti"`). The names are fixed English and the same for every `InfoLabel` on the page.
+  for `"noti"`). Translate them with `labels` (`show` and `hide`). They are the same for every `InfoLabel` on the
+  page.
 - **Alert variant**: the information is a Material UI `Alert` (`role="alert"`) in a `Collapse`. It's mounted while
   hidden, so screen readers may not announce it when it opens.
 - **Actions**: `actions` come before the info button in the tab order. Name each one, e.g. with `aria-label`.
 - **Your responsibility**: `label` is plain text, not a `<label>`, so give the field in `children` its own accessible
   name (e.g. the field's `label` prop).
-- **Known gap**: with the `"tooltip"` variant and a string `info`, the tooltip isn't linked to the button, so screen
-  readers don't read it. Pass `slotProps={{ tooltip: { describeChild: true } }}` to make it the button's description.
+- **Tooltip variant**: the tooltip describes the info button (`aria-describedby`) while it is open, and a string `info`
+  is its `title` while closed.
 
 <SeeMore href="/docs/forest-ui/components/InfoLabel" />

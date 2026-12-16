@@ -194,6 +194,37 @@ describe("InfoLabel", () => {
       await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
     });
 
+    it("describes the info button by the message", async () => {
+      renderWithProviders(
+        <InfoLabel info="Tip text" label="Name" variant="tooltip" />
+      );
+      /** The info button. */
+      const button = screen.getByRole("button", { name: "Show information" });
+
+      await userEvent.click(button);
+
+      expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+      expect(button).toHaveAccessibleName("Hide information");
+      expect(button).toHaveAccessibleDescription("Tip text");
+    });
+
+    it("takes the button's names from labels", async () => {
+      renderWithProviders(
+        <InfoLabel
+          info="Tip text"
+          label="Name"
+          labels={{ show: "Afficher", hide: "Masquer" }}
+          variant="tooltip"
+        />
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: "Afficher" }));
+
+      expect(
+        screen.getByRole("button", { name: "Masquer" })
+      ).toBeInTheDocument();
+    });
+
     it("closes the tooltip on Escape", async () => {
       renderWithProviders(
         <InfoLabel info="Tip text" label="Name" variant="tooltip" />

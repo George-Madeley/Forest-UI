@@ -93,6 +93,20 @@ export interface InfoLabelSlotProps {
   tooltip?: ExplicitOmit<TooltipProps, "title" | "open" | "children">;
 }
 
+/** Text of `InfoLabel`, for translation. */
+export interface InfoLabelLabels {
+  /** Accessible name of the info button while the info is hidden. */
+  show: string;
+  /** Accessible name of the info button while the info is shown. */
+  hide: string;
+}
+
+/** Default text of `InfoLabel`. */
+export const defaultInfoLabelLabels: InfoLabelLabels = {
+  show: "Show information",
+  hide: "Hide information",
+};
+
 /**
  * Info Label Props
  */
@@ -159,6 +173,8 @@ export interface InfoLabelProps {
    *   message
    */
   variant?: "alert" | "noti" | "tooltip";
+  /** Replaces the info button's names. */
+  labels?: Partial<InfoLabelLabels>;
 }
 
 /**
@@ -369,6 +385,8 @@ function NotiWrapper(props: PropsWithChildren<InfoLabelProps>) {
   const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
+  /** The info button's names, with the consumer's replacements. */
+  const labels = { ...defaultInfoLabelLabels, ...props.labels };
   /** Props used to build the notification and its button icon. */
   const { info, severity, slotProps, slots } = props;
   /** Queues a notification on the surrounding `NotiProvider`. */
@@ -390,7 +408,7 @@ function NotiWrapper(props: PropsWithChildren<InfoLabelProps>) {
       {...props}
       infoButton={
         <InfoLabelIconButton
-          aria-label="Show information"
+          aria-label={labels.show}
           className={classes.button}
           onClick={handleClick}
           ownerState={{ hasInfo: hasInfo(props.info) }}
@@ -410,6 +428,8 @@ function AlertWrapper(props: PropsWithChildren<InfoLabelProps>) {
   const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
+  /** The info button's names, with the consumer's replacements. */
+  const labels = { ...defaultInfoLabelLabels, ...props.labels };
   /** Whether the info alert is expanded. */
   const [open, setOpen] = useState<boolean>(false);
 
@@ -446,7 +466,7 @@ function AlertWrapper(props: PropsWithChildren<InfoLabelProps>) {
         infoButton={
           <InfoLabelIconButton
             aria-expanded={open}
-            aria-label={open ? "Hide information" : "Show information"}
+            aria-label={open ? labels.hide : labels.show}
             className={classes.button}
             onClick={handleClick}
             ownerState={{ hasInfo: hasInfo(props.info) }}
@@ -467,6 +487,8 @@ function TooltipWrapper(props: PropsWithChildren<InfoLabelProps>) {
   const { ref } = props;
   /** The utility classes, with the consumer's `classes` added. */
   const classes = mergeClasses(infoLabelClasses, props.classes);
+  /** The info button's names, with the consumer's replacements. */
+  const labels = { ...defaultInfoLabelLabels, ...props.labels };
   /** Whether the info tooltip is shown. */
   const [open, setOpen] = useState<boolean>(false);
 
@@ -485,6 +507,8 @@ function TooltipWrapper(props: PropsWithChildren<InfoLabelProps>) {
       infoButton={
         <ClickAwayListener onClickAway={() => setOpen(false)}>
           <Tooltip
+            // Describes the button by the info, as its aria-label names it.
+            describeChild
             open={open}
             title={props.info}
             {...props.slotProps?.tooltip}
@@ -541,7 +565,7 @@ function TooltipWrapper(props: PropsWithChildren<InfoLabelProps>) {
           >
             <InfoLabelIconButton
               aria-expanded={open}
-              aria-label={open ? "Hide information" : "Show information"}
+              aria-label={open ? labels.hide : labels.show}
               className={classes.button}
               onClick={handleClick}
               ownerState={{ hasInfo: hasInfo(props.info) }}
