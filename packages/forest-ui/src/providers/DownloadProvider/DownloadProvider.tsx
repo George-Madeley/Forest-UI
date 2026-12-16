@@ -34,17 +34,17 @@ export interface DownloadProviderProps extends PropsWithChildren {
 }
 
 /**
- * React Router in framework mode has issues with download files as the standard
- * HTML anchor element (`<a />`) causes a redirect to the file URL. Using the
- * React Router provided solves this issue as it comes with props that can
- * prevent redirects, however, this component cannot be dynamically added to the
- * DOM like the anchor element. This Provider solves this issue.
+ * Downloads files in a React Router app in framework mode. There, clicking a
+ * plain `<a download>` isn't intercepted by React Router, so the browser
+ * navigates to the file's URL instead of downloading it. React Router's
+ * `<Link reloadDocument>` downloads it, but unlike an anchor it can't be
+ * created and clicked from JavaScript: it must already be mounted. This
+ * provider mounts a hidden `<Link />`, which `handleDownload` points at each
+ * file and clicks. It needs a React Router router.
  *
- * This Provider provides a `<Link />` component which the `handleDownload`
- * method uses to download the given file. Simply use the `useDownload()` hook
- * to get access to the `handleDownload()` callback. When you need to download a
- * file, pass in its URL, a `Blob` or bytes, and the filename; the callback will
- * do the rest. An `adapter` saves files another way, e.g. on a mobile device.
+ * Get the callback with the `useDownload()` hook, and pass it the file's
+ * URL, a `Blob` or bytes, and the filename. An `adapter` saves files another
+ * way, e.g. on a mobile device.
  *
  * @param props - See {@link DownloadProviderProps}.
  * @param props.adapter - Saves files in place of the browser's download.
