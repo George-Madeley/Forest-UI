@@ -54,11 +54,10 @@ while signed out. An `onClick` there runs first, and `event.preventDefault()` st
 - **Menu items**: the `children` sit in a `MenuList` (`role="menu"`), reached with Tab; the arrow keys, Home and End move
   between them, and choosing one closes the popover.
 - **Names**: the avatar button is named by `labels.account` ("Account"), also shown as its tooltip, with
-  `aria-haspopup`, `aria-expanded` and `aria-controls` set. The avatar's alt text is the user's name, else email. The
+  `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` set. The popover is a `dialog` named by
+  `labels.account` too. The avatar's alt text is the user's name, else email. The
   sign-in and sign-out buttons are named by `labels.signIn` and `labels.signOut`.
 - **Your responsibility**: translate `labels`, and give each menu item visible text, or an `aria-label` if it shows only
   an icon.
-- **Known gap**: the avatar button announces a menu (`aria-haspopup="true"`), but the popover isn't one: the user
-  preview and sign-out button sit outside the `MenuList`, and there is no menu at all without `children`.
 
 <SeeMore href="/docs/forest-ui/components/Account" />

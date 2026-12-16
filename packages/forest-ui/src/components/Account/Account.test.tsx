@@ -139,6 +139,20 @@ describe("Account", () => {
       );
     });
 
+    it("opens a dialog named like the avatar button", async () => {
+      renderAccount(<Account />, { session, authentication: null });
+
+      /** The avatar button, hidden from the accessibility tree once open. */
+      const button = avatarButton();
+      expect(button).toHaveAttribute("aria-haspopup", "dialog");
+      await userEvent.click(button);
+
+      expect(button).toHaveAttribute(
+        "aria-controls",
+        screen.getByRole("dialog", { name: "Account" }).parentElement?.id
+      );
+    });
+
     it("leaves out the sign-out button without authentication", async () => {
       renderAccount(<Account />, { session, authentication: null });
 
@@ -210,6 +224,25 @@ describe("Account", () => {
     await userEvent.click(avatarButton());
     expect(screen.getByRole("button", { name: "Sign out" })).toHaveClass(
       "MuiButton-colorError"
+    );
+  });
+
+  it.each([
+    ["an object", { id: "account-paper" }],
+    ["a function", () => ({ id: "account-paper" })],
+  ])("keeps the popover's paper props given as %s", async (_, paper) => {
+    renderAccount(
+      <Account slotProps={{ popover: { slotProps: { paper } } }} />,
+      {
+        session,
+      }
+    );
+
+    await userEvent.click(avatarButton());
+
+    expect(screen.getByRole("dialog", { name: "Account" })).toHaveAttribute(
+      "id",
+      "account-paper"
     );
   });
 

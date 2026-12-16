@@ -256,6 +256,9 @@ export default function Account(inProps: AccountProps) {
   /** Whether the popover is open. */
   const open = anchorEl !== null;
 
+  /** The consumer's props for the popover's paper, object or function. */
+  const paperSlotProps = slotProps?.popover?.slotProps?.paper;
+
   return (
     <>
       <Tooltip title={labels.account}>
@@ -264,7 +267,7 @@ export default function Account(inProps: AccountProps) {
           {...rootProps}
           aria-controls={open ? popoverId : undefined}
           aria-expanded={open}
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           onClick={handleClick((event) => setAnchorEl(event.currentTarget))}
           sx={sx}
           {...slotProps?.avatarButton}
@@ -289,6 +292,22 @@ export default function Account(inProps: AccountProps) {
         transformOrigin={{ horizontal: "right", vertical: "top" }}
         {...slotProps?.popover}
         className={joinClasses(classes.popover, slotProps?.popover?.className)}
+        slotProps={{
+          ...slotProps?.popover?.slotProps,
+          /**
+           * Names the paper as a dialog; the consumer's props win.
+           *
+           * @param ownerState - The popover's state.
+           * @returns The paper's props, named as a dialog.
+           */
+          paper: (ownerState) => ({
+            "aria-label": labels.account,
+            role: "dialog",
+            ...(typeof paperSlotProps === "function"
+              ? paperSlotProps(ownerState)
+              : paperSlotProps),
+          }),
+        }}
       >
         <AccountPreview
           avatarProps={slotProps?.avatar}
