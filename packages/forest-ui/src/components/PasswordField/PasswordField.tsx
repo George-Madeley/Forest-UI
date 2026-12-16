@@ -2,7 +2,6 @@
 
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import { orange, red } from "@mui/material/colors";
 import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -197,30 +196,24 @@ const PasswordFieldSegment = styled("div", {
   ownerState,
   value,
 }) => {
-  /** Segment colour; stays the divider colour until the score reaches this segment. */
-  let backgroundColor = (theme.vars ?? theme).palette.divider;
-  if (
-    ownerState.passwordStrength !== null &&
-    ownerState.passwordStrength >= value
-  ) {
-    switch (ownerState.passwordStrength) {
-      case 0:
-        backgroundColor = red[800];
-        break;
-      case 1:
-        backgroundColor = (theme.vars ?? theme).palette.error.main;
-        break;
-      case 2:
-        backgroundColor = orange[800];
-        break;
-      case 3:
-        backgroundColor = (theme.vars ?? theme).palette.warning.main;
-        break;
-      case 4:
-        backgroundColor = (theme.vars ?? theme).palette.success.main;
-        break;
-    }
-  }
+  /** The theme's palette, as CSS variables when enabled. */
+  const palette = (theme.vars ?? theme).palette;
+  /**
+   * Each score's colour. An empty segment is `grey[600]`, at least 3:1 against
+   * the background in both modes (WCAG 1.4.11).
+   */
+  const colours = [
+    palette.error.dark,
+    palette.error.main,
+    palette.warning.dark,
+    palette.warning.main,
+    palette.success.main,
+  ];
+  /** Segment colour; stays grey until the score reaches this segment. */
+  const backgroundColor =
+    ownerState.passwordStrength !== null && ownerState.passwordStrength >= value
+      ? colours[ownerState.passwordStrength]
+      : palette.grey[600];
 
   return {
     marginLeft: "2px",

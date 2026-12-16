@@ -1,4 +1,4 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, hexToRgb } from "@mui/material/styles";
 import { createRef, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import zxcvbn from "zxcvbn";
@@ -25,7 +25,7 @@ import passwordFieldClasses, {
 const input = () => screen.getByLabelText<HTMLInputElement>("Password");
 
 /** Colour of an empty strength segment in the default theme. */
-const emptyColor = createTheme().palette.divider;
+const emptyColor = hexToRgb(createTheme().palette.grey[600]);
 
 /**
  * Counts the strength segments that are coloured in.
@@ -146,6 +146,41 @@ describe("PasswordField", () => {
     await waitFor(() => expect(filledSegments()).toBe(3));
     expect(estimateStrength).toHaveBeenLastCalledWith("secret");
   });
+
+  it.each([
+    [0, "error", "dark"],
+    [1, "error", "main"],
+    [2, "warning", "dark"],
+    [3, "warning", "main"],
+    [4, "success", "main"],
+  ] as const)(
+    "colours score %i's segments with the theme's %s.%s",
+    async (score, colour, shade) => {
+      /** A theme with distinct status colours. */
+      const theme = createTheme({
+        palette: {
+          error: { main: "#aa0000", dark: "#550000" },
+          warning: { main: "#aaaa00", dark: "#555500" },
+          success: { main: "#00aa00" },
+        },
+      });
+      renderWithProviders(
+        <PasswordField
+          estimateStrength={() => score}
+          label="Password"
+          showStrength
+        />,
+        { theme }
+      );
+
+      fireEvent.change(input(), { target: { value: "secret" } });
+
+      await waitFor(() => expect(filledSegments()).toBe(score + 1));
+      expect(
+        document.querySelector(`.${passwordFieldClasses.segment}`)
+      ).toHaveStyle({ backgroundColor: theme.palette[colour][shade] });
+    }
+  );
 
   it("exposes the strength as a meter while it's checked and once rated", async () => {
     /** Resolves the pending estimate. */
