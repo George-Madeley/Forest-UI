@@ -10,8 +10,8 @@ import LibrarySearch from "~/components/LibrarySearch";
 import { docsLinks } from "~/constants/links";
 
 const indexUrls = [
-  ...docsLinks.map((library) => `${library.href}/search.json`),
-  "/guides/search.json",
+  ...docsLinks.map((library) => `/api/search/${library.id}`),
+  "/api/search/guides",
 ];
 
 /**
