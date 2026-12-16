@@ -76,6 +76,23 @@ describe("GeoMap", () => {
     );
   });
 
+  it("is a region named Map by default", async () => {
+    /** The rendered map. */
+    const { root } = await renderReady({});
+
+    expect(root()).toHaveAttribute("role", "region");
+    expect(root()).toHaveAccessibleName("Map");
+  });
+
+  it("takes the region's name from aria-label", async () => {
+    /** The rendered map. */
+    const { root } = await renderReady({
+      mapProps: { "aria-label": "Device locations" },
+    });
+
+    expect(root()).toHaveAccessibleName("Device locations");
+  });
+
   it("starts at the given centre and zoom", async () => {
     /** The rendered map. */
     const { map } = await renderReady();

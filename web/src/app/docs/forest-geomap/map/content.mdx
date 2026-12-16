@@ -38,6 +38,8 @@ Other props:
 - `zoomControl` shows Leaflet's own zoom buttons. Prefer `GeoMapZoomControl`, which follows the theme.
 - `attributionPrefix` changes the text before the layer attributions, and `mapOptions` passes any other Leaflet map
   option.
+- The map is a `region` landmark named "Map", so screen reader users can find it. Give each map its own name with
+  `aria-label`, e.g. `aria-label="Device locations"`, when a page has more than one.
 
 ### Shared state
 

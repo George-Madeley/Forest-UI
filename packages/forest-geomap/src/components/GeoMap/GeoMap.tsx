@@ -98,6 +98,12 @@ export interface GeoMapProps {
    */
   children?: ReactNode;
   /**
+   * Accessible name of the map's region, so screen reader users can find it
+   * and tell several maps apart, e.g. "Device locations".
+   * @default "Map"
+   */
+  "aria-label"?: string;
+  /**
    * Class name applied to the root element.
    */
   className?: string;
@@ -342,6 +348,7 @@ function GeoMapInner(inProps: GeoMapProps) {
 
   return (
     <GeoMapRoot
+      aria-label={themedProps["aria-label"] ?? "Map"}
       className={[
         classes.root,
         showFocus ? classes.focused : "",
@@ -351,6 +358,7 @@ function GeoMapInner(inProps: GeoMapProps) {
       onFocus={() => setFocused(true)}
       ownerState={ownerState}
       ref={setRoot}
+      role="region"
       sx={themedProps.sx}
     >
       <MapContainer
