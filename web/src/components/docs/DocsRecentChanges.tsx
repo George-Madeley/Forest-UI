@@ -14,27 +14,38 @@ import { useEffect, useState } from "react";
 import Code from "~/components/code/Code";
 import NextLink from "~/components/NextLink";
 import TocHeading from "~/components/toc/TocHeading";
+import { DocsLibraryId } from "~/constants/links";
 import { RecentChange } from "~/utils/recentChanges";
 
-/** Docs of the libraries whose pages list their recent changes. */
-const libraries = [
-  "/docs/forest-ui",
-  "/docs/forest-geomap",
-  "/docs/forest-form",
-];
+/** The libraries whose docs pages list their recent changes, by docs route. */
+const libraries = {
+  "/docs/forest-ui": "ui",
+  "/docs/forest-geomap": "geomap",
+  "/docs/forest-form": "form",
+} satisfies Record<string, DocsLibraryId>;
 
 /** Each library's changes by route, fetched once per page load. */
-const requests = new Map<string, Promise<Record<string, RecentChange[]>>>();
+const requests = new Map<
+  DocsLibraryId,
+  Promise<Record<string, RecentChange[]>>
+>();
 
 /**
- * Fetches a library's recent changes, sharing one request between pages.
+ * Fetches a library's recent changes, sharing one request between pages. A
+ * request that fails is forgotten, so the next page tries again.
+ *
+ * @param library - The library's id.
+ * @returns The changes by route.
  */
-function fetchChanges(library: string) {
+function fetchChanges(library: DocsLibraryId) {
   let request = requests.get(library);
   if (!request) {
-    request = fetch(`${library}/recent-changes.json`).then((response) =>
-      response.ok ? response.json() : {}
-    );
+    request = fetch(`/api/recent-changes/${library}`)
+      .then((response) => (response.ok ? response.json() : {}))
+      .catch((error: unknown) => {
+        requests.delete(library);
+        throw error;
+      });
     requests.set(library, request);
   }
   return request;
@@ -53,7 +64,9 @@ export default function DocsRecentChanges() {
   const changes = loaded?.pathname === pathname ? loaded.changes : [];
 
   useEffect(() => {
-    const library = libraries.find((route) => pathname.startsWith(`${route}/`));
+    const library = Object.entries(libraries).find(([route]) =>
+      pathname.startsWith(`${route}/`)
+    )?.[1];
     if (!library) return;
     let current = true;
     fetchChanges(library)
