@@ -26,15 +26,18 @@ export interface ActivePage<TRoute extends string = string> {
 
   /**
    * Route of the active page as declared in the navigation, including any
-   * dynamic segments.
+   * dynamic segments, e.g. `/devices/:deviceId`. Use
+   * `resolveRoute(href, pathname)` for the concrete path.
    */
   href: TRoute;
 
   /**
    * Navigation page items from the root item to the active page.
    *
-   * The active page is the final item in the array. Use `getItemTitle` and
-   * `resolveRoute` with the current pathname to display dynamic items.
+   * The active page is the final item in the array; if it can't be found
+   * again in the tree, the array holds only the active page. Items are
+   * unresolved: use `getItemTitle` and `resolveRoute` with the current pathname
+   * to display dynamic items.
    */
   breadcrumbs: NavigationPageItem<TRoute>[];
 }

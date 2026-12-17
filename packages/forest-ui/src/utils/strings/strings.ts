@@ -14,7 +14,7 @@ export function toTitleCase(str: string): string {
 
 /** Options of {@link formatSerial}. */
 export interface FormatSerialOptions {
-  /** Characters per group. Defaults to `2`. */
+  /** Characters per group; must be at least 1. Defaults to `2`. */
   groupSize?: number;
   /** Text between groups. Defaults to `":"`. */
   separator?: string;

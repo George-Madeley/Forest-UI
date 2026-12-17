@@ -312,7 +312,8 @@ export function matchPath<TRoute extends string>(
  * @typeParam TRoute - String union of allowed routes.
  * @param item - The navigation page item whose children are searched.
  * @param activePagePath - The currently active path.
- * @returns `true` if a descendant page item's `href` matches `activePagePath`.
+ * @returns `true` if a descendant page item's `href` matches `activePagePath`,
+ * including its dynamic segments.
  */
 export function hasSelectedNavigationChildren<TRoute extends string>(
   item: NavigationPageItem<TRoute>,

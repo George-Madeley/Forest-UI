@@ -28,7 +28,7 @@ export type Navigate = (url: string | URL, options?: NavigateOptions) => void;
  */
 export interface Router {
   /**
-   * The current URL path.
+   * The current URL path, without the query string.
    */
   pathname: string;
   /**

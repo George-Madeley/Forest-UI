@@ -29,7 +29,8 @@ export interface RetryStreamRetryOptions {
    */
   maxRetries?: number;
   /**
-   * Whether an error is retried.
+   * Whether an error is retried; one that isn't ends the stream with the
+   * `error` status.
    * @default Every error is retried.
    */
   shouldRetry?: (error: unknown) => boolean;
@@ -40,7 +41,7 @@ export interface RetryStreamRetryOptions {
  */
 export interface RetryStreamOptions<Item> extends RetryStreamRetryOptions {
   /**
-   * Opens the stream.
+   * Opens the stream; called again for each retry.
    * @param signal - Aborted when the stream should stop.
    * @returns The stream's items.
    */

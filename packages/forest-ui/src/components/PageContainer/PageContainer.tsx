@@ -108,10 +108,14 @@ export interface PageContainerProps<TRoute extends string = string>
   classes?: Partial<PageContainerClasses>;
   /**
    * Hides navigation item icons in the breadcrumbs.
+   *
+   * @defaultValue false
    */
   hideIcons?: boolean;
   /**
    * Hides the page title when `true`.
+   *
+   * @defaultValue false
    */
   hideTitle?: boolean;
   /**
@@ -140,10 +144,14 @@ export interface PageContainerProps<TRoute extends string = string>
   /**
    * Hides the breadcrumb row when `true`. It is also left out when no
    * breadcrumb is visible.
+   *
+   * @defaultValue false
    */
   hideBreadcrumbs?: boolean;
   /**
    * Hides the final breadcrumb item when `true`.
+   *
+   * @defaultValue false
    */
   hideLastBreadcrumb?: boolean;
   /**
@@ -152,7 +160,8 @@ export interface PageContainerProps<TRoute extends string = string>
    * @remarks
    * If the total number exceeds this value, leading breadcrumb items are hidden
    * and can be toggled via the overflow button. A breadcrumb hidden by
-   * `hideLastBreadcrumb` doesn't count.
+   * `hideLastBreadcrumb` doesn't count. Without it, every breadcrumb is
+   * shown.
    */
   breadcrumbLimit?: number;
   /**

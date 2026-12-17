@@ -13,7 +13,7 @@ export type AppThemeMode = PaletteMode | "system";
  */
 export interface AppThemeContext {
   /**
-   * The active theme mode. `"system"` is resolved to the preferred `"light"` or `"dark"` mode.
+   * The active theme mode, always `"light"` or `"dark"`: `"system"` is resolved from `prefers-color-scheme`.
    */
   themeMode: AppThemeMode;
   /**

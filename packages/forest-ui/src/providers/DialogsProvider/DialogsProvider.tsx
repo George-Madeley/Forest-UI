@@ -53,7 +53,9 @@ interface DialogStackEntry<P, R> {
  */
 export interface DialogProviderProps extends PropsWithChildren {
   /**
-   * Time to wait to automatically clean up any dialogs
+   * Milliseconds to keep a closed dialog mounted before removing it, so its
+   * exit animation can finish.
+   * @default 1000
    */
   unmountAfter?: number;
   /**
@@ -71,6 +73,7 @@ export interface DialogProviderProps extends PropsWithChildren {
   container?: PortalProps["container"];
   /**
    * Override the default dialog components with custom dialogs
+   * @default {}
    */
   slots?: DialogSlots;
 }

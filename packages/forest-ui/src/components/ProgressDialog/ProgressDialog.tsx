@@ -32,7 +32,7 @@ export interface ProgressOptions {
    */
   title?: ReactNode;
   /**
-   * Text under the title.
+   * Text under the title, which describes the progress indicator.
    */
   msg?: ReactNode;
   /**

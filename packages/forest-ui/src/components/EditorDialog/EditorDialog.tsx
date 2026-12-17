@@ -34,7 +34,7 @@ export interface EditorOptions extends OpenDialogOptions<string | null> {
    */
   title?: ReactNode;
   /**
-   * Text above the editor.
+   * Text above the editor, which describes it.
    */
   msg?: ReactNode;
   /**

@@ -3,9 +3,12 @@ export type ReadFileAs = "text" | "arrayBuffer" | "dataUrl";
 
 /** Options of {@link readFile}. */
 export interface ReadFileOptions {
-  /** Text encoding for `"text"`. Defaults to UTF-8. */
+  /** Text encoding for `"text"`, such as `"iso-8859-1"`. Defaults to UTF-8. */
   encoding?: string;
-  /** Aborts the read; the promise then rejects with the signal's reason. */
+  /**
+   * Aborts the read; the promise then rejects with the signal's reason. Use it
+   * to stop reading a large file when the component unmounts.
+   */
   signal?: AbortSignal;
 }
 

@@ -142,7 +142,8 @@ export interface NavigationPageItemTarget<THref extends string = string> {
    * Human-readable label displayed for the item.
    *
    * When `href` contains a dynamic segment, this may be a function that
-   * receives the pathname values of all its dynamic segments, keyed by name.
+   * receives the pathname values of all its dynamic segments, keyed by name;
+   * `getItemTitle` resolves it.
    *
    * @example
    * ```ts
@@ -279,7 +280,8 @@ export interface NavigationPageItemBase<TRoute extends string = string> {
   kind?: "page";
   /**
    * Controls active-state matching behavior for this item.
-   * If omitted, consumers typically default to exact `href` matching.
+   *
+   * @defaultValue "exact"
    */
   match?: ActiveMatcher;
   /**

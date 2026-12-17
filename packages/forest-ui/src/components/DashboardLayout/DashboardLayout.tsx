@@ -95,6 +95,8 @@ export interface DashboardLayoutSlots {
   sidebarFooter?: ReactNode;
   /**
    * Optional custom renderer for dashboard navigation items.
+   *
+   * @defaultValue DashboardItem
    */
   dashboardItem?: ComponentType<DashboardItemProps>;
   /**
@@ -141,7 +143,8 @@ export interface DashboardLayoutProps<
    */
   classes?: Partial<DashboardLayoutClasses>;
   /**
-   * Optional app branding for title/logo/home link.
+   * Optional app branding for title/logo/home link; `null` hides the
+   * default branding block.
    */
   branding?: Branding | null;
   /**
@@ -176,7 +179,8 @@ export interface DashboardLayoutProps<
    */
   onSidebarCollapsedChange?: (collapsed: boolean) => void;
   /**
-   * Whether sidebar mini-collapse behavior is disabled for desktop/tablet.
+   * Whether sidebar mini-collapse behavior is disabled for desktop/tablet,
+   * keeping the drawer fully expanded there.
    *
    * @defaultValue false
    */

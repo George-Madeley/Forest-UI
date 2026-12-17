@@ -37,7 +37,8 @@ export interface AuthGuardProps {
    */
   returnParam?: string | null;
   /**
-   * Shown while signing in is checked and while redirecting.
+   * Shown while signing in is checked and while redirecting; `null` shows
+   * nothing.
    * @default a full-height spinner
    */
   fallback?: ReactNode;
