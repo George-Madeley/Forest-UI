@@ -13,7 +13,11 @@ import Typography from "@mui/material/Typography";
 import type { Route } from "next";
 import { ReactNode } from "react";
 
-import { formGuideItems } from "~/app/docs/forest-form/item";
+import { formControllerNavItem } from "~/app/docs/forest-form/controller/item";
+import { formEnumFieldsNavItem } from "~/app/docs/forest-form/enum-fields/item";
+import { formFieldsNavItem } from "~/app/docs/forest-form/fields/item";
+import { formSeverityNavItem } from "~/app/docs/forest-form/severity/item";
+import { formUiFieldsNavItem } from "~/app/docs/forest-form/ui-fields/item";
 import { geoMapGuideItems } from "~/app/docs/forest-geomap/item";
 import { componentsNavItem } from "~/app/docs/forest-ui/components/item";
 import { hooksNavItem } from "~/app/docs/forest-ui/hooks/item";
@@ -73,10 +77,16 @@ const columns: FooterColumn[] = [
   {
     title: "Forest Form",
     icon: <IconForm />,
-    links: formGuideItems.map((item) => ({
-      title: getItemTitle(item),
-      href: item.href,
-    })),
+    links: [
+      { title: "Contents", href: "/docs/forest-form" },
+      ...[
+        formControllerNavItem,
+        formSeverityNavItem,
+        formFieldsNavItem,
+        formEnumFieldsNavItem,
+        formUiFieldsNavItem,
+      ].map((item) => ({ title: getItemTitle(item), href: item.href })),
+    ],
   },
   {
     title: "Guides",
