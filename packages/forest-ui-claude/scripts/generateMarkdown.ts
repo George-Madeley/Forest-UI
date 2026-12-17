@@ -54,13 +54,15 @@ function code(text: string): string {
 }
 
 /**
- * Returns the first sentence of a description, on one line.
+ * Returns the first sentence of a description, on one line, or `""` when it
+ * has none.
  */
 function summary(description: string): string {
   const flat = description
     .split(/\n\s*\n|\n\s*[-*] |:\s*\n/)[0]
     .replaceAll("\n", " ")
     .trim();
+  if (!flat) return "";
   return flat.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? `${flat.replace(/:$/, "")}…`;
 }
 

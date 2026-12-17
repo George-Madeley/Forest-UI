@@ -83,6 +83,13 @@ describe("generateMarkdown", () => {
         "  Exports: Link."
     );
   });
+  it("leaves the summary out for a module without a description", () => {
+    expect(files.get("index/api/other.md")).toBe(
+      "# @forest/ui modules: other\n\n" +
+        "- [icons](../../api/icons.md)\n" +
+        "  Exports: ForestIcon."
+    );
+  });
   it("makes the links in a guide's summary relative to its category index", () => {
     for (const category of ["components", "fields", "other"])
       expect(files.get(`index/guides/${category}.md`)).toContain(
