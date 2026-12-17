@@ -177,7 +177,7 @@ export default function SiteFooter() {
                 aria-labelledby={`footer-${column.title.toLowerCase().replaceAll(" ", "-")}`}
                 component="nav"
                 key={column.title}
-                size={{ xs: 6, sm: 3 }}
+                size={{ xs: 6, sm: 4 }}
               >
                 <Stack
                   direction="row"
