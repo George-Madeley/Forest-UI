@@ -1,6 +1,7 @@
 "use client";
 
 import type {} from "@forest/ui/components/PageContainer/pageContainerOverrides";
+import alertVariants from "@forest/ui/styles/alertVariants";
 import { alertClasses } from "@mui/material/Alert";
 import { ColorSystemOptions, createTheme } from "@mui/material/styles";
 import { typographyClasses } from "@mui/material/Typography";
@@ -79,8 +80,9 @@ const theme = createTheme(initialTheme, {
       },
     },
     MuiAlert: {
+      variants: alertVariants,
       defaultProps: {
-        variant: "outlined",
+        variant: "standardOutlined",
         sx: {
           [`& .${alertClasses.message}`]: {
             color: "inherit",
