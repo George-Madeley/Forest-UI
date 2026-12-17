@@ -24,12 +24,15 @@ describe("check-setup", () => {
     /** The hook's JSON output. */
     const output = JSON.parse(result.stdout);
     expect(output.systemMessage).toContain("run /forest-ui:init");
-    expect(output.hookSpecificOutput).toEqual({
-      hookEventName: "SessionStart",
-      additionalContext: output.systemMessage,
-    });
+    expect(output.hookSpecificOutput.hookEventName).toBe("SessionStart");
+    expect(output.hookSpecificOutput.additionalContext).toContain(
+      "check the matching forest-ui plugin skill's reference"
+    );
+    expect(output.hookSpecificOutput.additionalContext).toContain(
+      output.systemMessage
+    );
   });
-  it("prints nothing when all is well", () => {
+  it("only reminds Claude of the libraries when all is well", () => {
     /** A consumer project with the forest-ui submodule. */
     const { project, root, pluginRoot } = createProject(temp());
     writeJson(join(project, "package.json"), {});
@@ -38,6 +41,16 @@ describe("check-setup", () => {
     mkdirSync(references, { recursive: true });
     writeFileSync(join(references, "index.md"), "");
     writeJson(join(root, "packages", "forest-ui", "package.json"), {});
-    expect(runHook("check-setup.ts", {}, pluginRoot, project).stdout).toBe("");
+    /** The hook's JSON output. */
+    const output = JSON.parse(
+      runHook("check-setup.ts", {}, pluginRoot, project).stdout
+    );
+    expect(output.systemMessage).toBeUndefined();
+    expect(output.hookSpecificOutput).toEqual({
+      hookEventName: "SessionStart",
+      additionalContext: expect.stringMatching(
+        /^This project uses @forest\/ui\. Before writing new UI code/
+      ),
+    });
   });
 });

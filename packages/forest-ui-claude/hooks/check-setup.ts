@@ -1,8 +1,9 @@
 /**
  * @packageDocumentation
  *
- * SessionStart hook: warns when the project's peer dependencies don't match
- * the forest-ui libraries, or the plugin's API reference is missing or stale.
+ * SessionStart hook: reminds Claude to look up the forest-ui libraries before
+ * writing UI, and warns when the project's peer dependencies don't match them,
+ * or the plugin's API reference is missing or stale.
  */
 import {
   checkPeers,
@@ -21,16 +22,18 @@ if (pluginRoot && projectDir && install) {
     ...checkPeers(projectDir, install),
     ...checkReferences(pluginRoot, install),
   ];
-  if (problems.length) {
-    const message = `forest-ui plugin:\n- ${problems.join("\n- ")}`;
-    console.log(
-      JSON.stringify({
-        systemMessage: message,
-        hookSpecificOutput: {
-          hookEventName: "SessionStart",
-          additionalContext: message,
-        },
-      })
-    );
-  }
+  const packages = Object.keys(install.packages);
+  const reminder = `This project uses ${packages.join(", ")}. Before writing new UI code (a component, page, layout, form, dialog, hook or util), check the matching forest-ui plugin skill's reference for an existing one, even if the user didn't name it.`;
+  const message = problems.length
+    ? `forest-ui plugin:\n- ${problems.join("\n- ")}`
+    : null;
+  console.log(
+    JSON.stringify({
+      ...(message && { systemMessage: message }),
+      hookSpecificOutput: {
+        hookEventName: "SessionStart",
+        additionalContext: message ? `${reminder}\n\n${message}` : reminder,
+      },
+    })
+  );
 }

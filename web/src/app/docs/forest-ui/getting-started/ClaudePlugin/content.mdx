@@ -63,5 +63,7 @@ Then, in Claude Code, run `/forest-ui:setup` to set up a project that doesn't us
 
 - Before Claude edits a file, the plugin blocks the edit if the file is in the forest-ui submodule or an installed `@forest`
   package. Changes to the libraries belong in the forest-ui repo.
-- When a session starts, the plugin warns if a peer dependency is missing or outside the range the libraries need,
-  or if the docs are missing or were built from another version of the submodule.
+- When a session starts, the plugin tells Claude which libraries the project uses, so that it looks for an existing
+  component, hook or util before writing new UI, even one you didn't name. It also warns if a peer dependency is
+  missing or outside the range the libraries need, or if the docs are missing or were built from another version of
+  the submodule.
