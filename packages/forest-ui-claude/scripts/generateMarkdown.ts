@@ -182,8 +182,49 @@ function symbolSection(symbol: ApiSymbol, doc: ApiDoc): string[] {
 }
 
 /**
- * Renders a library's API reference as markdown: one page per module, and an
- * index listing every module with its exports.
+ * An entry of a category index.
+ */
+interface IndexEntry {
+  name: string;
+  /**
+   * Target, relative to the `references` folder.
+   */
+  path: string;
+  /**
+   * Rest of the line, whose links are relative to the folder `base`.
+   */
+  text: string;
+  base: string;
+}
+
+/**
+ * Rewrites the relative markdown links in `text` from `fromDir` to `toDir`.
+ */
+function relink(text: string, fromDir: string, toDir: string): string {
+  return text.replace(
+    /\]\(([^)\s#:]+)(#[^)\s]*)?\)/g,
+    (match, href: string, hash?: string) =>
+      href.startsWith("/")
+        ? match
+        : `](${posix.relative(toDir, posix.join(fromDir, href))}${hash ?? ""})`
+  );
+}
+
+/**
+ * Groups entries by the folder under `api/` or `guides/` that holds them;
+ * pages at the top of it go under `other`.
+ */
+function byCategory(entries: IndexEntry[]): Map<string, IndexEntry[]> {
+  return Map.groupBy(
+    entries,
+    ({ path }) => path.split("/").slice(1, -1)[0] ?? "other"
+  );
+}
+
+/**
+ * Renders a library's API reference as markdown: one page per module, an
+ * index naming every guide and module by category, and an index per category
+ * with their summaries and exports, so Claude reads only the category it needs.
  *
  * @param packageName - Package the library is imported from, e.g. `@forest/ui`.
  * @param api - The library's documented exports.
@@ -200,20 +241,13 @@ export function generateMarkdown(
     path,
     content,
   }));
-  const index = [
-    `# ${packageName} reference`,
-    "",
-    "Guides explain how to use a part of the library, with examples. Module pages list each export's import path, props, signatures and CSS classes. Paths are relative to this file.",
-    "",
-    "## Guides",
-    "",
-    ...guides.map(
-      (guide) => `- [${guide.title}](${guide.path})${summaryOf(guide.content)}`
-    ),
-    "",
-    "## Modules",
-    "",
-  ];
+  const guideEntries: IndexEntry[] = guides.map((guide) => ({
+    name: guide.title,
+    path: guide.path,
+    text: summaryOf(guide.content),
+    base: posix.dirname(guide.path),
+  }));
+  const moduleEntries: IndexEntry[] = [];
 
   for (const [module, symbols] of modules) {
     const path = `api/${module}.md`;
@@ -222,9 +256,12 @@ export function generateMarkdown(
       symbols.find((symbol) => !["interface", "type"].includes(symbol.kind)) ??
       symbols[0];
     const description = summary(api.docs[main.href]?.description ?? "");
-    index.push(
-      `- [${module}](${path})${description ? `: ${description}` : ""}\n  Exports: ${symbols.map((symbol) => symbol.name).join(", ")}.`
-    );
+    moduleEntries.push({
+      name: module.split("/").at(-1) ?? module,
+      path,
+      text: `${description ? `: ${description}` : ""}\n  Exports: ${symbols.map((symbol) => symbol.name).join(", ")}.`,
+      base: posix.dirname(path),
+    });
     files.push({
       path,
       content: [
@@ -245,6 +282,38 @@ export function generateMarkdown(
         ),
       ].join("\n"),
     });
+  }
+
+  const index = [
+    `# ${packageName} reference`,
+    "",
+    "Guides explain how to use a part of the library, with examples. Module pages list each export's import path, props, signatures and CSS classes. Each category links to its own index, which summarises every guide or module in it. Read the index of the category you need, then the page. Paths are relative to this file.",
+    "",
+  ];
+  for (const [heading, kind, entries] of [
+    ["Guides", "guides", guideEntries],
+    ["Modules", "api", moduleEntries],
+  ] as const) {
+    index.push(`## ${heading}`, "");
+    for (const [category, items] of byCategory(entries)) {
+      const indexPath = `index/${kind}/${category}.md`;
+      const dir = posix.dirname(indexPath);
+      index.push(
+        `- [${category}](${indexPath}): ${items.map(({ name }) => name).join(", ")}.`
+      );
+      files.push({
+        path: indexPath,
+        content: [
+          `# ${packageName} ${heading.toLowerCase()}: ${category}`,
+          "",
+          ...items.map(
+            ({ name, path, text, base }) =>
+              `- [${name}](${posix.relative(dir, path)})${relink(text, base, dir)}`
+          ),
+        ].join("\n"),
+      });
+    }
+    index.push("");
   }
 
   files.push({ path: "index.md", content: index.join("\n") });

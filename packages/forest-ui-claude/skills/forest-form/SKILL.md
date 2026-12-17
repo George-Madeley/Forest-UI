@@ -13,7 +13,9 @@ alias, or as the `@forest/form` npm package. Everything in the forest-ui skill a
 
 Look up @forest/form before writing code with it:
 
-- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- [references/index.md](references/index.md) names every guide and module by category. Each category links to its
+  own index (`references/index/guides/<category>.md` or `references/index/api/<category>.md`) with a one-line
+  summary of each, and each module's exports. Read only the categories the task needs.
 - `references/api/<category>/<module>.md` (e.g. `api/components/FormTextField.md`) has each export's import line,
   description, props, signatures and CSS classes.
 

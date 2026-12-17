@@ -12,7 +12,9 @@ the `@forest/geomap` alias, or as the `@forest/geomap` npm package. Everything i
 
 Look up @forest/geomap before writing code with it, rather than guessing its API from MUI:
 
-- [references/index.md](references/index.md) lists every module with a one-line summary and its exports.
+- [references/index.md](references/index.md) names every guide and module by category. Each category links to its
+  own index (`references/index/guides/<category>.md` or `references/index/api/<category>.md`) with a one-line
+  summary of each, and each module's exports. Read only the categories the task needs.
 - `references/api/<category>/<module>.md` (e.g. `api/components/GeoMap.md`) has each export's import
   line, description, props or members, signatures and CSS classes.
 

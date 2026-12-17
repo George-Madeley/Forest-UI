@@ -15,8 +15,9 @@ A React 19 component library built on Material UI. A project gets it in one of t
 
 Look up @forest/ui before writing code with it, rather than guessing its API from MUI:
 
-- [references/index.md](references/index.md) lists the guides, and every module with a one-line summary and its
-  exports.
+- [references/index.md](references/index.md) names every guide and module by category. Each category links to its
+  own index (`references/index/guides/<category>.md` or `references/index/api/<category>.md`) with a one-line
+  summary of each, and each module's exports. Read only the categories the task needs.
 - `references/guides/<category>/<Name>.md` (e.g. `guides/components/Account.md`) explains how to use a part of the
   library, with examples. Prefer a guide's examples when there is one.
 - `references/api/<category>/<module>.md` (e.g. `api/components/Account.md`) has each export's import

@@ -101,7 +101,7 @@ function generatePluginDocs(): void {
     });
     const files = generateMarkdown(library.packageName, api, guides);
 
-    for (const folder of ["api", "guides"])
+    for (const folder of ["api", "guides", "index"])
       rmSync(join(outDir, folder), { recursive: true, force: true });
     for (const file of files) {
       const path = join(outDir, file.path);
