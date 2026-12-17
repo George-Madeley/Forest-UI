@@ -17,7 +17,7 @@ import TocHeading from "~/components/toc/TocHeading";
 import { DocsLibraryId } from "~/constants/links";
 import { RecentChange } from "~/utils/recentChanges";
 
-/** The libraries whose docs pages list their recent changes, by docs route. */
+/** The libraries whose API pages list their recent changes, by docs route. */
 const libraries = {
   "/docs/forest-ui": "ui",
   "/docs/forest-geomap": "geomap",
@@ -52,7 +52,7 @@ function fetchChanges(library: DocsLibraryId) {
 }
 
 /**
- * The changelog entries that touched the current docs page's subject, newest
+ * The changelog entries that touched the current API page's module, newest
  * first, each linking to its release. Renders nothing on pages without any.
  */
 export default function DocsRecentChanges() {

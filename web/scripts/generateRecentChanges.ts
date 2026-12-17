@@ -1,5 +1,12 @@
 import { execFileSync } from "child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "fs";
 import { join, posix, relative, sep } from "path";
 
 import {
@@ -10,14 +17,14 @@ import {
 } from "../src/utils/changelog";
 import type { RecentChange } from "../src/utils/recentChanges";
 import { DocsLibraryConfig } from "./libraries";
-import { createRouteResolver, findDocsRoutes } from "./library";
+import { getModule } from "./library";
 
-/** Changes a page lists, newest first. */
+/** Changes an API page lists, newest first. */
 const LIMIT = 5;
 
 /**
- * Most pages a change can touch and still be listed: wider changes, such as
- * a fix across every component, say little about any one page.
+ * Most modules a change can touch and still be listed: wider changes, such as
+ * a fix across every component, say little about any one module.
  */
 const MAX_PAGES = 3;
 
@@ -95,24 +102,45 @@ export function generateCommitFiles(
 }
 
 /**
- * Finds the docs pages an entry's commit touched: the pages documenting the
- * library source files it changed.
+ * Lists a library's modules as `getModule` names them, e.g.
+ * `components/Account`: each folder or source file in a category folder.
+ */
+function findModules(srcDir: string): Set<string> {
+  const modules = new Set<string>();
+  for (const category of readdirSync(srcDir)) {
+    if (!statSync(join(srcDir, category)).isDirectory()) continue;
+    for (const name of readdirSync(join(srcDir, category))) {
+      if (/^index\.tsx?$|\.test\.tsx?$|\.d\.ts$/.test(name)) continue;
+      if (
+        statSync(join(srcDir, category, name)).isDirectory() ||
+        /\.tsx?$/.test(name)
+      )
+        modules.add(getModule(`${category}/${name}`));
+    }
+  }
+  return modules;
+}
+
+/**
+ * Finds the API pages an entry's commit touched: the modules of the library
+ * source files it changed.
  */
 function pagesByFiles(
   files: string[],
   srcPrefix: string,
-  resolve: (source: string) => string | null
+  modules: Set<string>,
+  apiRoute: string
 ): string[] {
-  return files.flatMap((file) =>
-    file.startsWith(srcPrefix)
-      ? (resolve(file.slice(srcPrefix.length)) ?? [])
-      : []
-  );
+  return files.flatMap((file) => {
+    if (!file.startsWith(srcPrefix)) return [];
+    const module = getModule(file.slice(srcPrefix.length));
+    return modules.has(module) ? `${apiRoute}/${module}` : [];
+  });
 }
 
 /**
- * Finds the docs pages whose subject an entry names, as a whole word. Only
- * pages named after a symbol (e.g. `InfoLabel`, `useClipboard`) match, as
+ * Finds the API pages whose module an entry names, as a whole word. Only
+ * modules named after a symbol (e.g. `InfoLabel`, `useClipboard`) match, as
  * plain words would match too much.
  */
 function pagesByName(subject: string, routes: string[]): string[] {
@@ -123,11 +151,10 @@ function pagesByName(subject: string, routes: string[]): string[] {
 }
 
 /**
- * Generates, for each library, the changelog entries that touched each docs
- * page's subject, newest first, into `src/gen/recentChanges.ts`. Entries match
- * a page through the files their commits changed, as the API reference maps
- * sources to pages; without the commit map, through the page's name in the
- * entry's subject.
+ * Generates, for each library, the changelog entries that touched each API
+ * module page, newest first, into `src/gen/recentChanges.ts`. Entries match a
+ * module through the files their commits changed; without the commit map,
+ * through the module's name in the entry's subject.
  *
  * @param appRoot - The docs app's folder.
  * @param workspaceRoot - The repository's root folder.
@@ -155,14 +182,9 @@ export function generateRecentChanges(
 
   const lines = ['import type { RecentChange } from "~/utils/recentChanges";'];
   for (const library of libraries) {
-    const docsDir = join(
-      appRoot,
-      "src",
-      "app",
-      ...library.docsRoute.split("/").filter(Boolean)
-    );
-    const routes = findDocsRoutes(docsDir, library.docsRoute);
-    const resolve = createRouteResolver(routes, library);
+    const modules = findModules(library.srcDir);
+    const apiRoute = `${library.docsRoute}/api`;
+    const routes = [...modules].map((module) => `${apiRoute}/${module}`);
     const srcPrefix = `${relative(workspaceRoot, library.srcDir).split(sep).join(posix.sep)}/`;
     const scope = library.docsRoute.split("/").at(-1) ?? "";
     const pages: Record<string, RecentChange[]> = {};
@@ -174,7 +196,7 @@ export function generateRecentChanges(
           const files = entry.hash ? commitFiles?.[entry.hash] : undefined;
           const matched = new Set(
             files
-              ? pagesByFiles(files, srcPrefix, resolve)
+              ? pagesByFiles(files, srcPrefix, modules, apiRoute)
               : pagesByName(entry.subject, routes)
           );
           if (matched.size > MAX_PAGES) continue;
@@ -193,7 +215,7 @@ export function generateRecentChanges(
 
     lines.push(
       "",
-      `/** Recent changes of each ${library.packageName} docs page, newest first. */`,
+      `/** Recent changes of each ${library.packageName} API page, newest first. */`,
       `export const ${library.id}RecentChanges: Record<string, RecentChange[]> = ${JSON.stringify(pages, null, 2)};`
     );
   }

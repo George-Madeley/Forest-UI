@@ -25,7 +25,7 @@ export function generateStaticParams() {
 }
 
 /**
- * The recent changes of each of a library's docs pages, fetched by the page's
+ * The recent changes of each of a library's API pages, fetched by the page's
  * Recent changes section instead of being embedded in every page.
  *
  * @returns The changes by route, as JSON.
