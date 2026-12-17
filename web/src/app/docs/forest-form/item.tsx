@@ -3,7 +3,11 @@ import type { Route } from "next";
 
 import { DocsRoute } from "~/types/api";
 import { NavigationItemExt } from "~/types/global";
-import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
+import {
+  createDocsLibrary,
+  libraryGroup,
+  toHeaderSection,
+} from "~/utils/docsLibrary";
 
 import { formControllerNavItem } from "./controller/item";
 import { formCustomInputsNavItem } from "./custom-inputs/item";
@@ -60,14 +64,14 @@ const pages: LayoutNavigation<DocsRoute> = [
   { kind: "divider" },
   { kind: "header", title: "Forest Form" },
   { title: "Contents", href: "/docs/forest-form" },
-  { kind: "header", title: "Guides" },
-  ...formGuidePages,
+  libraryGroup([
+    { kind: "header", title: "Guides" },
+    ...formGuidePages,
+    ...formFieldSections.flatMap(toHeaderSection),
+  ]),
 ];
 
 /**
  * Navigation and search of the Forest Form docs.
  */
-export const formDocs = createDocsLibrary(
-  pages.concat(formFieldSections.flatMap(toHeaderSection)),
-  "form"
-);
+export const formDocs = createDocsLibrary(pages, "form");

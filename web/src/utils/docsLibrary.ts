@@ -92,7 +92,36 @@ function withSections(
   );
   return pages
     .filter((item) => !sectionPages.has(item))
-    .map((item) => headerSections.get(item) ?? item);
+    .map((item) => {
+      const section = headerSections.get(item);
+      if (section) return section;
+      if (item.kind === "header" || item.kind === "divider" || !item.children)
+        return item;
+      return { ...item, children: withSections(item.children) };
+    });
+}
+
+/**
+ * Groups a library's sections under a collapsible "Library" item, open by
+ * default, so readers can fold it away to reach the API and migration pages.
+ *
+ * @param children - The library's sections and pages.
+ * @returns The navigation group, which links to its first page.
+ */
+export function libraryGroup(
+  children: LayoutNavigation<DocsRoute>
+): NavigationItem<DocsRoute> {
+  const first = children.find(
+    (item): item is NavigationPageItem<DocsRoute> =>
+      item.kind !== "header" && item.kind !== "divider"
+  );
+  return {
+    id: "library",
+    title: "Library",
+    href: first?.href ?? "/docs",
+    defaultExpanded: true,
+    children,
+  };
 }
 
 /**

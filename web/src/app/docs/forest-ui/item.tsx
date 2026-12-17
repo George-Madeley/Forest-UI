@@ -2,7 +2,11 @@ import { LayoutNavigation } from "@forest/ui/types/navigation";
 
 import { migrationSection } from "~/constants/migrations";
 import { DocsRoute } from "~/types/api";
-import { createDocsLibrary, toHeaderSection } from "~/utils/docsLibrary";
+import {
+  createDocsLibrary,
+  libraryGroup,
+  toHeaderSection,
+} from "~/utils/docsLibrary";
 
 import { componentsNavItem } from "./components/item";
 import { dialogsNavItem } from "./dialogs/item";
@@ -19,7 +23,7 @@ import { stylesNavItem } from "./styles/item";
 import { utilsNavItem } from "./utils/item";
 
 /**
- * The Forest UI docs' pages before its sections.
+ * The Forest UI docs' pages.
  */
 const pages: LayoutNavigation<DocsRoute> = [
   { kind: "header", title: "Getting Started" },
@@ -31,26 +35,24 @@ const pages: LayoutNavigation<DocsRoute> = [
   { kind: "divider" },
   { kind: "header", title: "Forest UI" },
   { title: "Contents", href: "/docs/forest-ui" },
+  libraryGroup(
+    [
+      componentsNavItem,
+      fieldsNavItem,
+      reportCardsNavItem,
+      dialogsNavItem,
+      hooksNavItem,
+      modulesNavItem,
+      stylesNavItem,
+      utilsNavItem,
+    ].flatMap(toHeaderSection)
+  ),
 ];
-
-/**
- * The library's sections, each a header followed by its pages.
- */
-const sections: LayoutNavigation<DocsRoute> = [
-  componentsNavItem,
-  fieldsNavItem,
-  reportCardsNavItem,
-  dialogsNavItem,
-  hooksNavItem,
-  modulesNavItem,
-  stylesNavItem,
-  utilsNavItem,
-].flatMap(toHeaderSection);
 
 /**
  * Navigation and search of the Forest UI docs.
  */
 export const uiDocs = createDocsLibrary(
-  pages.concat(sections, migrationSection("ui")),
+  pages.concat(migrationSection("ui")),
   "ui"
 );
