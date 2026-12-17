@@ -42,13 +42,8 @@ it("navigates to the devices", async () => {
 });
 ```
 
-It takes the options of Testing Library's `render`, plus:
-
-| Option    | Type                               | Default         | Description                                                                           |
-| --------- | ---------------------------------- | --------------- | ------------------------------------------------------------------------------------- |
-| `router`  | `Partial<Router>`                  | Router at `/`   | Fields to replace on the stub router; its `navigate` does nothing unless you pass one |
-| `theme`   | `Theme`                            | `createTheme()` | The MUI theme to render in                                                            |
-| `wrapper` | `ComponentType<PropsWithChildren>` |                 | The app's own providers, rendered inside the theme and the router                     |
+It takes the options of Testing Library's `render`, plus the stub router's fields to replace, the MUI theme, and a
+`wrapper` for the app's own providers, rendered inside both.
 
 `createTestRouter(overrides)` returns the same stub router, for components that take a router directly, such as
 `RouterProvider`.

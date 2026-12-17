@@ -34,22 +34,9 @@ the device `gateway`:
 
 <ValidationExample />
 
-### Options
-
-| Option         | Type                                                 | Default    | Description                                                                         |
-| -------------- | ---------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------- |
-| `title`        | `ReactNode`                                          | `"Prompt"` | The dialog's title                                                                  |
-| `okText`       | `ReactNode`                                          | `"Ok"`     | The text of the OK button                                                           |
-| `cancelText`   | `ReactNode`                                          | `"Cancel"` | The text of the Cancel button                                                       |
-| `defaultValue` | `string`                                             | `""`       | The text the field starts with                                                      |
-| `placeholder`  | `string`                                             |            | Shown while the field is empty                                                      |
-| `validate`     | `(value: string) => string \| null`                  |            | Gives an error message that blocks OK, or `null`                                    |
-| `onSubmit`     | `(value: string) => Promise<string \| null \| void>` |            | Saves the text before the dialog closes; a returned or thrown message keeps it open |
-| `onClose`      | `(result: string \| null) => Promise<void>`          |            | Runs before the dialog's promise resolves and it closes                             |
-
 ### Theming
 
-Under `ForestPromptDialog`, the theme's `defaultProps` set the default options above (except `onClose`, `validate` and `onSubmit`), and its
+Under `ForestPromptDialog`, the theme's `defaultProps` set the default options (except `onClose`, `validate` and `onSubmit`), and its
 `styleOverrides` style these parts of `promptDialogClasses`:
 
 | Class          | Part                                            |

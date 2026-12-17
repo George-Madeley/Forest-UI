@@ -35,13 +35,6 @@ await tauri.call("web_gui_ready", { ip }); // args are required, and typed
 await tauri.call("find_device"); // no fallback: rejects outside Tauri
 ```
 
-| Option      | Type                          | Default | Description                                                                                    |
-| ----------- | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------- |
-| `invoke`    | `(command, args?) => Promise` |         | Calls a Rust command: `invoke` from `@tauri-apps/api/core`                                     |
-| `isTauri`   | `() => boolean`               |         | Whether the page runs inside Tauri: `isTauri` from `@tauri-apps/api/core`                      |
-| `fallbacks` | `{ [command]?: result }`      | `{}`    | What each command resolves outside Tauri or when it throws; a command left out rejects instead |
-| `onError`   | `(command, error) => void`    |         | Called when a command throws, before its fallback is returned or the error is rethrown         |
-
 `tauri.call(command, args)` takes the command's `args` only when its type has them, and lets you leave them out when
 they are optional (`args?: { ... }`). `tauri.available` reads `isTauri()`.
 

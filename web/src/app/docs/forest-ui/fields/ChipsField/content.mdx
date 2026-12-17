@@ -34,24 +34,6 @@ text with the reason `"reset"`. Passing `value` at all, even as `undefined` whil
 
 <UsageExample />
 
-#### Props
-
-- `value` / `defaultValue`: the chips, controlled or initial. Defaults to none.
-- `onChange(event, value)`: called with the new chips when chips are added or removed.
-- `inputValue` / `onInputChange(event, value, reason)`: the text in the input.
-- `options`: suggestions listed while typing. Defaults to none.
-- `addOnBlur`: adds the text in the input when focus leaves the field. Defaults to `true`.
-- `separators`: strings that end an entry. Defaults to `[","]`.
-- `normalize(entry)`: turns an entry into the chip's text; empty results are dropped. Defaults to trimming whitespace.
-- `validate(entry)`: returns `true` to accept a normalized entry, or `false` or a message to reject it.
-- `allowDuplicates`: allows the same chip more than once. Defaults to `false`.
-- `maxChips`: the most chips the field takes.
-- `label`, `placeholder`, `helperText`, `error`, `disabled`, `fullWidth`, `size`: as on `TextField`.
-- `labels`: replaces the default text: `invalid`, `maxChips` and `clear`.
-- `slotProps.textField`: other props of the `TextField`, e.g. `name` or `slotProps.htmlInput`.
-- `slotProps.chip`: props of every chip, e.g. `color` or `variant`.
-- `classes`: classes added to the `root` and `chip` slots.
-
 Other props, and the `ref`, go to the root element.
 
 ### Separators and normalize

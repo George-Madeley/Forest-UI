@@ -41,21 +41,10 @@ again. Start with `variant: "determinate"` to show 0% straight away.
 
 <LinearExample />
 
-### Options
-
-| Option        | Type                               | Default           | Description                                         |
-| ------------- | ---------------------------------- | ----------------- | --------------------------------------------------- |
-| `title`       | `ReactNode`                        | `"Please wait"`   | The dialog's title, which also labels the indicator |
-| `msg`         | `ReactNode`                        |                   | Text under the title, which describes the indicator |
-| `variant`     | `"determinate" \| "indeterminate"` | `"indeterminate"` | The variant before the first report                 |
-| `progress`    | `"circular" \| "linear"`           | `"circular"`      | The indicator                                       |
-| `cancellable` | `boolean`                          | `false`           | Shows a Cancel button; Escape cancels too           |
-| `cancelText`  | `ReactNode`                        | `"Cancel"`        | The text of the Cancel button                       |
-
 ### Controlled
 
 `ProgressDialog` is also exported from `@forest/ui/components/ProgressDialog`, to show progress you track yourself. It takes
-`open`, `value`, `variant`, `onCancel` (which adds the Cancel button), `className` and `sx` along with the options above.
+`open`, `value`, `variant`, `onCancel` (which adds the Cancel button), `className` and `sx` along with the options of `dialogs.progress`.
 Other props of MUI's `Dialog`, and a `ref`, reach its root `Dialog`.
 
 <CodeBlock language="tsx">{controlledExample}</CodeBlock>

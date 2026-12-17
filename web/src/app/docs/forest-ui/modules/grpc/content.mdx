@@ -275,14 +275,6 @@ is still thrown, so the caller can also handle it.
 - `navigate` defaults to `location.assign`, which reloads the app. Pass your router's navigation, such as the one
   from `useRouter`, to stay in the single-page app.
 
-| Export                            | Description                                                     |
-| --------------------------------- | --------------------------------------------------------------- |
-| `isConnectionError`               | Whether an error means the server could not be reached          |
-| `getGrpcErrorMessage`             | A message for the user, by status                               |
-| `defaultGrpcErrorMessages`        | The default message of each status                              |
-| `createConnectionErrorMiddleware` | Middleware that rethrows connection failures as `UNAVAILABLE`   |
-| `createRedirectMiddleware`        | Middleware that navigates to the page resolving a failed status |
-
 ## Streams
 
 `useGrpcStream` keeps a server-streaming call open while a component is mounted, and gives the latest message, the
@@ -295,13 +287,6 @@ Pass the method and its request. The call is aborted when the component unmounts
 metadata change. They are compared by value, so a new object with the same values each render does not reopen it.
 
 <CodeBlock language="tsx">{usageExample}</CodeBlock>
-
-| Returned  | Description                                                                       |
-| --------- | --------------------------------------------------------------------------------- |
-| `latest`  | The last message received since the stream was opened; kept while it retries      |
-| `status`  | `connecting`, `open`, `retrying`, `closed` or `error`                             |
-| `error`   | The error behind a `retrying` or `error` status                                   |
-| `restart` | Opens the stream again, including after an error or once the server has closed it |
 
 The status is `connecting` until the first message arrives, then `open`. It is `closed` when the server ends the stream
 or `enabled` is `false`.
@@ -335,19 +320,6 @@ When the call fails with a connection error (see [Errors](#errors)), the stream 
 restarts each time a message arrives.
 
 <CodeBlock language="ts">{retryExample}</CodeBlock>
-
-### Options
-
-| Option        | Type                                   | Default             | Description                                            |
-| ------------- | -------------------------------------- | ------------------- | ------------------------------------------------------ |
-| `enabled`     | `boolean`                              | `true`              | Whether the stream is open; not in `useLazyGrpcStream` |
-| `metadata`    | `GrpcMetadata`                         |                     | Merged over the provider's metadata                    |
-| `onMessage`   | `(message) => void`                    |                     | Called with every message not skipped by `dedupeMs`    |
-| `dedupeMs`    | `number`                               | `0`                 | Skips repeats received within this many milliseconds   |
-| `dedupeKey`   | `(message) => string`                  | The message's JSON  | What `dedupeMs` compares                               |
-| `retryDelay`  | `number \| (attempt, error) => number` | `1000`              | Milliseconds before each retry                         |
-| `maxRetries`  | `number`                               | `Infinity`          | Retries allowed in a row                               |
-| `shouldRetry` | `(error) => boolean`                   | `isConnectionError` | Whether an error is retried                            |
 
 `onMessage`, `dedupeKey`, `retryDelay` and `shouldRetry` can be new functions each render without reopening the
 stream.

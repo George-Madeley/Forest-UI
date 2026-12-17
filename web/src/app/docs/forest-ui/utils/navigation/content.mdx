@@ -15,45 +15,14 @@ routing providers, breadcrumbs, active-page detection, and dashboard menus.
 The router types define the routing abstraction consumed by the library's components. Components can use this interface
 without depending directly on Next.js, React Router, Remix, or TanStack Router.
 
-#### `NavigateOptions`
-
-Options accepted by the `navigate` function.
-
-| Property  | Type                            | Default  | Description                                                                                                                            |
-| --------- | ------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `history` | `"auto" \| "push" \| "replace"` | `"auto"` | Controls how the destination is added to the browser history. `"push"` adds a new entry, while `"replace"` replaces the current entry. |
-
-#### `Navigate`
-
-A function that navigates to a URL using the active routing framework.
-
-| Signature                                                 | Description                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------- |
-| `(url: string \| URL, options?: NavigateOptions) => void` | Navigates to the supplied URL using the requested history behavior. |
-
-#### `Router`
-
-The router implementation supplied through the router context.
-
-| Property       | Type                                    | Description                                                       |
-| -------------- | --------------------------------------- | ----------------------------------------------------------------- |
-| `pathname`     | `string`                                | The current URL pathname, excluding the query string.             |
-| `searchParams` | `URLSearchParams`                       | The query-string parameters for the current URL.                  |
-| `navigate`     | `Navigate`                              | Framework-independent navigation function.                        |
-| `Link`         | `ComponentType<LinkProps> \| undefined` | Optional link component supplied by the active routing framework. |
+Components read the current `pathname` and `searchParams` from the `Router`, navigate with its `navigate(url, options)`
+function, passing `{ history: "replace" }` to replace the current history entry instead of adding one, and render links
+with its `Link` component when the routing framework supplies one.
 
 ### Navigation types
 
 Navigation is represented as a recursive tree. A navigation tree can contain clickable page items, non-clickable section
 headers, and visual dividers.
-
-#### `NavigationPageItemVisibility`
-
-Runtime context passed to `hidden` and `disabled` evaluator functions.
-
-| Property   | Type     | Description                                                              |
-| ---------- | -------- | ------------------------------------------------------------------------ |
-| `pathname` | `string` | Current URL pathname used to determine item visibility and availability. |
 
 #### `ActiveMatcher`
 
@@ -106,50 +75,14 @@ against its own `href`, so only dynamic routes accept a title function. With pla
 one. Sharing one type between the static routes keeps a union of hundreds of routes, such as Next.js's typed `Route`,
 quick to typecheck.
 
-`NavigationPageItemTarget` holds `href` and `title`; `NavigationPageItemBase` holds every other property.
-
-| Property          | Type                                              | Required | Description                                                                                                                                                                 |
-| ----------------- | ------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`              | `string`                                          | No       | Stable unique identifier for the navigation item.                                                                                                                           |
-| `title`           | `NavigationTitle<THref>`                          | Yes      | Human-readable label displayed for the item. Dynamic routes may pass a `NavigationTitleResolver`, resolved with `getItemTitle`.                                             |
-| `href`            | `THref`                                           | Yes      | Explicit route or path targeted by the item. May contain one or more `DynamicSegment`s, e.g. `/devices/:deviceId`. Dynamic items are not rendered in the dashboard sidebar. |
-| `icon`            | `ReactNode`                                       | No       | Optional icon displayed with the item.                                                                                                                                      |
-| `action`          | `ReactNode`                                       | No       | Optional trailing content such as a chip, counter, or status indicator.                                                                                                     |
-| `badge`           | `ReactNode`                                       | No       | Optional badge displayed alongside the label or icon.                                                                                                                       |
-| `children`        | `LayoutNavigation<TRoute>`                        | No       | Nested navigation items rendered below the page item.                                                                                                                       |
-| `defaultExpanded` | `boolean`                                         | No       | Whether a group item is expanded when it first appears in the navigation, including items added after the initial render. A group the user collapses stays collapsed.       |
-| `disabled`        | `boolean \| string \| (ctx) => boolean \| string` | No       | Controls whether the item is disabled. A string can be used as a consumer-defined reason or message.                                                                        |
-| `hidden`          | `boolean \| (ctx) => boolean`                     | No       | Controls whether the item is hidden.                                                                                                                                        |
-| `external`        | `boolean`                                         | No       | Marks the item as an external link.                                                                                                                                         |
-| `kind`            | `"page"`                                          | No       | Optional discriminator. Page items default to `"page"` when omitted.                                                                                                        |
-| `match`           | `ActiveMatcher`                                   | No       | Active-state matching strategy for the item.                                                                                                                                |
-| `rel`             | `string`                                          | No       | `rel` attribute forwarded to an anchor.                                                                                                                                     |
-| `target`          | `"_self" \| "_blank"`                             | No       | `target` attribute forwarded to an anchor.                                                                                                                                  |
-
-#### `NavigationSubheaderItem`
-
-A non-clickable section header used to label a group of navigation items.
-
-| Property | Type       | Description                                        |
-| -------- | ---------- | -------------------------------------------------- |
-| `kind`   | `"header"` | Discriminator identifying the item as a subheader. |
-| `title`  | `string`   | Header text displayed above the group.             |
-
-#### `NavigationDividerItem`
-
-A visual separator between navigation groups.
-
-| Property | Type        | Description                                      |
-| -------- | ----------- | ------------------------------------------------ |
-| `kind`   | `"divider"` | Discriminator identifying the item as a divider. |
+`NavigationPageItemTarget` holds `href` and `title`; `NavigationPageItemBase` holds every other property. `hidden` and
+`disabled` take a value or a function of `{ pathname }`, evaluated against the current pathname.
 
 #### `NavigationItem`
 
-A union of all supported navigation item variants:
-
-- `NavigationPageItem`
-- `NavigationSubheaderItem`
-- `NavigationDividerItem`
+A union of all supported navigation item variants: a clickable `NavigationPageItem`, a `NavigationSubheaderItem`
+(`kind: "header"`) that labels a group with its `title`, and a `NavigationDividerItem` (`kind: "divider"`) that separates
+groups.
 
 #### `LayoutNavigation`
 
@@ -164,33 +97,18 @@ The navigation utilities provide common operations for inspecting navigation ite
 
 Returns the effective kind of a navigation item. Page items without an explicit `kind` are treated as `"page"`.
 
-| Signature                                   | Description                                   |
-| ------------------------------------------- | --------------------------------------------- |
-| `getItemKind(item: NavigationItem): string` | Returns `"page"`, `"header"`, or `"divider"`. |
-
 #### `isPageItem`
 
 Type guard that determines whether a navigation item is a clickable page item.
 
-| Signature                                                                              | Description                                                                |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `isPageItem<TRoute>(item: NavigationItem<TRoute>): item is NavigationPageItem<TRoute>` | Returns `true` for page items and narrows the TypeScript type accordingly. |
-
 #### `getItemTitle`
 
-Returns the display title for a page item or subheader item.
-
-| Signature                                                                                      | Description                                                                                                                                                                             |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getItemTitle(item: NavigationPageItem \| NavigationSubheaderItem, pathname?: string): string` | Returns the page title or subheader title. Function titles are called with the item's route params from `pathname`. Page items fall back to their `href` when no title can be resolved. |
+Returns the display title for a page item or subheader item. Pass the current pathname to resolve a dynamic item's title
+function; without a match, a page item falls back to its `href`.
 
 #### `getItemPath`
 
 Returns the route associated with a page item, as declared. Use `resolveRoute` to fill in dynamic segments.
-
-| Signature                                       | Description                               |
-| ----------------------------------------------- | ----------------------------------------- |
-| `getItemPath(item: NavigationPageItem): TRoute` | Returns the item's explicit `href` value. |
 
 #### `matchPath`
 
@@ -203,25 +121,13 @@ The navigation tree is traversed breadth-first. Nested children are checked afte
 shallower match wins. Within a level, the match with the fewest dynamic segments wins, so `/devices/settings` beats
 `/devices/:id` whatever their order.
 
-| Signature                                                                           | Description                                                     |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `matchPath(navigation: LayoutNavigation, path: string): NavigationPageItem \| null` | Returns the matching page item, or `null` when no item matches. |
-
 #### `hasSelectedNavigationChildren`
 
 Determines whether a page item contains the active page in its nested navigation tree.
 
-| Signature                                                                                   | Description                                                                                               |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `hasSelectedNavigationChildren(item: NavigationPageItem, activePagePath?: string): boolean` | Returns `true` when a descendant page item's `href` matches `activePagePath`, including dynamic segments. |
-
 #### `isItemActive`
 
 Checks whether a page item is active for a pathname using its `match` strategy, which defaults to `"exact"`.
-
-| Signature                                                           | Description                             |
-| ------------------------------------------------------------------- | --------------------------------------- |
-| `isItemActive(item: NavigationPageItem, pathname: string): boolean` | Returns `true` when the item is active. |
 
 #### `filterNavigation`
 
@@ -229,22 +135,18 @@ Recursively removes page items that fail a predicate. Parents left without child
 and dividers are kept. `DashboardLayout` uses this to drop hidden and dynamic-route items, so a parent whose children
 are all hidden renders as a link instead of an empty group.
 
-| Signature                                                                                                            | Description                                                                         |
-| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `filterNavigation(navigation: LayoutNavigation, predicate: (item: NavigationPageItem) => boolean): LayoutNavigation` | Returns a new tree containing only page items for which `predicate` returns `true`. |
-
 ### Route utility functions
 
 Lower-level helpers for matching and resolving routes that contain dynamic segments. Static routes are compared by
-string equality.
+string equality. `matchesRoute` and `isDynamicRoute` test a route, `getRouteParams` reads its dynamic segments' values
+from a pathname, and `resolveRoute` fills them in, e.g. to link to a dynamic parent from one of its child pages.
 
-| Signature                                                                  | Description                                                                                                                                                                                                                |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `isDynamicSegment(segment: string): boolean`                               | Returns `true` for a single `:id`, `$id`, or `[id]` segment.                                                                                                                                                               |
-| `isDynamicRoute(href: string): boolean`                                    | Returns `true` when any segment of `href` is dynamic.                                                                                                                                                                      |
-| `matchesRoute(href: string, pathname: string, prefix?: boolean): boolean`  | Returns `true` when `pathname` matches `href`. With `prefix`, pathnames nested below `href` also match.                                                                                                                    |
-| `getRouteParams(href: string, pathname: string): RouteParams \| undefined` | Returns the decoded values of every dynamic segment of `href`, keyed by name, or `undefined` when `pathname` does not match. `getRouteParams("/devices/:deviceId", "/devices/42/logs")` returns `{ deviceId: "42" }`.      |
-| `resolveRoute(href: string, pathname: string): string`                     | Replaces the dynamic segments of `href` with their values from `pathname`. `resolveRoute("/devices/:deviceId", "/devices/42/logs")` returns `"/devices/42"`. Returns `href` unchanged when it is static or does not match. |
+```ts
+import { getRouteParams, resolveRoute } from "@forest/ui/utils/navigation";
+
+getRouteParams("/devices/:deviceId", "/devices/42/logs"); // { deviceId: "42" }
+resolveRoute("/devices/:deviceId", "/devices/42/logs"); // "/devices/42"
+```
 
 ### Example navigation tree
 

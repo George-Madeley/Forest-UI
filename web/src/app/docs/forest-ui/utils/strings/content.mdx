@@ -28,12 +28,6 @@ formatMacAddress("001122334455", "-"); // "00-11-22-33-44-55"
 `formatSerial()` formats a serial number as upper-case groups of letters and digits. Every other character, such as
 existing separators, is removed first, so it also tidies what a user typed.
 
-| Option      | Default | Description                                             |
-| ----------- | ------- | ------------------------------------------------------- |
-| `groupSize` | `2`     | Characters per group; must be at least 1.               |
-| `separator` | `":"`   | Text between groups.                                    |
-| `maxLength` | all     | Characters kept, before grouping; the rest are dropped. |
-
 ```tsx
 import { formatSerial } from "@forest/ui";
 

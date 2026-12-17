@@ -35,11 +35,4 @@ async function importConfig(event: ChangeEvent<HTMLInputElement>) {
 
 The promise rejects with the reader's error if the file can't be read, e.g. because it was deleted after being picked.
 
-#### Options
-
-| Option     | Description                                                                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `encoding` | Text encoding for `"text"`, such as `"iso-8859-1"`. Defaults to UTF-8.                                                                                    |
-| `signal`   | An `AbortSignal` that stops the read; the promise then rejects with the signal's reason. Use it to stop reading a large file when the component unmounts. |
-
 <DocsSeeMore href="/docs/forest-ui/utils/files" />

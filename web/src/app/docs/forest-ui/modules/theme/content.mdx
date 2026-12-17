@@ -40,16 +40,8 @@ the root.
 
 ### useAppTheme
 
-`useAppTheme()` returns the current MUI theme together with the mode state:
-
-| Field          | Type                                             | Description                                                                                                         |
-| -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `themeMode`    | `AppThemeMode`                                   | The mode on screen, always `"light"` or `"dark"`: a stored `"system"` mode is resolved from `prefers-color-scheme`. |
-| `setThemeMode` | `Dispatch<SetStateAction<AppThemeMode \| null>>` | Sets `"light"`, `"dark"` or `"system"`; `null` resets it to `"system"`.                                             |
-| `isDualTheme`  | `boolean`                                        | Whether the theme has more than one colour scheme.                                                                  |
-
-Every field of the theme (`palette`, `shape`, `spacing`, ...) is there too; pass your own theme type as
-`useAppTheme<MyTheme>()`. It throws outside an `AppThemeProvider`. The stored mode is only known on the client, so
+`useAppTheme()` returns the current MUI theme, with every field (`palette`, `shape`, `spacing`, ...), together with the
+mode state of [`appThemeContext`](#appthemecontext). Pass your own theme type as `useAppTheme<MyTheme>()`. It throws outside an `AppThemeProvider`. The stored mode is only known on the client, so
 until the page has hydrated `themeMode` is the default; render mode-dependent text after hydration, as this example does
 with `useSsr`, or style with `theme.applyStyles("dark", ...)` instead.
 

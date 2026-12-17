@@ -171,35 +171,6 @@ span the layout across the sidebar, sit beside it, or be hidden.
 
 <VariantsUnderlapExample />
 
-### `DashboardLayout` props
-
-| Prop                        | Type                                  | Default             | Description                                                                                             |
-| --------------------------- | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- |
-| `navigation`                | `LayoutNavigation<TRoute>`            | —                   | Navigation tree rendered in the drawer.                                                                 |
-| `branding`                  | `Branding \| null`                    | —                   | App title, logo, and home link configuration. Pass `null` to hide the default branding block.           |
-| `defaultSidebarCollapsed`   | `boolean`                             | `false`             | Starts the desktop drawer in its mini (collapsed) state.                                                |
-| `appHeader`                 | `"overlap" \| "underlap" \| "hidden"` | `"overlap"`         | Places the app header across the sidebar, beside it (tablets and desktops), or leaves it out.           |
-| `appFooter`                 | `"overlap" \| "underlap" \| "hidden"` | `"overlap"`         | Places the app footer across the sidebar, beside it (tablets and desktops), or leaves it out.           |
-| `sidebarCollapsed`          | `boolean`                             | —                   | Controls whether the sidebar is collapsed; `defaultSidebarCollapsed` is then ignored.                   |
-| `onSidebarCollapsedChange`  | `(collapsed: boolean) => void`        | —                   | Called when the user collapses or expands the sidebar.                                                  |
-| `disableCollapsibleSidebar` | `boolean`                             | `false`             | Disables mini-collapse behavior, keeping the drawer fully expanded on desktop and tablet.               |
-| `hideNavigation`            | `boolean`                             | `false`             | Hides the navigation drawer and the menu toggle button entirely.                                        |
-| `hideIcons`                 | `boolean`                             | `false`             | Hides navigation item icons throughout the drawer.                                                      |
-| `variant`                   | `"standard" \| "rail"`                | `"standard"`        | Style of the navigation; `"rail"` puts a round toggle on the sidebar's edge.                            |
-| `sidebarMiniLabel`          | `"below" \| "tooltip"`                | `"below"`           | Where the mini rail shows each item's title: under its icon, or in a tooltip.                           |
-| `sidebarExpandedWidth`      | `number`                              | `240`               | Width of the drawer when fully expanded.                                                                |
-| `sidebarMiniWidth`          | `number`                              | `80`                | Width of the drawer in its mini (icon-only) state; items stay centred in what a scrollbar leaves of it. |
-| `slots.appTitle`            | `ReactNode`                           | —                   | Replaces the default title/logo block entirely.                                                         |
-| `slots.toolbarActions`      | `ReactNode`                           | —                   | Content rendered on the right side of the top app bar.                                                  |
-| `slots.sidebarHeader`       | `ReactNode`                           | `null`              | Content rendered above the navigation list inside the drawer.                                           |
-| `slots.sidebarFooter`       | `ReactNode`                           | `null`              | Content rendered below the navigation list inside the drawer.                                           |
-| `slots.dashboardItem`       | `ComponentType<DashboardItemProps>`   | `DashboardItem`     | Overrides the component used to render each page item.                                                  |
-| `slots.appFooter`           | `ReactNode`                           | `null`              | Content of the app footer, a `<footer>` at the bottom, placed by `appFooter`.                           |
-| `slotProps.appHeader`       | `AppBarProps`                         | —                   | Props forwarded to the app header's `AppBar`.                                                           |
-| `size`                      | `"small" \| "medium"`                 | `"medium"`          | Adjusts the height/density of each navigation item.                                                     |
-| `skipLinkText`              | `string`                              | `"Skip to content"` | Text of the link that skips to the main content.                                                        |
-| `sx`                        | `SxProps`                             | —                   | System styles applied to the layout root.                                                               |
-
 ### Advanced usage
 
 `DashboardLayout` is composed from two supporting components — `DashboardList` and `DashboardItem` — and a
@@ -211,17 +182,6 @@ surface that still respects drawer state), but most consumers will only need `Da
 
 Reads the current dashboard layout state from context. Must be called from a component rendered beneath
 `DashboardLayout`; otherwise it throws an error.
-
-| Property                                  | Type                                  | Description                                                                          |
-| ----------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `drawerState`                             | `"collapsed" \| "mini" \| "expanded"` | Current drawer presentation mode.                                                    |
-| `viewport`                                | `"desktop" \| "tablet" \| "mobile"`   | Current responsive viewport bucket.                                                  |
-| `drawerExpanded`                          | `boolean`                             | Whether the drawer is currently expanded/open.                                       |
-| `hasExpanded` / `hasCollapsed`            | `boolean`                             | Latched flags indicating whether the expand/collapse transition has fully completed. |
-| `hasTransitions`                          | `boolean`                             | Whether transition-driven style mixins are currently enabled.                        |
-| `drawerMiniWidth` / `drawerExpandedWidth` | `number`                              | Configured drawer widths for the mini and expanded states.                           |
-| `variant`                                 | `"standard" \| "rail"`                | Style of the navigation; may be undefined, meaning `"standard"`.                     |
-| `miniLabel`                               | `"below" \| "tooltip"`                | Where the mini rail shows titles; may be undefined, meaning `"below"`.               |
 
 #### `DashboardList`
 

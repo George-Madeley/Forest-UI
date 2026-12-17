@@ -27,19 +27,6 @@ Use it controlled, with `value` and `onChange`, or uncontrolled, with `defaultVa
 
 <UsageExample />
 
-#### Props
-
-- `value` / `defaultValue`: the selected days.
-- `onChange`: called with the event and the selected days, in week order from Monday.
-- `variant`: `"buttons"` (default), `"circles"` or `"checkboxes"`; see [Variants](#variants).
-- `dayFormat`: `"narrow"` (default), `"short"` or `"long"`; see [Day format](#day-format).
-- `firstDay`: `"monday"` (default) or `"sunday"`, the day the row starts with. It doesn't change the order of the value.
-- `locale`: the locale of the day names, such as `"fr-FR"`. Defaults to the browser's.
-- `size`, `color`, `disabled`, `fullWidth` and `orientation`: as on MUI's `ToggleButtonGroup`, for every variant.
-  `color="standard"` (the default) is grey for buttons and the primary colour for circles and checkboxes. With
-  `fullWidth`, buttons stretch and circles and checkboxes spread across the width.
-- `labels`: replaces the default text: `group`, the accessible name of the group (default `"Days of the week"`).
-
 Other props, such as `id` and `aria-label`, and a `ref` reach the root: the `ToggleButtonGroup` for buttons, otherwise
 a `div` with `role="group"`. Style the parts with `classes` or the theme: `root`, with `buttons`, `circles` or
 `checkboxes` for its variant; `day` (each toggle button or checkbox); `circle` (the circle around each day's text);

@@ -34,25 +34,6 @@ Here, dropping a text file onto the field reads it with `read="text"` and puts i
 
 <TextFieldExample />
 
-### Props
-
-| Prop          | Type                                   | Default                  | Description                                                                                       |
-| ------------- | -------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `onFiles`     | `(files: File[]) => void`              |                          | Called with the accepted files, dropped or picked                                                 |
-| `accept`      | `string`                               |                          | The file types it accepts: extensions (`.json`), MIME types or wildcards (`image/*`), with commas |
-| `onReject`    | `(files: File[]) => void`              |                          | Called with the files that don't match `accept`, or are beyond the first without `multiple`       |
-| `multiple`    | `boolean`                              | `false`                  | Whether it takes more than one file at a time; otherwise only the first accepted file is kept     |
-| `read`        | `"text" \| "arrayBuffer" \| "dataUrl"` |                          | Reads the accepted files and passes them to `onRead`                                              |
-| `onRead`      | `(results: { file, data }[]) => void`  |                          | Called with the files and their contents; `data` is an `ArrayBuffer` for `"arrayBuffer"`          |
-| `onReadError` | `(error: unknown) => void`             |                          | Called when reading fails, instead of `onRead`                                                    |
-| `disabled`    | `boolean`                              | `false`                  | Ignores drops and disables the tile's button                                                      |
-| `children`    | `ReactNode`                            |                          | The element to drop files onto; without it, the tile is rendered                                  |
-| `icon`        | `ReactNode`                            | `<UploadFileIcon />`     | The tile's icon                                                                                   |
-| `label`       | `ReactNode`                            | `"Drag a file here, or"` | The tile's text                                                                                   |
-| `buttonText`  | `ReactNode`                            | `"Choose a file"`        | The text of the tile's button                                                                     |
-| `overlayText` | `ReactNode`                            | `"Drop the file here"`   | The text over the children while files are dragged over                                           |
-| `slotProps`   | `{ button?: Partial<ButtonProps> }`    |                          | Props of the tile's `Button`, which a `FileButton` wraps                                          |
-
 The default texts say "files" when `multiple` is set. Drags that carry no files, such as selected text, are left to the
 children. Other props and a `ref` reach the root element; its drag and drop handlers run before the drop zone's own.
 

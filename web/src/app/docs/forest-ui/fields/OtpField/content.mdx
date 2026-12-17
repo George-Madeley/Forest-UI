@@ -28,24 +28,7 @@ every box, for example to submit it. Passing `value` at all, even as `undefined`
 
 <UsageExample />
 
-#### Props
-
 Other props and the ref go to the root element, a `div` with `role="group"`.
-
-- `length`: the number of boxes. Defaults to `6`.
-- `value` / `defaultValue`: the code, controlled or starting value.
-- `onChange(event, value)`: called when the code changes, by typing, pasting or clearing.
-- `onComplete(value)`: called after `onChange` when every box is filled.
-- `validateChar(char, index)`: whether a character may go in a box. Defaults to digits only.
-- `type`: `"text"` (default) or `"password"`, which masks the characters.
-- `label`: shown above the boxes, and names the group.
-- `helperText`: shown below the boxes, and describes each of them.
-- `error`, `disabled`, `autoFocus`: applied to every box; `autoFocus` focuses the first.
-- `fullWidth`: stretches the boxes, at equal widths, to fill the container.
-- `slotProps.input`: `TextField` props for every box, such as `size` or `sx`.
-- `labels`: the text read out by screen readers: `group`, the group's name without a `label` (default
-  "One-time code"), and `character(index, length)`, each box's name (default "Character 1 of 6").
-- `classes`: classes for the `root` and each `input` box.
 
 ### Length, password and other characters
 

@@ -24,13 +24,6 @@ Read the files you get with the browser's `File` methods, such as `file.text()`.
 
 <UsageExample />
 
-| Prop       | Type                      | Default | Description                                                                                              |
-| ---------- | ------------------------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `onFiles`  | `(files: File[]) => void` |         | Called with the picked files; not called when the picker is cancelled                                    |
-| `accept`   | `string`                  |         | The file types the picker offers: extensions (`.json`), MIME types or wildcards (`image/*`), with commas |
-| `multiple` | `boolean`                 | `false` | Whether more than one file can be picked                                                                 |
-| `children` | `ReactElement`            |         | The button that opens the picker: a single element that takes `onClick`                                  |
-
 The button keeps its own props and `ref`. Its `onClick` runs first, and calling `event.preventDefault()` there stops the
 picker from opening. A `disabled` button disables the input too.
 

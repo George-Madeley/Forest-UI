@@ -117,18 +117,6 @@ notiOptions: (severity) =>
   severity === "error" ? { autoHideDuration: null } : {};
 ```
 
-## Options
-
-| Option          | Default                     | What it does                                                     |
-| --------------- | --------------------------- | ---------------------------------------------------------------- |
-| `fields`        | (required)                  | Every field's label and page, checked against the form's values. |
-| `objectFields`  | none                        | Fields whose value is an object, defined whole in `fields`.      |
-| `control`       | the `FormProvider`'s        | The form, when the hook is used outside its `FormProvider`.      |
-| `severities`    | `["error", "warning"]`      | The severities to notify beside react-hook-form's errors.        |
-| `renderMessage` | the label, then the message | The notification's message.                                      |
-| `renderAction`  | none                        | Buttons beside the dismiss button.                               |
-| `notiOptions`   | the `NotiProvider`'s        | Options for every notification, or a function of the severity.   |
-
 ## flattenFormErrors
 
 react-hook-form's errors nest like the form's values. `flattenFormErrors(errors)` lists them by the dotted names of

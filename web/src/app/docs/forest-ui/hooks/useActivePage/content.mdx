@@ -27,29 +27,6 @@ The result is memoized and only recomputed when the `navigation` tree or the cur
 The pathname comes from a router-aware provider (such as `AppProvider` or one of its framework-specific wrappers).
 Without a router, the hook matches against `/`.
 
-### Signature
-
-| Signature                                                                                                           | Description                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `useActivePage<TRoute extends string = string>( navigation: LayoutNavigation<TRoute> ): ActivePage<TRoute> \| null` | Resolves the active navigation page item and its breadcrumb chain for the current pathname. |
-
-### Parameters
-
-| Parameter    | Type                       | Required | Description                                                                                                                              |
-| ------------ | -------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | `LayoutNavigation<TRoute>` | Yes      | The navigation tree used to determine the active page. See the `LayoutNavigation` type for supported item kinds (page, header, divider). |
-
-### Return value
-
-Returns an `ActivePage<TRoute>` object, or `null` when the current pathname does not match any page item in the
-navigation tree.
-
-| Property      | Type                           | Description                                                                                                                                                                                                                                                                                                                   |
-| ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                       | Human-readable title of the active page. Title functions of dynamic routes are resolved against the current pathname.                                                                                                                                                                                                         |
-| `href`        | `TRoute`                       | Route of the active page as declared, e.g. `/devices/:deviceId`. Use `resolveRoute(href, pathname)` for the concrete path.                                                                                                                                                                                                    |
-| `breadcrumbs` | `NavigationPageItem<TRoute>[]` | Page items from the navigation root to the active page, with the active page as the final entry. Falls back to a single-item array containing the active page if it cannot be re-located in the tree. Items are returned unresolved; render them with `getItemTitle(item, pathname)` and `resolveRoute(item.href, pathname)`. |
-
 ### Matching behavior
 
 Page matching is delegated to `matchPath` from the navigation utilities. A page item matches when either:

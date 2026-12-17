@@ -29,14 +29,6 @@ Give it `isAuthenticated` from your app's own sign-in state: `true` or `false`, 
 
 <DemoExample />
 
-| Prop              | Type                   | Default               | Description                                                                        |
-| ----------------- | ---------------------- | --------------------- | ---------------------------------------------------------------------------------- |
-| `isAuthenticated` | `boolean \| undefined` |                       | Whether the user is signed in; `undefined` while that is being checked             |
-| `redirectTo`      | `string`               | `"/login"`            | The sign-in page                                                                   |
-| `returnParam`     | `string \| null`       | `"redirect"`          | The query parameter of `redirectTo` holding the current page; `null` leaves it out |
-| `fallback`        | `ReactNode`            | A full-height spinner | Shown while checking and while redirecting; `null` shows nothing                   |
-| `children`        | `ReactNode`            |                       | The protected content                                                              |
-
 For a user on `/devices?page=2`, the default redirect is `/login?redirect=%2Fdevices%3Fpage%3D2`.
 
 ### Returning after sign-in
