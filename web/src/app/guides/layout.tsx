@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { PropsWithChildren } from "react";
 
 import GuideShell from "~/components/guides/GuideShell";
+import SiteDottedBackground from "~/components/site/SiteDottedBackground";
 import SiteFooter from "~/components/site/SiteFooter";
 import SiteNavBar from "~/components/site/SiteNavBar";
 import { getEditablePages } from "~/utils/editablePages";
@@ -19,12 +20,14 @@ export const metadata: Metadata = {
  */
 export default function Layout({ children }: PropsWithChildren) {
   return (
-    <Container maxWidth="xl">
-      <Stack sx={{ gap: 6 }}>
-        <SiteNavBar />
-        <GuideShell editablePages={getEditablePages()}>{children}</GuideShell>
-        <SiteFooter />
-      </Stack>
-    </Container>
+    <SiteDottedBackground pathname="/guides">
+      <Container maxWidth="xl">
+        <Stack sx={{ gap: 6 }}>
+          <SiteNavBar />
+          <GuideShell editablePages={getEditablePages()}>{children}</GuideShell>
+          <SiteFooter />
+        </Stack>
+      </Container>
+    </SiteDottedBackground>
   );
 }

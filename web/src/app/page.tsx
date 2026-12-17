@@ -5,11 +5,11 @@ import Stack from "@mui/material/Stack";
 import { Route } from "next";
 
 import NextLink from "~/components/NextLink";
+import SiteDottedBackground from "~/components/site/SiteDottedBackground";
 import SiteFooter from "~/components/site/SiteFooter";
 import SiteNavBar from "~/components/site/SiteNavBar";
 import { apiCategories, ApiLibraryId } from "~/utils/api";
 
-import DottedBackground from "./_components/DottedBackground";
 import Hero, { HeroFact } from "./_components/Hero";
 import OriginStory from "./_components/OriginStory";
 import ShowcaseClaudePlugin from "./_components/ShowcaseClaudePlugin";
@@ -79,7 +79,7 @@ const facts: HeroFact[] = [
 
 export default function Page() {
   return (
-    <DottedBackground>
+    <SiteDottedBackground>
       <Container>
         <Stack sx={{ gap: 20 }}>
           <SiteNavBar />
@@ -141,6 +141,6 @@ export default function Page() {
           <SiteFooter />
         </Stack>
       </Container>
-    </DottedBackground>
+    </SiteDottedBackground>
   );
 }
