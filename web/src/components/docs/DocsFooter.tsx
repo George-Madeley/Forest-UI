@@ -90,7 +90,7 @@ export default function DocsFooter<TRoute extends string>({
   const done = completed.includes(pathname);
 
   return (
-    <Stack spacing={3} sx={{ m: 1, mt: 7, justifySelf: "end" }}>
+    <Stack spacing={3} sx={{ m: 1, mt: 7, pb: 3, justifySelf: "end" }}>
       {completable && (
         <Button
           aria-pressed={done}
