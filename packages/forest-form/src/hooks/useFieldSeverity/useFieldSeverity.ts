@@ -14,7 +14,7 @@ const subscribeToNothing = () => () => {};
 /**
  * Reads a field's severity from its form's severity store. The component
  * re-renders only when that field's entry changes. Every `Form*` field and
- * `Controller` reads its own.
+ * `FormController` reads its own.
  *
  * @param name - The field's name.
  * @param control - The form's `control`; the `FormProvider`'s by default.

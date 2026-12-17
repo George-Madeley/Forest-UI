@@ -1,20 +1,20 @@
 import MuiEnhancedChip from "~/components/muiEnhanced/MuiEnhancedChip";
 import DocsSeeMore from "~/components/docs/DocsSeeMore";
 
-import DeepLinksExample from "./_examples/Controller-deepLinks?example";
-import DisableControllerExample from "./_examples/Controller-disableController?example";
-import ShowDirtyExample from "./_examples/Controller-showDirty?example";
-import UsageExample from "./_examples/Controller-usage?example";
+import DeepLinksExample from "./_examples/FormController-deepLinks?example";
+import DisableControllerExample from "./_examples/FormController-disableController?example";
+import ShowDirtyExample from "./_examples/FormController-showDirty?example";
+import UsageExample from "./_examples/FormController-usage?example";
 
-# Controller
+# Form Controller
 
 <MuiEnhancedChip
-  componentName="Controller"
-  overridePath="/components/Controller/controllerOverrides"
+  componentName="FormController"
+  overridePath="/components/FormController/formControllerOverrides"
   packageName="@forest/form"
 />
 
-`Controller` is react-hook-form's `Controller` with the field's layout around it. It binds the field, puts it in an
+`FormController` is react-hook-form's `Controller` with the field's layout around it. It binds the field, puts it in an
 `InfoLabel` with a helper text under it, and passes its ids, error, severity and disabled state to `render` once. Use
 it for any input that has no `Form*` field, such as the fields of Forest UI.
 
@@ -25,8 +25,8 @@ Each part wraps the one below it:
 | Part                  | What it is                                                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `Form*` fields        | `FormTextField`, `FormSelect`, `FormSwitch`, `FormCheckbox`: an MUI input rendered by `FormFieldController`.                        |
-| `FormFieldController` | A `Controller`, or with `disableController`, a `FormField` fed from props. Build your own `Form*` field on it.                      |
-| `Controller`          | react-hook-form's [`useController`](https://react-hook-form.com/docs/usecontroller) with a `FormField` around the input it renders. |
+| `FormFieldController` | A `FormController`, or with `disableController`, a `FormField` fed from props. Build your own `Form*` field on it.                  |
+| `FormController`      | react-hook-form's [`useController`](https://react-hook-form.com/docs/usecontroller) with a `FormField` around the input it renders. |
 | `FormField`           | The layout, without react-hook-form: an `InfoLabel` with a `<label>`, the input, and a `FormHelperText`.                            |
 | `FormHelperText`      | MUI's [`FormHelperText`](https://mui.com/material-ui/api/form-helper-text/) with a `severity`: the message under the field.         |
 
@@ -34,7 +34,7 @@ Each part wraps the one below it:
 
 ### Usage
 
-`Controller` takes react-hook-form's props (`control`, `name`, `rules`, `defaultValue`, `disabled`, `shouldUnregister`)
+`FormController` takes react-hook-form's props (`control`, `name`, `rules`, `defaultValue`, `disabled`, `shouldUnregister`)
 and the layout's: `label`, `info` (the message behind the `InfoLabel`'s info button), `helperText`, `severity`,
 `labelAlign` and `slotProps`. `render` gets:
 
@@ -54,7 +54,7 @@ and the layout's: `label`, `info` (the message behind the `InfoLabel`'s info but
 Pass `field.ref` on to the input, so `handleSubmit` can focus the first field with an error and `setFocus` works.
 
 Some Forest UI fields, such as `IpAddressField`, show a message of their own when their value is invalid. Pass
-`helperText={false}` to them, as above, so the field shows only the `Controller`'s.
+`helperText={false}` to them, as above, so the field shows only the `FormController`'s.
 
 ### Info
 
@@ -85,7 +85,7 @@ On a `Form*` field, the same `slotProps` also takes the MUI input's slots, such 
 
 ### Compared with react-hook-form's Controller
 
-`Controller` takes the props of react-hook-form's
+`FormController` takes the props of react-hook-form's
 [`Controller`](https://react-hook-form.com/docs/usecontroller/controller), with these differences:
 
 - `render` gets the field's `ids`, `describedBy`, `error`, `severity`, `disabled` and `helperText` beside `field`,
@@ -122,7 +122,7 @@ focuses a field's input on its own: its checked or pressed option in a group, el
 
 Every field checks itself against the form's [field definitions](/docs/forest-form/notifications#field-definitions), when
 the form has them: a field with none, a different `label`, or rendered on another page than its `route` logs a warning.
-`strictFields` throws instead; set it for every field in the theme, under `ForestController`'s `defaultProps`.
+`strictFields` throws instead; set it for every field in the theme, under `ForestFormController`'s `defaultProps`.
 
 ### Changed fields
 
@@ -147,7 +147,7 @@ createTheme({
 
 ### Without react-hook-form
 
-`FormFieldController` is what every `Form*` field is built on: a `Controller`, or with `disableController`, a
+`FormFieldController` is what every `Form*` field is built on: a `FormController`, or with `disableController`, a
 `FormField` that takes its state from props. Its `render` then gets no `field`, and `error` is `severity === "error"`.
 Every `Form*` field takes `disableController`, and then `value` (or `checked`) and `onChange` like the input it wraps:
 
@@ -158,7 +158,7 @@ It takes `id`, and for `showDirty`, `dirty` and `onReset` from you.
 
 ### Your own fields
 
-To bind an input that has no `Form*` field, render it with `Controller`, or with `FormFieldController` to support
+To bind an input that has no `Form*` field, render it with `FormController`, or with `FormFieldController` to support
 `disableController` too. Four helpers cover what the `Form*` fields need:
 
 - `group`: for an input made of several, such as a code's boxes. The label becomes a `<span>` that names the group.
@@ -176,7 +176,7 @@ spoken names, and `hasHelperText(helperText)` tells whether there is a message t
 
 | Class                              | Applied to                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `ForestController-root`            | The root of a field bound with `Controller`.                                                             |
+| `ForestFormController-root`        | The root of a field bound with `FormController`.                                                         |
 | `ForestFormField-root`             | The root of every field, which holds its id.                                                             |
 | `ForestFormField-label`            | The `<label>` in the `InfoLabel`.                                                                        |
 | `ForestFormField-input`            | The wrapper around the input.                                                                            |

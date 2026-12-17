@@ -470,7 +470,7 @@ const FormFieldLabel = styled("label", {
 /**
  * The layout of a form field without react-hook-form: an `InfoLabel` with a
  * `<label>` for the input, the field, and a `FormHelperText` under it, all in
- * the colour of `severity`. `Controller` and the `Form*` fields render one.
+ * the colour of `severity`. `FormController` and the `Form*` fields render one.
  *
  * The field must use the ids from {@link getFieldIds}: `inputId` on its
  * input, and `helperTextId` in its `aria-describedby`.

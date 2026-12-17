@@ -7,12 +7,15 @@ import { ChangeEvent } from "react";
 import { FieldPath, FieldValues } from "react-hook-form";
 
 import { enumOptions, FormEnumFieldProps } from "../../utils/options";
-import { FormFieldController, FormFieldControllerProps } from "../Controller";
 import {
   FormCheckboxGroupInputProps,
   FormCheckboxGroupSlotProps,
   renderCheckboxGroup,
 } from "../FormCheckboxGroup";
+import {
+  FormFieldController,
+  FormFieldControllerProps,
+} from "../FormController";
 import FormField from "../FormField";
 import formEnumCheckboxGroupClasses, {
   formEnumCheckboxGroupName,

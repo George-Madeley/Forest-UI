@@ -1,5 +1,5 @@
 "use client";
-import Controller from "@forest/form/components/Controller";
+import FormController from "@forest/form/components/FormController";
 import { isIpv4 } from "@forest/ui";
 import IpAddressField from "@forest/ui/components/IpAddressField";
 import Button from "@mui/material/Button";
@@ -22,7 +22,7 @@ export default function App() {
       spacing={2}
       sx={{ width: "100%", maxWidth: 560 }}
     >
-      <Controller
+      <FormController
         control={control}
         helperText="The device's address on the local network"
         info="Find it on the label under the device."
@@ -32,7 +32,7 @@ export default function App() {
           <IpAddressField
             disabled={disabled}
             error={error}
-            // The Controller shows the message; the field mustn't add its own.
+            // The FormController shows the message; the field mustn't add its own.
             helperText={false}
             id={ids.inputId}
             inputRef={field.ref}

@@ -11,13 +11,13 @@ theming by binding it the way the `Form*` fields do. Pick the lightest way that 
 
 | Way                                           | When                                                                                                  |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`Controller`](#one-input)                    | One form needs the input. Render it in `Controller`'s `render`.                                       |
+| [`FormController`](#one-input)                | One form needs the input. Render it in `FormController`'s `render`.                                   |
 | [`FormFieldController`](#a-reusable-field)    | Several forms need it. Make a `Form*` field of your own, with `disableController`, classes and theme. |
 | [A `render*` function](#converting-the-value) | The input is an MUI one already wrapped, but the form holds its value in another form.                |
 
 ## One input
 
-[Controller](/docs/forest-form/controller) puts the field's layout around what `render` returns, and passes it what the
+[FormController](/docs/forest-form/controller) puts the field's layout around what `render` returns, and passes it what the
 input needs. Wire up each of these, whatever the input calls them:
 
 - **`id={ids.inputId}`**, so the `<label>` names the input and clicking it focuses the input.
@@ -66,7 +66,7 @@ rules={withValidate(rules, "format", (value) =>
 ## A reusable field
 
 A field used in several forms should be a `Form*` field of its own, built like the library's: `FormFieldController`
-renders a `Controller`, or with `disableController`, a `FormField` fed from props, so the field also works outside
+renders a `FormController`, or with `disableController`, a `FormField` fed from props, so the field also works outside
 react-hook-form. A field needs four files, named after it:
 
 ```text
@@ -109,7 +109,7 @@ import {
   FormFieldController,
   FormFieldControllerProps,
   withValidate,
-} from "@forest/form/components/Controller";
+} from "@forest/form/components/FormController";
 import FormField from "@forest/form/components/FormField";
 import { styled, useThemeProps } from "@mui/material/styles";
 import { FieldPath, FieldValues } from "react-hook-form";

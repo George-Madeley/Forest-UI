@@ -58,7 +58,7 @@ The `agent-lsp` MCP server (configured in `.mcp.json`) runs typescript-language-
 - `packages/forest-geomap` (`@forest/geomap`): the Leaflet-based GeoMap library. Same layout and build as `@forest/ui`, which it depends on; Leaflet and react-leaflet are required peers, protomaps-leaflet optional. Leaflet reads `window` on import, so consumers must render it client-side only.
 - `packages/forest-form` (`@forest/form`): react-hook-form fields on `@forest/ui` (issue #103). Same layout and build as
   `@forest/geomap`; `react-hook-form` is a required peer. Every `Form*` field is built on `FormFieldController`
-  (`components/Controller`): a `Controller` (binding, `FormField` layout: `InfoLabel`, `<label>`, `FormHelperText`) or,
+  (`components/FormController`): a `FormController` (binding, `FormField` layout: `InfoLabel`, `<label>`, `FormHelperText`) or,
   with `disableController`, a `FormField` fed from props. `severity` (`error`/`warning`/`info`/`success`) colours the
   field: an RHF error forces `error`, else the form's severity store, kept per `control` (`useFormSeverity`,
   `useFieldSeverity(name, control)`; no provider), else the prop.

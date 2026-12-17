@@ -247,7 +247,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
         ],
         "/docs/forest-form/enum-fields": ["utils/options"],
         "/docs/forest-form/controller": [
-          "components/Controller",
+          "components/FormController",
           "components/FormField",
         ],
         "/docs/forest-form/fields/FormCheckbox": ["components/FormCheckbox"],

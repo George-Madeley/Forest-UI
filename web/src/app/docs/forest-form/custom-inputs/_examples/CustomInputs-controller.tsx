@@ -1,5 +1,5 @@
 "use client";
-import Controller from "@forest/form/components/Controller";
+import FormController from "@forest/form/components/FormController";
 import Stack from "@mui/material/Stack";
 import { ComponentProps } from "react";
 import { useForm } from "react-hook-form";
@@ -33,7 +33,7 @@ export default function App() {
 
   return (
     <Stack spacing={2} sx={{ width: "100%", maxWidth: 560 }}>
-      <Controller
+      <FormController
         control={control}
         helperText="Buttons and links use it"
         info="Pick a colour with enough contrast against white."

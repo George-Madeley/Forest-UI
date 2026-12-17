@@ -6,7 +6,10 @@ import { styled, useThemeProps } from "@mui/material/styles";
 import { mergeSlotProps } from "@mui/material/utils";
 import { FieldPath, FieldValues } from "react-hook-form";
 
-import { FormFieldController, FormFieldControllerProps } from "../Controller";
+import {
+  FormFieldController,
+  FormFieldControllerProps,
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formPhoneFieldClasses, {
   formPhoneFieldName,

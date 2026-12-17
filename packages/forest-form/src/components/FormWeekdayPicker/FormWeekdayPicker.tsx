@@ -13,7 +13,7 @@ import {
   focusFirstInput,
   FormFieldController,
   FormFieldControllerProps,
-} from "../Controller";
+} from "../FormController";
 import FormField from "../FormField";
 import formWeekdayPickerClasses, {
   formWeekdayPickerName,

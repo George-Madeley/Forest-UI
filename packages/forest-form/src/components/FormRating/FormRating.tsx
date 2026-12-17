@@ -12,7 +12,7 @@ import {
   focusFirstInput,
   FormFieldController,
   FormFieldControllerProps,
-} from "../Controller";
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formRatingClasses, { formRatingName } from "./formRatingClasses";
 

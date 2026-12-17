@@ -1,6 +1,6 @@
 ---
 name: forest-form
-description: How to use Forest Form (@forest/form), react-hook-form fields built on @forest/ui. Use for any form in a project that depends on @forest/form, even in files that don't import it yet; when writing, reviewing or debugging code that imports @forest/form; or when the user builds a form with react-hook-form, Controller, InfoLabel and FormHelperText.
+description: How to use Forest Form (@forest/form), react-hook-form fields built on @forest/ui. Use for any form in a project that depends on @forest/form, even in files that don't import it yet; when writing, reviewing or debugging code that imports @forest/form; or when the user builds a form with react-hook-form, FormController, InfoLabel and FormHelperText.
 ---
 
 # Forest Form (`@forest/form`)
@@ -29,13 +29,13 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
 - Don't wire react-hook-form's `Controller`, `InfoLabel`, the input and `FormHelperText` by hand. Use a `Form*` field:
   `FormTextField`, `FormSelect`, `FormAutocomplete`, `FormSwitch`, `FormCheckbox`,
   `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider` or `FormRating`.
-- For any other input use `Controller` from `@forest/form`, whose `render` gets `field`, `ids`, `describedBy`, `error`,
+- For any other input use `FormController` from `@forest/form`, whose `render` gets `field`, `ids`, `describedBy`, `error`,
   `severity`, `disabled` and `helperText`. Put `ids.inputId` and `describedBy` (as `aria-describedby`) on the input,
   pass `error` on, and `field.ref` to the input element. Don't spread `field` onto @forest/ui fields: their `onChange`
   is `(event, value)`, so pass `value={field.value}` and `onChange={(_, value) => field.onChange(value)}`. For a field reused across forms, build it on
   `FormFieldController` (supports `disableController`) with a styled `FormField` as `slots.root`, `useThemeProps`,
   classes and overrides, as the docs' Custom Inputs guide shows.
-- `info` is required on every field and on `Controller`; pass `info={null}` only where there is no info to give, e.g.
+- `info` is required on every field and on `FormController`; pass `info={null}` only where there is no info to give, e.g.
   with `hideInfo`.
 - Pass props to the field's parts through `slotProps`: `infoLabel` (`InfoLabel`, e.g. `variant`, `size`), `label`
   (the `<label>`) and `helperText` (`FormHelperText`). On a `Form*` field the same `slotProps` takes the MUI input's
@@ -46,8 +46,8 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `FormPasswordField` and `FormPhoneField` by path (`@forest/form/components/FormPhoneField`), never from the barrel.
   They need @forest/ui's optional peers `zxcvbn` (`FormPasswordField`) and `react-international-phone`
   (`FormPhoneField`). The IP and MAC wrappers already validate the format; add `required` for empty values. For a group input without a
-  wrapper, use `Controller` with `group`, `aria-labelledby={ids.labelId}` and `ref={focusFirstInput(field.ref)}`.
-- When `Controller` renders an @forest/ui field that shows its own validation message (e.g. `IpAddressField`), pass
+  wrapper, use `FormController` with `group`, `aria-labelledby={ids.labelId}` and `ref={focusFirstInput(field.ref)}`.
+- When `FormController` renders an @forest/ui field that shows its own validation message (e.g. `IpAddressField`), pass
   `helperText={false}` to the field so only one message shows.
 - Severity (`error`, `warning`, `info`, `success`) colours the field, its label and its helper text. react-hook-form
   errors set `error` themselves; pass `severity` for the others.
@@ -70,7 +70,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `useFormErrorNotifier<Values>({ fields })`. It shows one notification per field, named by the definition's label;
   each is an action area that reveals the field, navigating to its `route` through @forest/ui's router when on another
   page. A field rendered without a definition, or whose `label` or page differs from it, logs a warning, or throws with
-  `strictFields` (set it for all fields in the theme under `ForestController.defaultProps`). `notiOptions` takes options
+  `strictFields` (set it for all fields in the theme under `ForestFormController.defaultProps`). `notiOptions` takes options
   or `(severity) => options` (default: the `NotiProvider`'s, which auto-hide, but a notification with `renderAction` buttons stays until
   closed unless the options set `autoHideDuration`); `renderMessage` (which also names the
   action area) and `renderAction` (extra buttons) customise a notification. Raise the `NotiProvider`'s `maxSnack` when
@@ -83,7 +83,7 @@ run `/forest-ui:init`, and until then read the TSDoc in the submodule's source i
   `FormEnumToggleButtonGroup`, `FormEnumAutocomplete`, `FormEnumSlider`. They take `labels` (from the factory's `getEnumLabel`),
   hold the enum's values, and offer every entry, `UNSPECIFIED` included; pass
   `filter={(detail) => !isUnspecified(detail)}` (`@forest/form/utils/options`) to leave it out. `FormEnumToggleButtonGroup` and `FormEnumSlider` always hold a value: their `name` must be a field typed as the enum's value (not `| null`), with a default in `useForm`.
-- Helpers from `@forest/form/components/Controller`: `focusFirstInput` (group focus), `withValidate` (a built-in check
+- Helpers from `@forest/form/components/FormController`: `focusFirstInput` (group focus), `withValidate` (a built-in check
   before the field's own `validate`) and `mapFieldValue` (convert the value for an input, e.g. with `renderSlider`).
   `FormTextField`, `FormAutocomplete`, `FormCheckboxGroup`, `FormRadioGroup`, `FormToggleButtonGroup`, `FormSlider`
   and `FormRating` export their `render*` function for reuse.

@@ -7,7 +7,7 @@ import { Children, PropsWithChildren } from "react";
 import { FieldPath, FieldValues } from "react-hook-form";
 
 import { FormOption } from "../../utils/options";
-import { FormFieldController } from "../Controller";
+import { FormFieldController } from "../FormController";
 import FormField from "../FormField";
 import { FormTextFieldProps, renderTextField } from "../FormTextField";
 import formSelectClasses, { formSelectName } from "./formSelectClasses";

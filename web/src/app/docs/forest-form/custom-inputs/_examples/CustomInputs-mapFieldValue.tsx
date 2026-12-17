@@ -2,7 +2,7 @@
 import {
   FormFieldController,
   mapFieldValue,
-} from "@forest/form/components/Controller";
+} from "@forest/form/components/FormController";
 import { renderSlider } from "@forest/form/components/FormSlider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";

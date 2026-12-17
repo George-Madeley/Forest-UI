@@ -9,15 +9,15 @@ import { FieldPath, FieldValues } from "react-hook-form";
 
 import { enumOptions, FormEnumFieldProps } from "../../utils/options";
 import {
-  FormFieldController,
-  FormFieldControllerProps,
-  mapFieldValue,
-} from "../Controller";
-import {
   FormAutocompleteInputProps,
   FormAutocompleteSlotProps,
   renderAutocomplete,
 } from "../FormAutocomplete";
+import {
+  FormFieldController,
+  FormFieldControllerProps,
+  mapFieldValue,
+} from "../FormController";
 import FormField from "../FormField";
 import formEnumAutocompleteClasses, {
   formEnumAutocompleteName,

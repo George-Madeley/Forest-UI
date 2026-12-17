@@ -13,7 +13,7 @@ import {
   focusFirstInput,
   FormFieldController,
   FormFieldControllerProps,
-} from "../Controller";
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formSliderClasses, { formSliderName } from "./formSliderClasses";
 

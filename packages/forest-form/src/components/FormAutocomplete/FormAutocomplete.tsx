@@ -14,7 +14,7 @@ import {
   FieldBindingArgs,
   FormFieldController,
   FormFieldControllerProps,
-} from "../Controller";
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formAutocompleteClasses, {
   formAutocompleteName,

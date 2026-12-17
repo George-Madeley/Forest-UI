@@ -7,7 +7,10 @@ import { MouseEvent } from "react";
 import { FieldPathByValue, FieldValues } from "react-hook-form";
 
 import { enumOptions, FormEnumFieldProps } from "../../utils/options";
-import { FormFieldController, FormFieldControllerProps } from "../Controller";
+import {
+  FormFieldController,
+  FormFieldControllerProps,
+} from "../FormController";
 import FormField from "../FormField";
 import {
   FormToggleButtonGroupInputProps,

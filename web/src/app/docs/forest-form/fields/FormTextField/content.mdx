@@ -13,7 +13,7 @@ import UsageExample from "./_examples/FormTextField-usage?example";
 />
 
 `FormTextField` is MUI's `TextField` bound to a react-hook-form field, in an `InfoLabel` with a helper text under it. It
-takes the props of [Controller](/docs/forest-form/controller), and every `TextField` prop except those the field sets:
+takes the props of [FormController](/docs/forest-form/controller), and every `TextField` prop except those the field sets:
 `id`, `label`, `error`, `helperText`, `color` and `inputRef`.
 
 ## API
@@ -35,7 +35,7 @@ With `hideInfo`, the field shows `label` itself, as a `TextField`'s floating lab
 ### Without react-hook-form
 
 With `disableController`, pass `value` and `onChange` as to a `TextField`, and `severity` and `helperText` for its
-state. See [Controller](/docs/forest-form/controller).
+state. See [FormController](/docs/forest-form/controller).
 
 ### Compared with MUI's TextField
 
@@ -58,7 +58,7 @@ See MUI's [TextField guide](https://mui.com/material-ui/react-text-field/) and
 | -------------------------- | ----------------- |
 | `ForestFormTextField-root` | The field's root. |
 
-The root also has the [Controller](/docs/forest-form/controller) and `FormField` classes.
+The root also has the [FormController](/docs/forest-form/controller) and `FormField` classes.
 
 ## Accessibility
 

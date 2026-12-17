@@ -64,7 +64,7 @@ Pass `control` when the hook is outside the form's `FormProvider`, e.g. in the c
 
 <SetExample />
 
-Every field and `Controller` reads its own with `useFieldSeverity(name, control)`, which re-renders the field only when
+Every field and `FormController` reads its own with `useFieldSeverity(name, control)`, which re-renders the field only when
 its own entry changes; use it in inputs of your own. To set severities outside React, e.g. in a socket's handler, use
 the form's store: `getFormSeverityStore(control).set(name, { severity, message })`. The store also has `get(name)`,
 `getAll()`, `clear(source?)` and `subscribe(listener)`; `createFormSeverityStore()` makes one not tied to a form, e.g.

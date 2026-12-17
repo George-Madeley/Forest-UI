@@ -15,7 +15,7 @@ import {
   FormFieldController,
   FormFieldControllerProps,
   withValidate,
-} from "../Controller";
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formMacAddressFieldClasses, {
   formMacAddressFieldName,

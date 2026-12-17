@@ -1,8 +1,8 @@
-import type {} from "./components/Controller/controllerOverrides";
 import type {} from "./components/FormAutocomplete/formAutocompleteOverrides";
 import type {} from "./components/FormCheckbox/formCheckboxOverrides";
 import type {} from "./components/FormCheckboxGroup/formCheckboxGroupOverrides";
 import type {} from "./components/FormChipsField/formChipsFieldOverrides";
+import type {} from "./components/FormController/formControllerOverrides";
 import type {} from "./components/FormCoordinateField/formCoordinateFieldOverrides";
 import type {} from "./components/FormEnumAutocomplete/formEnumAutocompleteOverrides";
 import type {} from "./components/FormEnumCheckboxGroup/formEnumCheckboxGroupOverrides";

@@ -18,7 +18,7 @@ import {
   focusFirstInput,
   FormFieldController,
   FormFieldControllerProps,
-} from "../Controller";
+} from "../FormController";
 import FormField, { FormFieldSlotProps } from "../FormField";
 import formRadioGroupClasses, {
   formRadioGroupName,

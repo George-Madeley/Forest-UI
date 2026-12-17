@@ -45,7 +45,9 @@ import FormField, {
   getFieldIds,
 } from "../FormField";
 import { FieldSeverity } from "../FormHelperText";
-import controllerClasses, { controllerName } from "./controllerClasses";
+import formControllerClasses, {
+  formControllerName,
+} from "./formControllerClasses";
 
 /**
  * What a field's `render` gets: the react-hook-form binding, and what the
@@ -79,10 +81,10 @@ export interface FieldRenderArgs<
 }
 
 /**
- * Props every `Form*` field shares with `Controller`: the react-hook-form
+ * Props every `Form*` field shares with `FormController`: the react-hook-form
  * binding, the field's id, and its layout.
  */
-export interface FormControllerProps<
+export interface FormFieldBaseProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
@@ -116,7 +118,7 @@ export interface FormControllerProps<
    * Throws, rather than logs a warning, when the field differs from the form's
    * field definitions (`useFormErrorNotifier`'s `fields`): it has none, its
    * `label` differs, or it renders on another page than its `route`. Set it for
-   * every field in the theme, under `ForestController`.
+   * every field in the theme, under `ForestFormController`.
    * @default false
    */
   strictFields?: boolean;
@@ -133,13 +135,13 @@ export interface FormControllerProps<
 }
 
 /**
- * Controller props.
+ * FormController props.
  */
-export interface ControllerProps<
+export interface FormControllerProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
-> extends FormControllerProps<TFieldValues, TName, TTransformedValues> {
+> extends FormFieldBaseProps<TFieldValues, TName, TTransformedValues> {
   /**
    * Renders the field's input, given its binding, ids and state.
    */
@@ -159,10 +161,10 @@ export interface ControllerProps<
 }
 
 /**
- * Themed root element of the `Controller` component.
+ * Themed root element of the `FormController` component.
  */
-const ControllerRoot = styled(FormField, {
-  name: controllerName,
+const FormControllerRoot = styled(FormField, {
+  name: formControllerName,
   slot: "root",
 })({});
 
@@ -182,7 +184,7 @@ export const fieldId = (name: string) => name.replaceAll(".", "_");
  *
  * @example
  * ```tsx
- * <Controller
+ * <FormController
  *   control={control}
  *   label="PIN"
  *   name="pin"
@@ -196,13 +198,16 @@ export const fieldId = (name: string) => name.replaceAll(".", "_");
  * />
  * ```
  */
-function Controller<
+function FormController<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
->(inProps: ControllerProps<TFieldValues, TName, TTransformedValues>) {
-  /** Props merged with theme default props for `controllerName`. */
-  const themedProps = useThemeProps({ props: inProps, name: controllerName });
+>(inProps: FormControllerProps<TFieldValues, TName, TTransformedValues>) {
+  /** Props merged with theme default props for `formControllerName`. */
+  const themedProps = useThemeProps({
+    props: inProps,
+    name: formControllerName,
+  });
   /** The binding props, and the layout props for the `FormField`. */
   const {
     control,
@@ -221,7 +226,7 @@ function Controller<
     ...layoutProps
   } = themedProps;
   /** The root component. */
-  const Root = slots?.root ?? ControllerRoot;
+  const Root = slots?.root ?? FormControllerRoot;
   /** The field's binding and state. */
   const { field, fieldState, formState } = useController({
     control,
@@ -284,7 +289,7 @@ function Controller<
   return (
     <Root
       {...layoutProps}
-      className={[controllerClasses.root, layoutProps.className]
+      className={[formControllerClasses.root, layoutProps.className]
         .filter(Boolean)
         .join(" ")}
       dirty={fieldState.isDirty}
@@ -340,7 +345,7 @@ function useRegisterField<
 }
 
 /**
- * What a `FormFieldController`'s `render` gets: a `Controller`'s arguments,
+ * What a `FormFieldController`'s `render` gets: a `FormController`'s arguments,
  * without the react-hook-form binding under `disableController`.
  */
 export interface FieldBindingArgs<
@@ -361,7 +366,7 @@ export interface FormFieldControllerProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
-> extends FormControllerProps<TFieldValues, TName, TTransformedValues> {
+> extends FormFieldBaseProps<TFieldValues, TName, TTransformedValues> {
   /**
    * Leaves react-hook-form out: the field keeps its layout, and takes its
    * value, `severity` and `helperText` from its props.
@@ -387,7 +392,7 @@ export interface FormFieldControllerProps<
 }
 
 /**
- * Renders a field through `Controller`, or, with `disableController`, in a
+ * Renders a field through `FormController`, or, with `disableController`, in a
  * `FormField` that takes its state from props. Every `Form*` field is built
  * on it; use it to make your own.
  */
@@ -399,7 +404,7 @@ export function FormFieldController<
   return props.disableController ? (
     <PropsField {...props} />
   ) : (
-    <Controller {...props} />
+    <FormController {...props} />
   );
 }
 
@@ -413,10 +418,10 @@ function PropsField<
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
   TTransformedValues = TFieldValues,
 >(inProps: FormFieldControllerProps<TFieldValues, TName, TTransformedValues>) {
-  /** Props merged with theme default props for `controllerName`. */
+  /** Props merged with theme default props for `formControllerName`. */
   const themedProps = useThemeProps({
     props: inProps,
-    name: controllerName,
+    name: formControllerName,
   });
   /** The layout props; the binding props go unused. */
   const {
@@ -584,4 +589,4 @@ export function withValidate<
   };
 }
 
-export default Controller;
+export default FormController;

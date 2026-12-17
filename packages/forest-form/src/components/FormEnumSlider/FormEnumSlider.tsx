@@ -11,7 +11,7 @@ import {
   FormFieldController,
   FormFieldControllerProps,
   mapFieldValue,
-} from "../Controller";
+} from "../FormController";
 import FormField from "../FormField";
 import {
   FormSliderInputProps,

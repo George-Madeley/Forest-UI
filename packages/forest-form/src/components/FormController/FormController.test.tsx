@@ -12,11 +12,11 @@ import {
 } from "../../../tests/utils/render";
 import { getFormSeverityStore } from "../../utils/formSeverityStore";
 import { formFieldClasses } from "../FormField";
-import Controller, { fieldId, FormFieldController } from "./Controller";
-import controllerClasses, {
-  controllerName,
-  getControllerUtilityClass,
-} from "./controllerClasses";
+import FormController, { fieldId, FormFieldController } from "./FormController";
+import formControllerClasses, {
+  formControllerName,
+  getFormControllerUtilityClass,
+} from "./formControllerClasses";
 
 /** The form's values. */
 interface Values {
@@ -28,17 +28,17 @@ interface Values {
 }
 
 /**
- * Renders a text input in a `Controller` for `wifi.ssid`.
+ * Renders a text input in a `FormController` for `wifi.ssid`.
  *
- * @param props - Extra `Controller` props.
+ * @param props - Extra `FormController` props.
  * @returns The render result and the form.
  */
 const renderSsid = (
-  props: Partial<Parameters<typeof Controller<Values, "wifi.ssid">>[0]> = {}
+  props: Partial<Parameters<typeof FormController<Values, "wifi.ssid">>[0]> = {}
 ) =>
   renderForm<Values>(
     (control) => (
-      <Controller
+      <FormController
         control={control}
         helperText="The network's name"
         info={null}
@@ -65,7 +65,7 @@ describe("fieldId", () => {
   });
 });
 
-describe("Controller", () => {
+describe("FormController", () => {
   it("binds the field and labels and describes the input", async () => {
     /** The render result and the form. */
     const { container, form } = renderSsid();
@@ -75,7 +75,7 @@ describe("Controller", () => {
     expect(input).toHaveValue("home");
     expect(input).toHaveAccessibleDescription("The network's name");
     expect(container.querySelector("#wifi_ssid")).toHaveClass(
-      controllerClasses.root
+      formControllerClasses.root
     );
 
     await userEvent.type(input, "-5g");
@@ -197,7 +197,7 @@ describe("Controller", () => {
         defaultValues: { wifi: { ssid: "home" } },
       });
       return (
-        <Controller
+        <FormController
           control={control}
           info={null}
           label="SSID"
@@ -222,7 +222,7 @@ describe("Controller", () => {
     /** The render result and the form. */
     const { container, form } = renderForm<Values>(
       (control) => (
-        <Controller
+        <FormController
           control={control}
           helperText="The network's name"
           info={null}
@@ -280,7 +280,7 @@ describe("Controller", () => {
   it("takes default props from the theme", () => {
     renderForm<Values>(
       (control) => (
-        <Controller
+        <FormController
           control={control}
           info={null}
           label="SSID"
@@ -292,7 +292,7 @@ describe("Controller", () => {
       {
         theme: createTheme({
           components: {
-            [controllerName]: { defaultProps: { helperText: "Themed" } },
+            [formControllerName]: { defaultProps: { helperText: "Themed" } },
           },
         }),
       }
@@ -303,7 +303,7 @@ describe("Controller", () => {
 });
 
 describe("FormFieldController", () => {
-  it("renders a Controller by default", () => {
+  it("renders a FormController by default", () => {
     /** The render result. */
     const { container } = renderForm<Values>(
       (control) => (
@@ -320,7 +320,7 @@ describe("FormFieldController", () => {
 
     expect(screen.getByRole("textbox", { name: "SSID" })).toHaveValue("home");
     expect(container.querySelector("#wifi_ssid")).toHaveClass(
-      controllerClasses.root
+      formControllerClasses.root
     );
   });
 
@@ -373,7 +373,7 @@ describe("FormFieldController", () => {
       {
         theme: createTheme({
           components: {
-            ForestController: { defaultProps: { severity: "warning" } },
+            ForestFormController: { defaultProps: { severity: "warning" } },
           },
         }),
       }
@@ -419,7 +419,7 @@ describe("FormFieldController", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     /** The render result and the form. */
     const { form } = renderForm<Values>((control) => (
-      <Controller
+      <FormController
         control={control}
         info={null}
         label="SSID"
@@ -440,6 +440,8 @@ describe("FormFieldController", () => {
   });
 
   it("generates its utility classes", () => {
-    expect(getControllerUtilityClass("root")).toBe(controllerClasses.root);
+    expect(getFormControllerUtilityClass("root")).toBe(
+      formControllerClasses.root
+    );
   });
 });

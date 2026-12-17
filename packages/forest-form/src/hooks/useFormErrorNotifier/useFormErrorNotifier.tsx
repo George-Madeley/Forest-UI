@@ -13,7 +13,7 @@ import {
   UseFormStateProps,
 } from "react-hook-form";
 
-import { fieldId } from "../../components/Controller";
+import { fieldId } from "../../components/FormController";
 import { revealField } from "../../components/FormField";
 import { FieldSeverity } from "../../components/FormHelperText";
 import { flattenFormErrors } from "../../utils/errors";

@@ -1,7 +1,7 @@
 "use client";
-import Controller, {
+import FormController, {
   focusFirstInput,
-} from "@forest/form/components/Controller";
+} from "@forest/form/components/FormController";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
@@ -30,7 +30,7 @@ export default function App() {
       spacing={2}
       sx={{ width: "100%", maxWidth: 560 }}
     >
-      <Controller
+      <FormController
         control={control}
         group
         helperText="Notifications wait until the end"

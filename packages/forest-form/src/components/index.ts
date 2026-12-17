@@ -1,5 +1,3 @@
-export { default as Controller } from "./Controller";
-export * from "./Controller";
 export { default as FormAutocomplete } from "./FormAutocomplete";
 export * from "./FormAutocomplete";
 export { default as FormCheckbox } from "./FormCheckbox";
@@ -8,6 +6,8 @@ export { default as FormCheckboxGroup } from "./FormCheckboxGroup";
 export * from "./FormCheckboxGroup";
 export { default as FormChipsField } from "./FormChipsField";
 export * from "./FormChipsField";
+export { default as FormController } from "./FormController";
+export * from "./FormController";
 export { default as FormCoordinateField } from "./FormCoordinateField";
 export * from "./FormCoordinateField";
 export { default as FormEnumAutocomplete } from "./FormEnumAutocomplete";
