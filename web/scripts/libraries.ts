@@ -133,6 +133,7 @@ export function getDocsLibraries(workspaceRoot: string): DocsLibraryConfig[] {
           "components/LoadingReport",
         ],
         "/docs/forest-ui/report-cards/ReportCard": ["components/ReportCard"],
+        "/docs/forest-ui/styles/alertVariants": ["styles/alertVariants"],
         "/docs/forest-ui/styles/dots": ["styles/getDots"],
         "/docs/forest-ui/styles/mesh": ["styles/getMesh"],
         "/docs/forest-ui/styles/thinScrollbar": ["styles/getThinScrollbar"],

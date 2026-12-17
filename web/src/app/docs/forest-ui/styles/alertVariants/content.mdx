@@ -1,0 +1,41 @@
+import DocsSeeMore from "~/components/docs/DocsSeeMore";
+
+import UsageExample from "./_examples/AlertVariants-usage?example";
+
+# Alert Variants
+
+`alertVariants` adds variants to Material UI's `Alert` through the theme. Importing it also adds them to `Alert`'s
+`variant` prop.
+
+- `standardOutlined`: the `standard` variant's tinted background, text and icon colours, with the `outlined` variant's
+  border. The background is opaque, so the alert reads well over other content, such as a
+  [notification](/docs/forest-ui/modules/noti) over the page.
+
+## API
+
+### Usage
+
+Add the variants to the theme's `MuiAlert`, and make one the default if you like. These docs use `standardOutlined`
+for every alert:
+
+```ts
+import alertVariants from "@forest/ui/styles/alertVariants";
+import { createTheme } from "@mui/material/styles";
+
+const theme = createTheme({
+  components: {
+    MuiAlert: {
+      defaultProps: { variant: "standardOutlined" },
+      variants: alertVariants,
+    },
+  },
+});
+```
+
+Then pick it on an `Alert`, or leave it to the default:
+
+<UsageExample />
+
+A `NotiAlert` takes the theme's default `Alert` variant, so notifications use it too.
+
+<DocsSeeMore href="/docs/forest-ui/styles/alertVariants" />

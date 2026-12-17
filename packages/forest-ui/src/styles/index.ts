@@ -1,3 +1,5 @@
+export { default as alertVariants } from "./alertVariants";
+export * from "./alertVariants";
 export { default as getDots } from "./getDots";
 export * from "./getDots";
 export { default as getMesh } from "./getMesh";

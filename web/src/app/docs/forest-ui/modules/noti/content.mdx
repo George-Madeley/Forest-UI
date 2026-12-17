@@ -73,7 +73,8 @@ screen readers straight away (`role="alert"`), other variants politely (`role="s
 The staging area has the `ForestNotiProvider-container` class and each Noti in it `ForestNotiProvider-snack`
 (`notiProviderClasses`). Style them, or set default props, with `ForestNotiProvider` in the theme's `components`; each
 Noti is a `NotiAlert`, themed with `ForestNotiAlert`. A `NotiAlert` takes the theme's default `Alert` variant; when that
-is `outlined`, which has no background, it gets the paper background so the page doesn't show through.
+is `outlined`, which has no background, it gets the paper background so the page doesn't show through. For a tinted
+background that also hides the page, make [`standardOutlined`](/docs/forest-ui/styles/alertVariants) the theme's default.
 
 <Alert severity="info" title="Coming from notistack">
   `@forest/ui` no longer uses notistack. `NotiProvider` replaces
