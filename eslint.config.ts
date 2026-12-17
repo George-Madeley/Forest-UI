@@ -132,7 +132,7 @@ export default defineConfig([
     settings: { jsdoc: { mode: "typescript" } },
     rules: {
       "jsdoc/require-jsdoc": [
-        "warn",
+        "error",
         {
           publicOnly: false,
           require: {
@@ -152,10 +152,10 @@ export default defineConfig([
         },
       ],
       "jsdoc/require-description": [
-        "warn",
+        "error",
         { contexts: ["any"], exemptedBy: ["inheritDoc"] },
       ],
-      "jsdoc/check-param-names": "warn",
+      "jsdoc/check-param-names": "error",
     },
   },
   {
