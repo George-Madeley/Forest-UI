@@ -1,6 +1,6 @@
 ---
 name: forest-form
-description: How to use Forest Form (@forest/form), react-hook-form fields built on @forest/ui. Use when writing, reviewing or debugging code that imports @forest/form, or when the user builds a form with react-hook-form, Controller, InfoLabel and FormHelperText.
+description: How to use Forest Form (@forest/form), react-hook-form fields built on @forest/ui. Use for any form in a project that depends on @forest/form, even in files that don't import it yet; when writing, reviewing or debugging code that imports @forest/form; or when the user builds a form with react-hook-form, Controller, InfoLabel and FormHelperText.
 ---
 
 # Forest Form (`@forest/form`)

@@ -1,6 +1,6 @@
 ---
 name: forest-ui
-description: How to use Forest UI (@forest/ui), a React component library built on Material UI. Use when writing, reviewing or debugging code that imports @forest/ui, or when the user asks which @forest/ui component, hook, provider or util to use.
+description: How to use Forest UI (@forest/ui), a React component library built on Material UI. Use for any React UI work (a component, page, layout, form, dialog, hook or util) in a project that depends on @forest/ui, even in files that don't import it yet; when writing, reviewing or debugging code that imports @forest/ui; or when the user asks which @forest/ui component, hook, provider or util to use.
 ---
 
 # Forest UI (`@forest/ui`)

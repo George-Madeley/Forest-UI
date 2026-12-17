@@ -1,6 +1,6 @@
 ---
 name: forest-geomap
-description: How to use Forest GeoMap (@forest/geomap), a Leaflet map library built on @forest/ui. Use when writing, reviewing or debugging code that imports @forest/geomap, or when the user wants a map, layers, shapes, devices, map controls or offline tiles.
+description: How to use Forest GeoMap (@forest/geomap), a Leaflet map library built on @forest/ui. Use for any map work in a project that depends on @forest/geomap, even in files that don't import it yet; when writing, reviewing or debugging code that imports @forest/geomap; or when the user wants a map, layers, shapes, devices, map controls or offline tiles.
 ---
 
 # Forest GeoMap (`@forest/geomap`)
