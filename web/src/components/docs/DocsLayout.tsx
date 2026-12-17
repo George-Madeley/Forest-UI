@@ -6,10 +6,14 @@ import { PropsWithChildren } from "react";
 
 import DocsContainer from "~/components/docs/DocsContainer";
 import DocsLibrarySwitcher from "~/components/docs/DocsLibrarySwitcher";
+import DocsNotiOffset from "~/components/docs/DocsNotiOffset";
 import SearchBox from "~/components/search/SearchBox";
 import { DocsLibraryId, docsLinks } from "~/constants/links";
 import { DocsLibraryNavigation } from "~/utils/docsLibrary";
 import { getEditablePages } from "~/utils/editablePages";
+
+/** Width of the docs sidebar, in pixels. */
+const SIDEBAR_WIDTH = 240;
 
 interface DocsLayoutProps extends PropsWithChildren {
   /**
@@ -35,7 +39,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
       disableCollapsibleSidebar
       hideIcons
       navigation={props.docs.navigation}
-      sidebarExpandedWidth={240}
+      sidebarExpandedWidth={SIDEBAR_WIDTH}
       size="small"
       slots={{
         appTitle: <DocsLibrarySwitcher current={props.library} />,
@@ -60,6 +64,7 @@ export default function DocsLayout(props: DocsLayoutProps) {
         },
       }}
     >
+      <DocsNotiOffset sidebarWidth={SIDEBAR_WIDTH} />
       <DocsContainer
         editablePages={getEditablePages()}
         hideIcons
