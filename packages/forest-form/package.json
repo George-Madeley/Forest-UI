@@ -127,7 +127,7 @@
     "react-hook-form",
     "mui"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.mjs",
   "name": "@forest/form",

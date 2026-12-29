@@ -233,7 +233,7 @@
     "forest",
     "forest-ui"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.mjs",
   "name": "@forest/ui",

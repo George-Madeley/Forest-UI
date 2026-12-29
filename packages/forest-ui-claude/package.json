@@ -24,7 +24,7 @@
     "!hooks/**/*.test.ts",
     "skills"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "name": "@forest/ui-claude",
   "publishConfig": {
     "access": "public",

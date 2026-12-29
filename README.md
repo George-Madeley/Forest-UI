@@ -34,3 +34,7 @@ The repo comes with a custom made documentation website which can be found here:
 ## Support
 
 For support, contact [George Madeley](mailto:george.madeley@outlook.com) or create an issue on the [GitHub repository](https://github.com/George-Madeley/Forest-UI/issues). To contribute, please follow the [Contributing Guidelines](./CONTRIBUTING.md)
+
+## License
+
+[MIT](./LICENSE) © George Madeley

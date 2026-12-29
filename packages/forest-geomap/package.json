@@ -181,7 +181,7 @@
     "map",
     "geomap"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.mjs",
   "name": "@forest/geomap",

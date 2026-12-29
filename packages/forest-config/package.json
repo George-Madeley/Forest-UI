@@ -54,7 +54,7 @@
     "!src/**/*.test.ts"
   ],
   "homepage": "https://github.com/George-Madeley/Forest-UI",
-  "license": "ISC",
+  "license": "MIT",
   "name": "@forest/config",
   "peerDependencies": {
     "@eslint/js": "^9.39.1",

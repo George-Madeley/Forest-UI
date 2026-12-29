@@ -4,5 +4,6 @@
   "version": "2.1.0",
   "author": {
     "name": "George Madeley"
-  }
+  },
+  "license": "MIT"
 }
