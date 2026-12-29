@@ -734,6 +734,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@conventional-changelog/template@npm:^1.4.0, @conventional-changelog/template@npm:^1.4.2":
+  version: 1.4.2
+  resolution: "@conventional-changelog/template@npm:1.4.2"
+  checksum: 10c0/4411d80ee84bc64d6327fa67c9747c1b1dc6151bbb2af3eca632e5b0e1710b30b8782ac62842a61b37dba049b1986b165b3304c9370278c7332769845d8f29d4
+  languageName: node
+  linkType: hard
+
 "@cspotcode/source-map-support@npm:^0.8.0":
   version: 0.8.1
   resolution: "@cspotcode/source-map-support@npm:0.8.1"
@@ -3862,21 +3869,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@semantic-release/release-notes-generator@npm:^14.1.1":
-  version: 14.1.1
-  resolution: "@semantic-release/release-notes-generator@npm:14.1.1"
+"@semantic-release/release-notes-generator@npm:^15.0.1":
+  version: 15.0.1
+  resolution: "@semantic-release/release-notes-generator@npm:15.0.1"
   dependencies:
-    conventional-changelog-angular: "npm:^8.0.0"
-    conventional-changelog-writer: "npm:^8.0.0"
-    conventional-commits-filter: "npm:^5.0.0"
-    conventional-commits-parser: "npm:^6.0.0"
+    conventional-changelog-angular: "npm:^9.0.0"
+    conventional-changelog-conventionalcommits: "npm:^10.0.0"
+    conventional-changelog-writer: "npm:^9.0.0"
+    conventional-commits-filter: "npm:^6.0.0"
+    conventional-commits-parser: "npm:^7.0.0"
     debug: "npm:^4.0.0"
     import-from-esm: "npm:^2.0.0"
     lodash-es: "npm:^4.17.21"
-    read-package-up: "npm:^11.0.0"
+    read-package-up: "npm:^12.0.0"
   peerDependencies:
-    semantic-release: ">=20.1.0"
-  checksum: 10c0/2ae962eb8d146e346b5afc4833f61edd0a59db5d92d0ccf4aa6a6bd2e53440c562a3edb876fb3c003d1fc3fa3e62e4b76fbc369e392b8b98eeb9b858edf7527a
+    "@semantic-release/core": ">=1.0.0"
+  checksum: 10c0/c1343a8de6ad00986895ad6c805b3a32824d96cbfaaca127e1c4b050376d93494c04e86ba0853476c5a588eea0c0335cfadb1c3953b19462d901f7cca74755c3
   languageName: node
   linkType: hard
 
@@ -3951,6 +3959,13 @@ __metadata:
   version: 1.2.0
   resolution: "@simple-libs/stream-utils@npm:1.2.0"
   checksum: 10c0/2788ac7b167d1b6c81b8c6fae2f5d9688b1f02ab31e9e15b33c9dc2ae920cf7de87869de10679be8957f9adb645c91c8919e271f3e34b6b4ec56daf725522dc7
+  languageName: node
+  linkType: hard
+
+"@simple-libs/stream-utils@npm:^2.0.0, @simple-libs/stream-utils@npm:^2.0.1":
+  version: 2.0.1
+  resolution: "@simple-libs/stream-utils@npm:2.0.1"
+  checksum: 10c0/2eeeeceae1ae7c8290630ced19bafeb026d5e561a9700ab89e607cb6d6064c1652f15e754f4e11fcacced3eaf6a4200f56ffac9a8c7964bae4858a180b505480
   languageName: node
   linkType: hard
 
@@ -5470,6 +5485,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"argue-cli@npm:^3.1.0":
+  version: 3.2.1
+  resolution: "argue-cli@npm:3.2.1"
+  checksum: 10c0/d4e25af4c29f36d773ad46164393a94b044fa6dd5274d55928915ed358bbff437b1e67bb0a6f806066ef8448a2b687bf0e19cfd305b9156ae3ebfa9435aab987
+  languageName: node
+  linkType: hard
+
 "argv-formatter@npm:~1.0.0":
   version: 1.0.0
   resolution: "argv-formatter@npm:1.0.0"
@@ -6457,6 +6479,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"conventional-changelog-angular@npm:^9.0.0":
+  version: 9.4.3
+  resolution: "conventional-changelog-angular@npm:9.4.3"
+  dependencies:
+    "@conventional-changelog/template": "npm:^1.4.2"
+  checksum: 10c0/67a91c46a59c3246018d06ddf778037391bca7ca95dd8686ce017dc65b5a176c10d3917c58d29ff64ede39adca92599bba1c071b485f6545e2a782765d2761a9
+  languageName: node
+  linkType: hard
+
+"conventional-changelog-conventionalcommits@npm:^10.0.0":
+  version: 10.4.3
+  resolution: "conventional-changelog-conventionalcommits@npm:10.4.3"
+  dependencies:
+    "@conventional-changelog/template": "npm:^1.4.2"
+  checksum: 10c0/08ca2acee2b4e428cbc2d4784d32852ec60b72c8c74fbd87e1aabf567f781d036658531966e4de86c74622792e24443cad7bd5b8fbe903b5dca9a5179a458a61
+  languageName: node
+  linkType: hard
+
 "conventional-changelog-conventionalcommits@npm:^9.0.0":
   version: 9.1.0
   resolution: "conventional-changelog-conventionalcommits@npm:9.1.0"
@@ -6489,10 +6529,32 @@ __metadata:
   languageName: node
   linkType: hard
 
+"conventional-changelog-writer@npm:^9.0.0":
+  version: 9.3.0
+  resolution: "conventional-changelog-writer@npm:9.3.0"
+  dependencies:
+    "@conventional-changelog/template": "npm:^1.4.0"
+    "@simple-libs/stream-utils": "npm:^2.0.0"
+    argue-cli: "npm:^3.1.0"
+    conventional-commits-filter: "npm:^6.0.1"
+    verkit: "npm:^0.5.0"
+  bin:
+    conventional-changelog-writer: ./dist/cli/index.js
+  checksum: 10c0/6905b32bf33fe0c8a6c32fe40b3c9da565de7fb8d8469478540cc4c376093ed498f97a2e99ded18a0a3ec912cfdacf30ba8d8e850e6ef559d1c5c32e48de3bb9
+  languageName: node
+  linkType: hard
+
 "conventional-commits-filter@npm:^5.0.0":
   version: 5.0.0
   resolution: "conventional-commits-filter@npm:5.0.0"
   checksum: 10c0/678900d6c589bbe1739929071ea0ca89c872b9f3cc6974994726eb7a197ca04243e9ea65cae39a55e41fdc20f27fdfc43060588750d828e0efab41f309a42934
+  languageName: node
+  linkType: hard
+
+"conventional-commits-filter@npm:^6.0.0, conventional-commits-filter@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "conventional-commits-filter@npm:6.0.1"
+  checksum: 10c0/afd7bd4dea9d5337e2f69ef868d77f7ff9293c5fa951513d5be483fd347a8810d982c6a93ac6f7a8785a8e38ef451dfc52fd311e9956a624820461daec6d6f5a
   languageName: node
   linkType: hard
 
@@ -6516,6 +6578,18 @@ __metadata:
   bin:
     conventional-commits-parser: dist/cli/index.js
   checksum: 10c0/3595b85b420a3f431dbad65f7c367e803ee8bca500ec24482e8669d4ed5ff6febbb5e9a17c52f07ebe882abdee3418e759245bcb06e4d1e2cce09d638f31d5ce
+  languageName: node
+  linkType: hard
+
+"conventional-commits-parser@npm:^7.0.0":
+  version: 7.1.6
+  resolution: "conventional-commits-parser@npm:7.1.6"
+  dependencies:
+    "@simple-libs/stream-utils": "npm:^2.0.1"
+    argue-cli: "npm:^3.1.0"
+  bin:
+    conventional-commits-parser: ./dist/cli/index.js
+  checksum: 10c0/ae0b3c3bcd301940be3eceb7f9727c51ed0579646528a4684e870bca3a1c9a44e1fc3689ef1522b772a74ade91ce4a0e9b6ef99280efb31bb84a99470638fad6
   languageName: node
   linkType: hard
 
@@ -8742,7 +8816,7 @@ __metadata:
     "@semantic-release/exec": "npm:^7.1.0"
     "@semantic-release/git": "npm:^11.0.1"
     "@semantic-release/npm": "npm:^13.2.0"
-    "@semantic-release/release-notes-generator": "npm:^14.1.1"
+    "@semantic-release/release-notes-generator": "npm:^15.0.1"
     "@types/node": "catalog:"
     "@types/react": "catalog:"
     "@vitejs/plugin-react": "catalog:"
@@ -16737,6 +16811,13 @@ __metadata:
   version: 1.1.2
   resolution: "vary@npm:1.1.2"
   checksum: 10c0/f15d588d79f3675135ba783c91a4083dcd290a2a5be9fcb6514220a1634e23df116847b1cc51f66bfb0644cf9353b2abb7815ae499bab06e46dd33c1a6bf1f4f
+  languageName: node
+  linkType: hard
+
+"verkit@npm:^0.5.0":
+  version: 0.5.0
+  resolution: "verkit@npm:0.5.0"
+  checksum: 10c0/0bad45304bd0b3d2e56e4bdb422a43863c7a86902741eb632adb104ea37e1213706e08be4eaa7b3e28f843658be56ace16081d3ed3478477a5872f94a83ef7d0
   languageName: node
   linkType: hard
 
