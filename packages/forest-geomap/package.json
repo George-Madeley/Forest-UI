@@ -18,7 +18,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "fake-indexeddb": "^6.2.8",
+    "fake-indexeddb": "^6.2.9",
     "jsdom": "catalog:",
     "leaflet": "catalog:",
     "protomaps-leaflet": "catalog:",
