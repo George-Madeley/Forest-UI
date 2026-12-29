@@ -10,7 +10,7 @@
     "@next/eslint-plugin-next": "^16.4.5",
     "@playwright/mcp": "^0.0.85",
     "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/commit-analyzer": "^14.0.0",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/npm": "^13.2.0",
